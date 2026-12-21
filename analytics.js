@@ -1,7 +1,7 @@
 
 (() => {
   const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
+  const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   const SESSION_KEY = 'jc_analytics_sid_v1';
 
   const baseHeaders = {
