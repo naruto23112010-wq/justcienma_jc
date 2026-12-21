@@ -123,81 +123,6 @@
       margin-top:5px;
     }
 
-    .provider-section { margin-top:22px; }
-
-    .provider-section h2 {
-      font-size:1rem;
-      margin:0 0 12px;
-    }
-
-    .providers-grid {
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
-      gap:10px;
-    }
-
-    .provider-card {
-      background:var(--card);
-      border:1px solid var(--border);
-      border-radius:13px;
-      padding:12px;
-      text-decoration:none;
-      color:var(--text);
-      display:flex;
-      align-items:center;
-      gap:10px;
-      min-height:76px;
-      transition:.2s;
-    }
-
-    .provider-card:hover {
-      border-color:var(--cyan);
-      transform:translateY(-2px);
-      box-shadow:0 8px 24px rgba(0,0,0,.2);
-    }
-
-    .provider-logo {
-      width:43px;
-      height:43px;
-      flex-shrink:0;
-      border-radius:10px;
-      object-fit:cover;
-      background:#07101f;
-    }
-
-    .provider-name {
-      font-size:.84rem;
-      font-weight:800;
-      line-height:1.4;
-    }
-
-    .provider-type {
-      color:var(--muted);
-      font-size:.72rem;
-      margin-top:3px;
-    }
-
-    .empty-state {
-      text-align:center;
-      padding:30px 15px;
-      background:var(--card);
-      border:1px dashed var(--border);
-      border-radius:13px;
-      color:var(--muted);
-      line-height:1.8;
-    }
-
-    .notice {
-      background:rgba(14,165,233,.09);
-      border:1px solid var(--border);
-      color:#bae6fd;
-      padding:12px;
-      border-radius:11px;
-      font-size:.8rem;
-      line-height:1.8;
-      margin-top:14px;
-    }
-
     .status-toast {
       position:fixed;
       bottom:20px;
@@ -223,12 +148,6 @@
       transform:translateX(-50%) translateY(0);
     }
 
-    .loading {
-      text-align:center;
-      padding:25px;
-      color:var(--cyan);
-    }
-
     .rating {
       color:var(--gold);
       font-weight:900;
@@ -252,10 +171,16 @@
       margin-top:9px;
     }
 
+    .site-credit {
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+      padding:22px 10px 6px;
+      letter-spacing:.3px;
+    }
+
     @media(max-width:600px) {
       body { padding:12px 10px 35px; }
-      .providers-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .provider-card { padding:9px; }
     }
   </style>
 
@@ -319,27 +244,6 @@
   </section>
 
   <section class="panel">
-    <h2 style="font-size:1.05rem;margin:0 0 8px">
-      🎬 أماكن المشاهدة المتاحة في مصر
-    </h2>
-
-    <p class="muted">
-      المنصات المعروضة مبنية على بيانات التوفر الخاصة بالعمل.
-      اضغط على المنصة للانتقال إلى صفحة المشاهدة الرسمية.
-    </p>
-
-    <div id="providers-container">
-      <div class="loading">جاري البحث عن منصات المشاهدة...</div>
-    </div>
-
-    <div class="notice">
-      ℹ️ التوفر قد يتغير حسب البلد والاشتراك.
-      JustCinema لا يستضيف الفيديو ولا يتجاوز اشتراكات المنصات.
-      بيانات التوفر مقدمة عبر TMDB بالتعاون مع JustWatch.
-    </div>
-  </section>
-
-  <section class="panel">
     <h2 style="font-size:1rem;margin:0 0 8px">الإبلاغ عن مشكلة</h2>
 
     <p class="muted">
@@ -354,6 +258,10 @@
     </div>
   </section>
 
+  <footer class="site-credit">
+    © 2026 JustCinema XT — by just_adham
+  </footer>
+
 </div>
 
 <div class="status-toast" id="status-toast"></div>
@@ -364,7 +272,6 @@
 
 /* إعدادات TMDB */
 const API_KEY = "6610f3cb9a6526be075db072322f7f9d";
-const REGION = "EG";
 
 const REPORT_KEY = "jc_reports_v1";
 const params = new URLSearchParams(location.search);
@@ -381,7 +288,6 @@ let mediaData = {
   title: ""
 };
 
-let providerLink = "";
 let currentServer = "vidapi";
 
 /* أدوات عامة */
@@ -629,151 +535,6 @@ function initPlayer() {
   selectServer(currentServer, false);
 }
 
-/* مصادر المشاهدة الرسمية */
-
-const PROVIDER_GROUPS = [
-  { key: "flatrate", title: "📺 متاح بالاشتراك" },
-  { key: "free",     title: "🆓 متاح مجانًا" },
-  { key: "ads",      title: "📢 مجاني مع إعلانات" },
-  { key: "rent",     title: "🎟️ متاح للإيجار" },
-  { key: "buy",      title: "🛒 متاح للشراء" }
-];
-
-function createProviderCard(provider, type) {
-  const card = document.createElement("a");
-
-  card.className = "provider-card";
-  card.href = providerLink;
-  card.target = "_blank";
-  card.rel = "noopener noreferrer";
-
-  const logo = document.createElement("img");
-
-  logo.className = "provider-logo";
-  logo.alt = "";
-  logo.loading = "lazy";
-  logo.src = provider.logo_path
-    ? `https://image.tmdb.org/t/p/w92${provider.logo_path}`
-    : "";
-
-  logo.onerror = () => {
-    logo.style.display = "none";
-  };
-
-  const details = document.createElement("div");
-
-  const name = document.createElement("div");
-  name.className = "provider-name";
-  name.textContent = provider.provider_name || "منصة مشاهدة";
-
-  const typeLabel = document.createElement("div");
-  typeLabel.className = "provider-type";
-  typeLabel.textContent = type;
-
-  details.append(name, typeLabel);
-  card.append(logo, details);
-
-  return card;
-}
-
-function renderProviderGroup(container, providers, title) {
-  if (!Array.isArray(providers) || providers.length === 0) {
-    return 0;
-  }
-
-  const section = document.createElement("div");
-  section.className = "provider-section";
-
-  const heading = document.createElement("h2");
-  heading.textContent = title;
-
-  const grid = document.createElement("div");
-  grid.className = "providers-grid";
-
-  providers.forEach(provider => {
-    grid.appendChild(createProviderCard(provider, title));
-  });
-
-  section.append(heading, grid);
-  container.appendChild(section);
-
-  return providers.length;
-}
-
-async function loadProviders() {
-  const container = document.getElementById("providers-container");
-
-  container.replaceChildren();
-
-  try {
-    const endpoint =
-      `${mediaType}/${encodeURIComponent(mediaId)}/watch/providers`;
-
-    const data = await tmdbRequest(endpoint);
-
-    const country = data.results?.[REGION];
-
-    if (!country) {
-      showNoProviders(
-        "لم يتم العثور على بيانات توفر لهذا العمل في مصر حاليًا."
-      );
-      return;
-    }
-
-    providerLink = country.link || "";
-
-    if (!providerLink) {
-      showNoProviders(
-        "بيانات المنصات موجودة، لكن رابط الانتقال الرسمي غير متاح."
-      );
-      return;
-    }
-
-    let total = 0;
-
-    PROVIDER_GROUPS.forEach(group => {
-      total += renderProviderGroup(
-        container,
-        country[group.key],
-        group.title
-      );
-    });
-
-    if (total === 0) {
-      showNoProviders(
-        "لا توجد منصات مشاهدة مسجلة لهذا العمل في مصر حاليًا."
-      );
-    }
-
-  } catch (error) {
-    console.error("Provider loading error:", error);
-
-    showNoProviders(
-      "تعذر تحميل منصات المشاهدة الآن. حاول مرة أخرى لاحقًا."
-    );
-  }
-}
-
-function showNoProviders(message) {
-  const container = document.getElementById("providers-container");
-
-  const box = document.createElement("div");
-  box.className = "empty-state";
-  box.textContent = message;
-
-  const retry = document.createElement("button");
-  retry.className = "btn";
-  retry.type = "button";
-  retry.textContent = "إعادة المحاولة";
-  retry.style.marginTop = "12px";
-  retry.onclick = loadProviders;
-
-  box.appendChild(document.createElement("br"));
-  box.appendChild(retry);
-
-  container.replaceChildren(box);
-}
-
 /* البلاغات المحلية */
 
 document.getElementById("report-btn").onclick = () => {
@@ -814,7 +575,6 @@ async function init() {
   }
 
   initPlayer();
-  await loadProviders();
 }
 
 init();
