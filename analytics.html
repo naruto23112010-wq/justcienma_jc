@@ -179,7 +179,11 @@
     let pollTimer = null;
 
     async function getTable(table, query) {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: restHeaders });
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session?.access_token) throw new Error('سجّل الدخول بحساب Owner لقراءة الإحصائيات.');
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+        headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}` }
+      });
       if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
       return response.json();
     }
