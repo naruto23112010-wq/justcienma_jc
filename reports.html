@@ -108,7 +108,6 @@
     <section class="panel" id="reports-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="count">0 بلاغ</strong>
-        <button class="btn" id="import-btn" type="button">استيراد بلاغ من الحافظة</button>
       </div>
       <div class="list" id="list"></div>
     </section>
@@ -160,20 +159,6 @@
       if (!confirm('مسح كل البلاغات؟')) return;
       localStorage.removeItem(KEY);
       render();
-    };
-
-    document.getElementById('import-btn').onclick = async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        const parsed = JSON.parse(text);
-        if (!parsed || (!parsed.id && !parsed.title)) return alert('الحافظة لا تحتوي على بلاغ صالح.');
-        const cur = getReports();
-        cur.unshift(parsed);
-        localStorage.setItem(KEY, JSON.stringify(cur.slice(0, 100)));
-        render();
-      } catch {
-        alert('تعذر قراءة بلاغ من الحافظة.');
-      }
     };
 
     async function checkOwner() {
