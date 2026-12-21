@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT</title>
+  <title>JustCinema XT — الإصدار المحدث</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -34,110 +34,120 @@
     .topbar {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 16px;
-      background: rgba(4, 9, 20, .9);
-      backdrop-filter: blur(16px);
+      padding: 12px 18px;
+      background: rgba(4, 9, 20, .95);
+      backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
     }
+    .top-left { display: flex; align-items: center; gap: 8px; }
+    .top-middle { display: flex; align-items: center; gap: 6px; }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+
     .brand-wrap { display: flex; align-items: center; gap: 9px; }
     .brand-badge {
       background: linear-gradient(135deg, var(--accent2), var(--cyan));
-      color: #041022; font-weight: 900; font-size: .9rem;
-      padding: 5px 9px; border-radius: 8px;
+      color: #041022; font-weight: 900; font-size: .85rem;
+      padding: 4px 8px; border-radius: 8px;
     }
-    .brand { font-weight: 900; font-size: 1.15rem; white-space: nowrap; }
-    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .brand { font-weight: 900; font-size: 1.25rem; white-space: nowrap; color: #fff; }
+
     .icon-btn {
-      width: 35px; height: 35px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 10px;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); display: grid; place-items: center; cursor: pointer; font-size: .92rem;
+      color: var(--text); display: grid; place-items: center; cursor: pointer; transition: all .2s;
     }
-    .icon-btn:hover { border-color: var(--cyan); }
+    .icon-btn:hover { border-color: var(--cyan); background: var(--card); }
+
     .btn-sm {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 10px; font-weight: 700; font-size: .8rem;
-      cursor: pointer; white-space: nowrap;
+      padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: .82rem;
+      cursor: pointer; white-space: nowrap; transition: all .2s; display: inline-flex; align-items: center; gap: 5px;
     }
-    .btn-sm:hover { border-color: var(--cyan); }
+    .btn-sm:hover { border-color: var(--cyan); background: var(--card); }
     .btn-sm.sky {
       background: linear-gradient(135deg, var(--accent2), var(--cyan));
       color: #041022; border: 0; font-weight: 900;
     }
+    .btn-sm.sky:hover { opacity: 0.9; }
 
     .hero {
-      position: relative; min-height: 360px; display: flex; align-items: flex-end;
-      padding: 28px 18px 34px; background-size: cover; background-position: center top;
+      position: relative; min-height: 380px; display: flex; align-items: flex-end;
+      padding: 32px 18px 36px; background-size: cover; background-position: center top;
       border-bottom: 1px solid var(--border);
     }
     .hero::after {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(0deg, var(--bg) 6%, rgba(4, 9, 20, .74) 55%, rgba(4, 9, 20, .25) 100%);
+      background: linear-gradient(0deg, var(--bg) 6%, rgba(4, 9, 20, .78) 55%, rgba(4, 9, 20, .3) 100%);
     }
     .hero-c { position: relative; z-index: 2; max-width: 700px; }
     .badge {
       display: inline-block; background: rgba(56, 189, 248, .16); border: 1px solid var(--cyan);
-      color: #bae6fd; font-weight: 800; font-size: .74rem; padding: 3px 10px; border-radius: 6px;
+      color: #bae6fd; font-weight: 800; font-size: .75rem; padding: 4px 12px; border-radius: 6px;
     }
-    .hero h1 { margin: 8px 0 6px; font-size: clamp(1.55rem, 4vw, 2.45rem); }
-    .hero p { margin: 0 0 14px; color: #e0f2fe; font-size: .92rem; line-height: 1.6; }
+    .hero h1 { margin: 10px 0 8px; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+    .hero p { margin: 0 0 16px; color: #e0f2fe; font-size: .95rem; line-height: 1.6; }
     .cta {
       display: inline-block; background: linear-gradient(135deg, var(--accent2), var(--cyan));
-      color: #041022; padding: 10px 18px; border-radius: 11px; font-weight: 900; font-size: .9rem;
+      color: #041022; padding: 12px 22px; border-radius: 12px; font-weight: 900; font-size: .95rem;
     }
 
-    main { max-width: 1400px; margin: 0 auto; padding: 20px 16px; }
-    section { margin-bottom: 28px; }
+    main { max-width: 1400px; margin: 0 auto; padding: 24px 16px; }
+    section { margin-bottom: 32px; }
     .sec-head {
       display: flex; justify-content: space-between; align-items: flex-end;
-      gap: 12px; margin-bottom: 14px;
+      gap: 12px; margin-bottom: 16px;
     }
-    .sec-head h2 { margin: 0; font-size: 1.25rem; font-weight: 900; }
-    .sec-sub { color: var(--muted); font-size: .82rem; margin-top: 3px; }
-    .sec-arrows { display: flex; gap: 6px; }
+    .sec-head h2 { margin: 0; font-size: 1.3rem; font-weight: 900; }
+    .sec-sub { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    .sec-arrows { display: flex; gap: 8px; }
     .arrow-btn {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 12px;
       background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); cursor: pointer; font-weight: 900;
+      color: var(--text); cursor: pointer; font-weight: 900; font-size: 1.1rem; transition: all .2s;
     }
-    .arrow-btn:hover { border-color: var(--cyan); }
+    .arrow-btn:hover { border-color: var(--cyan); background: var(--card); }
 
     .banner-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 12px; margin-bottom: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px; margin-bottom: 12px;
     }
     .banner-card {
-      position: relative; border-radius: 16px; padding: 16px; min-height: 118px;
+      position: relative; border-radius: 16px; padding: 18px; min-height: 130px;
       display: flex; flex-direction: column; justify-content: space-between;
       border: 1px solid var(--border); cursor: pointer; overflow: hidden;
-      background-size: cover; background-position: center;
+      background-size: cover; background-position: center; transition: all .25s ease;
     }
     .banner-card::after {
       content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(4, 9, 20, .38) 0%, rgba(4, 9, 20, .88) 100%);
+      background: linear-gradient(180deg, rgba(4, 9, 20, .4) 0%, rgba(4, 9, 20, .9) 100%);
     }
     .banner-card > * { position: relative; z-index: 2; }
-    .banner-card.active, .banner-card:hover { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(56, 189, 248, .35); }
+    .banner-card.active, .banner-card:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(56, 189, 248, .25);
+      transform: scale(1.02);
+    }
     .banner-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .banner-logo { font-weight: 900; font-size: 1.15rem; color: #fff; }
-    .banner-arrow { color: var(--cyan); font-weight: 900; }
-    .banner-sub { color: #bae6fd; font-size: .8rem; font-weight: 700; }
+    .banner-logo { font-weight: 900; font-size: 1.25rem; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .banner-arrow { color: var(--cyan); font-weight: 900; font-size: 1.2rem; }
+    .banner-sub { color: #bae6fd; font-size: .85rem; font-weight: 700; }
 
-    .filters-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .filters-row select {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px; font-size: .84rem;
+      padding: 10px 14px; border-radius: 12px; font-size: .88rem; cursor: pointer;
     }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
     .grid.rail {
-      display: flex; overflow-x: auto; gap: 12px; scroll-behavior: smooth;
-      scrollbar-width: none; padding-bottom: 6px;
+      display: flex; overflow-x: auto; gap: 14px; scroll-behavior: smooth;
+      scrollbar-width: none; padding-bottom: 8px;
     }
     .grid.rail::-webkit-scrollbar { display: none; }
-    .grid.rail .card { flex: 0 0 154px; }
+    .grid.rail .card { flex: 0 0 160px; }
 
-    .card { border-radius: 14px; overflow: hidden; transition: transform .16s ease; }
-    .card:hover { transform: translateY(-3px); }
+    .card { border-radius: 14px; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
     .poster {
       position: relative; aspect-ratio: 2/3; background: var(--card);
       border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
@@ -151,7 +161,7 @@
     .tag-type {
       position: absolute; top: 8px; right: 8px;
       background: var(--accent2); color: #fff; font-size: .7rem; font-weight: 900;
-      padding: 2px 8px; border-radius: 6px;
+      padding: 3px 8px; border-radius: 6px;
     }
     .tag-rate {
       position: absolute; top: 8px; left: 8px;
@@ -160,101 +170,105 @@
     }
     .tag-foot {
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      background: var(--cyan); color: #041022; font-size: .68rem; font-weight: 900;
-      padding: 2px 9px; border-radius: 6px; white-space: nowrap;
+      background: var(--cyan); color: #041022; font-size: .7rem; font-weight: 900;
+      padding: 3px 10px; border-radius: 6px; white-space: nowrap;
     }
-    .body { padding: 8px 2px 2px; }
-    .title { font-weight: 800; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .meta { color: var(--muted); font-size: .75rem; margin-top: 3px; }
+    .body { padding: 9px 4px 4px; }
+    .title { font-weight: 800; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { color: var(--muted); font-size: .78rem; margin-top: 3px; }
 
     .search-panel {
       display: none; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 22px;
+      border-radius: 18px; padding: 18px; margin-bottom: 24px;
     }
     .search-panel.open { display: block; }
-    .search-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .search-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .search-tab {
       background: var(--card); color: #cbd5e1; border: 1px solid var(--border);
-      padding: 5px 12px; border-radius: 9px; font-size: .8rem; font-weight: 700; cursor: pointer;
+      padding: 6px 14px; border-radius: 10px; font-size: .85rem; font-weight: 700; cursor: pointer;
     }
     .search-tab.active { background: var(--cyan); color: #041022; border-color: transparent; font-weight: 900; }
     .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .search-row input {
       flex: 1; min-width: 0; background: var(--bg); color: #fff;
-      border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px;
     }
 
-    .tv-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; display: none; }
+    .tv-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; display: none; }
     .tv-stage.open { display: block; }
-    .tv-stage-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-    .tv-video-wrap { width: 100%; aspect-ratio: 16/9; background: #000; }
-    .tv-video-wrap video { width: 100%; height: 100%; }
-    .tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
-    .tv-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; }
-    .tv-card:hover { border-color: var(--cyan); }
+    .tv-stage-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--card); }
+    .tv-video-wrap { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; }
+    .tv-video-wrap video, .tv-video-wrap iframe { width: 100%; height: 100%; display: block; border: 0; }
+    .tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .tv-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; transition: all .2s; }
+    .tv-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
 
     .dock {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 60;
-      display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px;
-      background: rgba(10, 21, 40, .94); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 60;
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(10, 21, 40, .95); backdrop-filter: blur(20px); border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
     .dock-avatar {
-      width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1px solid var(--cyan);
-      display: grid; place-items: center; background: var(--card); font-weight: 900; font-size: .82rem;
+      width: 42px; height: 42px; border-radius: 50%; overflow: hidden; border: 2px solid var(--cyan);
+      display: grid; place-items: center; background: var(--card); font-weight: 900; font-size: .85rem;
     }
     .dock-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .dock-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
-    .dock-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 1.05rem; cursor: pointer; }
-    .dock-btn.active { background: var(--card); color: var(--cyan); border: 1px solid var(--border); }
+    .dock-sep { width: 1px; height: 26px; background: var(--border); margin: 0 4px; }
+    .dock-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 1.15rem; cursor: pointer; transition: all .2s; display: grid; place-items: center; }
+    .dock-btn.active { background: var(--surface); color: var(--cyan); border: 1px solid var(--border); }
 
-    .drawer-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .75); display: none; justify-content: flex-start; }
-    .drawer-overlay.open { display: flex; }
+    .drawer-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); display: none; justify-content: flex-start; opacity: 0; transition: opacity .2s; }
+    .drawer-overlay.open { display: flex; opacity: 1; }
     .drawer {
-      width: min(320px, 86vw); height: 100%; background: var(--surface);
-      border-left: 1px solid var(--border); padding: 18px; display: grid; align-content: start; gap: 9px; overflow-y: auto;
+      width: min(340px, 90vw); height: 100%; background: var(--surface);
+      border-left: 1px solid var(--border); padding: 22px; display: grid; align-content: start; gap: 10px; overflow-y: auto;
     }
     .drawer a, .drawer button {
       width: 100%; text-align: right; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); padding: 11px 13px; border-radius: 11px; cursor: pointer; font-weight: 800;
+      border: 1px solid var(--border); padding: 14px 16px; border-radius: 12px; cursor: pointer; font-weight: 800; transition: all .2s;
     }
-    .drawer a:hover, .drawer button:hover, .drawer button.active { border-color: var(--cyan); color: #bae6fd; }
+    .drawer a:hover, .drawer button:hover, .drawer button.active { border-color: var(--cyan); color: #bae6fd; background: rgba(56,189,248,0.1); }
 
-    .auth-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .auth-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; }
     .auth-overlay.open { display: flex; }
-    .auth-box { width: min(460px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
-    .auth-box label { display: block; font-size: .85rem; margin: 12px 0 6px; color: #bae6fd; }
-    .auth-box input { width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--border); padding: 11px; border-radius: 10px; }
-    .auth-buttons { display: flex; gap: 8px; margin-top: 14px; }
+    .auth-box { width: min(480px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; }
+    .auth-box label { display: block; font-size: .88rem; margin: 14px 0 6px; color: #bae6fd; }
+    .auth-box input { width: 100%; background: var(--bg); color: #fff; border: 1px solid var(--border); padding: 12px; border-radius: 12px; }
+    .auth-buttons { display: flex; gap: 10px; margin-top: 18px; }
     .auth-buttons button { flex: 1; }
-    .auth-message { font-size: .84rem; margin-top: 10px; color: #7dd3fc; min-height: 20px; }
-    .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .auth-message { font-size: .86rem; margin-top: 12px; color: #7dd3fc; min-height: 24px; }
+    .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
     .avatar-opt {
-      border: 2px solid var(--border); border-radius: 12px; overflow: hidden; aspect-ratio: 1/1;
-      cursor: pointer; position: relative; background: var(--card);
+      border: 2px solid var(--border); border-radius: 14px; overflow: hidden; aspect-ratio: 1/1;
+      cursor: pointer; position: relative; background: var(--card); transition: transform .2s, border-color .2s;
     }
-    .avatar-opt.selected { border-color: var(--cyan); }
+    .avatar-opt.selected { border-color: var(--cyan); transform: scale(1.05); }
     .avatar-opt img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .avatar-opt span {
-      position: absolute; bottom: 0; inset-inline: 0; background: rgba(4, 9, 20, .85);
-      font-size: .66rem; text-align: center; padding: 2px; font-weight: 800;
+      position: absolute; bottom: 0; inset-inline: 0; background: rgba(4, 9, 20, .88);
+      font-size: .7rem; text-align: center; padding: 4px; font-weight: 800;
     }
     .owner-only { display: none; }
-    .err-box { background: rgba(14, 165, 233, .12); border: 1px solid var(--border); color: #bae6fd; padding: 12px; border-radius: 12px; font-size: .85rem; }
+    .err-box { background: rgba(14, 165, 233, .08); border: 1px solid var(--border); color: #bae6fd; padding: 16px; border-radius: 14px; font-size: .9rem; text-align: center; }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-wrap">
-      <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
-      <span class="brand-badge">JC</span>
-      <a class="brand" href="index.html">JustCinema</a>
+    <div class="top-left">
+      <div class="brand-wrap">
+        <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
+        <span class="brand-badge">JC</span>
+        <a class="brand" href="index.html">JustCinema</a>
+      </div>
     </div>
-    <div class="top-actions">
-      <a class="icon-btn" id="tg-link" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener" title="تيليجرام">✈️</a>
-      <button class="btn-sm" id="lang-btn" type="button">EN</button>
-      <button class="btn-sm" id="account-btn" type="button">تسجيل الدخول</button>
-      <a class="btn-sm sky" href="profiles.html" id="profile-btn">مساحتي</a>
-      <a class="btn-sm owner-only" href="admin.html" id="owner-link">⚙️ الأدمن</a>
+
+    <div class="top-middle">
+      <a href="profiles.html" id="profile-btn" style="text-decoration:none;">👤 مساحتي</a>
+    </div>
+
+    <div class="top-right">
+      <button class="btn-sm sky" id="account-btn" type="button">تسجيل الدخول</button>
     </div>
   </header>
 
@@ -283,7 +297,7 @@
         </div>
       </div>
       <div class="banner-grid" id="studio-banners"></div>
-      <div class="grid rail" id="studio-grid" style="margin-bottom:26px;"></div>
+      <div class="grid rail" id="studio-grid" style="margin-bottom:28px;"></div>
 
       <div class="sec-head">
         <div>
@@ -297,7 +311,7 @@
       </div>
       <div class="grid rail" id="top10-grid"></div>
 
-      <div class="sec-head" style="margin-top:26px;">
+      <div class="sec-head" style="margin-top:28px;">
         <div>
           <h2>أفلام عربية</h2>
           <div class="sec-sub">أفلام مصر والعالم العربي</div>
@@ -309,7 +323,7 @@
       </div>
       <div class="grid rail" id="arabic-grid"></div>
 
-      <div class="sec-head" style="margin-top:26px;">
+      <div class="sec-head" style="margin-top:28px;">
         <div>
           <h2>مسلسلات شائعة</h2>
           <div class="sec-sub">أحدث المسلسلات والحلقات</div>
@@ -321,10 +335,10 @@
       </div>
       <div class="grid rail" id="ongoing-grid"></div>
 
-      <div class="sec-head" style="margin-top:26px;">
+      <div class="sec-head" style="margin-top:28px;">
         <div>
           <h2>تصفح حسب المنصة</h2>
-          <div class="sec-sub">اختار المنصة وشاهد أعمالها</div>
+          <div class="sec-sub">اختار المنصة لعرض مكتبتها الكاملة</div>
         </div>
       </div>
       <div class="banner-grid" id="provider-banners"></div>
@@ -354,22 +368,22 @@
         </select>
       </div>
       <div class="grid" id="sec-grid"></div>
-      <div style="text-align:center;margin-top:18px;"><button class="btn-sm" id="more-btn" type="button">عرض المزيد</button></div>
+      <div style="text-align:center;margin-top:20px;"><button class="btn-sm" id="more-btn" type="button">عرض المزيد</button></div>
     </section>
 
     <section id="view-tv" style="display:none;">
       <div class="sec-head">
         <div>
           <h2>القنوات المباشرة</h2>
-          <div class="sec-sub">بث مباشر وقنوات مخصصة</div>
+          <div class="sec-sub">بث مباشر يعمل داخل الموقع</div>
         </div>
       </div>
       <div class="tv-stage" id="tv-stage">
         <div class="tv-stage-bar">
           <strong id="tv-now-title">قناة</strong>
-          <div style="display:flex;gap:6px;">
-            <button class="btn-sm" id="tv-retry" type="button">↻ Retry</button>
-            <button class="btn-sm" id="tv-close" type="button">إغلاق</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm" id="tv-retry" type="button">إعادة المحاولة</button>
+            <button class="btn-sm" id="tv-close" type="button">✕ إغلاق</button>
           </div>
         </div>
         <div class="tv-video-wrap" id="tv-video-wrap"></div>
@@ -380,10 +394,12 @@
 
   <div class="drawer-overlay" id="drawer-overlay">
     <aside class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <strong>أقسام JustCinema</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <button class="btn-sm" id="lang-btn" type="button">اللغة • EN</button>
         <button class="btn-sm" id="drawer-close" type="button">✕</button>
       </div>
+
+      <strong>أقسام JustCinema</strong>
       <button type="button" data-go="home" class="active">🏠 الرئيسية</button>
       <button type="button" data-go="movies">🎬 الأفلام</button>
       <button type="button" data-go="series">🎞️ المسلسلات</button>
@@ -391,7 +407,14 @@
       <button type="button" data-go="cartoons">🧸 الكرتون</button>
       <button type="button" data-go="anime">⚡ الأنمي</button>
       <button type="button" data-go="tv">📺 القنوات</button>
-      <a id="drawer-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener">✈️ قناة التليجرام</a>
+
+      <a id="drawer-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;">
+        <svg style="width:20px;height:20px;flex-shrink:0;" viewBox="0 0 24 24" fill="#2AABEE">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
+        </svg>
+        قناة التليجرام
+      </a>
+
       <a href="profiles.html">👤 إدارة البروفايلات</a>
       <a class="owner-only" href="admin.html">⚙️ الأدمن</a>
       <a class="owner-only" href="reports.html">⚑ البلاغات</a>
@@ -401,12 +424,12 @@
 
   <nav class="dock">
     <a class="dock-avatar" href="profiles.html" id="dock-avatar-wrap"><img id="dock-avatar" src="" alt="" /></a>
-    <button class="dock-btn" data-dock="search" type="button">🔍</button>
+    <button class="dock-btn" data-dock="search" type="button" title="بحث">🔍</button>
     <span class="dock-sep"></span>
-    <button class="dock-btn" id="dock-menu-btn" type="button">☰</button>
-    <button class="dock-btn" data-dock="tv" type="button">📺</button>
-    <button class="dock-btn" data-dock="series" type="button">🎞️</button>
-    <button class="dock-btn active" data-dock="home" type="button">🏠</button>
+    <button class="dock-btn" id="dock-menu-btn" type="button" title="القائمة">☰</button>
+    <button class="dock-btn" data-dock="tv" type="button" title="قنوات">📺</button>
+    <button class="dock-btn" data-dock="series" type="button" title="مسلسلات">🎞️</button>
+    <button class="dock-btn active" data-dock="home" type="button" title="الرئيسية">🏠</button>
   </nav>
 
   <div class="auth-overlay" id="auth-overlay">
@@ -445,7 +468,6 @@
   <script>
     const TELEGRAM_URL = 'https://t.me/avengersdoomsday_byadham';
     localStorage.setItem('jc_telegram_url', TELEGRAM_URL);
-    document.getElementById('tg-link').href = TELEGRAM_URL;
     document.getElementById('drawer-tg').href = TELEGRAM_URL;
 
     const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
@@ -462,17 +484,17 @@
     const BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
     const STUDIOS = [
-      { id: '41077', name: 'A24', sub: 'أعمال A24', img: 'https://image.tmdb.org/t/p/w780/7zS9E96vytTEMo8by94rkJeEsIA.jpg' },
-      { id: '420',   name: 'MARVEL', sub: 'عالم مارفل', img: 'https://image.tmdb.org/t/p/w780/9BBToGAhController3b9l.jpg' },
-      { id: '9993',  name: 'DC', sub: 'عالم DC', img: 'https://image.tmdb.org/t/p/w780/b8B4kqGYdd2QiTAok9jjKN0V.jpg' },
-      { id: '3',     name: 'Pixar', sub: 'بيكسار', img: 'https://image.tmdb.org/t/p/w780/1XDDXPXGiI8id7MrUxK36ke7gkX.jpg' }
+      { id: '41077', name: 'A24', sub: 'أعمال استوديو A24', img: 'https://image.tmdb.org/t/p/w780/7zS9E96vytTEMo8by94rkJeEsIA.jpg' },
+      { id: '420',   name: 'MARVEL', sub: 'عالم مارفل السينمائي', img: 'https://image.tmdb.org/t/p/w780/9BBToGAhC3l8cLI40q4YtKPoTJZ.jpg' },
+      { id: '9993',  name: 'DC', sub: 'أفلام ومسلسلات DC', img: 'https://image.tmdb.org/t/p/w780/26xQ8zUCbb8Z6CqH6O56C1PzM3q.jpg' },
+      { id: '3',     name: 'PIXAR', sub: 'أفلام بيكسار للأنميشن', img: 'https://image.tmdb.org/t/p/w780/1XDDXPXGiI8id7MrUxK36ke7gkX.jpg' }
     ];
 
     const PROVIDERS = [
-      { id: '8',   name: 'NETFLIX', sub: 'نتفليكس', img: 'https://image.tmdb.org/t/p/w780/9rtrRGeRnL0oAIC9ZHOBHfAV.jpg' },
-      { id: '337', name: 'Disney+', sub: 'ديزني بلس', img: 'https://image.tmdb.org/t/p/w780/x2SO0a372gW47o3s97e7G7X.jpg' },
-      { id: '119', name: 'Prime', sub: 'أمازون برايم', img: 'https://image.tmdb.org/t/p/w780/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg' },
-      { id: '350', name: 'Apple TV+', sub: 'أبل تي في', img: 'https://image.tmdb.org/t/p/w780/61s3rO9a2Mg1w4r8p3z5p2s6.jpg' }
+      { id: '8',   name: 'NETFLIX', sub: 'مكتبة نتفليكس', img: 'https://image.tmdb.org/t/p/w780/9rtrRGeRnL0oAIC9ZHOBHfAV.jpg' },
+      { id: '337', name: 'DISNEY+', sub: 'عالم ديزني بلس', img: 'https://image.tmdb.org/t/p/w780/x2SO0a372gW47o3s97e7G7X.jpg' },
+      { id: '119', name: 'PRIME', sub: 'أمازون برايم فيديو', img: 'https://image.tmdb.org/t/p/w780/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg' },
+      { id: '350', name: 'APPLE TV+', sub: 'أبل تي في بلس', img: 'https://image.tmdb.org/t/p/w780/61s3rO9a2Mg1w4r8p3z5p2s6.jpg' }
     ];
 
     const PRESET_AVATARS = [
@@ -500,7 +522,6 @@
       const img = document.getElementById('dock-avatar');
       img.src = src;
       img.onerror = () => { img.style.display = 'none'; document.getElementById('dock-avatar-wrap').textContent = 'JC'; };
-      if (prof?.name) document.getElementById('profile-btn').textContent = `👤 ${prof.name}`;
     }
 
     function renderAvatarPicker() {
@@ -554,7 +575,7 @@
         document.getElementById('auth-account-area').style.display = 'none';
         return;
       }
-      btn.textContent = 'حسابي';
+      btn.textContent = user.email ? user.email.slice(0, 10) : 'حسابي';
       document.getElementById('auth-form-area').style.display = 'none';
       document.getElementById('auth-account-area').style.display = 'block';
       document.getElementById('auth-user-email').textContent = currentUser.email || '';
@@ -643,15 +664,19 @@
         </div>
       `).join('');
 
-      document.querySelectorAll('#studio-banners .banner-card').forEach(b => b.onclick = () => {
-        document.querySelectorAll('#studio-banners .banner-card').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        loadStudio(b.dataset.company);
+      document.querySelectorAll('#studio-banners .banner-card').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#studio-banners .banner-card').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          loadStudio(b.dataset.company);
+        });
       });
-      document.querySelectorAll('#provider-banners .banner-card').forEach(b => b.onclick = () => {
-        document.querySelectorAll('#provider-banners .banner-card').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
-        loadProvider(b.dataset.provider);
+      document.querySelectorAll('#provider-banners .banner-card').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#provider-banners .banner-card').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          loadProvider(b.dataset.provider);
+        });
       });
     }
 
@@ -663,7 +688,7 @@
         const items = (data.results || []).filter(x => x.poster_path).slice(0, 12);
         target.innerHTML = items.length ? items.map(it => cardHTML(it, 'movie')).join('') : '<div class="err-box">لا توجد أعمال متاحة لهذا الاستوديو حاليًا.</div>';
       } catch {
-        target.innerHTML = '<div class="err-box">تعذر تحميل أعمال الاستوديو الآن، تحقق من الاتصال أو API.</div>';
+        target.innerHTML = '<div class="err-box">تعذر تحميل أعمال الاستوديو الآن.</div>';
       }
     }
 
@@ -745,14 +770,25 @@
       document.getElementById('tv-now-title').textContent = ch.name;
       document.getElementById('tv-stage').classList.add('open');
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+
       const wrap = document.getElementById('tv-video-wrap');
+      wrap.innerHTML = '';
+
       if (ch.stream && ch.stream.includes('.m3u8')) {
-        wrap.innerHTML = '<video controls autoplay playsinline></video>';
-        const v = wrap.querySelector('video');
-        if (window.Hls && Hls.isSupported()) { hlsInstance = new Hls(); hlsInstance.loadSource(ch.stream); hlsInstance.attachMedia(v); }
-        else v.src = ch.stream;
+        const v = document.createElement('video');
+        v.controls = true; v.autoplay = true; v.playsInline = true;
+        wrap.appendChild(v);
+        if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.loadSource(ch.stream);
+          hlsInstance.attachMedia(v);
+        } else { v.src = ch.stream; }
       } else {
-        wrap.innerHTML = `<div style="height:100%;display:grid;place-items:center;padding:16px;text-align:center;"><div><p>لا يوجد رابط m3u8 لهذه القناة.</p><a class="btn-sm sky" href="${esc(ch.fallback)}" target="_blank" rel="noopener">فتح البث الرسمي</a></div></div>`;
+        const iframe = document.createElement('iframe');
+        iframe.src = ch.embedUrl || ch.fallback;
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+        iframe.allowFullscreen = true;
+        wrap.appendChild(iframe);
       }
     }
 
@@ -760,15 +796,15 @@
       let custom = [];
       try { custom = JSON.parse(localStorage.getItem('jc_custom_channels') || '[]'); } catch {}
       const defaults = [
-        { name: 'MBC 1', stream: '', fallback: 'https://www.youtube.com/results?search_query=MBC+1+Live' },
-        { name: 'MBC مصر', stream: '', fallback: 'https://www.youtube.com/results?search_query=MBC+Masr+Live' },
-        { name: 'CN Arabia', stream: '', fallback: 'https://www.youtube.com/results?search_query=Cartoon+Network+Arabic+Live' },
-        { name: 'MBC 3', stream: '', fallback: 'https://www.youtube.com/results?search_query=MBC+3+Live' }
+        { name: 'MBC 1', stream: '', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC5Vv6pD29fG0n161pT29qA%3D%3D', fallback: 'https://www.youtube.com/@mbc1/live' },
+        { name: 'MBC مصر', stream: '', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCV5_X7WbQ6b-s-f2z4c1XqQ', fallback: 'https://www.youtube.com/@MBCMASR/live' },
+        { name: 'CN Arabia', stream: '', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=CartoonNetworkArabic', fallback: 'https://www.youtube.com/@cartoonnetworkarabic/live' },
+        { name: 'MBC 3', stream: '', embedUrl: 'https://www.youtube.com/embed/live_stream?channel=MBC3', fallback: 'https://www.youtube.com/@MBC3/live' }
       ];
       const list = [...custom, ...defaults];
       const grid = document.getElementById('tv-grid');
-      grid.innerHTML = list.map((c, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">${c.stream ? '● بث داخلي' : 'مباشر'}</div></div>`).join('');
-      grid.querySelectorAll('.tv-card').forEach(el => { el.onclick = () => playChannel(list[Number(el.dataset.i)]); });
+      grid.innerHTML = list.map((c, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">مباشر • Live</div></div>`).join('');
+      grid.querySelectorAll('.tv-card').forEach(el => { el.addEventListener('click', () => playChannel(list[Number(el.dataset.i)])); });
     }
 
     function setCategory(cat) {
@@ -794,12 +830,18 @@
     document.getElementById('dock-menu-btn').onclick = openDrawer;
     document.getElementById('drawer-close').onclick = closeDrawer;
     drawerOverlay.onclick = e => { if (e.target === drawerOverlay) closeDrawer(); };
-    document.querySelectorAll('.drawer [data-go]').forEach(b => b.onclick = () => { setCategory(b.dataset.go); closeDrawer(); });
-    document.querySelectorAll('.dock-btn[data-dock]').forEach(b => b.onclick = () => setCategory(b.dataset.dock));
+    document.querySelectorAll('.drawer [data-go]').forEach(b => {
+      b.addEventListener('click', () => { setCategory(b.dataset.go); closeDrawer(); });
+    });
+    document.querySelectorAll('.dock-btn[data-dock]').forEach(b => {
+      b.addEventListener('click', () => setCategory(b.dataset.dock));
+    });
 
-    document.querySelectorAll('.arrow-btn[data-rail]').forEach(b => b.onclick = () => {
-      const rail = document.getElementById(b.dataset.rail);
-      if (rail) rail.scrollBy({ left: Number(b.dataset.dir) * 340, behavior: 'smooth' });
+    document.querySelectorAll('.arrow-btn[data-rail]').forEach(b => {
+      b.addEventListener('click', () => {
+        const rail = document.getElementById(b.dataset.rail);
+        if (rail) rail.scrollBy({ left: Number(b.dataset.dir) * 360, behavior: 'smooth' });
+      });
     });
     ['filter-genre', 'filter-sort', 'filter-year'].forEach(id => {
       document.getElementById(id).onchange = () => { pageNum = 1; loadSection(false); };
@@ -840,7 +882,7 @@
       localStorage.setItem('jc_site_lang', lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'عربي';
+      document.getElementById('lang-btn').textContent = lang === 'ar' ? 'اللغة • EN' : 'العربية • AR';
       setCategory(currentCat);
     };
 
