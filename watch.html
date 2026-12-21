@@ -110,6 +110,18 @@
       overflow:hidden;
     }
 
+
+    .resume-overlay {
+      position:absolute; inset:0; z-index:5;
+      display:none; align-items:center; justify-content:center;
+      padding:20px; text-align:center;
+      background:rgba(3,8,20,.92); backdrop-filter:blur(8px);
+    }
+    .resume-overlay.show { display:flex; }
+    .resume-card { max-width:420px; padding:22px; border:1px solid var(--border);
+      border-radius:16px; background:var(--surface); box-shadow:0 12px 40px #0008; }
+    .resume-card p { color:var(--muted); line-height:1.7; }
+
     .player-box iframe {
       width:100%;
       height:100%;
@@ -245,6 +257,14 @@
         referrerpolicy="no-referrer"
         title="مشغل الفيديو"
       ></iframe>
+
+      <div class="resume-overlay" id="resume-overlay" role="dialog" aria-live="polite" aria-label="العودة للمشاهدة">
+        <div class="resume-card">
+          <h2 style="margin:0 0 8px">رجعت؟ 🎬</h2>
+          <p>لو صفحة تانية اتفتحت، اقفلها وارجع هنا. الفيديو لسه موجود، دوس استكمال عشان تكمل من نفس المكان.</p>
+          <button class="btn active" id="resume-watch" type="button">استكمال المشاهدة</button>
+        </div>
+      </div>
     </div>
 
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
@@ -620,6 +640,29 @@ document.getElementById("report-btn").onclick = () => {
     showToast("تم حفظ البلاغ على هذا الجهاز");
   }
 };
+
+
+/* تنبيه الرجوع لو المشغل فتح تبويب/نافذة خارجية.
+   المتصفح لا يسمح للصفحة بإغلاق تبويبات الإعلانات أو استرجاع التنقل القسري. */
+const resumeOverlay = document.getElementById("resume-overlay");
+let hiddenAt = 0;
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    hiddenAt = Date.now();
+    return;
+  }
+  if (document.visibilityState === "visible" && hiddenAt && Date.now() - hiddenAt > 900) {
+    resumeOverlay.classList.add("show");
+    hiddenAt = 0;
+  }
+});
+
+document.getElementById("resume-watch").addEventListener("click", () => {
+  resumeOverlay.classList.remove("show");
+  try { playerFrame.focus(); } catch {}
+});
+
 
 /* التشغيل */
 
