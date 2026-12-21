@@ -504,6 +504,11 @@
           <button class="btn-sm" id="auth-switch" type="button">إنشاء حساب</button>
         </div>
       </div>
+      <div id="auth-recovery-area" style="display:none;margin-top:14px;">
+        <label for="auth-new-password">كلمة المرور الجديدة</label>
+        <input id="auth-new-password" type="password" autocomplete="new-password" />
+        <button class="btn-sm sky" id="auth-save-new-password" type="button" style="width:100%;margin-top:8px;">حفظ كلمة المرور الجديدة</button>
+      </div>
       <div id="auth-account-area" style="display:none;">
         <div id="auth-user-email" style="margin:12px 0;"></div>
         <div id="auth-user-role" style="margin:8px 0;color:#7dd3fc;"></div>
@@ -645,8 +650,32 @@
       await refreshAccount(null);
     };
     if (supabaseClient) {
-      supabaseClient.auth.onAuthStateChange((_e, s) => refreshAccount(s?.user || null));
+      supabaseClient.auth.onAuthStateChange((event, s) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          authOverlay.classList.add('open');
+          document.getElementById('auth-form-area').style.display = 'none';
+          document.getElementById('auth-account-area').style.display = 'none';
+          document.getElementById('auth-recovery-area').style.display = 'block';
+          showAuthMessage('اكتب كلمة مرور جديدة لحسابك.');
+          return;
+        }
+        refreshAccount(s?.user || null);
+      });
       supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
+
+      document.getElementById('auth-save-new-password').onclick = async () => {
+        const password = document.getElementById('auth-new-password').value;
+        if (password.length < 6) return showAuthMessage('كلمة المرور لازم تكون 6 أحرف على الأقل.', true);
+        try {
+          const { error } = await supabaseClient.auth.updateUser({ password });
+          if (error) return showAuthMessage(error.message, true);
+          document.getElementById('auth-recovery-area').style.display = 'none';
+          await refreshAccount((await supabaseClient.auth.getUser()).data.user);
+          showAuthMessage('تم تحديث كلمة المرور بنجاح.');
+        } catch (error) {
+          showAuthMessage(error?.message || 'تعذر تحديث كلمة المرور.', true);
+        }
+      };
     }
 
     async function safeJson(url) {
