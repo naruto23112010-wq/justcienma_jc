@@ -234,6 +234,10 @@
         VidFast
       </button>
 
+      <button class="btn" type="button" data-server="vidora">
+        Vidora
+      </button>
+
       <button class="btn" type="button" data-server="autoembed">
         AutoEmbed
       </button>
@@ -541,7 +545,7 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
-  if (server !== "vidapi" && server !== "vidfast" && server !== "autoembed" && server !== "2embed") {
+  if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" && server !== "2embed") {
     return;
   }
   const token = ++playerLoadToken;
@@ -563,7 +567,7 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverLabel = server === "vidfast" ? "VidFast" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "vidora" ? "Vidora" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
   const playerParams = getPlayerParams();
@@ -588,6 +592,34 @@ function selectServer(server, showMessage = true) {
 }
 
 const playerFrame = document.getElementById("justcinema-player");
+
+/* Vidora progress messages: accept only the documented provider origin. */
+window.addEventListener("message", event => {
+  if (event.origin !== "https://vidora.ac" || !event.data || typeof event.data !== "object") return;
+
+  if (event.data.type === "MEDIA_DATA" && event.data.data && typeof event.data.data === "object") {
+    try {
+      const progress = safeRead("vidoraProgress", {});
+      const media = event.data.data;
+      const key = String(media.id || mediaId);
+      progress[key] = media;
+      safeWrite("vidoraProgress", progress);
+    } catch (error) {
+      console.warn("Vidora progress could not be saved:", error);
+    }
+  }
+
+  if (event.data.type === "PLAYER_EVENT" && event.data.data && typeof event.data.data === "object") {
+    const detail = event.data.data;
+    if (["play", "pause", "ended"].includes(detail.event)) {
+      document.getElementById("player-status").textContent =
+        detail.event === "play" ? "Vidora: الفيديو يعمل" :
+        detail.event === "pause" ? "Vidora: الفيديو متوقف مؤقتًا" :
+        "Vidora: انتهت المشاهدة";
+    }
+  }
+});
+
 playerFrame.addEventListener("load", () => {
   clearTimeout(playerLoadTimer);
   document.getElementById("player-status").textContent =
