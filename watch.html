@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -75,6 +76,7 @@
       border-color:var(--cyan);
       color:#e0f2fe;
       background:rgba(14,165,233,.22);
+      box-shadow:0 0 0 1px rgba(56,189,248,.15);
     }
 
     .btn.danger {
@@ -232,6 +234,24 @@
       font-weight:900;
     }
 
+    .server-heading {
+      font-size:.9rem;
+      font-weight:800;
+      margin:16px 0 9px;
+    }
+
+    .server-buttons .btn {
+      min-width:100px;
+      justify-content:center;
+    }
+
+    .player-loading {
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+      margin-top:9px;
+    }
+
     @media(max-width:600px) {
       body { padding:12px 10px 35px; }
       .providers-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -272,6 +292,18 @@
       <span class="rating" id="media-rating"></span>
     </div>
 
+    <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
+
+    <div class="row server-buttons" id="server-list">
+      <button class="btn active" type="button" data-server="vidapi">
+        VidAPI
+      </button>
+
+      <button class="btn" type="button" data-server="vidfast">
+        VidFast
+      </button>
+    </div>
+
     <div class="player-box" style="margin-top:14px">
       <iframe
         id="justcinema-player"
@@ -279,6 +311,10 @@
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
       ></iframe>
+    </div>
+
+    <div class="player-loading" id="player-status">
+      جاري تجهيز المشغل...
     </div>
   </section>
 
@@ -346,6 +382,7 @@ let mediaData = {
 };
 
 let providerLink = "";
+let currentServer = "vidapi";
 
 /* أدوات عامة */
 
@@ -525,15 +562,10 @@ async function loadMedia() {
   recordHistory();
 }
 
-/* تحميل المشغل */
+/* مشغلات الفيديو */
 
-function initPlayer() {
-  if (typeof loadVidApiPlayer !== "function") {
-    console.warn("دالة loadVidApiPlayer غير متاحة في analytics.js");
-    return;
-  }
-
-  const playerParams = mediaType === "tv"
+function getPlayerParams() {
+  return mediaType === "tv"
     ? {
         type: "tv",
         id: mediaId,
@@ -544,8 +576,57 @@ function initPlayer() {
         type: "movie",
         id: mediaId
       };
+}
 
-  loadVidApiPlayer("justcinema-player", playerParams);
+function selectServer(server, showMessage = true) {
+  if (server !== "vidapi" && server !== "vidfast") {
+    return;
+  }
+
+  if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
+    document.getElementById("player-status").textContent =
+      "تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.";
+    return;
+  }
+
+  currentServer = server;
+
+  document.querySelectorAll("[data-server]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.server === currentServer
+    );
+  });
+
+  const status = document.getElementById("player-status");
+  status.textContent = `جاري تشغيل ${server === "vidfast" ? "VidFast" : "VidAPI"}...`;
+
+  const loaded = window.JCPlayers.loadPlayer(
+    "justcinema-player",
+    currentServer,
+    getPlayerParams()
+  );
+
+  if (loaded) {
+    status.textContent =
+      `السيرفر المختار: ${server === "vidfast" ? "VidFast" : "VidAPI"}`;
+
+    if (showMessage) {
+      showToast(`تم اختيار ${server === "vidfast" ? "VidFast" : "VidAPI"}`);
+    }
+  } else {
+    status.textContent = "تعذر تجهيز رابط المشغل.";
+  }
+}
+
+document.querySelectorAll("[data-server]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectServer(button.dataset.server);
+  });
+});
+
+function initPlayer() {
+  selectServer(currentServer, false);
 }
 
 /* مصادر المشاهدة الرسمية */
@@ -719,7 +800,6 @@ document.getElementById("report-btn").onclick = () => {
 
 async function init() {
   syncActionButtons();
-  initPlayer();
 
   try {
     await loadMedia();
@@ -733,6 +813,7 @@ async function init() {
       "تأكد من رقم العمل واتصال الإنترنت.";
   }
 
+  initPlayer();
   await loadProviders();
 }
 
