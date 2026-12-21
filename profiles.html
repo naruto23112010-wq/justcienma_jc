@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JustCinema XT — البروفايلات</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: #0b1324;
+      --card2: #0f1c35;
+      --accent: #38bdf8;
+      --accent2: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, .2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #0d1f3d 0%, var(--bg) 60%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1050px; margin: auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .btn {
+      background: var(--card2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .88rem;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn.cyan {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #050811;
+      border: 0;
+      font-weight: 900;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .p-card {
+      background: var(--card2);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      display: grid;
+      gap: 8px;
+    }
+    .p-card.active { border-color: var(--accent); }
+    .p-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      margin: 0 auto;
+      object-fit: cover;
+      background: #081020;
+      border: 1px solid var(--border);
+    }
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    input, select {
+      background: var(--bg);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      flex: 1;
+      min-width: 170px;
+    }
+    .saved-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .s-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #fff;
+    }
+    .s-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #081020; }
+    .s-title { padding: 8px; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .muted { color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1 style="margin:0;font-size:1.45rem;">👤 إدارة البروفايلات</h1>
+        <div class="muted" id="active-label">البروفايل النشط: guest</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn cyan" href="index.html">← الرئيسية</a>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2 style="margin:0;">اختر أو أضف بروفايل</h2>
+      <form class="form-row" id="add-form">
+        <input id="p-name" type="text" placeholder="اسم البروفايل (مثال: أدهم)" required />
+        <select id="p-avatar">
+          <option value="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham">أفاتار 1 (روبوت لبني)</option>
+          <option value="https://api.dicebear.com/9.x/avataaars/svg?seed=Domix">أفاتار 2 (كاجوال)</option>
+          <option value="https://api.dicebear.com/9.x/pixel-art/svg?seed=Cinema">أفاتار 3 (بيكسل)</option>
+          <option value="https://api.dicebear.com/9.x/identicon/svg?seed=JC">أفاتار 4 (هندسي)</option>
+        </select>
+        <button class="btn cyan" type="submit">+ إضافة</button>
+      </form>
+      <div class="profiles-grid" id="profiles-grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0;">قائمتي المحفوظة</h2>
+      <div class="saved-grid" id="saved-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const LIST_KEY = 'jc_profiles_list_v1';
+    const ACTIVE_KEY = 'ac_active_profile_v1';
+    const IMG = 'https://image.tmdb.org/t/p/w500';
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const defaults = [
+      { name: 'Adham', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham' },
+      { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/pixel-art/svg?seed=Kids' }
+    ];
+
+    function getProfiles() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null');
+        return Array.isArray(list) && list.length ? list : defaults;
+      } catch {
+        return defaults;
+      }
+    }
+
+    function getActive() {
+      try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); }
+      catch { return null; }
+    }
+
+    function setActive(profile) {
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
+      render();
+    }
+
+    function renderSaved(profileName) {
+      const key = `adham_saved_${profileName || 'guest'}`;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const box = document.getElementById('saved-grid');
+      if (!items.length) {
+        box.innerHTML = '<div class="muted">لا توجد أعمال محفوظة لهذا البروفايل بعد.</div>';
+        return;
+      }
+      box.innerHTML = items.map((it) => `
+        <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
+          <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
+          <div class="s-title">${esc(it.title || it.name || '')}</div>
+        </a>
+      `).join('');
+    }
+
+    function render() {
+      const list = getProfiles();
+      const active = getActive() || list[0];
+      if (!getActive() && active) localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+      document.getElementById('active-label').textContent = `البروفايل النشط: ${active?.name || 'guest'}`;
+
+      const grid = document.getElementById('profiles-grid');
+      grid.innerHTML = list.map((p, i) => `
+        <div class="p-card ${active?.name === p.name ? 'active' : ''}">
+          <img class="p-avatar" src="${esc(p.avatar)}" alt="${esc(p.name)}" />
+          <strong>${esc(p.name)}</strong>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn ${active?.name === p.name ? 'cyan' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pick]').forEach((b) => {
+        b.onclick = () => setActive(list[Number(b.dataset.pick)]);
+      });
+      grid.querySelectorAll('[data-del]').forEach((b) => {
+        b.onclick = () => {
+          const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
+          localStorage.setItem(LIST_KEY, JSON.stringify(next));
+          if (active?.name === list[Number(b.dataset.del)]?.name) setActive(next[0]);
+          else render();
+        };
+      });
+
+      renderSaved(active?.name);
+    }
+
+    document.getElementById('add-form').onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('p-name').value.trim();
+      const avatar = document.getElementById('p-avatar').value;
+      if (!name) return;
+      const list = getProfiles();
+      if (!list.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+        list.push({ name, avatar });
+        localStorage.setItem(LIST_KEY, JSON.stringify(list));
+      }
+      setActive({ name, avatar });
+      e.target.reset();
+    };
+
+    render();
+  </script>
+</body>
+</html>
