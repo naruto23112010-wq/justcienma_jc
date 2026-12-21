@@ -198,6 +198,8 @@
     }
   </style>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <link rel="stylesheet" href="premium.css">
 </head>
 
@@ -319,9 +321,10 @@ const API_KEY = "6610f3cb9a6526be075db072322f7f9d";
 
 const REPORT_KEY = "jc_reports_v1";
 const params = new URLSearchParams(location.search);
+const customId = params.get("custom");
 
-const mediaType = params.get("type") === "tv" ? "tv" : "movie";
-const mediaId = params.get("id") || "550";
+const mediaType = customId ? "custom" : (params.get("type") === "tv" ? "tv" : "movie");
+const mediaId = customId || params.get("id") || "550";
 
 const season = params.get("season");
 const episode = params.get("episode");
@@ -333,6 +336,14 @@ let mediaData = {
 };
 
 let currentServer = "vidapi";
+let customSources = [];
+let customHls = null;
+let customVideo = null;
+const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0";
+const customSupabase = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 /* أدوات عامة */
 
@@ -485,6 +496,88 @@ document.getElementById("watched-btn").onclick =
   () => toggleSavedFlag("watched");
 
 /* عرض بيانات العمل */
+
+async function loadCustomMedia() {
+  if (!customSupabase) throw new Error("خدمة قاعدة البيانات غير متاحة.");
+  const result = await customSupabase.from("jc_custom_media")
+    .select("id,title,category,poster_url,description,sources")
+    .eq("id", customId).eq("is_published", true).maybeSingle();
+  if (result.error) throw result.error;
+  const data = result.data;
+  if (!data) throw new Error("العمل غير موجود أو غير منشور.");
+  mediaData = { id: data.id, media_type: "custom", title: data.title, poster_path: "", vote_average: 0 };
+  customSources = Array.isArray(data.sources) ? data.sources.filter(function(source) {
+    return source && ["hls","mp4","embed"].includes(source.type) &&
+      typeof source.url === "string" && /^https:\/\//i.test(source.url);
+  }) : [];
+  if (!customSources.length) throw new Error("لا توجد مصادر تشغيل صالحة لهذا العمل.");
+  document.title = data.title + " — JustCinema";
+  document.getElementById("media-title").textContent = data.title;
+  document.getElementById("media-meta").textContent =
+    ({movie:"فيلم",series:"مسلسل",cartoon:"كرتون",anime:"أنمي",other:"عمل"})[data.category] || "عمل";
+  document.getElementById("media-rating").textContent = "";
+  document.getElementById("watch-providers").hidden = true;
+  document.getElementById("episode-meta").textContent = data.description || "";
+  document.querySelector(".server-heading").textContent = "🎬 مصادر المشاهدة المتاحة";
+  const serverList = document.getElementById("server-list");
+  serverList.replaceChildren();
+  customSources.forEach(function(source, index) {
+    const button = document.createElement("button");
+    button.className = "btn" + (index === 0 ? " active" : "");
+    button.type = "button";
+    button.textContent = source.label || ("المصدر " + (index + 1));
+    button.addEventListener("click", function() { playCustomSource(index); });
+    serverList.append(button);
+  });
+  document.getElementById("twoembed-server").hidden = true;
+  recordHistory();
+  playCustomSource(0);
+}
+
+function playCustomSource(index) {
+  const source = customSources[index];
+  if (!source) return;
+  if (customHls) { customHls.destroy(); customHls = null; }
+  const frame = document.getElementById("justcinema-player");
+  const box = document.querySelector(".player-box");
+  if (!customVideo) {
+    customVideo = document.createElement("video");
+    customVideo.id = "custom-video-player";
+    customVideo.controls = true;
+    customVideo.playsInline = true;
+    customVideo.preload = "metadata";
+    customVideo.style.cssText = "width:100%;height:100%;display:none;background:#000;";
+    box.insertBefore(customVideo, frame);
+  }
+  frame.src = "about:blank";
+  frame.style.display = "none";
+  customVideo.pause();
+  customVideo.removeAttribute("src");
+  customVideo.load();
+  if (source.type === "embed") {
+    customVideo.style.display = "none";
+    frame.style.display = "block";
+    frame.src = source.url;
+  } else {
+    frame.style.display = "none";
+    customVideo.style.display = "block";
+    if (source.type === "hls" && window.Hls && window.Hls.isSupported()) {
+      customHls = new Hls({ enableWorker: true });
+      customHls.loadSource(source.url);
+      customHls.attachMedia(customVideo);
+      customHls.on(Hls.Events.ERROR, function(_event, detail) {
+        if (detail.fatal) document.getElementById("player-status").textContent = "تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.";
+      });
+    } else {
+      customVideo.src = source.url;
+    }
+  }
+  document.querySelectorAll("#server-list button").forEach(function(button, i) {
+    button.classList.toggle("active", i === index);
+  });
+  document.getElementById("player-status").textContent =
+    source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
+}
 
 async function loadMedia() {
   const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}`;
@@ -681,6 +774,7 @@ window.addEventListener("message", event => {
 
 playerFrame.addEventListener("load", () => {
   clearTimeout(playerLoadTimer);
+  if (customId) return;
   document.getElementById("player-status").textContent =
     "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
 });
@@ -751,6 +845,10 @@ async function init() {
   syncActionButtons();
 
   try {
+    if (customId) {
+      await loadCustomMedia();
+      return;
+    }
     await loadMedia();
   } catch (error) {
     console.error("Media loading error:", error);
@@ -759,7 +857,10 @@ async function init() {
       "تعذر تحميل بيانات العمل";
 
     document.getElementById("media-meta").textContent =
-      "تأكد من رقم العمل واتصال الإنترنت.";
+      error && error.message ? error.message : "تأكد من رقم العمل واتصال الإنترنت.";
+    document.getElementById("player-status").textContent =
+      error && error.message ? error.message : "تعذر تجهيز المشغل.";
+    if (customId) return;
   }
 
   initPlayer();
