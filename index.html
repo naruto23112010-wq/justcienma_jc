@@ -885,7 +885,7 @@
       document.getElementById('view-tv').style.display = cat === 'tv' ? 'block' : 'none';
       if (cat === 'home') loadHome();
       else if (cat === 'tv') renderChannels();
-      else if (cat !== 'search') { document.getElementById('sec-title').textContent = CAT_LABELS[cat] || cat; loadSection(false); }
+      else if (cat !== 'search') { document.getElementById('sec-title').textContent = lang === 'en' ? ({movies:'Movies',series:'Series',arabic:'Arabic movies',cartoons:'Cartoons',anime:'Anime'}[cat] || cat) : (CAT_LABELS[cat] || cat); loadSection(false); }
     }
 
     const drawerOverlay = document.getElementById('drawer-overlay');
@@ -928,18 +928,67 @@
       } catch { grid.innerHTML = '<div class="err-box">تعذر إتمام البحث.</div>'; }
     };
 
-    document.getElementById('lang-btn').onclick = () => {
-      lang = lang === 'ar' ? 'en' : 'ar';
-      localStorage.setItem('jc_site_lang', lang);
+    const UI_EN = {
+      'قد يعجبك':'Recommended for you',
+      'ترشيحات مبنية على آخر مشاهداتك ومحفوظاتك':'Based on your recent watches and saved titles',
+      'توب 10':'Top 10',
+      'الأكثر مشاهدة الآن':'Popular right now',
+      'أحدث الأفلام':'Latest movies',
+      'إصدارات حديثة':'Recent releases',
+      'تريند مصر':'Trending in Egypt',
+      'الأكثر رواجًا هذا الأسبوع في مصر':'Popular this week in Egypt',
+      'حسب الاستوديو':'Browse by studio',
+      'اضغط على الاستوديو لعرض أعماله':'Choose a studio to explore its titles',
+      'حسب المنصة':'Browse by platform',
+      'اختار المنصة لعرض مكتبتها':'Choose a platform to explore its library',
+      'أفلام شائعة':'Popular movies',
+      'الأعلى تقييمًا':'Top rated',
+      'أعمال مختارة بتقييم مرتفع':'Highly rated picks',
+      'مسلسلات شائعة':'Popular series',
+      'أحدث المسلسلات والحلقات':'Latest series and episodes',
+      'أفلام عربية':'Arabic movies',
+      'أفلام مصر والعالم العربي':'Movies from Egypt and the Arab world',
+      'كل التصنيفات':'All genres','أكشن':'Action','كوميدي':'Comedy','دراما':'Drama',
+      'رعب':'Horror','خيال علمي':'Sci-Fi','الأكثر شعبية':'Most popular',
+      'الأعلى تقييماً':'Highest rated','كل السنوات':'All years','عرض المزيد':'Load more',
+      'القنوات المباشرة':'Live channels','بث مباشر داخل الموقع':'Live streams',
+      'أقسام JustCinema XT':'JustCinema XT sections','بحث':'Search','الكل':'All',
+      'أشخاص':'People','تسجيل الدخول':'Sign in','إنشاء حساب جديد':'Create account',
+      'كلمة المرور':'Password','البريد الإلكتروني':'Email',
+      'صورة الحساب / الكيدز (اختيار سريع)':'Profile / Kids avatar (quick pick)',
+      'أو ارفع صورة من جهازك':'Or upload an image from your device',
+      'تسجيل الخروج':'Sign out','دخول':'Sign in','إنشاء الحساب':'Create account'
+    };
+    function applyStaticTranslations() {
+      document.querySelectorAll('h1,h2,h3,p,button,a,label,option,span,.sec-sub').forEach((el) => {
+        if (el.children.length) return;
+        const arabic = el.dataset.jcArText || el.textContent.trim();
+        if (!Object.prototype.hasOwnProperty.call(UI_EN, arabic)) return;
+        el.dataset.jcArText = arabic;
+        el.textContent = lang === 'en' ? UI_EN[arabic] : arabic;
+      });
+      const placeholders = {
+        'ابحث عن فيلم، مسلسل، كرتون أو ممثل...':'Search movies, series, cartoons or people...'
+      };
+      document.querySelectorAll('input[placeholder]').forEach((el) => {
+        const arabic = el.dataset.jcArPlaceholder || el.placeholder;
+        if (!placeholders[arabic]) return;
+        el.dataset.jcArPlaceholder = arabic;
+        el.placeholder = lang === 'en' ? placeholders[arabic] : arabic;
+      });
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'AR';
+    }
+
+    document.getElementById('lang-btn').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('jc_site_lang', lang);
+      applyStaticTranslations();
       setCategory(currentCat);
     };
 
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'AR';
+    applyStaticTranslations();
     applyAvatar();
     renderBanners();
     loadHome();
