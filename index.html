@@ -149,6 +149,11 @@
       border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
     }
     .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center; padding: 12px;
+      text-align: center; font-weight: 900; font-size: .88rem; color: #e5e7eb;
+      background: linear-gradient(160deg, #1b1d26, #0d0e12);
+    }
     .tag-type {
       position: absolute; top: 8px; right: 8px;
       background: var(--accent); color: #fff; font-size: .7rem; font-weight: 900;
@@ -205,7 +210,7 @@
       display: flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px;
       background: rgba(17, 18, 22, .94); backdrop-filter: blur(16px); border: 1px solid var(--border);
     }
-    .dock-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); }
+    .dock-avatar { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1px solid var(--border); display: grid; place-items: center; background: var(--card); font-weight: 900; font-size: .85rem; }
     .dock-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .dock-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
     .dock-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: transparent; color: #9ca3af; font-size: 1.05rem; cursor: pointer; }
@@ -417,7 +422,6 @@
           <h2>القنوات المباشرة</h2>
           <div class="sec-sub">بث مباشر وقنوات مخصصة</div>
         </div>
-        <button class="btn-sm owner-only" id="add-stream-btn" type="button">+ رابط m3u8</button>
       </div>
       <div class="tv-stage" id="tv-stage">
         <div class="tv-stage-bar">
@@ -452,7 +456,7 @@
   </div>
 
   <nav class="dock">
-    <a class="dock-avatar" href="profiles.html"><img id="dock-avatar" src="" alt="" /></a>
+    <a class="dock-avatar" href="profiles.html"><img id="dock-avatar" src="" alt="" onerror="this.style.display='none';this.parentElement.textContent='JC';" /></a>
     <button class="dock-btn" data-dock="search" type="button">🔍</button>
     <span class="dock-sep"></span>
     <a class="dock-btn" href="profiles.html" title="مساحتي" style="display:grid;place-items:center;">☰</a>
@@ -512,7 +516,6 @@
         else el.style.display = isOwner ? 'block' : 'none';
       });
       document.getElementById('owner-link').style.display = isOwner ? 'inline-block' : 'none';
-      document.getElementById('add-stream-btn').style.display = isOwner ? 'inline-block' : 'none';
     }
 
     const authOverlay = document.getElementById('auth-overlay');
@@ -588,6 +591,21 @@
     const activeProfile = JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null');
     if (activeProfile?.name) document.getElementById('profile-btn').textContent = `👤 ${activeProfile.name}`;
     if (activeProfile?.avatar) document.getElementById('dock-avatar').src = activeProfile.avatar;
+    else document.getElementById('dock-avatar').parentElement.textContent = 'JC';
+
+    const DUBBED_CARTOONS = [
+      { id: 38742, media_type: 'tv', title: 'سبونج بوب سكوير بانتس', release_date: '1999', vote_average: 7.7, poster_path: '', dubbed: true },
+      { id: 4686,  media_type: 'tv', title: 'بن 10', release_date: '2005', vote_average: 7.9, poster_path: '', dubbed: true },
+      { id: 2709,  media_type: 'tv', title: 'سلاحف النينجا', release_date: '2003', vote_average: 7.8, poster_path: '', dubbed: true },
+      { id: 41630, media_type: 'tv', title: 'عالم غامبول المدهش', release_date: '2011', vote_average: 8.4, poster_path: '', dubbed: true },
+      { id: 15260, media_type: 'tv', title: 'وقت المغامرة', release_date: '2010', vote_average: 8.6, poster_path: '', dubbed: true }
+    ];
+
+    function mergeDubbedCartoons(items = []) {
+      const seen = new Set(items.map(x => `${x.media_type || 'tv'}-${x.id}`));
+      const extras = DUBBED_CARTOONS.filter(x => !seen.has(`${x.media_type}-${x.id}`));
+      return [...extras.map(x => ({ ...x, _dubbed: true })), ...items];
+    }
 
     let lang = localStorage.getItem('jc_site_lang') || 'ar';
     let currentCat = 'home', pageNum = 1, hlsInstance = null, activeChannel = null, searchType = 'multi';
@@ -596,11 +614,16 @@
 
     function cardHTML(item, fallback = 'movie', footBadge = '') {
       const type = item.media_type || fallback;
-      const title = esc(item.title || item.name || '');
+      const rawTitle = item.title || item.name || '';
+      const title = esc(rawTitle);
       const year = (item.release_date || item.first_air_date || '').slice(0, 4);
-      const rate = item.vote_average ? item.vote_average.toFixed(1) : '—';
+      const rate = item.vote_average ? Number(item.vote_average).toFixed(1) : '—';
       const typeLabel = type === 'tv' ? 'مسلسل' : 'فيلم';
-      return `<a class="card" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster"><img src="${IMG}${item.poster_path || ''}" alt="${title}" loading="lazy" /><span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
+      const badge = footBadge || (item._dubbed ? 'مدبلج' : '');
+      const posterContent = item.poster_path
+        ? `<img src="${IMG}${item.poster_path}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${title}</div>';" />`
+        : `<div class="poster-fallback">${title}</div>`;
+      return `<a class="card" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${posterContent}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${badge ? `<span class="tag-foot">${esc(badge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
     function renderHero(items, label = 'شائع') {
       const it = (items || []).find(x => x.backdrop_path);
@@ -642,7 +665,7 @@
     }
     async function loadSection(append = false) {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-      const isTv = currentCat === 'series' || currentCat === 'anime';
+      const isTv = currentCat === 'series' || currentCat === 'anime' || currentCat === 'cartoons';
       const media = isTv ? 'tv' : 'movie';
       const sortBy = document.getElementById('filter-sort').value || 'popularity.desc';
       const genre = document.getElementById('filter-genre').value;
@@ -654,7 +677,8 @@
       if (genre) params.set('with_genres', genre);
       if (year) params.set(media === 'tv' ? 'first_air_date_year' : 'primary_release_year', year);
       const data = await fetch(`https://api.themoviedb.org/3/discover/${media}?${params}`).then(r => r.json());
-      const items = (data.results || []).filter(x => x.poster_path);
+      let items = (data.results || []).filter(x => x.poster_path);
+      if (currentCat === 'cartoons' && !append) items = mergeDubbedCartoons(items);
       if (!append) renderHero(items, CAT_LABELS[currentCat] || '');
       const grid = document.getElementById('sec-grid');
       const html = items.map(it => cardHTML(it, media)).join('');
@@ -754,15 +778,6 @@
       document.getElementById('tv-video-wrap').innerHTML = '';
       document.getElementById('tv-stage').classList.remove('open');
     };
-    document.getElementById('add-stream-btn').onclick = () => {
-      if (currentRole !== 'owner') return alert('للأونر فقط.');
-      const name = prompt('اسم القناة:'); const stream = prompt('رابط m3u8:');
-      if (!name || !stream) return;
-      const custom = JSON.parse(localStorage.getItem('jc_custom_channels') || '[]');
-      custom.unshift({ name, stream, fallback: stream });
-      localStorage.setItem('jc_custom_channels', JSON.stringify(custom));
-      renderChannels();
-    };
     document.getElementById('search-form').onsubmit = async e => {
       e.preventDefault();
       const q = document.getElementById('search-input').value.trim();
@@ -773,7 +788,11 @@
       renderRecent();
       const endpoint = searchType === 'multi' ? 'search/multi' : `search/${searchType}`;
       const data = await fetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}`).then(r => r.json());
-      const items = (data.results || []).filter(x => searchType === 'person' ? x.profile_path : x.poster_path);
+      let items = (data.results || []).filter(x => searchType === 'person' ? x.profile_path : x.poster_path);
+      if (searchType !== 'person' && /مدبلج|كرتون|سبونج|بن 10|غامبول|سلاحف/i.test(q)) {
+        const localHits = DUBBED_CARTOONS.filter(c => c.title.includes(q) || /مدبلج|كرتون/i.test(q)).map(c => ({ ...c, _dubbed: true }));
+        items = [...localHits, ...items];
+      }
       const grid = document.getElementById('search-grid');
       grid.innerHTML = items.map(it => {
         if (searchType === 'person') {
