@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08060d">
+  <title>الكرتون المدبلج والأنيميشن | JustCinema</title>
+  <link rel="stylesheet" href="premium.css">
+  <style>
+    body{min-height:100vh;margin:0;background:#08060d;color:#f7f2ff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+    .cartoon-wrap{max-width:1250px;margin:auto;padding:18px 14px 55px}
+    .cartoon-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .cartoon-hero{padding:22px;border:1px solid rgba(192,132,252,.3);border-radius:20px;background:radial-gradient(circle at 90% 0%,rgba(147,51,234,.28),transparent 42%),linear-gradient(145deg,#1b1030,#0e0a16)}
+    .cartoon-hero h1{margin:0 0 8px;font-size:clamp(1.35rem,4vw,2rem)}
+    .cartoon-note{color:#c7b7d9;font-size:.88rem;line-height:1.7}
+    .cartoon-controls{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+    .cartoon-controls input,.cartoon-controls select{min-width:0;flex:1;background:#110c1b;color:#f7f2ff;border:1px solid rgba(192,132,252,.25);border-radius:12px;padding:11px}
+    .cartoon-controls select{flex:0 1 175px}
+    .cartoon-btn{border:1px solid rgba(192,132,252,.25);background:#191126;color:#f7f2ff;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
+    .cartoon-btn.primary{background:linear-gradient(135deg,#9333ea,#6b21a8);color:white;border:0}
+    .cartoon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+    .cartoon-card{min-width:0;color:inherit;text-decoration:none}
+    .cartoon-poster{position:relative;aspect-ratio:2/3;background:#191126;border:1px solid rgba(192,132,252,.22);border-radius:14px;overflow:hidden}
+    .cartoon-poster img{width:100%;height:100%;object-fit:cover;display:block}
+    .cartoon-tag{position:absolute;top:8px;right:8px;background:#7e22ce;color:#fff;border-radius:7px;padding:3px 8px;font-size:.7rem;font-weight:900}
+    .cartoon-title{font-weight:800;margin:7px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cartoon-meta{font-size:.76rem;color:#aaa0b8;margin:0 2px}
+    .cartoon-message{grid-column:1/-1;text-align:center;color:#aaa0b8;padding:26px 12px}
+    .cartoon-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px}
+    @media(max-width:520px){.cartoon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cartoon-wrap{padding:13px 10px 45px}.cartoon-hero{padding:17px}}
+  </style>
+</head>
+<body>
+  <main class="cartoon-wrap">
+    <header class="cartoon-top">
+      <strong>JustCinema <span style="color:#c084fc">XT</span></strong>
+      <a class="cartoon-btn" href="index.html">← الرئيسية</a>
+    </header>
+    <section class="cartoon-hero">
+      <h1>🧸 عالم الكرتون المدبلج</h1>
+      <p class="cartoon-note">اكتشف أفلام ومسلسلات الأنيميشن، وابحث عن كرتونك المفضل. بيانات TMDB لا تؤكد توفر الدبلجة العربية لكل عمل، لذلك راجع اختيار الصوت داخل المشغل.</p>
+    </section>
+    <div class="cartoon-controls">
+      <input id="cartoon-query" type="search" placeholder="اكتب اسم الكرتون...">
+      <select id="cartoon-kind" aria-label="نوع العمل">
+        <option value="all">أفلام ومسلسلات</option><option value="movie">أفلام كرتون</option><option value="tv">مسلسلات كرتون</option>
+      </select>
+      <button class="cartoon-btn primary" id="cartoon-search" type="button">بحث</button>
+    </div>
+    <section id="cartoon-results" class="cartoon-grid" aria-live="polite"><div class="cartoon-message">جاري تحميل الكرتون...</div></section>
+    <nav class="cartoon-pager" aria-label="صفحات النتائج">
+      <button class="cartoon-btn" id="cartoon-prev" type="button" disabled>السابق</button>
+      <span id="cartoon-page" class="cartoon-note">1</span>
+      <button class="cartoon-btn" id="cartoon-next" type="button">التالي</button>
+    </nav>
+  </main>
+<script>
+"use strict";
+const TMDB_KEY = "6610f3cb9a6526be075db072322f7f9d";
+const TMDB_IMAGE = "https://image.tmdb.org/t/p/w500";
+const resultsEl = document.getElementById("cartoon-results");
+const queryEl = document.getElementById("cartoon-query");
+const kindEl = document.getElementById("cartoon-kind");
+let page = 1;
+let searchMode = false;
+let totalPages = 1;
+const esc = (value) => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+async function request(url) {
+  let error;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, {signal:controller.signal, headers:{Accept:"application/json"}});
+      if (!response.ok) throw new Error("TMDB HTTP " + response.status);
+      return await response.json();
+    } catch (e) {
+      error = e;
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
+    } finally { clearTimeout(timer); }
+  }
+  throw error || new Error("Request failed");
+}
+function mediaKey(item) {
+  const type = item.media_type || (item.title || item.original_title ? "movie" : "tv");
+  return type + ":" + item.id;
+}
+function renderCard(item, fallbackType) {
+  const type = item.media_type || fallbackType;
+  const title = item.title || item.name || item.original_title || item.original_name || "بدون عنوان";
+  const year = (item.release_date || item.first_air_date || "").slice(0,4);
+  const poster = item.poster_path ? TMDB_IMAGE + item.poster_path : "";
+  return '<a class="cartoon-card" href="watch.html?type=' + type + '&id=' + encodeURIComponent(item.id) + '"><div class="cartoon-poster">' +
+    (poster ? '<img loading="lazy" src="' + poster + '" alt="' + esc(title) + '">' : '') +
+    '<span class="cartoon-tag">' + (type === "tv" ? "مسلسل" : "فيلم") + '</span></div><div class="cartoon-title">' + esc(title) +
+    '</div><div class="cartoon-meta">' + esc(year) + '</div></a>';
+}
+async function loadCartoons() {
+  resultsEl.innerHTML = '<div class="cartoon-message">جاري تحميل النتائج...</div>';
+  document.getElementById("cartoon-page").textContent = page;
+  document.getElementById("cartoon-prev").disabled = page <= 1;
+  try {
+    const query = queryEl.value.trim();
+    const kinds = kindEl.value === "all" ? ["movie","tv"] : [kindEl.value];
+    let items = [];
+    let maxPages = 1;
+    if (searchMode && query) {
+      const searchType = kindEl.value === "all" ? "multi" : kindEl.value;
+      const params = new URLSearchParams({api_key:TMDB_KEY,language:"ar-SA",include_adult:"false",query,page:String(page)});
+      const data = await request("https://api.themoviedb.org/3/search/" + searchType + "?" + params);
+      items = (data.results || []).filter(x => x.poster_path && (x.media_type ? x.media_type === "movie" || x.media_type === "tv" : true) && (x.genre_ids || []).includes(16));
+      if (kindEl.value !== "all") items = items.filter(x => !x.media_type || x.media_type === kindEl.value);
+      maxPages = Math.min(data.total_pages || 1, 500);
+    } else {
+      const dailyPage = (Math.floor(Date.now()/86400000)%5)+1;
+      const batches = await Promise.all(kinds.map(async type => {
+        const params = new URLSearchParams({api_key:TMDB_KEY,language:"ar-SA",include_adult:"false",with_genres:"16",sort_by:"popularity.desc",page:String(page + dailyPage - 1)});
+        const data = await request("https://api.themoviedb.org/3/discover/" + type + "?" + params);
+        return {items:(data.results || []).map(x => ({...x,media_type:type})),pages:data.total_pages || 1};
+      }));
+      const seen = new Set();
+      for (const batch of batches) {
+        maxPages = Math.max(maxPages,batch.pages);
+        for (const item of batch.items) {
+          const key = mediaKey(item);
+          if (item.poster_path && !seen.has(key)) {seen.add(key);items.push(item);}
+        }
+      }
+      items.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+    }
+    totalPages = Math.max(1,Math.min(maxPages,500));
+    document.getElementById("cartoon-next").disabled = page >= totalPages;
+    resultsEl.innerHTML = items.length ? items.map(x => renderCard(x,x.media_type || "movie")).join("") : '<div class="cartoon-message">ملقيناش نتائج. جرّب بحث تاني.</div>';
+  } catch (error) {
+    console.error("Cartoon section error:",error);
+    resultsEl.innerHTML = '<div class="cartoon-message">حصلت مشكلة في تحميل الكرتون. جرّب تاني بعد شوية.</div>';
+  }
+}
+function submitSearch() {page=1;searchMode=Boolean(queryEl.value.trim());loadCartoons();}
+document.getElementById("cartoon-search").addEventListener("click",submitSearch);
+queryEl.addEventListener("keydown",event=>{if(event.key==="Enter")submitSearch();});
+kindEl.addEventListener("change",()=>{page=1;searchMode=Boolean(queryEl.value.trim());loadCartoons();});
+document.getElementById("cartoon-prev").addEventListener("click",()=>{if(page>1){page--;loadCartoons();}});
+document.getElementById("cartoon-next").addEventListener("click",()=>{if(page<totalPages){page++;loadCartoons();}});
+loadCartoons();
+</script>
+</body>
+</html>
