@@ -3,11 +3,10 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
   const SESSION_KEY = 'jc_analytics_sid_v1';
 
-  const headers = {
+  const baseHeaders = {
     apikey: SUPABASE_ANON_KEY,
     Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-    Prefer: 'resolution=merge-duplicates,return=minimal'
+    'Content-Type': 'application/json'
   };
 
   function getSessionId() {
@@ -25,6 +24,7 @@
 
   const sessionId = getSessionId();
   let currentSection = 'home';
+  let lastHeartbeatAt = 0;
 
   function detectInitialSection() {
     const path = (location.pathname || '').toLowerCase();
@@ -40,12 +40,36 @@
     try {
       await fetch(url, {
         method: 'POST',
-        headers: upsert ? headers : { ...headers, Prefer: 'return=minimal' },
+        headers: {
+          ...baseHeaders,
+          Prefer: upsert ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal'
+        },
         body: JSON.stringify(payload),
         keepalive: true
       });
     } catch (err) {
       console.warn(`JCAnalytics [${table}] failed:`, err);
+    }
+  }
+
+  async function heartbeat(force = false) {
+    const now = Date.now();
+    if (!force && now - lastHeartbeatAt < 5000) return;
+    lastHeartbeatAt = now;
+
+    const profile = (() => {
+      try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null'); }
+      catch { return null; }
+    })();
+
+    await postRow('jc_presence', {
+      session_id: sessionId,
+      section: currentSection,
+      last_seen: new Date(now).toISOString()
+    }, true);
+
+    if (profile?.name) {
+      sessionStorage.setItem('jc_last_profile_seen', profile.name);
     }
   }
 
@@ -56,24 +80,7 @@
       section: currentSection,
       created_at: new Date().toISOString()
     });
-    await heartbeat();
-  }
-
-  async function heartbeat() {
-    const profile = (() => {
-      try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null'); }
-      catch { return null; }
-    })();
-
-    await postRow('jc_presence', {
-      session_id: sessionId,
-      section: currentSection,
-      last_seen: new Date().toISOString()
-    }, true);
-
-    if (profile?.name) {
-      sessionStorage.setItem('jc_last_profile_seen', profile.name);
-    }
+    await heartbeat(true);
   }
 
   window.JCAnalytics = {
@@ -83,7 +90,7 @@
   };
 
   currentSection = detectInitialSection();
-  trackView(currentSection);
+  heartbeat(true);
 
   setInterval(() => {
     if (document.visibilityState === 'visible') heartbeat();
