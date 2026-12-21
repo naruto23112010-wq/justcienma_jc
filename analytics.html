@@ -169,10 +169,10 @@
 
   <script>
     const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const SECTION_LABELS = { home: 'الرئيسية', movies: 'الأفلام', series: 'المسلسلات', arabic: 'أفلام عربية', cartoons: 'الكرتون', anime: 'الأنمي', tv: 'القنوات', watch: 'المشاهدة' };
-    const restHeaders = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+    const restHeaders = { apikey: SUPABASE_ANON_KEY };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
