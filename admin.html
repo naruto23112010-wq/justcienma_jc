@@ -71,14 +71,15 @@
       gap: 10px;
       margin-top: 12px;
     }
-    input {
-      width: 100%;
-      background: var(--bg);
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: #fff;
+      border: 1px solid var(--border); padding: 10px 12px;
+      border-radius: 10px; font: inherit;
     }
+    textarea { min-height: 82px; resize: vertical; }
+    .hint { color: var(--muted); font-size: .8rem; line-height: 1.7; margin-top: 8px; }
+    .media-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .media-preview { width:48px; height:68px; object-fit:cover; border-radius:8px; background:#21152e; }
     .list { display: grid; gap: 10px; margin-top: 12px; }
     .row {
       background: var(--card2);
@@ -128,6 +129,30 @@
           <button class="btn red" type="submit">+ إضافة القناة</button>
         </form>
         <div class="list" id="channels-list"></div>
+      </section>
+
+      <section class="panel" id="custom-media-panel">
+        <h2 style="margin:0;">🎬 مكتبة الأعمال ومصادر المشاهدة</h2>
+        <p class="hint">أضف بيانات العمل وروابط تشغيل تملك حق استخدامها. الموقع لا يرفع الفيديوهات، بل يحفظ بيانات العمل وروابط المصادر فقط.</p>
+        <form class="form-grid" id="custom-media-form">
+          <input id="cm-title" type="text" maxlength="160" placeholder="اسم الفيلم أو المسلسل" required />
+          <select id="cm-category" required>
+            <option value="movie">فيلم</option><option value="series">مسلسل</option>
+            <option value="cartoon">كرتون</option><option value="anime">أنمي</option><option value="other">أخرى</option>
+          </select>
+          <input id="cm-poster" type="url" placeholder="رابط صورة البوستر (https://...)" />
+          <textarea id="cm-description" maxlength="700" placeholder="وصف مختصر (اختياري)"></textarea>
+          <select id="cm-source-type"><option value="hls">HLS / m3u8</option><option value="mp4">MP4 مباشر</option><option value="embed">مشغل خارجي Embed</option></select>
+          <input id="cm-source-url" type="url" placeholder="رابط المصدر الأساسي https://..." required />
+          <input id="cm-source-label" type="text" maxlength="40" placeholder="اسم المصدر الأساسي" />
+          <select id="cm-backup-type"><option value="">بدون مصدر احتياطي</option><option value="hls">HLS / m3u8</option><option value="mp4">MP4 مباشر</option><option value="embed">مشغل خارجي Embed</option></select>
+          <input id="cm-backup-url" type="url" placeholder="رابط احتياطي (اختياري)" />
+          <input id="cm-backup-label" type="text" maxlength="40" placeholder="اسم المصدر الاحتياطي" />
+          <button class="btn red" id="cm-submit" type="submit">+ نشر العمل</button>
+        </form>
+        <div class="hint">HLS للبث المتدرج، وMP4 للرابط المباشر، وEmbed لصفحة مشغل خارجية. لازم مزود الرابط يسمح بالتضمين والمشاهدة من موقعك.</div>
+        <div class="muted" id="cm-status" role="status" style="margin-top:12px;">جاهز لإضافة أعمالك.</div>
+        <div class="list" id="custom-media-list"></div>
       </section>
 
       <section class="panel" id="users-panel">
@@ -213,6 +238,109 @@
       `).join('');
     }
 
+    function safeHttpsUrl(value, required) {
+      const raw = String(value || '').trim();
+      if (!raw) return required ? null : '';
+      try {
+        const url = new URL(raw);
+        if (url.protocol !== 'https:' || url.username || url.password) return null;
+        return url.toString();
+      } catch { return null; }
+    }
+
+    async function loadCustomMedia() {
+      const status = document.getElementById('cm-status');
+      const box = document.getElementById('custom-media-list');
+      status.textContent = 'جاري تحميل المكتبة...';
+      try {
+        const { data, error } = await supabaseClient.from('jc_custom_media')
+          .select('id,title,category,poster_url,sources,is_published,created_at')
+          .order('created_at', { ascending: false }).limit(200);
+        if (error) throw error;
+        box.replaceChildren();
+        if (!data || !data.length) { status.textContent = 'المكتبة لسه فاضية. أضف أول عمل.'; return; }
+        status.textContent = 'عدد الأعمال: ' + data.length;
+        for (const item of data) {
+          const row = document.createElement('div'); row.className = 'row';
+          const info = document.createElement('div');
+          info.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:220px;flex:1;';
+          if (item.poster_url) {
+            const img = document.createElement('img'); img.className = 'media-preview';
+            img.src = item.poster_url; img.alt = ''; img.loading = 'lazy'; info.append(img);
+          }
+          const meta = document.createElement('div');
+          const title = document.createElement('strong'); title.textContent = item.title;
+          const detail = document.createElement('div'); detail.className = 'muted';
+          detail.textContent = item.category + ' • ' + ((item.sources || []).length) + ' مصدر • ' + (item.is_published ? 'منشور' : 'مخفي');
+          meta.append(title, detail); info.append(meta);
+          const actions = document.createElement('div'); actions.className = 'media-tools';
+          const toggle = document.createElement('button'); toggle.className = 'btn'; toggle.type = 'button';
+          toggle.textContent = item.is_published ? 'إخفاء' : 'نشر';
+          toggle.onclick = async () => {
+            toggle.disabled = true;
+            const result = await supabaseClient.from('jc_custom_media').update({ is_published: !item.is_published }).eq('id', item.id);
+            if (result.error) { alert('تعذر تحديث حالة النشر: ' + result.error.message); toggle.disabled = false; return; }
+            loadCustomMedia();
+          };
+          const del = document.createElement('button'); del.className = 'btn'; del.type = 'button'; del.textContent = 'حذف';
+          del.onclick = async () => {
+            if (!confirm('حذف "' + item.title + '" من مكتبة الموقع؟')) return;
+            const result = await supabaseClient.from('jc_custom_media').delete().eq('id', item.id);
+            if (result.error) { alert('تعذر الحذف: ' + result.error.message); return; }
+            loadCustomMedia();
+          };
+          actions.append(toggle, del); row.append(info, actions); box.append(row);
+        }
+      } catch (error) {
+        status.textContent = 'تعذر تحميل المكتبة. نفّذ ملف supabase-custom-media.sql أولًا. ' + (error.message || '');
+      }
+    }
+
+    document.getElementById('custom-media-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('cm-status');
+      const title = document.getElementById('cm-title').value.trim();
+      const posterRaw = document.getElementById('cm-poster').value.trim();
+      const poster = safeHttpsUrl(posterRaw, false);
+      if (!title) { status.textContent = 'اكتب اسم العمل.'; return; }
+      if (posterRaw && !poster) { status.textContent = 'رابط البوستر لازم يكون HTTPS صحيح.'; return; }
+      const sourceUrl = safeHttpsUrl(document.getElementById('cm-source-url').value, true);
+      if (!sourceUrl) { status.textContent = 'رابط المصدر الأساسي لازم يكون HTTPS صحيح.'; return; }
+      const sources = [{
+        label: document.getElementById('cm-source-label').value.trim() || 'المصدر الأساسي',
+        type: document.getElementById('cm-source-type').value,
+        url: sourceUrl
+      }];
+      const backupRaw = document.getElementById('cm-backup-url').value.trim();
+      const backupType = document.getElementById('cm-backup-type').value;
+      if (backupRaw || backupType) {
+        const backupUrl = safeHttpsUrl(backupRaw, true);
+        if (!backupUrl || !backupType) { status.textContent = 'أكمل نوع ورابط المصدر الاحتياطي أو اتركهما فارغين.'; return; }
+        sources.push({
+          label: document.getElementById('cm-backup-label').value.trim() || 'المصدر الاحتياطي',
+          type: backupType,
+          url: backupUrl
+        });
+      }
+      const button = document.getElementById('cm-submit');
+      button.disabled = true; status.textContent = 'جاري حفظ العمل...';
+      try {
+        const { error } = await supabaseClient.from('jc_custom_media').insert({
+          title: title,
+          category: document.getElementById('cm-category').value,
+          poster_url: poster || null,
+          description: document.getElementById('cm-description').value.trim(),
+          sources: sources,
+          is_published: true
+        });
+        if (error) throw error;
+        e.target.reset(); status.textContent = 'تم نشر العمل بنجاح.';
+        await loadCustomMedia();
+      } catch (error) {
+        status.textContent = 'فشل الحفظ: ' + (error.message || 'خطأ غير معروف');
+      } finally { button.disabled = false; }
+    };
+
     document.getElementById('channel-form').onsubmit = (e) => {
       e.preventDefault();
       const name = document.getElementById('ch-name').value.trim();
@@ -294,6 +422,7 @@
       if (isOwner) {
         renderChannels();
         renderScores();
+        loadCustomMedia();
         document.getElementById('load-users').click();
       }
     }
