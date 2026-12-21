@@ -7,21 +7,21 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050811;
-      --card: #0b1324;
-      --card2: #0f1c35;
-      --accent: #38bdf8;
-      --accent2: #0284c7;
+      --bg: #060608;
+      --card: #111216;
+      --card2: #16171d;
+      --accent: #ef4444;
+      --accent2: #b91c1c;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(56, 189, 248, .2);
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, .1);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px;
       font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #0d1f3d 0%, var(--bg) 60%);
+      background: var(--bg);
       color: var(--text);
     }
     .wrap { max-width: 1000px; margin: auto; }
@@ -32,23 +32,30 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--accent); color: #fff; font-weight: 900; font-size: .9rem;
+      padding: 4px 8px; border-radius: 7px;
     }
     .btn {
       background: var(--card2);
-      color: #e2e8f0;
+      color: #e5e7eb;
       border: 1px solid var(--border);
       padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       text-decoration: none;
       font-weight: 700;
-      font-size: .88rem;
+      font-size: .86rem;
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
-    .btn.cyan {
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #050811;
-      border: 0;
+    .btn.red {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
       font-weight: 900;
     }
     .panel {
@@ -77,12 +84,15 @@
 <body>
   <div class="wrap">
     <header class="top">
-      <div>
-        <h1 style="margin:0;font-size:1.45rem;">⚑ سجل البلاغات</h1>
-        <div style="color:var(--muted);font-size:.85rem;margin-top:4px;">متابعة بلاغات السيرفرات والأعطال</div>
+      <div class="brand-wrap">
+        <span class="brand-badge">JC</span>
+        <div>
+          <h1 style="margin:0;font-size:1.4rem;">⚑ سجل البلاغات</h1>
+          <div style="color:var(--muted);font-size:.85rem;margin-top:4px;">متابعة بلاغات السيرفرات والأعطال</div>
+        </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn cyan" id="clear-btn" type="button">مسح السجل</button>
+        <button class="btn red" id="clear-btn" type="button">مسح السجل</button>
         <a class="btn" href="admin.html">الأدمن</a>
         <a class="btn" href="analytics.html">الإحصائيات</a>
         <a class="btn" href="index.html">الرئيسية</a>
@@ -92,7 +102,7 @@
     <section class="panel" id="guard-panel" style="display:none;">
       <h2 style="margin:0 0 8px;">مخصص للأونر فقط</h2>
       <p style="margin:0 0 12px;color:var(--muted);">سجّل دخولك بحساب Owner من الرئيسية أو الأدمن لعرض البلاغات.</p>
-      <a class="btn cyan" href="index.html">العودة للرئيسية</a>
+      <a class="btn red" href="index.html">العودة للرئيسية</a>
     </section>
 
     <section class="panel" id="reports-panel">
