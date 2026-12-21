@@ -231,6 +231,10 @@
       <button class="btn" type="button" data-server="autoembed">
         AutoEmbed
       </button>
+
+      <button class="btn" type="button" data-server="2embed" id="twoembed-server">
+        2Embed
+      </button>
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -460,8 +464,27 @@ async function loadMedia() {
     media_type: mediaType,
     title: data.title || data.name || `عمل رقم ${mediaId}`,
     poster_path: data.poster_path || "",
-    vote_average: Number(data.vote_average || 0)
+    vote_average: Number(data.vote_average || 0),
+    imdb_id: ""
   };
+
+  // 2Embed's movie route requires an IMDb ID, while JustCinema stores TMDB IDs.
+  if (mediaType === "movie") {
+    try {
+      const externalIds = await tmdbRequest(`movie/${encodeURIComponent(mediaId)}/external_ids`);
+      mediaData.imdb_id = externalIds.imdb_id || "";
+    } catch (error) {
+      console.warn("IMDb ID lookup unavailable:", error);
+    }
+  }
+
+  const twoEmbedButton = document.getElementById("twoembed-server");
+  if (twoEmbedButton) {
+    twoEmbedButton.hidden = mediaType !== "movie" || !mediaData.imdb_id;
+    twoEmbedButton.title = mediaData.imdb_id
+      ? "تشغيل نسخة الفيلم عبر 2Embed"
+      : "معرف IMDb غير متاح لهذا الفيلم";
+  }
 
   document.title = `${mediaData.title} — JustCinema`;
 
@@ -504,7 +527,7 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
-  if (server !== "vidapi" && server !== "vidfast" && server !== "autoembed") {
+  if (server !== "vidapi" && server !== "vidfast" && server !== "autoembed" && server !== "2embed") {
     return;
   }
   const token = ++playerLoadToken;
@@ -526,13 +549,16 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverLabel = server === "vidfast" ? "VidFast" : server === "autoembed" ? "AutoEmbed" : "VidAPI";
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
+
+  const playerParams = getPlayerParams();
+  if (server === "2embed") playerParams.imdbId = mediaData.imdb_id;
 
   const loaded = window.JCPlayers.loadPlayer(
     "justcinema-player",
     currentServer,
-    getPlayerParams()
+    playerParams
   );
 
   if (loaded) {
