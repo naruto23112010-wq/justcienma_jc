@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JustCinema XT — سجل البلاغات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #050811;
+      --card: #0b1324;
+      --card2: #0f1c35;
+      --accent: #38bdf8;
+      --accent2: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, .2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #0d1f3d 0%, var(--bg) 60%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1000px; margin: auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .btn {
+      background: var(--card2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .88rem;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; }
+    .btn.cyan {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #050811;
+      border: 0;
+      font-weight: 900;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .list { display: grid; gap: 10px; margin-top: 12px; }
+    .item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .meta { color: var(--muted); font-size: .84rem; margin-top: 4px; }
+    .empty { color: var(--muted); font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1 style="margin:0;font-size:1.45rem;">⚑ سجل البلاغات</h1>
+        <div style="color:var(--muted);font-size:.85rem;margin-top:4px;">متابعة بلاغات السيرفرات والأعطال</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn cyan" id="clear-btn" type="button">مسح السجل</button>
+        <a class="btn" href="admin.html">الأدمن</a>
+        <a class="btn" href="analytics.html">الإحصائيات</a>
+        <a class="btn" href="index.html">الرئيسية</a>
+      </div>
+    </header>
+
+    <section class="panel" id="guard-panel" style="display:none;">
+      <h2 style="margin:0 0 8px;">مخصص للأونر فقط</h2>
+      <p style="margin:0 0 12px;color:var(--muted);">سجّل دخولك بحساب Owner من الرئيسية أو الأدمن لعرض البلاغات.</p>
+      <a class="btn cyan" href="index.html">العودة للرئيسية</a>
+    </section>
+
+    <section class="panel" id="reports-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="count">0 بلاغ</strong>
+        <button class="btn" id="import-btn" type="button">استيراد بلاغ من الحافظة</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const KEY = 'jc_reports_v1';
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    function getReports() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function render() {
+      const items = getReports();
+      document.getElementById('count').textContent = `${items.length} بلاغ`;
+      const list = document.getElementById('list');
+      if (!items.length) {
+        list.innerHTML = '<div class="empty">لا توجد بلاغات مسجلة حاليًا.</div>';
+        return;
+      }
+      list.innerHTML = items.map((r, i) => `
+        <div class="item">
+          <div>
+            <strong>${esc(r.title || `${r.type} #${r.id}`)}</strong>
+            <div class="meta">السيرفر: ${esc(r.server || '—')} • المشكلة: ${esc(r.issue || '—')}${r.type === 'tv' ? ` • S${r.season || 1}E${r.episode || 1}` : ''}</div>
+            <div class="meta">${r.time ? new Date(r.time).toLocaleString('ar-EG') : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <a class="btn" href="watch.html?type=${encodeURIComponent(r.type || 'movie')}&id=${encodeURIComponent(r.id || '')}">فتح</a>
+            <button class="btn" data-del="${i}" type="button">حذف</button>
+          </div>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const next = getReports().filter((_, idx) => idx !== Number(btn.dataset.del));
+          localStorage.setItem(KEY, JSON.stringify(next));
+          render();
+        };
+      });
+    }
+
+    document.getElementById('clear-btn').onclick = () => {
+      if (!confirm('مسح كل البلاغات؟')) return;
+      localStorage.removeItem(KEY);
+      render();
+    };
+
+    document.getElementById('import-btn').onclick = async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        const parsed = JSON.parse(text);
+        if (!parsed || (!parsed.id && !parsed.title)) return alert('الحافظة لا تحتوي على بلاغ صالح.');
+        const cur = getReports();
+        cur.unshift(parsed);
+        localStorage.setItem(KEY, JSON.stringify(cur.slice(0, 100)));
+        render();
+      } catch {
+        alert('تعذر قراءة بلاغ من الحافظة.');
+      }
+    };
+
+    async function checkOwner() {
+      let isOwner = sessionStorage.getItem('jc_owner_unlocked_v1') === '1';
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          const { data } = await supabaseClient.from('admin_roles').select('role').eq('user_id', session.user.id).maybeSingle();
+          if (data?.role === 'owner') isOwner = true;
+        }
+      } catch {}
+      document.getElementById('guard-panel').style.display = isOwner ? 'none' : 'block';
+      document.getElementById('reports-panel').style.display = isOwner ? 'block' : 'none';
+      if (isOwner) render();
+    }
+
+    checkOwner();
+  </script>
+</body>
+</html>
