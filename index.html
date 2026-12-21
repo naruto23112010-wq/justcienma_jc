@@ -132,6 +132,13 @@
     }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px; }
+    .grid.rail {
+      display: flex; overflow-x: auto; gap: 12px; scroll-behavior: smooth;
+      scrollbar-width: none; padding-bottom: 6px;
+    }
+    .grid.rail::-webkit-scrollbar { display: none; }
+    .grid.rail .card { flex: 0 0 152px; }
+
     .card {
       background: transparent; border-radius: 14px; overflow: hidden;
       transition: transform .16s ease;
@@ -220,6 +227,7 @@
     .auth-buttons { display: flex; gap: 8px; margin-top: 14px; }
     .auth-buttons button { flex: 1; }
     .auth-message { font-size: .84rem; margin-top: 10px; color: #fca5a5; min-height: 20px; }
+    .notif-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: .86rem; line-height: 1.6; }
     .owner-only { display: none; }
   </style>
 </head>
@@ -288,7 +296,7 @@
         <div class="banner-card" data-company="9993"><div class="banner-top"><span class="banner-logo">DC</span><span class="banner-arrow">↗</span></div><span class="banner-sub">DC</span></div>
         <div class="banner-card" data-company="3"><div class="banner-top"><span class="banner-logo">Pixar</span><span class="banner-arrow">↗</span></div><span class="banner-sub">Pixar</span></div>
       </div>
-      <div class="grid" id="studio-grid" style="margin-bottom:26px;"></div>
+      <div class="grid rail" id="studio-grid" style="margin-bottom:26px;"></div>
 
       <div class="sec-head">
         <div>
@@ -296,35 +304,71 @@
           <div class="sec-sub">شائعة + نخبة من ذوقك</div>
         </div>
         <div class="sec-arrows">
-          <button class="arrow-btn" data-sec="popular" data-dir="-1" type="button">‹</button>
-          <button class="arrow-btn" data-sec="popular" data-dir="1" type="button">›</button>
+          <button class="arrow-btn" data-rail="top10-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="top10-grid" data-dir="1" type="button">›</button>
         </div>
       </div>
-      <div class="grid" id="top10-grid"></div>
+      <div class="grid rail" id="top10-grid"></div>
+
+      <div class="sec-head" style="margin-top:26px;">
+        <div>
+          <h2>الترند في مصر</h2>
+          <div class="sec-sub">الأكثر رواجاً على خدمات البث</div>
+        </div>
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="trending-eg-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="trending-eg-grid" data-dir="1" type="button">›</button>
+        </div>
+      </div>
+      <div class="grid rail" id="trending-eg-grid"></div>
 
       <div class="sec-head" style="margin-top:26px;">
         <div>
           <h2>الأعلى تقييماً</h2>
           <div class="sec-sub">أعلى ما يقيّمه الناس</div>
         </div>
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="rated-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="rated-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
-      <div class="grid" id="rated-grid"></div>
+      <div class="grid rail" id="rated-grid"></div>
 
       <div class="sec-head" style="margin-top:26px;">
         <div>
           <h2>مسلسلات شائعة</h2>
           <div class="sec-sub">حلقات جديدة وعروض على الطريق</div>
         </div>
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="ongoing-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="ongoing-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
-      <div class="grid" id="ongoing-grid"></div>
+      <div class="grid rail" id="ongoing-grid"></div>
 
       <div class="sec-head" style="margin-top:26px;">
         <div>
           <h2>أفلام عربية</h2>
           <div class="sec-sub">أفلام مصر والعربية</div>
         </div>
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="arabic-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="arabic-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
-      <div class="grid" id="arabic-grid"></div>
+      <div class="grid rail" id="arabic-grid"></div>
+
+      <div class="sec-head" style="margin-top:26px;">
+        <div>
+          <h2>مسلسلات عربية</h2>
+          <div class="sec-sub">مسلسلات مصر والعربية</div>
+        </div>
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="arabic-series-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="arabic-series-grid" data-dir="1" type="button">›</button>
+        </div>
+      </div>
+      <div class="grid rail" id="arabic-series-grid"></div>
 
       <div class="sec-head" style="margin-top:26px;">
         <div>
@@ -338,7 +382,7 @@
         <div class="banner-card" data-provider="119"><div class="banner-top"><span class="banner-logo">Prime</span><span class="banner-arrow">↗</span></div><span class="banner-sub">Prime Video</span></div>
         <div class="banner-card" data-provider="350"><div class="banner-top"><span class="banner-logo">Apple TV+</span><span class="banner-arrow">↗</span></div><span class="banner-sub">Apple TV+</span></div>
       </div>
-      <div class="grid" id="provider-grid"></div>
+      <div class="grid rail" id="provider-grid"></div>
     </section>
 
     <section id="view-section" style="display:none;">
@@ -417,6 +461,17 @@
     <button class="dock-btn active" data-dock="home" type="button">🏠</button>
   </nav>
 
+  <div class="auth-overlay" id="notif-overlay">
+    <div class="auth-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">الإشعارات</h2>
+        <button class="btn-sm" id="notif-close" type="button">✕</button>
+      </div>
+      <div class="notif-item"><strong>تحديثات JustCinema XT</strong><br /><span style="color:var(--muted);">تم تفعيل السكروول الأفقي للأقسام، الترند في مصر، والمسلسلات العربية.</span></div>
+      <div class="notif-item"><strong>البلاغات والسيرفرات</strong><br /><span style="color:var(--muted);">أي بلاغ من صفحة المشاهدة يرفع تقييم السيرفر تلقائياً ويحفظه في السجل.</span></div>
+    </div>
+  </div>
+
   <div class="auth-overlay" id="auth-overlay">
     <div class="auth-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -448,6 +503,8 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUser = null, currentRole = 'user', authMode = 'login';
+
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     function applyOwnerVisibility(isOwner) {
       document.querySelectorAll('.owner-only').forEach(el => {
@@ -520,6 +577,11 @@
     supabaseClient.auth.onAuthStateChange((_e, s) => refreshAccount(s?.user || null));
     supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
 
+    const notifOverlay = document.getElementById('notif-overlay');
+    document.getElementById('notif-btn').onclick = () => notifOverlay.classList.add('open');
+    document.getElementById('notif-close').onclick = () => notifOverlay.classList.remove('open');
+    notifOverlay.onclick = e => { if (e.target === notifOverlay) notifOverlay.classList.remove('open'); };
+
     const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const BACKDROP = 'https://image.tmdb.org/t/p/w1280';
@@ -528,49 +590,53 @@
     if (activeProfile?.avatar) document.getElementById('dock-avatar').src = activeProfile.avatar;
 
     let lang = localStorage.getItem('jc_site_lang') || 'ar';
-    let currentCat = 'home', pageNum = 1, popularPage = 1, hlsInstance = null, activeChannel = null, searchType = 'multi';
+    let currentCat = 'home', pageNum = 1, hlsInstance = null, activeChannel = null, searchType = 'multi';
     const CAT_LABELS = { movies: 'الأفلام', series: 'المسلسلات', arabic: 'أفلام عربية', cartoons: 'الكرتون', anime: 'الأنمي' };
     const RECENT_KEY = 'jc_recent_searches_v1';
 
     function cardHTML(item, fallback = 'movie', footBadge = '') {
       const type = item.media_type || fallback;
-      const title = item.title || item.name || '';
+      const title = esc(item.title || item.name || '');
       const year = (item.release_date || item.first_air_date || '').slice(0, 4);
       const rate = item.vote_average ? item.vote_average.toFixed(1) : '—';
       const typeLabel = type === 'tv' ? 'مسلسل' : 'فيلم';
-      return `<a class="card" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster"><img src="${IMG}${item.poster_path || ''}" alt="${title}" loading="lazy" /><span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${footBadge}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
+      return `<a class="card" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster"><img src="${IMG}${item.poster_path || ''}" alt="${title}" loading="lazy" /><span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
     function renderHero(items, label = 'شائع') {
       const it = (items || []).find(x => x.backdrop_path);
       if (!it) return;
       const type = it.media_type || (it.title ? 'movie' : 'tv');
       document.getElementById('hero').style.backgroundImage = `url(${BACKDROP}${it.backdrop_path})`;
-      document.getElementById('hero-c').innerHTML = `<span class="badge">${label}</span><h1>${it.title || it.name}</h1><p>${(it.overview || '').slice(0, 165)}...</p><a class="cta" href="watch.html?type=${type}&id=${it.id}">▶ مشاهدة الآن</a>`;
+      document.getElementById('hero-c').innerHTML = `<span class="badge">${esc(label)}</span><h1>${esc(it.title || it.name)}</h1><p>${esc((it.overview || '').slice(0, 165))}...</p><a class="cta" href="watch.html?type=${type}&id=${it.id}">▶ مشاهدة الآن</a>`;
     }
     async function loadProvider(providerId) {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       const data = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_watch_providers=${providerId}&watch_region=EG&sort_by=popularity.desc`).then(r => r.json());
-      document.getElementById('provider-grid').innerHTML = (data.results || []).filter(x => x.poster_path).slice(0, 8).map(it => cardHTML(it, 'movie')).join('');
+      document.getElementById('provider-grid').innerHTML = (data.results || []).filter(x => x.poster_path).slice(0, 10).map(it => cardHTML(it, 'movie')).join('');
     }
     async function loadStudio(companyId) {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       const data = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_companies=${companyId}&sort_by=popularity.desc`).then(r => r.json());
-      document.getElementById('studio-grid').innerHTML = (data.results || []).filter(x => x.poster_path).slice(0, 8).map(it => cardHTML(it, 'movie')).join('');
+      document.getElementById('studio-grid').innerHTML = (data.results || []).filter(x => x.poster_path).slice(0, 10).map(it => cardHTML(it, 'movie')).join('');
     }
     async function loadHome() {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-      const [ongoing, movies, rated, arabic] = await Promise.all([
+      const [ongoing, movies, rated, trendingEg, arabic, arabicSeries] = await Promise.all([
         fetch(`https://api.themoviedb.org/3/tv/on_the_air?api_key=${API_KEY}&language=${tLang}`).then(r => r.json()),
-        fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=${tLang}&page=${popularPage}`).then(r => r.json()),
+        fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=${tLang}`).then(r => r.json()),
         fetch(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=${tLang}`).then(r => r.json()),
-        fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc`).then(r => r.json())
+        fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}&language=${tLang}&region=EG`).then(r => r.json()),
+        fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc`).then(r => r.json()),
+        fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc`).then(r => r.json())
       ]);
       const movieItems = (movies.results || []).filter(x => x.poster_path);
       renderHero(movieItems, 'أفلام شائعة');
-      document.getElementById('top10-grid').innerHTML = movieItems.slice(0, 10).map((it, i) => cardHTML(it, 'movie', i < 3 ? 'أضيف حديثاً' : '')).join('');
-      document.getElementById('rated-grid').innerHTML = (rated.results || []).filter(x => x.poster_path).slice(0, 8).map(it => cardHTML(it, 'movie')).join('');
-      document.getElementById('ongoing-grid').innerHTML = (ongoing.results || []).filter(x => x.poster_path).slice(0, 10).map(it => cardHTML(it, 'tv', 'حلقة جديدة')).join('');
-      document.getElementById('arabic-grid').innerHTML = (arabic.results || []).filter(x => x.poster_path).slice(0, 10).map(it => cardHTML(it, 'movie')).join('');
+      document.getElementById('top10-grid').innerHTML = movieItems.slice(0, 12).map((it, i) => cardHTML(it, 'movie', i < 3 ? 'أضيف حديثاً' : '')).join('');
+      document.getElementById('trending-eg-grid').innerHTML = (trendingEg.results || []).filter(x => x.poster_path).slice(0, 12).map((it, i) => cardHTML(it, 'movie', i === 0 ? 'أضيف حديثاً' : '')).join('');
+      document.getElementById('rated-grid').innerHTML = (rated.results || []).filter(x => x.poster_path).slice(0, 12).map(it => cardHTML(it, 'movie')).join('');
+      document.getElementById('ongoing-grid').innerHTML = (ongoing.results || []).filter(x => x.poster_path).slice(0, 12).map((it, i) => cardHTML(it, 'tv', i % 2 === 0 ? 'حلقة جديدة' : 'موسم جديد')).join('');
+      document.getElementById('arabic-grid').innerHTML = (arabic.results || []).filter(x => x.poster_path).slice(0, 12).map(it => cardHTML(it, 'movie')).join('');
+      document.getElementById('arabic-series-grid').innerHTML = (arabicSeries.results || []).filter(x => x.poster_path).slice(0, 12).map(it => cardHTML(it, 'tv')).join('');
       loadProvider('8');
       loadStudio('41077');
     }
@@ -601,7 +667,7 @@
       const box = document.getElementById('recent-box');
       if (!list.length) { box.style.display = 'none'; return; }
       box.style.display = 'block';
-      document.getElementById('recent-list').innerHTML = list.map((q, i) => `<div class="recent-item"><button style="background:none;border:0;color:#fff;cursor:pointer;font-weight:700;" data-q="${q}" type="button">${q}</button><button style="background:none;border:0;color:#9ca3af;cursor:pointer;" data-rm="${i}" type="button">✕</button></div>`).join('');
+      document.getElementById('recent-list').innerHTML = list.map((q, i) => `<div class="recent-item"><button style="background:none;border:0;color:#fff;cursor:pointer;font-weight:700;" data-q="${esc(q)}" type="button">${esc(q)}</button><button style="background:none;border:0;color:#9ca3af;cursor:pointer;" data-rm="${i}" type="button">✕</button></div>`).join('');
       document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { document.getElementById('search-input').value = b.dataset.q; document.getElementById('search-form').requestSubmit(); });
       document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
         const next = getRecent().filter((_, idx) => idx !== Number(b.dataset.rm));
@@ -623,7 +689,7 @@
         if (window.Hls && Hls.isSupported()) { hlsInstance = new Hls(); hlsInstance.loadSource(ch.stream); hlsInstance.attachMedia(v); }
         else v.src = ch.stream;
       } else {
-        wrap.innerHTML = `<div style="height:100%;display:grid;place-items:center;padding:16px;text-align:center;"><div><p>لا يوجد رابط m3u8 لهذه القناة.</p><a class="btn-sm red" href="${ch.fallback}" target="_blank" rel="noopener">فتح البث الرسمي</a></div></div>`;
+        wrap.innerHTML = `<div style="height:100%;display:grid;place-items:center;padding:16px;text-align:center;"><div><p>لا يوجد رابط m3u8 لهذه القناة.</p><a class="btn-sm red" href="${esc(ch.fallback)}" target="_blank" rel="noopener">فتح البث الرسمي</a></div></div>`;
       }
     }
     function renderChannels() {
@@ -637,7 +703,7 @@
       ];
       const list = [...custom, ...defaults];
       const grid = document.getElementById('tv-grid');
-      grid.innerHTML = list.map((c, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${c.name}</div><div style="color:#fca5a5;font-size:.76rem;margin-top:4px;">${c.stream ? '● بث داخلي' : 'مباشر'}</div></div>`).join('');
+      grid.innerHTML = list.map((c, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#fca5a5;font-size:.76rem;margin-top:4px;">${c.stream ? '● بث داخلي' : 'مباشر'}</div></div>`).join('');
       grid.querySelectorAll('.tv-card').forEach(el => { el.onclick = () => playChannel(list[Number(el.dataset.i)]); });
     }
 
@@ -648,7 +714,7 @@
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.dock === cat));
       const searchPanel = document.getElementById('search-panel');
       searchPanel.classList.toggle('open', cat === 'search');
-      if (cat === 'search') renderRecent();
+      if (cat === 'search') { renderRecent(); document.getElementById('search-input').focus(); }
       document.getElementById('view-home').style.display = cat === 'home' ? 'block' : 'none';
       document.getElementById('view-section').style.display = ['movies', 'series', 'arabic', 'cartoons', 'anime'].includes(cat) ? 'block' : 'none';
       document.getElementById('view-tv').style.display = cat === 'tv' ? 'block' : 'none';
@@ -665,9 +731,9 @@
       document.querySelectorAll('#studio-banners .banner-card').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); loadStudio(b.dataset.company);
     });
-    document.querySelectorAll('.arrow-btn[data-sec="popular"]').forEach(b => b.onclick = () => {
-      popularPage = Math.max(1, popularPage + Number(b.dataset.dir));
-      loadHome();
+    document.querySelectorAll('.arrow-btn[data-rail]').forEach(b => b.onclick = () => {
+      const rail = document.getElementById(b.dataset.rail);
+      if (rail) rail.scrollBy({ left: Number(b.dataset.dir) * 340, behavior: 'smooth' });
     });
     ['filter-genre', 'filter-sort', 'filter-year'].forEach(id => {
       document.getElementById(id).onchange = () => { pageNum = 1; loadSection(false); };
@@ -679,7 +745,6 @@
       if (document.getElementById('search-input').value.trim()) document.getElementById('search-form').requestSubmit();
     });
     document.getElementById('clear-recent').onclick = () => { localStorage.removeItem(RECENT_KEY); renderRecent(); };
-    document.getElementById('notif-btn').onclick = () => alert('لا توجد إشعارات جديدة حاليًا.');
     document.querySelectorAll('.cat-pill[data-cat]').forEach(b => b.onclick = () => setCategory(b.dataset.cat));
     document.querySelectorAll('.dock-btn[data-dock]').forEach(b => b.onclick = () => setCategory(b.dataset.dock));
     document.getElementById('more-btn').onclick = () => { pageNum += 1; loadSection(true); };
@@ -709,12 +774,21 @@
       const endpoint = searchType === 'multi' ? 'search/multi' : `search/${searchType}`;
       const data = await fetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}`).then(r => r.json());
       const items = (data.results || []).filter(x => searchType === 'person' ? x.profile_path : x.poster_path);
-      document.getElementById('search-grid').innerHTML = items.map(it => {
+      const grid = document.getElementById('search-grid');
+      grid.innerHTML = items.map(it => {
         if (searchType === 'person') {
-          return `<div class="card"><div class="poster"><img src="${IMG}${it.profile_path}" alt="${it.name}" loading="lazy" /></div><div class="body"><div class="title">${it.name}</div><div class="meta">ممثل</div></div></div>`;
+          return `<div class="card" data-person="${esc(it.name || '')}" style="cursor:pointer;"><div class="poster"><img src="${IMG}${it.profile_path}" alt="${esc(it.name)}" loading="lazy" /></div><div class="body"><div class="title">${esc(it.name)}</div><div class="meta">ممثل • اضغط للبحث</div></div></div>`;
         }
         return cardHTML(it, searchType === 'multi' ? (it.media_type || 'movie') : searchType);
       }).join('');
+      grid.querySelectorAll('[data-person]').forEach(el => {
+        el.onclick = () => {
+          searchType = 'multi';
+          document.querySelectorAll('.search-tab').forEach(x => x.classList.toggle('active', x.dataset.stype === 'multi'));
+          document.getElementById('search-input').value = el.dataset.person;
+          document.getElementById('search-form').requestSubmit();
+        };
+      });
     };
     document.getElementById('lang-btn').onclick = () => {
       lang = lang === 'ar' ? 'en' : 'ar';
