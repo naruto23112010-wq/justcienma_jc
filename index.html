@@ -680,7 +680,7 @@
       const poster = item.poster_path
         ? `<img src="${IMG}${item.poster_path}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${title}</div>';" />`
         : `<div class="poster-fallback">${title}</div>`;
-      return `<a class="card" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
+      return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
 
     function renderHero(items, label = 'شائع') {
@@ -743,36 +743,64 @@
 
     async function loadHome() {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
+      // Rotate the discovery page daily so the homepage does not feel frozen.
+      const rotationPage = (Math.floor(Date.now() / 86400000) % 4) + 1;
       const results = await Promise.allSettled([
-        safeJson(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=${tLang}`),
-        safeJson(`https://api.themoviedb.org/3/movie/now_playing?api_key=${API_KEY}&language=${tLang}`),
-        safeJson(`https://api.themoviedb.org/3/trending/all/week?api_key=${API_KEY}&language=${tLang}`),
-        safeJson(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=${tLang}`),
-        safeJson(`https://api.themoviedb.org/3/tv/on_the_air?api_key=${API_KEY}&language=${tLang}`),
-        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc`)
+        safeJson(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
+        safeJson(`https://api.themoviedb.org/3/movie/now_playing?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
+        safeJson(`https://api.themoviedb.org/3/trending/all/week?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
+        safeJson(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
+        safeJson(`https://api.themoviedb.org/3/tv/on_the_air?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
+        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc&page=${rotationPage}`)
       ]);
 
-      const popular = results[0].status === 'fulfilled' ? (results[0].value.results || []).filter((x) => x.poster_path) : [];
-      const nowPlaying = results[1].status === 'fulfilled' ? (results[1].value.results || []).filter((x) => x.poster_path) : [];
-      const trending = results[2].status === 'fulfilled' ? (results[2].value.results || []).filter((x) => x.poster_path) : [];
-      const topRated = results[3].status === 'fulfilled' ? (results[3].value.results || []).filter((x) => x.poster_path) : [];
-      const series = results[4].status === 'fulfilled' ? (results[4].value.results || []).filter((x) => x.poster_path) : [];
-      const arabic = results[5].status === 'fulfilled' ? (results[5].value.results || []).filter((x) => x.poster_path) : [];
+      const getResults = (i) => results[i].status === 'fulfilled'
+        ? (results[i].value.results || []).filter((x) => x.poster_path)
+        : [];
+      const popular = getResults(0);
+      const nowPlaying = getResults(1);
+      const trending = getResults(2);
+      const topRated = getResults(3);
+      const series = getResults(4);
+      const arabic = getResults(5);
 
       if (popular.length) renderHero(popular, 'JustCinema XT');
 
       const prof = (() => { try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null'); } catch { return null; } })();
       const saved = (() => { try { return JSON.parse(localStorage.getItem(`adham_saved_${prof?.name || 'Adham'}`) || '[]'); } catch { return []; } })();
-      const forYou = saved.length ? [...saved.slice(0, 4), ...trending.slice(0, 8)] : trending.slice(0, 12);
+
+      // Deduplicate by media type + TMDB ID across the whole homepage, not just inside each row.
+      const usedHomeItems = new Set();
+      const takeUnique = (items, limit = 12) => {
+        const picked = [];
+        for (const item of items || []) {
+          const type = item.media_type || (item.title || item.original_title ? 'movie' : 'tv');
+          const key = `${type}:${item.id}`;
+          if (!item.id || usedHomeItems.has(key)) continue;
+          usedHomeItems.add(key);
+          picked.push(item);
+          if (picked.length >= limit) break;
+        }
+        return picked;
+      };
+
+      const forYou = takeUnique([...saved.slice(0, 8), ...trending], 12);
+      const top10 = takeUnique(popular, 10);
+      const fresh = takeUnique(nowPlaying, 12);
+      const weeklyTrend = takeUnique(trending, 12);
+      const morePopular = takeUnique(popular, 12);
+      const bestRated = takeUnique(topRated, 12);
+      const ongoing = takeUnique(series, 12);
+      const arabicMovies = takeUnique(arabic, 12);
 
       document.getElementById('foryou-grid').innerHTML = forYou.length ? forYou.map((it) => cardHTML(it, it.media_type || 'movie')).join('') : '<div class="err-box">لا توجد ترشيحات حاليًا.</div>';
-      document.getElementById('top10-grid').innerHTML = popular.slice(0, 10).map((it, i) => cardHTML(it, 'movie', `#${i + 1}`)).join('');
-      document.getElementById('nowplaying-grid').innerHTML = nowPlaying.slice(0, 12).map((it) => cardHTML(it, 'movie', 'جديد')).join('');
-      document.getElementById('egypt-grid').innerHTML = trending.slice(0, 12).map((it) => cardHTML(it, it.media_type || 'movie')).join('');
-      document.getElementById('popular-movies-grid').innerHTML = popular.slice(0, 12).map((it) => cardHTML(it, 'movie')).join('');
-      document.getElementById('toprated-grid').innerHTML = topRated.slice(0, 12).map((it) => cardHTML(it, 'movie')).join('');
-      document.getElementById('ongoing-grid').innerHTML = series.slice(0, 12).map((it) => cardHTML(it, 'tv', 'حلقة جديدة')).join('');
-      document.getElementById('arabic-grid').innerHTML = arabic.slice(0, 12).map((it) => cardHTML(it, 'movie')).join('');
+      document.getElementById('top10-grid').innerHTML = top10.map((it, i) => cardHTML(it, it.media_type || 'movie', `#${i + 1}`)).join('');
+      document.getElementById('nowplaying-grid').innerHTML = fresh.map((it) => cardHTML(it, 'movie', 'جديد')).join('');
+      document.getElementById('egypt-grid').innerHTML = weeklyTrend.map((it) => cardHTML(it, it.media_type || 'movie')).join('');
+      document.getElementById('popular-movies-grid').innerHTML = morePopular.map((it) => cardHTML(it, 'movie')).join('');
+      document.getElementById('toprated-grid').innerHTML = bestRated.map((it) => cardHTML(it, 'movie')).join('');
+      document.getElementById('ongoing-grid').innerHTML = ongoing.map((it) => cardHTML(it, 'tv', 'حلقة جديدة')).join('');
+      document.getElementById('arabic-grid').innerHTML = arabicMovies.map((it) => cardHTML(it, 'movie')).join('');
 
       loadStudio(STUDIOS[0].id);
       loadProvider(PROVIDERS[0].id);
@@ -799,7 +827,10 @@
       const grid = document.getElementById('sec-grid');
       try {
         const data = await safeJson(`https://api.themoviedb.org/3/discover/${media}?${params}`);
-        const items = (data.results || []).filter((x) => x.poster_path);
+        const existingKeys = new Set(append
+          ? Array.from(grid.querySelectorAll('[data-media-key]')).map((el) => el.dataset.mediaKey)
+          : []);
+        const items = (data.results || []).filter((x) => x.poster_path && !existingKeys.has(`${media}:${x.id}`));
         if (!append) renderHero(items, CAT_LABELS[currentCat] || '');
         const html = items.map((it) => cardHTML(it, media)).join('');
         grid.innerHTML = append ? grid.innerHTML + html : (html || '<div class="err-box">لا توجد نتائج.</div>');
