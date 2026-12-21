@@ -227,6 +227,14 @@
       <button class="btn" type="button" data-server="vidfast">
         VidFast
       </button>
+
+      <button class="btn" type="button" data-server="autoembed">
+        AutoEmbed
+      </button>
+
+      <button class="btn" type="button" data-server="2embed" id="twoembed-server">
+        2Embed
+      </button>
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -238,8 +246,12 @@
       ></iframe>
     </div>
 
-    <div class="player-loading" id="player-status">
+    <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
+    </div>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
+      <span class="muted">لو الترجمة مش ظاهرة، افتح CC أو Subtitles من إعدادات المشغل نفسه.</span>
     </div>
   </section>
 
@@ -326,16 +338,24 @@ function safeWrite(key, value) {
 
 async function tmdbRequest(endpoint) {
   const separator = endpoint.includes("?") ? "&" : "?";
+  const url = `https://api.themoviedb.org/3/${endpoint}${separator}api_key=${API_KEY}&language=ar-SA`;
+  let lastError;
 
-  const response = await fetch(
-    `https://api.themoviedb.org/3/${endpoint}${separator}api_key=${API_KEY}&language=ar-SA`
-  );
-
-  if (!response.ok) {
-    throw new Error(`TMDB HTTP ${response.status}`);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!response.ok) throw new Error(`TMDB HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 650));
+    } finally {
+      clearTimeout(timeout);
+    }
   }
-
-  return response.json();
+  throw lastError || new Error("TMDB request failed");
 }
 
 /* البروفايل */
@@ -444,8 +464,27 @@ async function loadMedia() {
     media_type: mediaType,
     title: data.title || data.name || `عمل رقم ${mediaId}`,
     poster_path: data.poster_path || "",
-    vote_average: Number(data.vote_average || 0)
+    vote_average: Number(data.vote_average || 0),
+    imdb_id: ""
   };
+
+  // 2Embed's movie route requires an IMDb ID, while JustCinema stores TMDB IDs.
+  if (mediaType === "movie") {
+    try {
+      const externalIds = await tmdbRequest(`movie/${encodeURIComponent(mediaId)}/external_ids`);
+      mediaData.imdb_id = externalIds.imdb_id || "";
+    } catch (error) {
+      console.warn("IMDb ID lookup unavailable:", error);
+    }
+  }
+
+  const twoEmbedButton = document.getElementById("twoembed-server");
+  if (twoEmbedButton) {
+    twoEmbedButton.hidden = mediaType !== "movie" || !mediaData.imdb_id;
+    twoEmbedButton.title = mediaData.imdb_id
+      ? "تشغيل نسخة الفيلم عبر 2Embed"
+      : "معرف IMDb غير متاح لهذا الفيلم";
+  }
 
   document.title = `${mediaData.title} — JustCinema`;
 
@@ -484,10 +523,15 @@ function getPlayerParams() {
       };
 }
 
+let playerLoadTimer = null;
+let playerLoadToken = 0;
+
 function selectServer(server, showMessage = true) {
-  if (server !== "vidapi" && server !== "vidfast") {
+  if (server !== "vidapi" && server !== "vidfast" && server !== "autoembed" && server !== "2embed") {
     return;
   }
+  const token = ++playerLoadToken;
+  clearTimeout(playerLoadTimer);
 
   if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
     document.getElementById("player-status").textContent =
@@ -505,25 +549,44 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  status.textContent = `جاري تشغيل ${server === "vidfast" ? "VidFast" : "VidAPI"}...`;
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
+  status.textContent = `جاري تشغيل ${serverLabel}...`;
+
+  const playerParams = getPlayerParams();
+  if (server === "2embed") playerParams.imdbId = mediaData.imdb_id;
 
   const loaded = window.JCPlayers.loadPlayer(
     "justcinema-player",
     currentServer,
-    getPlayerParams()
+    playerParams
   );
 
   if (loaded) {
-    status.textContent =
-      `السيرفر المختار: ${server === "vidfast" ? "VidFast" : "VidAPI"}`;
-
-    if (showMessage) {
-      showToast(`تم اختيار ${server === "vidfast" ? "VidFast" : "VidAPI"}`);
-    }
+    status.textContent = "تم إرسال طلب التشغيل. بنستنى استجابة المشغل...";
+    playerLoadTimer = setTimeout(() => {
+      if (token !== playerLoadToken) return;
+      status.textContent = "السيرفر اتأخر في الاستجابة. جرّب إعادة التحميل أو السيرفر الآخر.";
+    }, 15000);
+    if (showMessage) showToast(`تم اختيار ${serverLabel}`);
   } else {
     status.textContent = "تعذر تجهيز رابط المشغل.";
   }
 }
+
+const playerFrame = document.getElementById("justcinema-player");
+playerFrame.addEventListener("load", () => {
+  clearTimeout(playerLoadTimer);
+  document.getElementById("player-status").textContent =
+    "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
+});
+playerFrame.addEventListener("error", () => {
+  clearTimeout(playerLoadTimer);
+  document.getElementById("player-status").textContent =
+    "حصل خطأ في تحميل المشغل. جرّب إعادة التحميل أو السيرفر الآخر.";
+});
+document.getElementById("retry-player").addEventListener("click", () => {
+  selectServer(currentServer, false);
+});
 
 document.querySelectorAll("[data-server]").forEach(button => {
   button.addEventListener("click", () => {
