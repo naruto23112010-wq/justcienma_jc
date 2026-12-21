@@ -28,7 +28,13 @@
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
     .btn.red { background: var(--accent); border-color: transparent; }
-    .btn.active { border-color: var(--accent); color: #fca5a5; }
+    .btn.active { border-color: var(--accent); color: #fca5a5; background: rgba(239, 68, 68, .14); }
+    .dub-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(239, 68, 68, .16); border: 1px solid rgba(239, 68, 68, .45);
+      color: #fecaca; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+      margin-right: 8px; vertical-align: middle;
+    }
     .player-box {
       position: relative; width: 100%; aspect-ratio: 16/9; background: #000;
       border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
@@ -68,7 +74,10 @@
     <section class="panel">
       <div class="row" style="justify-content:space-between;">
         <div>
-          <h1 id="media-title" style="margin:0;font-size:1.25rem;">جاري التحميل...</h1>
+          <div class="row">
+            <h1 id="media-title" style="margin:0;font-size:1.25rem;">جاري التحميل...</h1>
+            <span class="dub-pill" id="dub-badge" style="display:none;">🎙️ نسخة عربية متاحة</span>
+          </div>
           <div class="muted" id="media-meta"></div>
         </div>
         <div class="row" id="servers-bar"></div>
@@ -87,27 +96,56 @@
     const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
     const SCORE_KEY = 'jc_server_scores_v1';
     const REPORT_KEY = 'jc_reports_v1';
+    const DUB_SOURCES_KEY = 'jc_dub_sources_v1';
     const params = new URLSearchParams(location.search);
     const mediaType = params.get('type') === 'tv' ? 'tv' : 'movie';
     const mediaId = params.get('id') || '550';
 
-    const SERVERS = [
-      { id: 'vidsrc_xyz', name: 'سيرفر XT 1', url: (t, id) => `https://vidsrc.xyz/embed/${t}/${id}` },
-      { id: 'vidsrc_to',  name: 'سيرفر XT 2', url: (t, id) => `https://vidsrc.to/embed/${t}/${id}` },
-      { id: 'superembed', name: 'سيرفر XT 3', url: (t, id) => `https://multiembed.mov/?video_id=${id}&tmdb=1` }
-    ];
+    const KNOWN_DUBBED_IDS = new Set(['38742', '4686', '2709', '41630', '15260']);
 
+    function getCustomDubMap() {
+      try { return JSON.parse(localStorage.getItem(DUB_SOURCES_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function buildServers() {
+      const customDub = getCustomDubMap()[`${mediaType}_${mediaId}`] || {};
+      return [
+        {
+          id: 'dub_eg',
+          name: '🎙️ مدبلج مصري',
+          isDub: true,
+          url: (t, id) => customDub.eg || `https://vidsrc.xyz/embed/${t}/${id}?ds_lang=ar`
+        },
+        {
+          id: 'dub_ar',
+          name: '🎙️ مدبلج عربي',
+          isDub: true,
+          url: (t, id) => customDub.ar || `https://vidsrc.to/embed/${t}/${id}?ds_lang=ar`
+        },
+        { id: 'vidsrc_xyz', name: 'سيرفر XT 1', url: (t, id) => `https://vidsrc.xyz/embed/${t}/${id}` },
+        { id: 'vidsrc_to',  name: 'سيرفر XT 2', url: (t, id) => `https://vidsrc.to/embed/${t}/${id}` },
+        { id: 'superembed', name: 'سيرفر XT 3', url: (t, id) => `https://multiembed.mov/?video_id=${id}&tmdb=1` }
+      ];
+    }
+
+    const SERVERS = buildServers();
     let cues = [];
     let subOffset = Number(localStorage.getItem(`jc_sub_offset_${mediaType}_${mediaId}`) || 0);
     let mediaData = { id: mediaId, media_type: mediaType, title: '' };
     let currentServer = null;
+    let isCartoon = KNOWN_DUBBED_IDS.has(String(mediaId));
 
     const getScores = () => { try { return JSON.parse(localStorage.getItem(SCORE_KEY) || '{}'); } catch { return {}; } };
     const setScores = (s) => localStorage.setItem(SCORE_KEY, JSON.stringify(s));
 
     function rankServers() {
       const scores = getScores();
-      return [...SERVERS].sort((a, b) => (scores[a.id] || 0) - (scores[b.id] || 0));
+      return [...SERVERS].sort((a, b) => {
+        const aBoost = (isCartoon && a.isDub) ? -2 : 0;
+        const bBoost = (isCartoon && b.isDub) ? -2 : 0;
+        return ((scores[a.id] || 0) + aBoost) - ((scores[b.id] || 0) + bBoost);
+      });
     }
 
     function selectServer(srv, autoNext = false) {
@@ -201,32 +239,44 @@
     document.getElementById('fav-btn').onclick = () => toggleSavedFlag('favorite');
     document.getElementById('watched-btn').onclick = () => toggleSavedFlag('watched');
 
-    function ensureDubSearchButton(title) {
-      if (mediaType !== 'tv') return;
-      const bar = document.getElementById('controls-bar');
-      if (!bar || document.getElementById('dub-search-btn')) return;
-      const a = document.createElement('a');
-      a.id = 'dub-search-btn';
-      a.className = 'btn';
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = '🎙️ بحث دبلجة عربية';
-      a.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((title || '') + ' مدبلج عربي كامل')}`;
-      bar.appendChild(a);
-    }
-
-    async function init() {
+    function renderServersBar() {
       const ranked = rankServers();
       const bar = document.getElementById('servers-bar');
-      bar.innerHTML = ranked.map((s) => `<button class="btn" data-sid="${s.id}" type="button">${s.name}</button>`).join('');
+      bar.innerHTML = ranked.map((s) => `<button class="btn ${currentServer?.id === s.id ? 'active' : ''}" data-sid="${s.id}" type="button">${s.name}</button>`).join('');
       bar.querySelectorAll('button').forEach((b) => {
         b.onclick = () => selectServer(ranked.find((s) => s.id === b.dataset.sid), true);
       });
+      return ranked;
+    }
+
+    function ensureDubSearchButtons(title) {
+      if (!isCartoon && mediaType !== 'tv') return;
+      const bar = document.getElementById('controls-bar');
+      if (!bar) return;
+      const addLink = (id, label, suffix) => {
+        if (document.getElementById(id)) return;
+        const a = document.createElement('a');
+        a.id = id;
+        a.className = 'btn';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = label;
+        a.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((title || '') + ' ' + suffix)}`;
+        bar.appendChild(a);
+      };
+      addLink('dub-eg-btn', '🎙️ مدبلج مصري', 'مدبلج مصري كامل');
+      addLink('dub-ar-btn', '🎙️ مدبلج عربي', 'مدبلج عربي كامل');
+    }
+
+    async function init() {
+      const ranked = renderServersBar();
       selectServer(ranked[0], true);
       updateSubOffset(0);
 
       try {
         const d = await fetch(`https://api.themoviedb.org/3/${mediaType}/${mediaId}?api_key=${API_KEY}&language=ar-SA`).then((r) => r.json());
+        const genres = Array.isArray(d.genres) ? d.genres.map((g) => g.id) : [];
+        isCartoon = isCartoon || genres.includes(16);
         mediaData = {
           id: mediaId, media_type: mediaType,
           title: d.title || d.name || `${mediaType} #${mediaId}`,
@@ -234,9 +284,16 @@
         };
         document.getElementById('media-title').textContent = mediaData.title;
         document.getElementById('media-meta').textContent = `${mediaType === 'tv' ? 'مسلسل' : 'فيلم'} • تقييم ${Number(d.vote_average || 0).toFixed(1)}`;
-        ensureDubSearchButton(mediaData.title);
+        if (isCartoon || getCustomDubMap()[`${mediaType}_${mediaId}`]) {
+          document.getElementById('dub-badge').style.display = 'inline-flex';
+          const updated = renderServersBar();
+          if (currentServer && updated[0] && currentServer.id !== updated[0].id) {
+            selectServer(updated[0], true);
+          }
+        }
+        ensureDubSearchButtons(mediaData.title);
       } catch {
-        ensureDubSearchButton('');
+        ensureDubSearchButtons('');
       }
     }
     init();
