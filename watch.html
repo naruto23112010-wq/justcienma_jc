@@ -249,25 +249,6 @@
       return ranked;
     }
 
-    function ensureDubSearchButtons(title) {
-      if (!isCartoon && mediaType !== 'tv') return;
-      const bar = document.getElementById('controls-bar');
-      if (!bar) return;
-      const addLink = (id, label, suffix) => {
-        if (document.getElementById(id)) return;
-        const a = document.createElement('a');
-        a.id = id;
-        a.className = 'btn';
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.textContent = label;
-        a.href = `https://www.youtube.com/results?search_query=${encodeURIComponent((title || '') + ' ' + suffix)}`;
-        bar.appendChild(a);
-      };
-      addLink('dub-eg-btn', '🎙️ مدبلج مصري', 'مدبلج مصري كامل');
-      addLink('dub-ar-btn', '🎙️ مدبلج عربي', 'مدبلج عربي كامل');
-    }
-
     async function init() {
       const ranked = renderServersBar();
       selectServer(ranked[0], true);
@@ -291,10 +272,7 @@
             selectServer(updated[0], true);
           }
         }
-        ensureDubSearchButtons(mediaData.title);
-      } catch {
-        ensureDubSearchButtons('');
-      }
+      } catch {}
     }
     init();
   </script>
