@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT — البروفايلات</title>
+  <title>JustCinema XT — مساحتي والبروفايلات</title>
   <style>
     :root {
-      --bg: #050811;
-      --card: #0b1324;
-      --card2: #0f1c35;
-      --accent: #38bdf8;
-      --accent2: #0284c7;
+      --bg: #060608;
+      --card: #111216;
+      --card2: #16171d;
+      --accent: #ef4444;
+      --accent2: #b91c1c;
+      --gold: #facc15;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(56, 189, 248, .2);
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, .1);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px 104px;
       font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #0d1f3d 0%, var(--bg) 60%);
+      background: var(--bg);
       color: var(--text);
     }
-    .wrap { max-width: 1050px; margin: auto; }
+    .wrap { max-width: 1080px; margin: auto; }
     .top {
       display: flex;
       justify-content: space-between;
@@ -31,25 +32,83 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: var(--accent); color: #fff; font-weight: 900; font-size: .9rem;
+      padding: 4px 8px; border-radius: 7px;
     }
     .btn {
       background: var(--card2);
-      color: #e2e8f0;
+      color: #e5e7eb;
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 10px;
       cursor: pointer;
       text-decoration: none;
       font-weight: 700;
-      font-size: .88rem;
+      font-size: .86rem;
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
-    .btn.cyan {
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #050811;
-      border: 0;
+    .btn.red {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
       font-weight: 900;
     }
+    .space-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .space-head h1 { margin: 0; font-size: 1.8rem; font-weight: 900; }
+    .profile-pill {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .84rem;
+      font-weight: 800;
+    }
+    .profile-pill strong { color: #fca5a5; }
+    .muted { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 16px 0 22px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+    .stat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stat-count {
+      background: rgba(0, 0, 0, .35);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: .8rem;
+    }
+
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -79,7 +138,7 @@
       border-radius: 50%;
       margin: 0 auto;
       object-fit: cover;
-      background: #081020;
+      background: #0b0c0f;
       border: 1px solid var(--border);
     }
     .form-row {
@@ -97,56 +156,133 @@
       flex: 1;
       min-width: 170px;
     }
+    .date-heading {
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 800;
+      margin: 14px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
     .saved-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 12px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .s-card {
       background: var(--card2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       text-decoration: none;
       color: #fff;
+      position: relative;
     }
-    .s-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #081020; }
-    .s-title { padding: 8px; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .muted { color: var(--muted); font-size: .85rem; }
+    .s-card:hover { border-color: var(--accent); }
+    .s-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #0b0c0f; }
+    .s-rate {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(6, 6, 8, .86); color: var(--gold); font-size: .72rem; font-weight: 900;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .s-title { padding: 8px; font-size: .84rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .sheet-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, .75); backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center; padding: 14px;
+    }
+    .sheet-overlay.open { display: flex; }
+    .sheet {
+      width: min(460px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+    }
+    .sheet-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 12px; background: var(--card2);
+      border: 1px solid var(--border); color: #f8fafc; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+    }
+    .sheet-item:hover { border-color: var(--accent); }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="top">
-      <div>
-        <h1 style="margin:0;font-size:1.45rem;">👤 إدارة البروفايلات</h1>
-        <div class="muted" id="active-label">البروفايل النشط: guest</div>
+      <div class="brand-wrap">
+        <span class="brand-badge">JC</span>
+        <a class="btn" href="index.html">← الرئيسية</a>
+        <button class="btn" id="quick-menu-btn" type="button">قائمة مساحتي</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn cyan" href="index.html">← الرئيسية</a>
+        <a class="btn" href="admin.html">الأدمن</a>
+        <a class="btn" href="reports.html">البلاغات</a>
       </div>
     </header>
 
+    <section>
+      <div class="space-head">
+        <span style="color:var(--accent);font-size:1.5rem;font-weight:900;">☰</span>
+        <h1>مساحتي</h1>
+        <span class="profile-pill">بروفايل: <strong id="active-label">Adham</strong> الأساسي</span>
+      </div>
+      <p class="muted">السجل والمحفوظات والمفضلة ومشاهداتك — كل حاجة في مكان واحد، حتى من غير حساب ومتزامنة مع بروفايلك.</p>
+
+      <div class="stats-row">
+        <button class="stat-pill active" data-tab="history" type="button">🕒 السجل <span class="stat-count" id="cnt-history">0</span></button>
+        <button class="stat-pill" data-tab="watchlist" type="button">🔖 أريد مشاهدته <span class="stat-count" id="cnt-watchlist">0</span></button>
+        <button class="stat-pill" data-tab="favorites" type="button">♡ المفضلة <span class="stat-count" id="cnt-favorites">0</span></button>
+        <button class="stat-pill" data-tab="watched" type="button">✓ شاهدته <span class="stat-count" id="cnt-watched">0</span></button>
+        <button class="stat-pill" id="clear-history-btn" type="button">🗑 مسح السجل كله</button>
+      </div>
+    </section>
+
     <section class="panel">
-      <h2 style="margin:0;">اختر أو أضف بروفايل</h2>
+      <div class="date-heading" id="list-date">قائمتي المحفوظة</div>
+      <div class="saved-grid" id="saved-grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin:0;">إدارة البروفايلات</h2>
       <form class="form-row" id="add-form">
         <input id="p-name" type="text" placeholder="اسم البروفايل (مثال: أدهم)" required />
         <select id="p-avatar">
-          <option value="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham">أفاتار 1 (روبوت لبني)</option>
+          <option value="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham">أفاتار 1 (روبوت أحمر)</option>
           <option value="https://api.dicebear.com/9.x/avataaars/svg?seed=Domix">أفاتار 2 (كاجوال)</option>
           <option value="https://api.dicebear.com/9.x/pixel-art/svg?seed=Cinema">أفاتار 3 (بيكسل)</option>
           <option value="https://api.dicebear.com/9.x/identicon/svg?seed=JC">أفاتار 4 (هندسي)</option>
         </select>
-        <button class="btn cyan" type="submit">+ إضافة</button>
+        <button class="btn red" type="submit">+ إضافة</button>
       </form>
       <div class="profiles-grid" id="profiles-grid"></div>
     </section>
+  </div>
 
-    <section class="panel">
-      <h2 style="margin:0;">قائمتي المحفوظة</h2>
-      <div class="saved-grid" id="saved-grid"></div>
-    </section>
+  <div class="sheet-overlay" id="sheet-overlay">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>اختصارات مساحتي</strong>
+        <button class="btn" id="sheet-close" type="button">✕</button>
+      </div>
+      <button class="sheet-item" data-jump="history" type="button"><span>السجل</span><span>🕒</span></button>
+      <button class="sheet-item" data-jump="favorites" type="button"><span>المفضلة</span><span>🔖</span></button>
+      <a class="sheet-item" href="index.html"><span>بارتي المشاهدة</span><span>🎉</span></a>
+      <a class="sheet-item" href="index.html"><span>عربي</span><span>🌐</span></a>
+      <a class="sheet-item" href="index.html"><span>رياضة</span><span>📡</span></a>
+      <a class="sheet-item" href="index.html"><span>قنوات</span><span>📺</span></a>
+      <button class="sheet-item" id="focus-profiles" type="button"><span>إدارة البروفايلات</span><span>🔧</span></button>
+      <div class="sheet-actions">
+        <button class="btn" id="switch-viewer-btn" type="button">⇄ تبديل المشاهد</button>
+        <a class="btn red" style="text-align:center;" href="index.html">حسابي</a>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -159,6 +295,8 @@
       { name: 'Adham', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham' },
       { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/pixel-art/svg?seed=Kids' }
     ];
+
+    let activeTab = 'history';
 
     function getProfiles() {
       try {
@@ -179,28 +317,53 @@
       render();
     }
 
+    function getSavedList(profileName) {
+      const key = `adham_saved_${profileName || 'guest'}`;
+      try { return JSON.parse(localStorage.getItem(key) || '[]'); }
+      catch { return []; }
+    }
+
     function renderSaved(profileName) {
       const key = `adham_saved_${profileName || 'guest'}`;
-      let items = [];
-      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const items = getSavedList(profileName);
+      const watched = items.filter((x) => x.watched);
+      const favs = items.filter((x) => x.favorite);
+
+      document.getElementById('cnt-history').textContent = items.length;
+      document.getElementById('cnt-watchlist').textContent = items.length;
+      document.getElementById('cnt-favorites').textContent = favs.length;
+      document.getElementById('cnt-watched').textContent = watched.length;
+
+      let shown = items;
+      if (activeTab === 'favorites') shown = favs;
+      else if (activeTab === 'watched') shown = watched;
+
+      document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
       const box = document.getElementById('saved-grid');
-      if (!items.length) {
-        box.innerHTML = '<div class="muted">لا توجد أعمال محفوظة لهذا البروفايل بعد.</div>';
+      if (!shown.length) {
+        box.innerHTML = '<div class="muted">لا توجد أعمال في هذا التبويب لهذا البروفايل بعد.</div>';
         return;
       }
-      box.innerHTML = items.map((it) => `
+      box.innerHTML = shown.map((it) => `
         <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
           <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
+          ${it.vote_average ? `<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>` : ''}
           <div class="s-title">${esc(it.title || it.name || '')}</div>
         </a>
       `).join('');
+
+      document.getElementById('clear-history-btn').onclick = () => {
+        if (!confirm('مسح سجل المحفوظات لهذا البروفايل؟')) return;
+        localStorage.removeItem(key);
+        renderSaved(profileName);
+      };
     }
 
     function render() {
       const list = getProfiles();
       const active = getActive() || list[0];
       if (!getActive() && active) localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
-      document.getElementById('active-label').textContent = `البروفايل النشط: ${active?.name || 'guest'}`;
+      document.getElementById('active-label').textContent = active?.name || 'Adham';
 
       const grid = document.getElementById('profiles-grid');
       grid.innerHTML = list.map((p, i) => `
@@ -208,7 +371,7 @@
           <img class="p-avatar" src="${esc(p.avatar)}" alt="${esc(p.name)}" />
           <strong>${esc(p.name)}</strong>
           <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn ${active?.name === p.name ? 'cyan' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            <button class="btn ${active?.name === p.name ? 'red' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
             ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
           </div>
         </div>
@@ -228,6 +391,39 @@
 
       renderSaved(active?.name);
     }
+
+    document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.stat-pill[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        const active = getActive() || getProfiles()[0];
+        renderSaved(active?.name);
+      };
+    });
+
+    const sheetOverlay = document.getElementById('sheet-overlay');
+    document.getElementById('quick-menu-btn').onclick = () => sheetOverlay.classList.add('open');
+    document.getElementById('sheet-close').onclick = () => sheetOverlay.classList.remove('open');
+    sheetOverlay.onclick = (e) => { if (e.target === sheetOverlay) sheetOverlay.classList.remove('open'); };
+    document.querySelectorAll('[data-jump]').forEach((b) => {
+      b.onclick = () => {
+        activeTab = b.dataset.jump;
+        document.querySelectorAll('.stat-pill[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === activeTab));
+        renderSaved((getActive() || getProfiles()[0])?.name);
+        sheetOverlay.classList.remove('open');
+      };
+    });
+    document.getElementById('focus-profiles').onclick = () => {
+      sheetOverlay.classList.remove('open');
+      document.getElementById('add-form').scrollIntoView({ behavior: 'smooth' });
+    };
+    document.getElementById('switch-viewer-btn').onclick = () => {
+      const list = getProfiles();
+      const active = getActive() || list[0];
+      const idx = list.findIndex((p) => p.name === active?.name);
+      setActive(list[(idx + 1) % list.length]);
+      sheetOverlay.classList.remove('open');
+    };
 
     document.getElementById('add-form').onsubmit = (e) => {
       e.preventDefault();
