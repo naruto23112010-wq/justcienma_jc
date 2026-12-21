@@ -130,6 +130,24 @@
         <div class="list" id="channels-list"></div>
       </section>
 
+      <section class="panel" id="users-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الإرسال للمستخدمين الموافقين على التحديثات فقط.</p></div>
+          <button class="btn red" id="load-users" type="button">تحديث القائمة</button>
+        </div>
+        <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
+        <div class="list" id="users-list"></div>
+        <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+          <h3 style="margin:0 0 10px;">إرسال تحديث بالبريد</h3>
+          <div class="form-grid">
+            <input id="announcement-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
+            <input id="announcement-message" type="text" maxlength="1500" placeholder="نص التحديث" />
+            <button class="btn red" id="send-announcement" type="button">إرسال للموافقين فقط</button>
+          </div>
+          <div class="muted" id="announcement-status" role="status" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
       <section class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <h2 style="margin:0;">نقاط تقييم السيرفرات</h2>
@@ -213,6 +231,49 @@
       renderScores();
     };
 
+    async function callAdminCommunications(payload) {
+      const { data, error } = await supabaseClient.functions.invoke('admin-communications', { body: payload });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    }
+
+    document.getElementById('load-users').onclick = async () => {
+      const status = document.getElementById('users-status');
+      const box = document.getElementById('users-list');
+      status.textContent = 'جاري تحميل الحسابات...';
+      box.replaceChildren();
+      try {
+        const data = await callAdminCommunications({ action: 'list-users' });
+        status.textContent = `إجمالي الحسابات: ${data.users.length} | الموافقون على التحديثات: ${data.optedInCount}`;
+        for (const user of data.users) {
+          const row = document.createElement('div'); row.className = 'row';
+          const info = document.createElement('div');
+          const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
+          const meta = document.createElement('div'); meta.className = 'muted';
+          meta.textContent = `${user.confirmed ? 'مؤكد' : 'غير مؤكد'} • ${user.emailUpdates ? 'وافق على التحديثات' : 'لم يوافق على التحديثات'}`;
+          info.append(email, meta); row.append(info); box.append(row);
+        }
+      } catch (error) {
+        status.textContent = error.message || 'تعذر تحميل الحسابات. تأكد من نشر Edge Function.';
+      }
+    };
+
+    document.getElementById('send-announcement').onclick = async () => {
+      const subject = document.getElementById('announcement-subject').value.trim();
+      const message = document.getElementById('announcement-message').value.trim();
+      const status = document.getElementById('announcement-status');
+      if (!subject || !message) { status.textContent = 'اكتب العنوان والمحتوى الأول.'; return; }
+      if (!confirm('تأكيد الإرسال للمستخدمين الذين وافقوا على تحديثات البريد فقط؟')) return;
+      status.textContent = 'جاري الإرسال...';
+      try {
+        const data = await callAdminCommunications({ action: 'send-announcement', subject, message });
+        status.textContent = `تم الإرسال: ${data.sent} | فشل: ${data.failed}${data.remaining ? ` | متبقٍ: ${data.remaining}` : ''}`;
+      } catch (error) {
+        status.textContent = error.message || 'تعذر الإرسال. تأكد من إعداد خدمة البريد.';
+      }
+    };
+
     async function init() {
       // Never trust a client-side sessionStorage flag for owner access.
       let isOwner = false;
@@ -233,6 +294,7 @@
       if (isOwner) {
         renderChannels();
         renderScores();
+        document.getElementById('load-users').click();
       }
     }
 
