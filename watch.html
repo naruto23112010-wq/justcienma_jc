@@ -227,6 +227,10 @@
       <button class="btn" type="button" data-server="vidfast">
         VidFast
       </button>
+
+      <button class="btn" type="button" data-server="autoembed">
+        AutoEmbed
+      </button>
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -500,7 +504,7 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
-  if (server !== "vidapi" && server !== "vidfast") {
+  if (server !== "vidapi" && server !== "vidfast" && server !== "autoembed") {
     return;
   }
   const token = ++playerLoadToken;
@@ -522,7 +526,8 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  status.textContent = `جاري تشغيل ${server === "vidfast" ? "VidFast" : "VidAPI"}...`;
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "autoembed" ? "AutoEmbed" : "VidAPI";
+  status.textContent = `جاري تشغيل ${serverLabel}...`;
 
   const loaded = window.JCPlayers.loadPlayer(
     "justcinema-player",
@@ -536,7 +541,7 @@ function selectServer(server, showMessage = true) {
       if (token !== playerLoadToken) return;
       status.textContent = "السيرفر اتأخر في الاستجابة. جرّب إعادة التحميل أو السيرفر الآخر.";
     }, 15000);
-    if (showMessage) showToast(`تم اختيار ${server === "vidfast" ? "VidFast" : "VidAPI"}`);
+    if (showMessage) showToast(`تم اختيار ${serverLabel}`);
   } else {
     status.textContent = "تعذر تجهيز رابط المشغل.";
   }
