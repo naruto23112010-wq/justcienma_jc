@@ -4,24 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JustCinema XT — Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #050811;
-      --card: #0b1324;
-      --card2: #0f1c35;
-      --accent: #38bdf8;
-      --accent2: #0284c7;
-      --green: #55e6ad;
+      --bg: #060608;
+      --card: #111216;
+      --card2: #16171d;
+      --accent: #ef4444;
+      --accent2: #b91c1c;
+      --green: #4ade80;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(56, 189, 248, .2);
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, .1);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
+      padding: 20px 16px;
       font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: radial-gradient(circle at top, #0d1f3d 0%, var(--bg) 62%);
+      background: var(--bg);
       color: var(--text);
     }
     .wrap { max-width: 1100px; margin: auto; }
@@ -32,25 +33,33 @@
       gap: 12px;
       flex-wrap: wrap;
       margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.5rem; margin: 0; }
-    .sub { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--accent); color: #fff; font-weight: 900; font-size: .9rem;
+      padding: 4px 8px; border-radius: 7px;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    .sub { color: var(--muted); font-size: .85rem; margin-top: 4px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       border: 1px solid var(--border);
       background: var(--card2);
-      color: #e2e8f0;
-      padding: 9px 13px;
+      color: #e5e7eb;
+      padding: 8px 13px;
       border-radius: 10px;
       cursor: pointer;
       text-decoration: none;
       font-weight: 700;
+      font-size: .86rem;
     }
     .btn:hover { border-color: var(--accent); color: #fff; }
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #050811;
-      border: 0;
+    .btn.red {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
       font-weight: 900;
     }
     .status { color: var(--muted); font-size: .85rem; margin: 10px 0 16px; }
@@ -69,7 +78,7 @@
     .lbl { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
     .val { font-size: 1.8rem; font-weight: 900; }
     .live { color: var(--green); }
-    .accent { color: var(--accent); }
+    .accent { color: #fca5a5; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -78,7 +87,7 @@
     .panel h2 { font-size: 1.05rem; margin: 0 0 16px; }
     .bar-row { margin-bottom: 15px; }
     .bar-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .88rem; }
-    .bar-track { height: 10px; background: #07101c; border-radius: 20px; overflow: hidden; }
+    .bar-track { height: 10px; background: var(--bg); border-radius: 20px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 20px; }
     .list { display: grid; gap: 8px; }
     .row {
@@ -97,7 +106,7 @@
       margin-top: 16px;
       padding: 13px;
       border: 1px solid var(--border);
-      background: rgba(56, 189, 248, .06);
+      background: rgba(239, 68, 68, .08);
       border-radius: 12px;
       color: var(--muted);
       font-size: .83rem;
@@ -108,54 +117,68 @@
 <body>
   <div class="wrap">
     <header class="top">
-      <div>
-        <h1>📊 JustCinema XT Analytics</h1>
-        <div class="sub">لوحة مراقبة إحصائيات الموقع</div>
+      <div class="brand-wrap">
+        <span class="brand-badge">JC</span>
+        <div>
+          <h1>📊 JustCinema XT Analytics</h1>
+          <div class="sub">لوحة مراقبة إحصائيات الموقع</div>
+        </div>
       </div>
       <div class="actions">
-        <button class="btn primary" id="refresh" type="button">تحديث البيانات</button>
+        <button class="btn red" id="refresh" type="button">تحديث البيانات</button>
         <a class="btn" href="admin.html">الأدمن</a>
         <a class="btn" href="reports.html">البلاغات</a>
         <a class="btn" href="index.html">الرئيسية</a>
       </div>
     </header>
 
-    <div class="status" id="status">جاري الاتصال بقاعدة البيانات...</div>
-
-    <section class="kpis">
-      <div class="kpi"><div class="lbl">المتصلون الآن</div><div class="val live" id="online">—</div></div>
-      <div class="kpi"><div class="lbl">إجمالي المشاهدات المسجلة</div><div class="val accent" id="views">—</div></div>
-      <div class="kpi"><div class="lbl">عدد الجلسات المسجلة</div><div class="val" id="visitors">—</div></div>
-      <div class="kpi"><div class="lbl">أكثر قسم مشاهدة</div><div class="val accent" id="top">—</div></div>
+    <section class="panel" id="guard-panel" style="display:none;">
+      <h2 style="margin:0 0 8px;">مخصص للأونر فقط</h2>
+      <p style="margin:0 0 12px;color:var(--muted);">سجّل دخولك بحساب Owner من الرئيسية أو الأدمن لعرض الإحصائيات.</p>
+      <a class="btn red" href="index.html">العودة للرئيسية</a>
     </section>
 
-    <section class="grid">
-      <div class="panel">
-        <h2>🔥 المشاهدات حسب القسم</h2>
-        <div id="bars" class="empty">في انتظار البيانات...</div>
-      </div>
-      <div class="panel">
-        <h2>🟢 الجلسات النشطة</h2>
-        <div id="sessions" class="list"><div class="empty">في انتظار البيانات...</div></div>
-      </div>
-    </section>
+    <div id="analytics-content">
+      <div class="status" id="status">جاري الاتصال بقاعدة البيانات...</div>
 
-    <div class="note" id="note">
-      الإحصائيات المعروضة تعتمد على الأحداث والجلسات المسجلة في Supabase.
-      عدد الجلسات ليس بالضرورة عدد الأشخاص الفريدين.
+      <section class="kpis">
+        <div class="kpi"><div class="lbl">المتصلون الآن</div><div class="val live" id="online">—</div></div>
+        <div class="kpi"><div class="lbl">إجمالي المشاهدات المسجلة</div><div class="val accent" id="views">—</div></div>
+        <div class="kpi"><div class="lbl">عدد الجلسات المسجلة</div><div class="val" id="visitors">—</div></div>
+        <div class="kpi"><div class="lbl">أكثر قسم مشاهدة</div><div class="val accent" id="top">—</div></div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <h2>🔥 المشاهدات حسب القسم</h2>
+          <div id="bars" class="empty">في انتظار البيانات...</div>
+        </div>
+        <div class="panel">
+          <h2>🟢 الجلسات النشطة</h2>
+          <div id="sessions" class="list"><div class="empty">في انتظار البيانات...</div></div>
+        </div>
+      </section>
+
+      <div class="note" id="note">
+        الإحصائيات المعروضة تعتمد على الأحداث والجلسات المسجلة في Supabase.
+        عدد الجلسات ليس بالضرورة عدد الأشخاص الفريدين.
+      </div>
     </div>
   </div>
 
   <script>
-    const URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
-    const KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
-    const labels = { home: 'الرئيسية', movies: 'الأفلام', series: 'المسلسلات', arabic: 'أفلام عربية', cartoons: 'الكرتون', anime: 'الأنمي', tv: 'القنوات', watch: 'المشاهدة' };
-    const headers = { apikey: KEY, Authorization: `Bearer ${KEY}` };
+    const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUglwETJ6imK0';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SECTION_LABELS = { home: 'الرئيسية', movies: 'الأفلام', series: 'المسلسلات', arabic: 'أفلام عربية', cartoons: 'الكرتون', anime: 'الأنمي', tv: 'القنوات', watch: 'المشاهدة' };
+    const restHeaders = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
+    let pollTimer = null;
+
     async function getTable(table, query) {
-      const response = await fetch(`${URL}/rest/v1/${table}?${query}`, { headers });
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: restHeaders });
       if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
       return response.json();
     }
@@ -183,12 +206,12 @@
         $('online').textContent = active.length;
         $('views').textContent = events.length;
         $('visitors').textContent = uniqueSessions.size;
-        $('top').textContent = sorted.length ? (labels[sorted[0][0]] || sorted[0][0]) : '—';
+        $('top').textContent = sorted.length ? (SECTION_LABELS[sorted[0][0]] || sorted[0][0]) : '—';
 
         $('bars').innerHTML = sorted.length
           ? sorted.map(([key, count]) => `
               <div class="bar-row">
-                <div class="bar-head"><span>${esc(labels[key] || key)}</span><strong>${count}</strong></div>
+                <div class="bar-head"><span>${esc(SECTION_LABELS[key] || key)}</span><strong>${count}</strong></div>
                 <div class="bar-track"><div class="bar-fill" style="width:${(count / max) * 100}%"></div></div>
               </div>
             `).join('')
@@ -208,9 +231,29 @@
       }
     }
 
-    $('refresh').addEventListener('click', loadStats);
-    loadStats();
-    setInterval(loadStats, 15000);
+    async function init() {
+      let isOwner = sessionStorage.getItem('jc_owner_unlocked_v1') === '1';
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          const { data } = await supabaseClient.from('admin_roles').select('role').eq('user_id', session.user.id).maybeSingle();
+          if (data?.role === 'owner') {
+            isOwner = true;
+            sessionStorage.setItem('jc_owner_unlocked_v1', '1');
+          }
+        }
+      } catch {}
+
+      $('guard-panel').style.display = isOwner ? 'none' : 'block';
+      $('analytics-content').style.display = isOwner ? 'block' : 'none';
+      if (!isOwner) return;
+
+      $('refresh').addEventListener('click', loadStats);
+      loadStats();
+      pollTimer = setInterval(loadStats, 15000);
+    }
+
+    init();
   </script>
 </body>
 </html>
