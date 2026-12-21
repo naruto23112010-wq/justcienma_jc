@@ -96,6 +96,18 @@
     throw new Error('نوع العمل غير مدعوم');
   }
 
+  // AutoEmbed
+  const AUTOEMBED_BASE_URL = 'https://autoembed.sbs/embed';
+
+  function generateAutoEmbedUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const safeId = encodeURIComponent(id);
+    if (type === 'tv') {
+      return `${AUTOEMBED_BASE_URL}/tv/${safeId}/${Number(season || 1)}/${Number(episode || 1)}/`;
+    }
+    return `${AUTOEMBED_BASE_URL}/movie/${safeId}/`;
+  }
+
   // VidFast
   const VIDFAST_BASE_URL = 'https://player.vidfast.vc';
 
@@ -124,7 +136,9 @@
     try {
       const url = provider === 'vidfast'
         ? generateVidFastUrl(params)
-        : generateVidApiUrl(params);
+        : provider === 'autoembed'
+          ? generateAutoEmbedUrl(params)
+          : generateVidApiUrl(params);
 
       iframe.src = url;
       iframe.setAttribute('allowfullscreen', 'true');
@@ -149,6 +163,7 @@
   window.JCPlayers = {
     generateVidApiUrl,
     generateVidFastUrl,
+    generateAutoEmbedUrl,
     loadPlayer
   };
 
