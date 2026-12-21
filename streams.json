@@ -1,0 +1,22 @@
+
+{
+  "movie:123": [
+    {
+      "name": "السيرفر الأول",
+      "kind": "file",
+      "url": "https://YOUR-AUTHORIZED-VIDEO-URL"
+    },
+    {
+      "name": "السيرفر الثاني",
+      "kind": "embed",
+      "url": "https://YOUR-AUTHORIZED-EMBED-URL"
+    }
+  ],
+  "tv:456": [
+    {
+      "name": "السيرفر الأول",
+      "kind": "embed",
+      "url": "https://YOUR-AUTHORIZED-EPISODE-URL"
+    }
+  ]
+}
