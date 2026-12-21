@@ -620,8 +620,8 @@
             .select('role').eq('user_id', currentUser.id).maybeSingle();
           if (error) {
             console.error('JustCinema owner-role lookup failed:', error);
-            document.getElementById('auth-user-role').textContent = 'نوع الحساب: تعذر قراءة الصلاحية';
-            showAuthMessage('تعذر قراءة صلاحية الحساب: ' + error.message, true);
+            document.getElementById('auth-user-role').textContent = 'خطأ الصلاحية: ' + (error.code || 'بدون كود') + ' | ' + error.message;
+            showAuthMessage('خطأ الصلاحية: ' + (error.code || '') + ' ' + error.message, true);
           } else if (data?.role === 'owner') {
             document.getElementById('auth-user-role').textContent = 'نوع الحساب: Owner';
             sessionStorage.setItem('jc_owner_unlocked_v1', '1');
@@ -631,8 +631,8 @@
           }
         } catch (error) {
           console.error('JustCinema owner-role lookup exception:', error);
-          document.getElementById('auth-user-role').textContent = 'نوع الحساب: تعذر قراءة الصلاحية';
-          showAuthMessage('حصل خطأ أثناء التحقق من الصلاحية: ' + (error?.message || 'خطأ غير معروف'), true);
+          document.getElementById('auth-user-role').textContent = 'خطأ التحقق: ' + (error?.message || String(error));
+          showAuthMessage('حصل خطأ أثناء التحقق من الصلاحية: ' + (error?.message || String(error)), true);
         }
       }
     }
