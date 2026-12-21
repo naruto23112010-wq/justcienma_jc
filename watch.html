@@ -159,6 +159,14 @@
       font-weight:900;
     }
 
+    .providers-panel{margin:14px 0 4px;padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(139,92,246,.07)}
+    .providers-title{font-size:.9rem;font-weight:900;margin:0 0 9px}
+    .provider-list{display:flex;gap:8px;flex-wrap:wrap}
+    .provider-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);text-decoration:none;font-size:.8rem}
+    .provider-chip img{width:26px;height:26px;object-fit:cover;border-radius:7px}
+    .provider-chip:hover{border-color:var(--cyan)}
+    .provider-note{color:var(--muted);font-size:.75rem;margin-top:8px;line-height:1.6}
+
     .server-heading {
       font-size:.9rem;
       font-weight:800;
@@ -221,6 +229,12 @@
 
     <div class="row" style="margin-top:12px">
       <span class="rating" id="media-rating"></span>
+    </div>
+
+    <div class="providers-panel" id="watch-providers" hidden>
+      <h2 class="providers-title">متاح رسميًا للمشاهدة في مصر</h2>
+      <div class="provider-list" id="provider-list"></div>
+      <div class="provider-note">التوفر حسب بيانات TMDB وقد يتغير. اضغط على المنصة لمعرفة تفاصيل المشاهدة لديها.</div>
     </div>
 
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
@@ -523,6 +537,51 @@ async function loadMedia() {
     `★ تقييم TMDB: ${mediaData.vote_average.toFixed(1)} / 10`;
 
   recordHistory();
+  loadWatchProviders();
+}
+
+/* Official watch availability in Egypt, sourced from TMDB. */
+async function loadWatchProviders() {
+  const panel = document.getElementById("watch-providers");
+  const list = document.getElementById("provider-list");
+  try {
+    const response = await tmdbRequest(`${mediaType}/${encodeURIComponent(mediaId)}/watch/providers`);
+    const region = response?.results?.EG;
+    if (!region) return;
+    const groups = [["flatrate","اشتراك"],["free","مجاني"],["ads","بإعلانات"],["rent","إيجار"],["buy","شراء"]];
+    const seen = new Set();
+    const entries = [];
+    for (const [key, label] of groups) {
+      for (const provider of (region[key] || [])) {
+        if (seen.has(provider.provider_id)) continue;
+        seen.add(provider.provider_id);
+        entries.push({ ...provider, offerType: label });
+      }
+    }
+    if (!entries.length) return;
+    list.replaceChildren();
+    for (const provider of entries) {
+      const chip = document.createElement("a");
+      chip.className = "provider-chip";
+      chip.href = region.link || "https://www.themoviedb.org/";
+      chip.target = "_blank";
+      chip.rel = "noopener noreferrer";
+      if (provider.logo_path) {
+        const logo = document.createElement("img");
+        logo.src = `https://image.tmdb.org/t/p/w92${provider.logo_path}`;
+        logo.alt = "";
+        logo.loading = "lazy";
+        chip.append(logo);
+      }
+      const label = document.createElement("span");
+      label.textContent = `${provider.provider_name} • ${provider.offerType}`;
+      chip.append(label);
+      list.append(chip);
+    }
+    panel.hidden = false;
+  } catch (error) {
+    console.warn("Watch provider lookup unavailable:", error);
+  }
 }
 
 /* مشغلات الفيديو */
