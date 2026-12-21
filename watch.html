@@ -6,55 +6,113 @@
   <title>JustCinema XT — المشاهدة</title>
   <style>
     :root {
-      --bg: #060608;
-      --card: #111216;
-      --card2: #16171d;
-      --accent: #ef4444;
-      --text: #f8fafc;
-      --muted: #9ca3af;
-      --border: rgba(255, 255, 255, .1);
+      --bg: #040914;
+      --surface: #0a1528;
+      --card: #0e1d36;
+      --accent: #0ea5e9;
+      --accent2: #0284c7;
+      --cyan: #38bdf8;
+      --gold: #facc15;
+      --text: #f0f9ff;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, .22);
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 16px;
-      font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: var(--bg); color: var(--text);
+      margin: 0;
+      padding: 16px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0b2244 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
     }
     .wrap { max-width: 1120px; margin: auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .btn {
-      background: var(--card2); color: #f8fafc; border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px; cursor: pointer; text-decoration: none; font-weight: 700; font-size: .85rem;
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
     }
-    .btn:hover { border-color: var(--accent); color: #fff; }
-    .btn.red { background: var(--accent); border-color: transparent; }
-    .btn.active { border-color: var(--accent); color: #fca5a5; background: rgba(239, 68, 68, .14); }
+    .brand-tag {
+      background: linear-gradient(135deg, var(--accent2), var(--cyan));
+      color: #041022; font-weight: 900; font-size: .82rem;
+      padding: 5px 9px; border-radius: 8px;
+    }
+    .btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 10px; cursor: pointer; text-decoration: none;
+      font-weight: 700; font-size: .85rem; transition: all .2s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--cyan); background: var(--card); transform: translateY(-1px); }
+    .btn.sky {
+      background: linear-gradient(135deg, var(--accent2), var(--cyan));
+      color: #041022; border: 0; font-weight: 900;
+    }
+    .btn.active {
+      border-color: var(--cyan); color: #e0f2fe;
+      background: rgba(14, 165, 233, .22);
+      box-shadow: 0 0 14px rgba(56, 189, 248, .22);
+    }
+    .btn.danger {
+      background: rgba(239, 68, 68, .16);
+      border-color: rgba(239, 68, 68, .45);
+      color: #fecaca;
+    }
     .dub-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(239, 68, 68, .16); border: 1px solid rgba(239, 68, 68, .45);
-      color: #fecaca; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800;
-      margin-right: 8px; vertical-align: middle;
+      background: rgba(56, 189, 248, .14); border: 1px solid var(--cyan);
+      color: #bae6fd; padding: 4px 10px; border-radius: 999px;
+      font-size: .78rem; font-weight: 800;
     }
     .player-box {
       position: relative; width: 100%; aspect-ratio: 16/9; background: #000;
       border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
     }
-    .player-box iframe { width: 100%; height: 100%; border: 0; }
+    .player-box iframe {
+      width: 100%; height: 100%; border: 0;
+      opacity: 1; transition: opacity .28s ease;
+    }
+    .player-box iframe.switching { opacity: .15; }
+    .player-loader {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      background: rgba(4, 9, 20, .72); backdrop-filter: blur(6px);
+      font-weight: 800; font-size: .92rem; color: #bae6fd;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .player-loader.show { opacity: 1; }
     .sub-overlay {
       position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
-      max-width: 86%; padding: 6px 14px; border-radius: 8px;
-      background: rgba(0, 0, 0, .78); color: #fff; font-size: clamp(.95rem, 2.2vw, 1.35rem);
+      max-width: 86%; padding: 7px 15px; border-radius: 10px;
+      background: rgba(4, 9, 20, .86); border: 1px solid var(--border);
+      color: #f0f9ff; font-size: clamp(.95rem, 2.2vw, 1.35rem);
       font-weight: 700; text-align: center; pointer-events: none; display: none;
     }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 14px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; margin-top: 14px;
+    }
+    .servers-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .servers-bar .btn { animation: serverPop .28s ease both; }
+    @keyframes serverPop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .muted { color: var(--muted); font-size: .86rem; }
+    .muted { color: var(--muted); font-size: .86rem; margin-top: 4px; }
+    .status-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--card); border: 1px solid var(--cyan); color: #e0f2fe;
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: .85rem;
+      opacity: 0; pointer-events: none; transition: all .22s ease; z-index: 90;
+    }
+    .status-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="top">
       <div class="row">
+        <span class="brand-tag">JC</span>
         <a class="btn" href="index.html">← الرئيسية</a>
         <a class="btn" href="profiles.html">مساحتي</a>
         <a class="btn" href="reports.html">البلاغات</a>
@@ -68,11 +126,12 @@
 
     <div class="player-box">
       <iframe id="player-frame" allowfullscreen referrerpolicy="no-referrer"></iframe>
+      <div class="player-loader" id="player-loader">جاري تبديل السيرفر...</div>
       <div class="sub-overlay" id="sub-overlay"></div>
     </div>
 
     <section class="panel">
-      <div class="row" style="justify-content:space-between;">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;">
         <div>
           <div class="row">
             <h1 id="media-title" style="margin:0;font-size:1.25rem;">جاري التحميل...</h1>
@@ -80,17 +139,22 @@
           </div>
           <div class="muted" id="media-meta"></div>
         </div>
-        <div class="row" id="servers-bar"></div>
+        <div class="servers-bar" id="servers-bar"></div>
       </div>
-      <div class="row" id="controls-bar" style="margin-top:12px;">
+
+      <div class="row" id="controls-bar" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
         <button class="btn" id="sub-back" type="button">ترجمة -0.5s</button>
-        <span class="muted" id="sub-offset-label">إزاحة الترجمة: 0.0s</span>
+        <span class="muted" id="sub-offset-label" style="margin:0 4px;">إزاحة الترجمة: 0.0s</span>
         <button class="btn" id="sub-fwd" type="button">ترجمة +0.5s</button>
-        <label class="btn" style="cursor:pointer;">رفع ملف SRT <input id="srt-file" type="file" accept=".srt,.vtt" hidden /></label>
-        <button class="btn red" id="report-btn" type="button">⚑ الإبلاغ عن السيرفر</button>
+        <button class="btn" id="sub-reset" type="button">إعادة الضبط</button>
+        <button class="btn active" id="sub-toggle" type="button">CC إظهار</button>
+        <label class="btn" style="cursor:pointer;">رفع SRT / VTT <input id="srt-file" type="file" accept=".srt,.vtt" hidden /></label>
+        <button class="btn danger" id="report-btn" type="button">⚑ الإبلاغ عن السيرفر</button>
       </div>
     </section>
   </div>
+
+  <div class="status-toast" id="status-toast"></div>
 
   <script>
     const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
@@ -103,6 +167,14 @@
 
     const KNOWN_DUBBED_IDS = new Set(['38742', '4686', '2709', '41630', '15260']);
 
+    function showToast(msg) {
+      const t = document.getElementById('status-toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
     function getCustomDubMap() {
       try { return JSON.parse(localStorage.getItem(DUB_SOURCES_KEY) || '{}'); }
       catch { return {}; }
@@ -111,18 +183,8 @@
     function buildServers() {
       const customDub = getCustomDubMap()[`${mediaType}_${mediaId}`] || {};
       return [
-        {
-          id: 'dub_eg',
-          name: '🎙️ مدبلج مصري',
-          isDub: true,
-          url: (t, id) => customDub.eg || `https://vidsrc.xyz/embed/${t}/${id}?ds_lang=ar`
-        },
-        {
-          id: 'dub_ar',
-          name: '🎙️ مدبلج عربي',
-          isDub: true,
-          url: (t, id) => customDub.ar || `https://vidsrc.to/embed/${t}/${id}?ds_lang=ar`
-        },
+        { id: 'dub_eg', name: '🎙️ مدبلج مصري', isDub: true, url: (t, id) => customDub.eg || `https://vidsrc.xyz/embed/${t}/${id}?ds_lang=ar` },
+        { id: 'dub_ar', name: '🎙️ مدبلج عربي', isDub: true, url: (t, id) => customDub.ar || `https://vidsrc.to/embed/${t}/${id}?ds_lang=ar` },
         { id: 'vidsrc_xyz', name: 'سيرفر XT 1', url: (t, id) => `https://vidsrc.xyz/embed/${t}/${id}` },
         { id: 'vidsrc_to',  name: 'سيرفر XT 2', url: (t, id) => `https://vidsrc.to/embed/${t}/${id}` },
         { id: 'superembed', name: 'سيرفر XT 3', url: (t, id) => `https://multiembed.mov/?video_id=${id}&tmdb=1` }
@@ -131,6 +193,7 @@
 
     const SERVERS = buildServers();
     let cues = [];
+    let subEnabled = true;
     let subOffset = Number(localStorage.getItem(`jc_sub_offset_${mediaType}_${mediaId}`) || 0);
     let mediaData = { id: mediaId, media_type: mediaType, title: '' };
     let currentServer = null;
@@ -151,8 +214,24 @@
     function selectServer(srv, autoNext = false) {
       currentServer = srv;
       const frame = document.getElementById('player-frame');
-      frame.src = srv.url(mediaType, mediaId);
+      const loader = document.getElementById('player-loader');
+      frame.classList.add('switching');
+      loader.classList.add('show');
+
+      const nextUrl = srv.url(mediaType, mediaId);
+      frame.onload = () => {
+        frame.classList.remove('switching');
+        loader.classList.remove('show');
+      };
+      frame.src = nextUrl;
+      setTimeout(() => {
+        frame.classList.remove('switching');
+        loader.classList.remove('show');
+      }, 1200);
+
       document.querySelectorAll('#servers-bar button').forEach((b) => b.classList.toggle('active', b.dataset.sid === srv.id));
+      showToast(`تم التبديل إلى ${srv.name}`);
+
       if (autoNext) {
         clearTimeout(window._srvTimer);
         window._srvTimer = setTimeout(() => {
@@ -163,20 +242,30 @@
       }
     }
 
-    function parseSRT(text) {
-      const clean = text.replace(/\r/g, '').replace(/^\uFEFF/, '');
+    function parseTime(raw) {
+      const vtt = raw.trim().match(/^(?:(\d+):)?(\d+):(\d+)[,.](\d+)/);
+      if (!vtt) return 0;
+      const h = +(vtt[1] || 0);
+      const m = +vtt[2];
+      const s = +vtt[3];
+      const ms = +vtt[4].padEnd(3, '0');
+      return h * 3600 + m * 60 + s + ms / 1000;
+    }
+
+    function parseSubtitles(text) {
+      const clean = text.replace(/\r/g, '').replace(/^\uFEFF/, '').replace(/^WEBVTT[^\n]*\n+/, '');
       const blocks = clean.split(/\n\s*\n/);
-      const toSec = (t) => {
-        const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
-        return m ? (+m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4] / 1000) : 0;
-      };
       return blocks.map((b) => {
         const lines = b.split('\n').filter(Boolean);
         const timeLine = lines.find((l) => l.includes('-->'));
         if (!timeLine) return null;
         const [s, e] = timeLine.split('-->');
         const idx = lines.indexOf(timeLine);
-        return { start: toSec(s), end: toSec(e), text: lines.slice(idx + 1).join('<br>') };
+        return {
+          start: parseTime(s),
+          end: parseTime(e),
+          text: lines.slice(idx + 1).join('<br>')
+        };
       }).filter(Boolean);
     }
 
@@ -188,7 +277,7 @@
 
     setInterval(() => {
       const el = document.getElementById('sub-overlay');
-      if (!cues.length) { el.style.display = 'none'; return; }
+      if (!subEnabled || !cues.length) { el.style.display = 'none'; return; }
       const t = performance.now() / 1000;
       const active = cues.find((c) => t >= c.start + subOffset && t <= c.end + subOffset);
       if (active) { el.innerHTML = active.text; el.style.display = 'block'; }
@@ -198,11 +287,24 @@
     document.getElementById('srt-file').onchange = async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      cues = parseSRT(await file.text());
-      alert(`تم تحميل ${cues.length} سطر ترجمة.`);
+      cues = parseSubtitles(await file.text());
+      subEnabled = true;
+      document.getElementById('sub-toggle').classList.add('active');
+      showToast(`تم تحميل ${cues.length} سطر ترجمة`);
     };
-    document.getElementById('sub-back').onclick = () => updateSubOffset(-0.5);
-    document.getElementById('sub-fwd').onclick = () => updateSubOffset(0.5);
+    document.getElementById('sub-back').onclick = () => { updateSubOffset(-0.5); showToast('تأخير الترجمة 0.5s'); };
+    document.getElementById('sub-fwd').onclick = () => { updateSubOffset(0.5); showToast('تقديم الترجمة 0.5s'); };
+    document.getElementById('sub-reset').onclick = () => {
+      subOffset = 0;
+      localStorage.setItem(`jc_sub_offset_${mediaType}_${mediaId}`, '0');
+      updateSubOffset(0);
+      showToast('تمت إعادة ضبط الترجمة');
+    };
+    document.getElementById('sub-toggle').onclick = (e) => {
+      subEnabled = !subEnabled;
+      e.currentTarget.classList.toggle('active', subEnabled);
+      e.currentTarget.textContent = subEnabled ? 'CC إظهار' : 'CC مخفي';
+    };
 
     document.getElementById('report-btn').onclick = () => {
       if (!currentServer) return;
@@ -218,23 +320,45 @@
       const ordered = rankServers();
       const next = ordered.find((s) => s.id !== currentServer.id) || ordered[0];
       selectServer(next, true);
-      alert(`تم تسجيل البلاغ والانتقال إلى ${next.name}.`);
+      showToast(`تم تسجيل البلاغ والانتقال إلى ${next.name}`);
     };
 
     function getActiveProfileName() {
       try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || '{}').name || 'Adham'; }
       catch { return 'Adham'; }
     }
-    function toggleSavedFlag(flag) {
+
+    function readSavedList() {
       const key = `adham_saved_${getActiveProfileName()}`;
-      const list = JSON.parse(localStorage.getItem(key) || '[]');
-      const idx = list.findIndex((x) => String(x.id) === String(mediaId) && (x.media_type || 'movie') === mediaType);
-      const item = idx >= 0 ? { ...list[idx] } : { ...mediaData };
-      item[flag] = !item[flag];
-      if (idx >= 0) list[idx] = item; else list.unshift(item);
-      localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
-      alert('تم التحديث في مساحتي.');
+      try { return { key, list: JSON.parse(localStorage.getItem(key) || '[]') }; }
+      catch { return { key, list: [] }; }
     }
+
+    function syncActionButtons() {
+      const { list } = readSavedList();
+      const found = list.find((x) => String(x.id) === String(mediaId) && (x.media_type || 'movie') === mediaType) || {};
+      document.getElementById('save-btn').classList.toggle('active', Boolean(found.saved));
+      document.getElementById('fav-btn').classList.toggle('active', Boolean(found.favorite));
+      document.getElementById('watched-btn').classList.toggle('active', Boolean(found.watched));
+    }
+
+    function recordHistory(extra = {}) {
+      const { key, list } = readSavedList();
+      const idx = list.findIndex((x) => String(x.id) === String(mediaId) && (x.media_type || 'movie') === mediaType);
+      const base = idx >= 0 ? { ...list[idx] } : { id: mediaId, media_type: mediaType };
+      const merged = { ...base, ...mediaData, ...extra, updatedAt: Date.now() };
+      if (idx >= 0) list[idx] = merged; else list.unshift(merged);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 100)));
+      syncActionButtons();
+    }
+
+    function toggleSavedFlag(flag) {
+      const { list } = readSavedList();
+      const found = list.find((x) => String(x.id) === String(mediaId) && (x.media_type || 'movie') === mediaType) || {};
+      recordHistory({ [flag]: !found[flag] });
+      showToast('تم التحديث في مساحتي');
+    }
+
     document.getElementById('save-btn').onclick = () => toggleSavedFlag('saved');
     document.getElementById('fav-btn').onclick = () => toggleSavedFlag('favorite');
     document.getElementById('watched-btn').onclick = () => toggleSavedFlag('watched');
@@ -242,7 +366,9 @@
     function renderServersBar() {
       const ranked = rankServers();
       const bar = document.getElementById('servers-bar');
-      bar.innerHTML = ranked.map((s) => `<button class="btn ${currentServer?.id === s.id ? 'active' : ''}" data-sid="${s.id}" type="button">${s.name}</button>`).join('');
+      bar.innerHTML = ranked.map((s, i) => `
+        <button class="btn ${currentServer?.id === s.id ? 'active' : ''}" data-sid="${s.id}" style="animation-delay:${i * 45}ms" type="button">${s.name}</button>
+      `).join('');
       bar.querySelectorAll('button').forEach((b) => {
         b.onclick = () => selectServer(ranked.find((s) => s.id === b.dataset.sid), true);
       });
@@ -253,6 +379,7 @@
       const ranked = renderServersBar();
       selectServer(ranked[0], true);
       updateSubOffset(0);
+      syncActionButtons();
 
       try {
         const d = await fetch(`https://api.themoviedb.org/3/${mediaType}/${mediaId}?api_key=${API_KEY}&language=ar-SA`).then((r) => r.json());
@@ -263,8 +390,11 @@
           title: d.title || d.name || `${mediaType} #${mediaId}`,
           poster_path: d.poster_path || '', vote_average: d.vote_average || 0
         };
+        document.title = `${mediaData.title} — JustCinema XT`;
         document.getElementById('media-title').textContent = mediaData.title;
         document.getElementById('media-meta').textContent = `${mediaType === 'tv' ? 'مسلسل' : 'فيلم'} • تقييم ${Number(d.vote_average || 0).toFixed(1)}`;
+        recordHistory();
+
         if (isCartoon || getCustomDubMap()[`${mediaType}_${mediaId}`]) {
           document.getElementById('dub-badge').style.display = 'inline-flex';
           const updated = renderServersBar();
