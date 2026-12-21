@@ -641,8 +641,20 @@
       if (!email || password.length < 6) return showAuthMessage('أدخل بريد صحيح وكلمة مرور 6 أحرف+.', true);
       const res = authMode === 'signup' ? await supabaseClient.auth.signUp({ email, password }) : await supabaseClient.auth.signInWithPassword({ email, password });
       if (res.error) return showAuthMessage(res.error.message, true);
-      await refreshAccount(res.data.user || res.data.session?.user || null);
-      showAuthMessage('تم بنجاح.');
+
+      // Only show the account area when Supabase has issued a real session.
+      if (!res.data.session) {
+        await refreshAccount(null);
+        if (authMode === 'signup') {
+          showAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، وبعد التأكيد سجّل الدخول من هنا.');
+        } else {
+          showAuthMessage('لم يتم إنشاء جلسة دخول. جرّب تسجيل الدخول مرة أخرى.', true);
+        }
+        return;
+      }
+
+      await refreshAccount(res.data.session.user);
+      showAuthMessage(authMode === 'signup' ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح.' : 'تم تسجيل الدخول بنجاح.');
     };
     document.getElementById('auth-logout').onclick = async () => {
       if (supabaseClient) await supabaseClient.auth.signOut();
