@@ -96,6 +96,25 @@
     throw new Error('نوع العمل غير مدعوم');
   }
 
+  // Vidora uses TMDB IDs for movies and TV episodes.
+  const VIDORA_BASE_URL = 'https://vidora.ac';
+
+  function generateVidoraUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const url = type === 'tv'
+      ? new URL(`/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`, VIDORA_BASE_URL)
+      : new URL(`/movie/${encodeURIComponent(id)}`, VIDORA_BASE_URL);
+
+    url.searchParams.set('primaryColor', '8b5cf6');
+    url.searchParams.set('secondaryColor', '24133f');
+    url.searchParams.set('iconColor', 'ffffff');
+    url.searchParams.set('title', 'true');
+    url.searchParams.set('poster', 'true');
+    url.searchParams.set('autoplay', 'false');
+    url.searchParams.set('nextbutton', 'true');
+    return url.toString();
+  }
+
   // 2Embed movie route: requires IMDb ID (not a TMDB numeric ID).
   const TWOEMBED_BASE_URL = 'https://www.2embed.ru';
 
@@ -149,11 +168,13 @@
     try {
       const url = provider === 'vidfast'
         ? generateVidFastUrl(params)
-        : provider === 'autoembed'
-          ? generateAutoEmbedUrl(params)
-          : provider === '2embed'
-            ? generate2EmbedUrl(params)
-            : generateVidApiUrl(params);
+        : provider === 'vidora'
+          ? generateVidoraUrl(params)
+          : provider === 'autoembed'
+            ? generateAutoEmbedUrl(params)
+            : provider === '2embed'
+              ? generate2EmbedUrl(params)
+              : generateVidApiUrl(params);
 
       iframe.src = url;
       iframe.setAttribute('allowfullscreen', 'true');
@@ -178,6 +199,7 @@
   window.JCPlayers = {
     generateVidApiUrl,
     generateVidFastUrl,
+    generateVidoraUrl,
     generateAutoEmbedUrl,
     generate2EmbedUrl,
     loadPlayer
