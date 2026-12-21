@@ -353,6 +353,10 @@
 
     <section id="view-home">
       <div class="sec-head">
+        <div><h2>مكتبة JustCinema</h2><div class="sec-sub">أعمال أضافها الأونر للموقع</div></div>
+      </div>
+      <div class="grid rail" id="custom-media-grid"><div class="err-box">جاري تحميل المكتبة...</div></div>
+      <div class="sec-head">
         <div><h2>قد يعجبك</h2><div class="sec-sub">ترشيحات مبنية على آخر مشاهداتك ومحفوظاتك</div></div>
       </div>
       <div class="grid rail" id="foryou-grid"></div>
@@ -793,7 +797,30 @@
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل المنصة.</div>'; }
     }
 
+    async function loadCustomMedia() {
+      const section = document.getElementById('custom-media-grid');
+      try {
+        if (!supabaseClient) throw new Error('Supabase unavailable');
+        const { data, error } = await supabaseClient.from('jc_custom_media')
+          .select('id,title,category,poster_url,description,created_at')
+          .eq('is_published', true).order('created_at', { ascending: false }).limit(24);
+        if (error) throw error;
+        section.innerHTML = (data || []).length ? data.map((item) => {
+          const title = esc(item.title);
+          const poster = item.poster_url
+            ? '<img src="' + esc(item.poster_url) + '" alt="' + title + '" loading="lazy" />'
+            : '<div class="poster-fallback">' + title + '</div>';
+          const kind = ({movie:'فيلم',series:'مسلسل',cartoon:'كرتون',anime:'أنمي',other:'مضاف حديثًا'})[item.category] || 'مضاف حديثًا';
+          return '<a class="card" data-media-key="custom:' + esc(item.id) + '" href="watch.html?custom=' + encodeURIComponent(item.id) + '"><div class="poster">' + poster + '<span class="tag-type">' + kind + '</span><span class="tag-foot">JustCinema</span></div><div class="body"><div class="title">' + title + '</div><div class="meta">' + kind + '</div></div></a>';
+        }).join('') : '<div class="err-box">لسه مفيش أعمال مضافة من لوحة الأونر.</div>';
+      } catch (error) {
+        console.warn('Custom media library unavailable:', error);
+        section.innerHTML = '<div class="err-box">مكتبة JustCinema هتظهر بعد إعداد قاعدة البيانات.</div>';
+      }
+    }
+
     async function loadHome() {
+      loadCustomMedia();
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       // Rotate the discovery page daily so the homepage does not feel frozen.
       const rotationPage = (Math.floor(Date.now() / 86400000) % 4) + 1;
