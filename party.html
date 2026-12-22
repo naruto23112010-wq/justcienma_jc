@@ -23,7 +23,6 @@ const SUPABASE_URL='https://mgdsdwtqidkfpugjigrg.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
 const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);let channel=null,code='';
-const lang=localStorage.getItem('jc_site_lang')||'ar';
 function say(s){$('status').textContent=s}
 function add(name,message){const el=document.createElement('div');el.className='msg';const b=document.createElement('b');b.textContent=name+': ';el.append(b,document.createTextNode(message));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
 function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -33,7 +32,6 @@ $('join').onclick=()=>{if(!$('name').value.trim()||!$('room-input').value.trim()
 $('chat').onsubmit=e=>{e.preventDefault();const message=$('message').value.trim();if(!message||!channel)return;channel.send({type:'broadcast',event:'chat',payload:{name:$('name').value.trim().slice(0,24),message}});add('أنت',message);$('message').value=''};
 $('copy').onclick=async()=>{const url=new URL(location.href);url.searchParams.set('room',code);try{await navigator.clipboard.writeText(url.href);say('اتنسخ رابط الدعوة.')}catch{say('انسخ الكود يدويًا: '+code)}};
 if(new URLSearchParams(location.search).has('room'))$('room-input').value=new URLSearchParams(location.search).get('room');
-$('lang').textContent=lang==='ar'?'EN':'AR';$('lang').onclick=()=>{const next=lang==='ar'?'en':'ar';localStorage.setItem('jc_site_lang',next);location.reload()};
 window.addEventListener('pagehide',()=>{if(channel)client.removeChannel(channel)});
 })();
 </script></body></html>
