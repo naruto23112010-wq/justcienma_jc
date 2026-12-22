@@ -263,6 +263,10 @@
           ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
         </div>
         <div class="avatar-library-grid">
+          <button class="avatar-choice ${selectedAvatar === DEFAULT_AVATAR ? 'selected' : ''}" type="button" data-avatar-url="${esc(DEFAULT_AVATAR)}" aria-pressed="${selectedAvatar === DEFAULT_AVATAR}">
+            <img src="${esc(DEFAULT_AVATAR)}" alt="صورة افتراضية" loading="lazy" />
+            <span>صورة افتراضية</span>
+          </button>
           ${visible.map((avatar) => `
             <button class="avatar-choice ${selectedAvatar === avatar.url ? 'selected' : ''}" type="button" data-avatar-url="${esc(avatar.url)}" aria-pressed="${selectedAvatar === avatar.url}">
               <img src="${esc(avatar.url)}" alt="${esc(avatar.name)}" loading="lazy" />
