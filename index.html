@@ -323,7 +323,7 @@
     </div>
   </header>
 
-  <div class="hero" id="hero"><div class="hero-c" id="hero-c"></div></div>
+  <div class="hero" id="hero"><div class="jc-hero-image" id="jc-hero-image" aria-hidden="true"></div><div class="hero-c" id="hero-c"></div><div class="jc-hero-controls" id="jc-hero-controls" aria-label="اختيار الفيلم المعروض"></div></div>
 
   <!-- زر عالم الكرتون المدبلج -->
   <a href="cartoon.html" class="cartoon-entry">
@@ -765,13 +765,73 @@
       return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
 
-    function renderHero(items, label = 'شائع') {
-      const it = (items || []).find((x) => x.backdrop_path) || (items || [])[0];
-      if (!it) return;
-      const type = it.media_type || (it.title ? 'movie' : 'tv');
-      if (it.backdrop_path) document.getElementById('hero').style.backgroundImage = `url(${BACKDROP}${it.backdrop_path})`;
-      document.getElementById('hero-c').innerHTML = `<span class="badge">${esc(label)}</span><h1>${esc(it.title || it.name || 'JustCinema XT')}</h1><p>${esc((it.overview || '').slice(0, 165))}</p><a class="cta" href="watch.html?type=${type}&id=${it.id}">▶ مشاهدة الآن</a>`;
+    let jcHeroItems = [];
+    let jcHeroIndex = 0;
+    let jcHeroTimer = null;
+    let jcHeroLabel = 'شائع';
+    let jcHeroPaused = false;
+
+    function paintHero(index) {
+      if (!jcHeroItems.length) return;
+      jcHeroIndex = (index + jcHeroItems.length) % jcHeroItems.length;
+      const it = jcHeroItems[jcHeroIndex];
+      const type = it.media_type || (it.title || it.original_title ? 'movie' : 'tv');
+      const title = it.title || it.name || 'JustCinema XT';
+      const backdrop = document.getElementById('jc-hero-image');
+      const content = document.getElementById('hero-c');
+      const hero = document.getElementById('hero');
+      if (backdrop) {
+        backdrop.classList.add('is-changing');
+        const nextImage = it.backdrop_path ? `url("${BACKDROP}${it.backdrop_path}")` : (it.poster_path ? `url("${BACKDROP}${it.poster_path}")` : 'none');
+        window.setTimeout(() => {
+          backdrop.style.backgroundImage = nextImage;
+          backdrop.classList.remove('is-changing');
+        }, 180);
+      }
+      if (content) {
+        content.classList.remove('jc-hero-enter');
+        void content.offsetWidth;
+        content.innerHTML = `<span class="badge">${esc(jcHeroLabel)}</span><h1>${esc(title)}</h1><p>${esc((it.overview || 'اكتشف تفاصيل العمل وشاهده الآن على JustCinema.').slice(0, 190))}</p><a class="cta" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(it.id)}">▶ مشاهدة الآن</a>`;
+        content.classList.add('jc-hero-enter');
+      }
+      if (hero) hero.setAttribute('aria-label', `العمل المميز ${jcHeroIndex + 1} من ${jcHeroItems.length}: ${title}`);
+      const controls = document.getElementById('jc-hero-controls');
+      if (controls) {
+        controls.innerHTML = jcHeroItems.length > 1
+          ? `<button type="button" class="jc-hero-arrow" data-hero-step="-1" aria-label="الفيلم السابق">‹</button><div class="jc-hero-dots">${jcHeroItems.map((item,i)=>`<button type="button" class="jc-hero-dot ${i===jcHeroIndex?'active':''}" data-hero-index="${i}" aria-label="عرض ${esc(item.title||item.name||'فيلم')}" aria-current="${i===jcHeroIndex?'true':'false'}"></button>`).join('')}</div><span class="jc-hero-count">${String(jcHeroIndex+1).padStart(2,'0')} / ${String(jcHeroItems.length).padStart(2,'0')}</span><button type="button" class="jc-hero-arrow" data-hero-step="1" aria-label="الفيلم التالي">›</button>`
+          : '';
+      }
     }
+
+    function renderHero(items, label = 'شائع') {
+      const seen = new Set();
+      jcHeroItems = (items || []).filter((item) => item && item.id && (item.backdrop_path || item.poster_path))
+        .filter((item) => { const key = `${item.media_type || (item.title ? 'movie' : 'tv')}:${item.id}`; if (seen.has(key)) return false; seen.add(key); return true; })
+        .slice(0, 10);
+      if (!jcHeroItems.length) return;
+      jcHeroLabel = label;
+      jcHeroIndex = 0;
+      paintHero(0);
+      if (jcHeroTimer) window.clearInterval(jcHeroTimer);
+      jcHeroTimer = null;
+      if (jcHeroItems.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        jcHeroTimer = window.setInterval(() => {
+          if (!jcHeroPaused && !document.hidden) paintHero(jcHeroIndex + 1);
+        }, 6500);
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const step = event.target.closest('[data-hero-step]');
+      const dot = event.target.closest('[data-hero-index]');
+      if (step && jcHeroItems.length > 1) paintHero(jcHeroIndex + Number(step.dataset.heroStep));
+      else if (dot) paintHero(Number(dot.dataset.heroIndex));
+    });
+    const heroElement = document.getElementById('hero');
+    heroElement?.addEventListener('mouseenter', () => { jcHeroPaused = true; });
+    heroElement?.addEventListener('mouseleave', () => { jcHeroPaused = false; });
+    heroElement?.addEventListener('focusin', () => { jcHeroPaused = true; });
+    heroElement?.addEventListener('focusout', () => { jcHeroPaused = false; });
 
     function renderBanners() {
       document.getElementById('studio-banners').innerHTML = STUDIOS.map((s, i) => `
