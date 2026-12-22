@@ -298,8 +298,40 @@
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
+<style>
+#jc-profile-gate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:28px 18px;overflow:auto;background:radial-gradient(ellipse at 50% 15%,rgba(76,29,149,.34),transparent 48%),linear-gradient(145deg,rgba(4,5,18,.98),rgba(7,12,29,.99));backdrop-filter:blur(22px)}
+#jc-profile-gate.is-open{display:flex;animation:jcGateIn .55s cubic-bezier(.2,.8,.2,1) both}
+#jc-profile-gate .gate-shell{width:min(1050px,100%);text-align:center}
+#jc-profile-gate .gate-brand{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(167,139,250,.28);border-radius:999px;background:rgba(139,92,246,.1);color:#c4b5fd;font-weight:900;letter-spacing:.12em;font-size:.78rem}
+#jc-profile-gate h1{margin:22px 0 8px;color:#fff;font-size:clamp(2rem,5vw,3.5rem);font-weight:950;letter-spacing:-.045em}
+#jc-profile-gate .gate-sub{margin:0 0 30px;color:#aaa7c0;font-size:1rem}
+#jc-profile-gate .gate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;max-width:850px;margin:0 auto}
+#jc-profile-gate .gate-profile{appearance:none;border:1px solid rgba(167,139,250,.18);background:linear-gradient(155deg,rgba(24,22,48,.96),rgba(11,13,29,.96));border-radius:22px;padding:16px 12px;color:#fff;cursor:pointer;display:grid;justify-items:center;gap:11px;transition:transform .28s,border-color .28s,box-shadow .28s;animation:jcCardIn .55s both}
+#jc-profile-gate .gate-profile:hover{transform:translateY(-8px) scale(1.025);border-color:#a78bfa;box-shadow:0 20px 45px rgba(109,40,217,.2),0 0 0 1px rgba(167,139,250,.12)}
+#jc-profile-gate .gate-profile img{width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid rgba(167,139,250,.65);background:#17152e;box-shadow:0 0 28px rgba(139,92,246,.2)}
+#jc-profile-gate .gate-profile strong{font-size:1rem}
+#jc-profile-gate .gate-profile small{color:#aaa7c0;font-size:.72rem}
+#jc-profile-gate .gate-add{margin-top:26px;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border:1px solid rgba(103,232,249,.35);border-radius:14px;color:#e0f2fe;text-decoration:none;background:linear-gradient(120deg,rgba(124,58,237,.35),rgba(8,145,178,.24));font-weight:900;transition:transform .2s,filter .2s}
+#jc-profile-gate .gate-add:hover{transform:translateY(-3px);filter:brightness(1.18)}
+#jc-profile-gate .gate-note{margin-top:18px;color:#77758f;font-size:.78rem}
+@keyframes jcGateIn{from{opacity:0}to{opacity:1}}
+@keyframes jcCardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){#jc-profile-gate{align-items:flex-start;padding-top:48px}#jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#jc-profile-gate .gate-profile{padding:13px 8px}#jc-profile-gate .gate-profile img{width:76px;height:76px}}
+@media(prefers-reduced-motion:reduce){#jc-profile-gate.is-open,#jc-profile-gate .gate-profile{animation:none;transition:none}}
+</style>
 </head>
-<body>
+<body> 
+  <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
+    <div class="gate-shell">
+      <div class="gate-brand">✦ JUST CINEMA</div>
+      <h1 id="jc-gate-title">مين بيتفرج؟</h1>
+      <p class="gate-sub">اختار بروفايلك عشان نجهزلك عالمك السينمائي</p>
+      <div class="gate-grid" id="jc-gate-grid"></div>
+      <a class="gate-add" href="profiles.html#add-form"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a>
+      <div class="gate-note">اختيار البروفايل بيتجدد مع كل زيارة جديدة للموقع</div>
+    </div>
+  </section>
+
   <header class="topbar">
     <div class="top-right-brand">
       <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
@@ -1217,10 +1249,56 @@
       setCategory(currentCat);
     };
 
+    function getGateProfiles() {
+      const kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinemaKids';
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem('jc_profiles_list_v1') || '[]'); } catch {}
+      list = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham') : [];
+      let kids = list.find(p => p.isKids || String(p.name || '').trim().toLowerCase() === 'kids');
+      if (!kids) { kids = {name:'Kids',avatar:kidsAvatar,pin:'',isKids:true}; list.unshift(kids); }
+      else { Object.assign(kids,{name:'Kids',avatar:kidsAvatar,pin:'',isKids:true}); }
+      localStorage.setItem('jc_profiles_list_v1',JSON.stringify(list));
+      return list;
+    }
+    function showProfileGate() {
+      const gate = document.getElementById('jc-profile-gate');
+      const grid = document.getElementById('jc-gate-grid');
+      const profiles = getGateProfiles();
+      grid.innerHTML = profiles.map((profile,index) => `
+        <button class="gate-profile" type="button" data-gate-profile="${index}" style="animation-delay:${index*55}ms">
+          <img src="${esc(profile.avatar || 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinemaKids')}" alt="" />
+          <strong>${esc(profile.name || 'Profile')}</strong>
+          <small>${profile.isKids ? 'عالم الأطفال' : 'دخول البروفايل'}</small>
+        </button>`).join('');
+      grid.querySelectorAll('[data-gate-profile]').forEach(button => {
+        button.onclick = () => {
+          const profile = profiles[Number(button.dataset.gateProfile)];
+          if (!profile) return;
+          if (profile.pin) {
+            const entered = prompt('أدخل رمز PIN لبروفايل ' + profile.name + ':');
+            if (entered !== profile.pin) { alert('رمز PIN غير صحيح.'); return; }
+          }
+          localStorage.setItem('ac_active_profile_v1',JSON.stringify(profile));
+          localStorage.setItem('jc_custom_avatar_v1',profile.avatar || '');
+          sessionStorage.setItem('jc_profile_selected_session','1');
+          gate.classList.remove('is-open');
+          document.body.style.overflow = '';
+          applyAvatar();
+          loadHome();
+        };
+      });
+      if (sessionStorage.getItem('jc_profile_selected_session') !== '1') {
+        gate.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      } else {
+        applyAvatar();
+        loadHome();
+      }
+    }
+
     applyStaticTranslations();
-    applyAvatar();
     renderBanners();
-    loadHome();
+    showProfileGate();
   </script>
 <script src="cinema-experience.js" defer></script>
 </body>
