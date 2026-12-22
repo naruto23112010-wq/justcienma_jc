@@ -553,10 +553,18 @@
       { id: '350', name: 'APPLE TV+', sub: 'أبل تي في', img: 'https://image.tmdb.org/t/p/w780/61s3rO9a2Mg1w4r8p3z5p2s6.jpg' }
     ];
     const PRESET_AVATARS = [
+      { label: 'Adham', url: 'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham' },
       { label: 'Kids', url: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids' },
       { label: 'Dexter', url: 'https://api.dicebear.com/9.x/thumbs/svg?seed=dexter' },
-      { label: 'Breaking Bad', url: 'https://api.dicebear.com/9.x/thumbs/svg?seed=heisenberg' },
-      { label: 'Mentalist', url: 'https://api.dicebear.com/9.x/thumbs/svg?seed=mentalist' }
+      { label: 'Mentalist', url: 'https://api.dicebear.com/9.x/thumbs/svg?seed=mentalist' },
+      { label: 'Hero', url: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Hero' },
+      { label: 'Ninja', url: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Ninja' },
+      { label: 'Artist', url: 'https://api.dicebear.com/9.x/lorelei/svg?seed=Artist' },
+      { label: 'Mystery', url: 'https://api.dicebear.com/9.x/thumbs/svg?seed=Mystery' },
+      { label: 'Flash', url: 'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Flash' },
+      { label: 'Robot', url: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Robot' },
+      { label: 'Pixel', url: 'https://api.dicebear.com/9.x/pixel-art-neutral/svg?seed=Pixel' },
+      { label: 'Color', url: 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=Color' }
     ];
 
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -578,10 +586,10 @@
       const current = localStorage.getItem('jc_custom_avatar_v1') || PRESET_AVATARS[0].url;
       const picker = document.getElementById('avatar-picker');
       picker.innerHTML = PRESET_AVATARS.map((a) => `
-        <div class="avatar-opt ${a.url === current ? 'selected' : ''}" data-url="${esc(a.url)}">
-          <img src="${esc(a.url)}" alt="${esc(a.label)}" />
+        <button class="avatar-opt ${a.url === current ? 'selected' : ''}" type="button" aria-label="اختيار صورة ${esc(a.label)}" aria-pressed="${a.url === current}" data-url="${esc(a.url)}">
+          <img src="${esc(a.url)}" alt="${esc(a.label)}" loading="lazy" />
           <span>${esc(a.label)}</span>
-        </div>
+        </button>
       `).join('');
       picker.querySelectorAll('.avatar-opt').forEach((el) => {
         el.onclick = () => { localStorage.setItem('jc_custom_avatar_v1', el.dataset.url); applyAvatar(); renderAvatarPicker(); };
