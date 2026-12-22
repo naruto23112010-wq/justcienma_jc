@@ -278,24 +278,29 @@
     }
 
     async function loadAvatarLibrary() {
-      const jobs = AVATAR_SOURCES.map(async (item, index) => {
-        try {
-          const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=' + encodeURIComponent(item.page);
-          const response = await fetch(url);
-          if (!response.ok) return;
-          const data = await response.json();
-          const pages = Object.values(data?.query?.pages || {});
-          const page = pages.find(p => p && !p.missing && p.thumbnail?.source);
-          if (!page) return;
-          const actualTitle = String(page.title || '').toLowerCase();
-          const expected = item.page.split(' (')[0].toLowerCase();
-          if (!actualTitle || (!actualTitle.includes(expected) && !expected.includes(actualTitle))) return;
-          AVATARS[index].url = page.thumbnail.source;
-        } catch (error) {
-          console.warn('Avatar image unavailable:', item.name, error);
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < AVATAR_SOURCES.length) {
+          const index = cursor++;
+          const item = AVATAR_SOURCES[index];
+          try {
+            const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=' + encodeURIComponent(item.page);
+            const response = await fetch(url);
+            if (!response.ok) continue;
+            const data = await response.json();
+            const pages = Object.values(data?.query?.pages || {});
+            const page = pages.find(p => p && !p.missing && p.thumbnail?.source);
+            if (!page) continue;
+            const actualTitle = String(page.title || '').toLowerCase();
+            const expected = item.page.split(' (')[0].toLowerCase();
+            if (!actualTitle || !actualTitle.includes(expected)) continue;
+            AVATARS[index].url = page.thumbnail.source;
+          } catch (error) {
+            console.warn('Avatar image unavailable:', item.name, error);
+          }
         }
-      });
-      await Promise.all(jobs);
+      };
+      await Promise.all(Array.from({length:4},worker));
       avatarLibraryReady = true;
       renderAvatarPicker();
     }
@@ -481,7 +486,7 @@
     document.getElementById('wizard-avatar-file').onchange = e => {
       const file=e.target.files?.[0];
       if (!file) return;
-      if (file.size > 2*1024*1024) { document.getElementById('wizard-status').textContent='الصورة لازم تكون أقل من 2 ميجابايت.'; e.target.value=''; return; }
+      if (file.size > 600*1024) { document.getElementById('wizard-status').textContent='الصورة لازم تكون أقل من 600 كيلوبايت.'; e.target.value=''; return; }
       const reader=new FileReader();
       reader.onload=()=>{selectedAvatar=String(reader.result);document.getElementById('wizard-avatar-preview').src=selectedAvatar;document.getElementById('wizard-final-avatar').src=selectedAvatar;};
       reader.readAsDataURL(file);
