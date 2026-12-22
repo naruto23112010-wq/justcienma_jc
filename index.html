@@ -913,7 +913,14 @@
         safeJson(`https://api.themoviedb.org/3/trending/all/week?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
         safeJson(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
         safeJson(`https://api.themoviedb.org/3/tv/on_the_air?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc&page=${rotationPage}`)
+        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc&page=${rotationPage}`),
+        (() => {
+          const today = new Date().toISOString().slice(0, 10);
+          const yearAgo = new Date();
+          yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+          const fromDate = yearAgo.toISOString().slice(0, 10);
+          return safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&sort_by=primary_release_date.desc&primary_release_date.gte=${fromDate}&primary_release_date.lte=${today}&vote_count.gte=10&page=1`);
+        })()
       ]);
 
       const getResults = (i) => results[i].status === 'fulfilled'
@@ -925,8 +932,14 @@
       const topRated = getResults(3);
       const series = getResults(4);
       const arabic = getResults(5);
+      const latestMovies = getResults(6)
+        .filter((movie) => movie.release_date && movie.release_date <= new Date().toISOString().slice(0, 10))
+        .sort((a, b) => b.release_date.localeCompare(a.release_date));
 
-      if (popular.length) renderHero(popular, 'JustCinema XT');
+      // The main spotlight is dedicated to recently released movies, newest first.
+      if (latestMovies.length) renderHero(latestMovies, 'أحدث الإصدارات');
+      else if (nowPlaying.length) renderHero(nowPlaying, 'أحدث الإصدارات');
+      else if (popular.length) renderHero(popular, 'الأكثر شهرة');
 
       const prof = (() => { try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null'); } catch { return null; } })();
       const saved = (() => { try { return JSON.parse(localStorage.getItem(`adham_saved_${prof?.name || 'Adham'}`) || '[]'); } catch { return []; } })();
