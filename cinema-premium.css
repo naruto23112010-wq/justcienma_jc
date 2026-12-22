@@ -183,3 +183,12 @@ hr{border:0;border-top:1px solid var(--jc-line)}
 .jc-ad-disclaimer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 12px;padding:10px 12px;border-radius:11px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);color:#d8c7a1;font-size:.78rem;line-height:1.6}
 
 .jc-episode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.jc-episode-picker label{display:grid;gap:7px;color:#c7c4dc;font-size:.8rem;font-weight:800}.jc-episode-picker select{width:100%;min-width:0;padding:12px;border-radius:11px;border:1px solid rgba(167,139,250,.28);background:#11172d;color:#f7f5ff;font:inherit;outline:none}.jc-episode-picker select:focus{border-color:#9b8cff;box-shadow:0 0 0 3px rgba(139,92,246,.14)}@media(max-width:480px){.jc-episode-picker{grid-template-columns:1fr}}
+
+/* Watch page hierarchy: compact synopsis above the player, editorial details below. */
+.jc-summary{margin-top:12px!important;padding:15px 18px!important;background:linear-gradient(120deg,rgba(23,25,49,.96),rgba(10,14,29,.96))!important}
+.jc-summary[hidden]{display:none!important}
+.jc-summary-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.jc-summary .jc-overview{margin:9px 0 0;line-height:1.8;max-width:900px;color:#d8d8e8}
+.jc-editorial{margin-top:22px!important}
+.jc-editorial-head h2{font-size:1.35rem}
+.jc-editorial .jc-facts{margin-top:4px}
