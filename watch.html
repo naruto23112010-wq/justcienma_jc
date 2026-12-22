@@ -252,12 +252,9 @@
     </div>
 
 
-    <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
-      <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>اكتشف تفاصيل العمل</h2></div><span class="jc-editorial-rating" id="jc-editorial-rating"></span></div>
-      <p class="jc-overview" id="jc-overview"></p><div class="jc-facts" id="jc-facts"></div>
-      <div class="jc-cast-block" id="jc-cast-block" hidden><h3>طاقم التمثيل</h3><div class="jc-cast-rail" id="jc-cast"></div></div>
-      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>تنقّل بين الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-picker"><label>الموسم<select id="jc-season-select" aria-label="اختيار الموسم"></select></label><label>الحلقة<select id="jc-episode-select" aria-label="اختيار الحلقة"></select></label></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
-      <div class="jc-related-block" id="jc-related-block" hidden><h3 id="jc-related-title">قد يعجبك أيضًا</h3><div class="jc-related-grid" id="jc-related"></div></div>
+    <section class="jc-summary panel" id="jc-summary" aria-label="ملخص العمل" hidden>
+      <div class="jc-summary-head"><span class="jc-editorial-kicker">JUSTCINEMA • OVERVIEW</span><span class="jc-editorial-rating" id="jc-editorial-rating"></span></div>
+      <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
     <p class="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: السيرفرات الخارجية قد تعرض إعلانات أو نوافذ من مزوّد الخدمة. علامة AD للتنبيه فقط، وليست إعلانًا من JustCinema.</p>
@@ -300,6 +297,14 @@
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
     </div>
+
+    <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
+      <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>تفاصيل العمل</h2></div></div>
+      <div class="jc-facts" id="jc-facts"></div>
+      <div class="jc-cast-block" id="jc-cast-block" hidden><h3>طاقم التمثيل</h3><div class="jc-cast-rail" id="jc-cast"></div></div>
+      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-picker"><label>الموسم<select id="jc-season-select" aria-label="اختيار الموسم"></select></label><label>الحلقة<select id="jc-episode-select" aria-label="اختيار الحلقة"></select></label></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
+      <div class="jc-related-block" id="jc-related-block" hidden><h3 id="jc-related-title">قد يعجبك أيضًا</h3><div class="jc-related-grid" id="jc-related"></div></div>
+    </section>
   </section>
 
   <section class="panel">
@@ -670,6 +675,7 @@ async function loadEditorialDetails(data) {
     tmdbRequest(mediaType+"/"+encodeURIComponent(mediaId)+"/recommendations").catch(()=>null)
   ]);
   section.hidden=false;
+  document.getElementById("jc-summary").hidden=false;
   document.getElementById("jc-editorial-rating").textContent=data.vote_average?"★ "+Number(data.vote_average).toFixed(1)+" / 10":"";
   document.getElementById("jc-overview").textContent=data.overview||"لا تتوفر نبذة تفصيلية لهذا العمل حاليًا.";
   const facts=[],release=data.release_date||data.first_air_date;
