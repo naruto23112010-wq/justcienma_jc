@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT — مساحتي والبروفايلات</title>
+  <title>JustCinema XT — سجل المشاهدة</title>
   <style>
     :root {
       --bg: #040914;
@@ -106,19 +106,23 @@
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
-</head>
+<style id="jc-history-only">
+.profile-management-panel{display:none!important}.stats-row{align-items:center}.hero-inner{gap:14px}
+@media(max-width:560px){.hero-banner{min-height:180px;padding:18px 14px}.hero-inner{align-items:flex-start}.stats-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stat-pill{justify-content:center;padding:10px 8px;font-size:.78rem}.saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
+</style></head>
 <body>
   <div class="hero-banner" id="hero-banner">
     <div class="hero-inner">
       <div class="brand-wrap">
         <span class="brand-badge">JC</span>
         <div>
-          <h1 style="margin:0;font-size:1.5rem;">مساحتي والبروفايلات</h1>
+          <h1 style="margin:0;font-size:1.5rem;">سجل المشاهدة</h1>
           <div class="muted">بروفايل نشط: <strong id="active-label" style="color:#7dd3fc;">Adham</strong></div>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn" href="index.html">← الرئيسية</a>
+        <a class="btn" href="my-profiles.html">بروفايلاتي</a>
         <a class="btn" href="admin.html">الأدمن</a>
         <a class="btn" href="reports.html">البلاغات</a>
       </div>
@@ -259,6 +263,10 @@
           ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
         </div>
         <div class="avatar-library-grid">
+          <button class="avatar-choice ${selectedAvatar === DEFAULT_AVATAR ? 'selected' : ''}" type="button" data-avatar-url="${esc(DEFAULT_AVATAR)}" aria-pressed="${selectedAvatar === DEFAULT_AVATAR}">
+            <img src="${esc(DEFAULT_AVATAR)}" alt="صورة افتراضية" loading="lazy" />
+            <span>صورة افتراضية</span>
+          </button>
           ${visible.map((avatar) => `
             <button class="avatar-choice ${selectedAvatar === avatar.url ? 'selected' : ''}" type="button" data-avatar-url="${esc(avatar.url)}" aria-pressed="${selectedAvatar === avatar.url}">
               <img src="${esc(avatar.url)}" alt="${esc(avatar.name)}" loading="lazy" />
@@ -291,9 +299,6 @@
             const pages = Object.values(data?.query?.pages || {});
             const page = pages.find(p => p && !p.missing && p.thumbnail?.source);
             if (!page) continue;
-            const actualTitle = String(page.title || '').toLowerCase();
-            const expected = item.page.split(' (')[0].toLowerCase();
-            if (!actualTitle || !actualTitle.includes(expected)) continue;
             AVATARS[index].url = page.thumbnail.source;
           } catch (error) {
             console.warn('Avatar image unavailable:', item.name, error);
@@ -476,7 +481,7 @@
         showWizardStep(2);
         renderAvatarPicker();
       } else if (wizardStep === 2) {
-        if (!selectedAvatar || selectedAvatar === DEFAULT_AVATAR) { document.getElementById('wizard-status').textContent='اختار صورة من المكتبة أو ارفع صورة من جهازك.'; return; }
+        if (!selectedAvatar) { document.getElementById('wizard-status').textContent='اختار صورة من المكتبة أو ارفع صورة من جهازك.'; return; }
         document.getElementById('wizard-final-avatar').src=selectedAvatar;
         document.getElementById('wizard-final-name').textContent=document.getElementById('wizard-name').value.trim();
         showWizardStep(3);
