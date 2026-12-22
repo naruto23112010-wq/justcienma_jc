@@ -254,8 +254,12 @@
 
     function render() {
       const list = getProfiles();
-      const active = getActive() || list[0];
-      if (!getActive() && active) localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+      let active = getActive() || list[0];
+      if (active && String(active.name || '').trim().toLowerCase() === 'adham') active = list[0];
+      if (active && (!getActive() || String(getActive().name || '').trim().toLowerCase() === 'adham')) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
+      }
       document.getElementById('active-label').textContent = active?.name || 'Adham';
 
       const grid = document.getElementById('profiles-grid');
