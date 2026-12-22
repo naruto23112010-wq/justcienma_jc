@@ -1150,9 +1150,10 @@
           if (!x.poster_path) return false;
           if (!isKidsProfile()) return true;
           const genres = Array.isArray(x.genre_ids) ? x.genre_ids : [];
-          return x.media_type === 'tv' ? (genres.includes(16) || genres.includes(10762)) : (genres.includes(16) || genres.includes(10751));
+          const kind = x.media_type || (searchType === 'tv' ? 'tv' : 'movie');
+          return kind === 'tv' ? (genres.includes(16) || genres.includes(10762)) : (genres.includes(16) || genres.includes(10751));
         });
-        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || 'movie') : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
       } catch { grid.innerHTML = '<div class="err-box">تعذر إتمام البحث.</div>'; }
     };
 
