@@ -66,7 +66,12 @@
     .s-rate { position: absolute; top: 8px; left: 8px; background: rgba(4,9,20,.88); color: var(--gold); font-size: .72rem; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
     .s-title { padding: 8px; font-size: .82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .muted { color: var(--muted); font-size: .86rem; }
-    .avatar-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:10px; margin-top:12px; }
+.avatar-picker { display:block; margin-top:12px; }
+    .avatar-groups { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .avatar-library-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; }
+    .avatar-library-grid .avatar-choice { min-width:0; }
+    .avatar-choice span { max-width:100%; overflow-wrap:anywhere; }
+    .avatar-credit { margin-top:10px; color:var(--muted); font-size:.72rem; line-height:1.6; }
     .avatar-choice { border:2px solid var(--border); border-radius:14px; padding:7px; background:var(--card); color:var(--text); cursor:pointer; display:grid; gap:5px; justify-items:center; font-size:.72rem; font-weight:800; }
     .avatar-choice img { width:54px; height:54px; object-fit:cover; border-radius:50%; background:var(--surface); }
     .avatar-choice[aria-pressed="true"] { border-color:var(--cyan); background:rgba(56,189,248,.12); box-shadow:0 0 0 2px rgba(56,189,248,.12); }
@@ -126,7 +131,7 @@
         <input id="p-avatar" type="hidden" value="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham" />
         <div style="flex:1 0 100%;">
           <strong style="display:block;margin:8px 0 4px;">اختار صورة البروفايل</strong>
-          <div class="avatar-picker" id="avatar-picker" aria-label="صور البروفايل"></div>
+          <div class="avatar-picker" id="avatar-picker" aria-label="صور البروفايل"></div><div class="avatar-credit">صور الأعمال والممثلين تُحمّل من TMDB. هذا الموقع غير تابع لـ TMDB أو معتمد منه.</div>
         </div>
         <button class="btn sky" type="submit">+ إضافة</button>
       </form>
@@ -238,6 +243,8 @@
         }
       });
       await Promise.all(workers);
+      if (selectedAvatar === 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=Iron%20Man') selectedAvatar = AVATARS[0].url;
+      document.getElementById('p-avatar').value = selectedAvatar;
       renderAvatarPicker();
     }
 
