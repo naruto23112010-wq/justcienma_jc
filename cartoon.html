@@ -29,7 +29,7 @@
     .cartoon-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px}
     @media(max-width:520px){.cartoon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cartoon-wrap{padding:13px 10px 45px}.cartoon-hero{padding:17px}}
   </style>
-</head>
+  <link rel="stylesheet" href="cinema-premium.css">\n</head>
 <body>
   <main class="cartoon-wrap">
     <header class="cartoon-top">
@@ -144,5 +144,5 @@ document.getElementById("cartoon-prev").addEventListener("click",()=>{if(page>1)
 document.getElementById("cartoon-next").addEventListener("click",()=>{if(page<totalPages){page++;loadCartoons();}});
 loadCartoons();
 </script>
-</body>
+<script src="cinema-experience.js" defer></script>\n</body>
 </html>
