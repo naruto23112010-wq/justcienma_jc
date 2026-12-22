@@ -45,6 +45,14 @@
     .stat-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: #f0f9ff; font-weight: 800; font-size: .86rem; cursor: pointer; }
     .stat-pill.active { background: var(--cyan); color: #041022; border-color: transparent; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    .profile-auth-gate{padding:14px 16px;margin:14px 0;border:1px solid rgba(56,189,248,.3);border-radius:14px;background:linear-gradient(120deg,rgba(14,165,233,.1),rgba(99,102,241,.1))}
+    .profile-auth-gate p{margin:7px 0 12px;color:var(--muted);line-height:1.7;font-size:.86rem}
+    .profile-auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
+    .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+    .profile-auth-status{margin-top:8px;font-size:.82rem;color:#7dd3fc}
+    .profile-guest-lock{opacity:.7;filter:saturate(.6)}
+    @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}}
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
     .p-card { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; display: grid; gap: 8px; position: relative; }
     .p-card.active { border-color: var(--cyan); }
@@ -102,6 +110,16 @@
 
     <section class="panel">
       <h2 style="margin:0;">إدارة البروفايلات</h2>
+      <div class="profile-auth-gate" id="profile-auth-gate">
+        <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
+        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف، لكن إنشاء البروفايلات وتعديلها يحتاج حساب بالإيميل.</p>
+        <div class="profile-auth-fields" id="profile-auth-fields">
+          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button></div>
+        </div>
+        <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
+      </div>
       <form class="form-row" id="add-form">
         <input id="p-name" type="text" placeholder="اسم البروفايل (مثال: أدهم)" required />
         <input id="p-pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN اختياري (4 أرقام)" />
@@ -116,7 +134,12 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
+    const profilesSupabase = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let profilesUser = null;
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
     const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
@@ -139,8 +162,7 @@
     ];
     const DEFAULT_AVATAR = AVATARS[0].url;
     const defaults = [
-      { name: 'Adham', avatar: DEFAULT_AVATAR, pin: '' },
-      { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids', pin: '' }
+      { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids', pin: '', isKids: true }
     ];
     let selectedAvatar = DEFAULT_AVATAR;
     let activeTab = 'history';
@@ -173,7 +195,7 @@
     }
 
     function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); return Array.isArray(list) && list.length ? list : defaults; }
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham') : []; return clean.length ? clean : defaults; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
@@ -217,6 +239,19 @@
       };
     }
 
+    function updateProfileAccess() {
+      const gate = document.getElementById('profile-auth-gate');
+      const form = document.getElementById('add-form');
+      const status = document.getElementById('profile-auth-status');
+      const signedIn = Boolean(profilesUser);
+      gate.classList.toggle('profile-guest-lock', !signedIn);
+      form.style.display = signedIn ? 'flex' : 'none';
+      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
+      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
+      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
+      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+    }
+
     function render() {
       const list = getProfiles();
       const active = getActive() || list[0];
@@ -241,7 +276,9 @@
 
       grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
       grid.querySelectorAll('[data-avatar-select]').forEach((select) => {
+        select.disabled = !profilesUser;
         select.addEventListener('change', () => {
+          if (!profilesUser) return;
           const index = Number(select.dataset.avatarSelect);
           const latest = getProfiles();
           if (!latest[index]) return;
@@ -255,7 +292,9 @@
         });
       });
       grid.querySelectorAll('[data-del]').forEach((b) => {
+        b.disabled = !profilesUser;
         b.onclick = () => {
+          if (!profilesUser) return;
           const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
           localStorage.setItem(LIST_KEY, JSON.stringify(next));
           if (active?.name === list[Number(b.dataset.del)]?.name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(next[0]));
@@ -263,6 +302,7 @@
         };
       });
       renderSaved(active?.name);
+      updateProfileAccess();
     }
 
     document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
@@ -275,6 +315,7 @@
 
     document.getElementById('add-form').onsubmit = (e) => {
       e.preventDefault();
+      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تضيف بروفايل.'; return; }
       const name = document.getElementById('p-name').value.trim();
       const pin = document.getElementById('p-pin').value.trim();
       const avatar = document.getElementById('p-avatar').value || DEFAULT_AVATAR;
@@ -290,6 +331,42 @@
       render();
     };
 
+    let profileAuthMode = 'login';
+    document.getElementById('profile-auth-switch').onclick = () => {
+      profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
+      document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
+      document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
+    };
+    document.getElementById('profile-auth-submit').onclick = async () => {
+      const status = document.getElementById('profile-auth-status');
+      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
+      const email = document.getElementById('profile-auth-email').value.trim();
+      const password = document.getElementById('profile-auth-password').value;
+      if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
+      const result = profileAuthMode === 'signup'
+        ? await profilesSupabase.auth.signUp({email,password})
+        : await profilesSupabase.auth.signInWithPassword({email,password});
+      if (result.error) { status.textContent = result.error.message; return; }
+      if (!result.data.session) { status.textContent = 'تم إنشاء الحساب. راجع بريدك لتأكيده، ثم سجّل الدخول.'; return; }
+      profilesUser = result.data.session.user;
+      status.textContent = 'تم تسجيل الدخول بنجاح.';
+      updateProfileAccess();
+      render();
+    };
+    if (profilesSupabase) {
+      profilesSupabase.auth.onAuthStateChange((event,session) => {
+        profilesUser = session?.user || null;
+        updateProfileAccess();
+        render();
+      });
+      profilesSupabase.auth.getSession().then(({data}) => {
+        profilesUser = data.session?.user || null;
+        updateProfileAccess();
+        render();
+      });
+    } else {
+      updateProfileAccess();
+    }
     renderAvatarPicker();
     loadLatestHero();
     render();
