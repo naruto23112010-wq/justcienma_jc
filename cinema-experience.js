@@ -76,3 +76,18 @@ document.addEventListener('click',event=>{
   const jump=event.target.closest('[data-jc-jump]');
   if(jump){document.getElementById(jump.dataset.jcJump)?.scrollIntoView({behavior:'smooth',block:'start'});}
 });
+
+
+/* Accessible reveal motion for content sections; respects reduced-motion preferences. */
+(()=>{
+ 'use strict';
+ const init=()=>{
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets=[...document.querySelectorAll('main section, .panel, .jc-editorial, .cartoon-entry, .tv-card')].filter(el=>!el.closest('[hidden]'));
+  if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('jc-in-view'));return;}
+  const style=document.createElement('style');style.textContent='.jc-reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}.jc-reveal.jc-in-view{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){.jc-reveal{opacity:1;transform:none;transition:none}}';document.head.append(style);
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('jc-in-view');observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});
+  targets.forEach(el=>{el.classList.add('jc-reveal');observer.observe(el)});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
