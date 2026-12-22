@@ -345,3 +345,95 @@ input:focus, select:focus, textarea:focus {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* JustCinema complete experience layer */
+:root {
+  --jc-content-width: 1480px;
+  --jc-focus: #d8b4fe;
+}
+body { min-height:100vh; overflow-x:hidden; }
+img { max-width:100%; }
+button, input, select, textarea { font:inherit; }
+button:disabled, input:disabled, select:disabled { opacity:.58; cursor:not-allowed !important; }
+a { color:inherit; }
+::selection { background:rgba(168,85,247,.35); color:#fff; }
+.topbar, .wrap, .hero-c, #view-home, #view-section, #view-tv { max-width:var(--jc-content-width); }
+.topbar { position:sticky; top:0; margin:0 auto; width:calc(100% - 24px); }
+#view-home, #view-section, #view-tv { margin-inline:auto; padding-inline:clamp(12px,2.2vw,28px); }
+.hero { overflow:hidden; isolation:isolate; }
+.hero-c { width:100%; }
+.sec-head { display:flex; justify-content:space-between; align-items:end; gap:14px; margin:26px 0 12px; }
+.sec-head h2 { margin:0; font-size:clamp(1.05rem,2vw,1.38rem); }
+.sec-sub { margin-top:5px; line-height:1.55; }
+.grid { align-items:stretch; }
+.card { min-width:0; overflow:hidden; text-decoration:none; }
+.card .poster { overflow:hidden; position:relative; aspect-ratio:2/3; }
+.card .poster img { width:100%; height:100%; object-fit:cover; display:block; }
+.card .title { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.45; }
+.card .meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.poster-fallback { display:grid; place-items:center; min-height:180px; padding:12px; text-align:center; background:linear-gradient(145deg,#211431,#0d0914); color:#e9d5ff; font-weight:800; }
+.search-panel { overflow:hidden; }
+.search-row { display:flex; align-items:stretch; gap:9px; }
+.search-row input { min-width:0; flex:1; }
+.search-grid:empty { display:none; }
+.banner-grid { gap:12px; }
+.banner-card { overflow:hidden; min-height:120px; }
+.tv-stage { overflow:hidden; border-radius:18px; }
+.tv-video-wrap video { width:100%; height:100%; max-height:72vh; background:#000; }
+.drawer-overlay { z-index:100; }
+.drawer { z-index:101; max-height:calc(100dvh - 24px); overflow:auto; }
+.dock { z-index:80; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+.auth-overlay { z-index:120; padding:16px; overflow:auto; }
+.auth-box { width:min(100%,440px); margin:auto; max-height:calc(100dvh - 32px); overflow:auto; }
+.panel { min-width:0; }
+.wrap { width:min(100% - 24px, 1120px); }
+.form-row, .form-grid { min-width:0; }
+.form-row > *, .form-grid > * { min-width:0; }
+.status-toast { z-index:150; max-width:min(92vw,460px); }
+.player-box iframe, .player-box video { display:block; width:100%; min-height:260px; border:0; background:#000; }
+.server-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.server-buttons button, .server-buttons a { min-height:42px; }
+.p-avatar, .dock-avatar, #dock-avatar { object-fit:cover; }
+.avatar-choice, .avatar-opt { cursor:pointer; }
+.avatar-choice:focus-visible, .avatar-opt:focus-visible { outline:2px solid var(--jc-focus); outline-offset:3px; }
+.item, .row { min-width:0; }
+.item, .row > * { overflow-wrap:anywhere; }
+.empty, .err-box { line-height:1.8; }
+@media (hover:hover) and (pointer:fine) {
+  .card:hover { transform:translateY(-4px); }
+  .card:hover .poster img { transform:scale(1.045); }
+  .btn, button, .icon-btn, .btn-sm { cursor:pointer; }
+}
+@media (max-width:760px) {
+  .topbar { width:calc(100% - 14px); margin:7px auto; border-radius:14px !important; }
+  .top-actions { gap:5px !important; }
+  .top-actions .btn-sm { white-space:nowrap; }
+  .hero { min-height:300px; }
+  .sec-head { margin-top:21px; }
+  .banner-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tv-stage { margin-inline:0; }
+  .player-box iframe, .player-box video { min-height:210px; }
+  .wrap { width:calc(100% - 14px); padding-inline:7px; }
+  .form-grid { grid-template-columns:1fr !important; }
+}
+@media (max-width:420px) {
+  .topbar { gap:6px !important; padding:8px !important; }
+  .top-right-brand { gap:6px !important; }
+  .brand-stack { min-width:0; }
+  .brand { font-size:.88rem !important; }
+  .watch-sub { font-size:.68rem !important; }
+  .top-actions .btn-sm { padding:6px !important; font-size:.66rem !important; }
+  .hero { min-height:260px; }
+  .grid:not(.rail) { gap:9px !important; }
+  .grid.rail .card { flex-basis:112px !important; }
+  .search-panel { padding:12px !important; }
+  .search-row { flex-wrap:wrap; }
+  .search-row input { flex-basis:100%; }
+  .search-row button { width:100%; }
+  .banner-grid { grid-template-columns:1fr 1fr; }
+  .dock { max-width:calc(100vw - 12px) !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:focus-within { scroll-behavior:auto; }
+}
