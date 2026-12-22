@@ -22,7 +22,7 @@
       margin: 0;
       padding: 0 0 100px;
       font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #0b2244 0%, var(--bg) 58%);
+      background:radial-gradient(ellipse at 50% -10%,#351013 0%,#141414 34%,#080808 75%);
       color: var(--text);
     }
     .hero-banner {
@@ -40,22 +40,22 @@
     .brand-badge { background: linear-gradient(135deg, var(--accent2), var(--cyan)); color: #041022; font-weight: 900; font-size: .9rem; padding: 5px 9px; border-radius: 8px; }
     .btn { background: var(--surface); color: #e0f2fe; border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; font-weight: 700; font-size: .86rem; }
     .btn:hover { border-color: var(--cyan); }
-    .btn.sky { background: linear-gradient(135deg, var(--accent2), var(--cyan)); color: #041022; border: 0; font-weight: 900; }
+    .btn.sky { background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:0;font-weight:900;box-shadow:0 8px 24px rgba(229,9,20,.2) }
     .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 20px; }
     .stat-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: #f0f9ff; font-weight: 800; font-size: .86rem; cursor: pointer; }
     .stat-pill.active { background: var(--cyan); color: #041022; border-color: transparent; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
-    .profile-auth-gate{padding:14px 16px;margin:14px 0;border:1px solid rgba(56,189,248,.3);border-radius:14px;background:linear-gradient(120deg,rgba(14,165,233,.1),rgba(99,102,241,.1))}
+    .profile-auth-gate{padding:18px;margin:18px 0;border:1px solid rgba(229,9,20,.38);border-radius:18px;background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(24,24,27,.96) 58%,rgba(10,10,10,.98));box-shadow:0 18px 50px rgba(0,0,0,.28)}
     .profile-auth-gate p{margin:7px 0 12px;color:var(--muted);line-height:1.7;font-size:.86rem}
     .profile-auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
     .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
     .profile-auth-status{margin-top:8px;font-size:.82rem;color:#7dd3fc}
     .profile-guest-lock{opacity:.7;filter:saturate(.6)}
-    @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}}
+    @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}.profile-auth-actions{display:grid;grid-template-columns:1fr 1fr}.profile-auth-actions button:first-child{grid-column:1/-1}.profile-create-head{align-items:stretch}.profile-create-head .btn{width:100%;justify-content:center}.hero-banner{min-height:180px}.wrap{padding:12px 10px 90px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p-card{padding:10px 7px}.p-card .btn{font-size:.72rem;padding:7px 8px}}
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
-    .p-card { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; display: grid; gap: 8px; position: relative; }
-    .p-card.active { border-color: var(--cyan); }
+    .p-card { background:linear-gradient(155deg,#202020,#111);border:1px solid var(--border);border-radius:16px;padding:15px;text-align:center;display:grid;gap:10px;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s }.p-card:hover{transform:translateY(-4px);border-color:rgba(229,9,20,.7);box-shadow:0 16px 38px #0008}
+    .p-card.active { border-color:#e50914;box-shadow:0 0 0 1px #e5091444 }
     .p-lock { position: absolute; top: 10px; left: 10px; background: rgba(4,9,20,.85); border: 1px solid var(--border); color: var(--gold); font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
     .p-avatar { width: 70px; height: 70px; border-radius: 50%; margin: 0 auto; object-fit: cover; border: 2px solid var(--cyan); background: var(--bg); }
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -78,7 +78,7 @@
     .avatar-select { width:100%; min-width:0; padding:7px; font-size:.76rem; }
     .p-avatar { width:82px; height:82px; }
     @media(max-width:520px){ .profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-card{padding:11px}.avatar-picker{grid-template-columns:repeat(4,minmax(0,1fr))} }
-    .profile-create-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px;border:1px solid rgba(139,92,246,.25);border-radius:22px;background:radial-gradient(circle at 10% 0%,rgba(124,58,237,.2),transparent 42%),linear-gradient(125deg,#111127,#0b1830);margin:18px 0}
+    .profile-create-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px;border:1px solid rgba(139,92,246,.25);border-radius:22px;background:radial-gradient(circle at 8% 0%,rgba(229,9,20,.25),transparent 44%),linear-gradient(125deg,#202020,#101010);margin:18px 0}
     .profile-create-head h3{margin:5px 0;font-size:1.35rem}.profile-create-head p{margin:0;color:var(--muted);font-size:.88rem}
     .eyebrow{font-size:.68rem;letter-spacing:.18em;color:#a78bfa;font-weight:900}
     .profile-wizard{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px}
@@ -143,11 +143,11 @@
       <h2 style="margin:0;">إدارة البروفايلات</h2>
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف، لكن إنشاء البروفايلات وتعديلها يحتاج حساب بالإيميل.</p>
+        <p id="profile-auth-copy">سجّل بحساب الإيميل نفسه المستخدم في الموقع. بعد الدخول تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
         <div class="profile-auth-fields" id="profile-auth-fields">
           <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
           <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button></div>
+          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn" id="profile-auth-reset" type="button">نسيت كلمة المرور؟</button></div>
         </div>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
@@ -178,7 +178,7 @@
             <div class="wizard-final-preview"><img id="wizard-final-avatar" src="" alt="" /><div><strong id="wizard-final-name"></strong><small>بروفايلك جاهز</small></div></div>
             <label for="wizard-pin">رمز PIN اختياري</label>
             <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 أرقام لحماية الدخول" />
-            <div class="wizard-hint">سيب الخانة فاضية لو مش محتاج رمز.</div>
+            <div class="wizard-hint">ده رمز دخول للبروفايل على الجهاز، مش كلمة مرور حساب الإيميل. سيبه فاضي لو مش محتاجه.</div>
           </div>
           <footer class="wizard-actions"><button class="btn" id="wizard-back" type="button" hidden>رجوع</button><span></span><button class="btn sky" id="wizard-next" type="button">التالي</button><button class="btn sky" id="wizard-save" type="button" hidden>إنشاء البروفايل</button></footer>
           <div class="wizard-status" id="wizard-status" role="status"></div>
@@ -506,7 +506,7 @@
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
     };
-    document.getElementById('profile-auth-submit').onclick = async () => {
+    document.getElementById('profile-auth-reset').onclick = async () => {\n      const status = document.getElementById('profile-auth-status');\n      const email = document.getElementById('profile-auth-email').value.trim();\n      if (!profilesSupabase || !email) { status.textContent = 'اكتب بريدك الإلكتروني الأول.'; return; }\n      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });\n      status.textContent = error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور. افتحها واتبع الخطوات.';\n    };\n    document.getElementById('profile-auth-submit').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
       if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
       const email = document.getElementById('profile-auth-email').value.trim();
