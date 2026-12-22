@@ -387,6 +387,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   .dock-btn{flex-basis:33px;width:33px}
 }
 </style>
+<style id="jc-premium-floating-nav">.jc-floating-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:120!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 22px)!important;padding:9px 11px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:24px!important;background:linear-gradient(145deg,rgba(24,25,31,.92),rgba(8,9,14,.96))!important;box-shadow:0 18px 55px #0009,0 0 28px #e5091412!important;backdrop-filter:blur(24px) saturate(1.35);animation:jcDockArrive .7s cubic-bezier(.2,.8,.2,1) both,jcDockFloat 6s ease-in-out 1s infinite}.jc-floating-nav .dock-item{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:4px;min-width:58px;padding:5px 6px;border:1px solid transparent;border-radius:15px;background:transparent;color:#d4d4d8;text-decoration:none;font-size:.66rem;font-weight:850;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,color .25s}.jc-floating-nav .dock-thumb{display:grid;place-items:center;width:39px;height:35px;overflow:hidden;border:1px solid #ffffff1c;border-radius:11px;background:linear-gradient(145deg,#30333d,#14161c);color:#fff;font-size:1.15rem;font-weight:950;box-shadow:inset 0 1px 0 #ffffff20,0 5px 13px #0006}.jc-floating-nav .thumb-home{background:linear-gradient(145deg,#e50914,#7f1d1d)}.jc-floating-nav .thumb-search{background:linear-gradient(145deg,#475569,#111827)}.jc-floating-nav .thumb-saved{background:linear-gradient(145deg,#0f766e,#164e63)}.jc-floating-nav .thumb-fav{background:linear-gradient(145deg,#be185d,#581c87)}.jc-floating-nav .thumb-watched{background:linear-gradient(145deg,#15803d,#164e63)}.jc-floating-nav .thumb-space{background:linear-gradient(145deg,#e50914,#581c87)}.jc-floating-nav .thumb-reports{background:linear-gradient(145deg,#b45309,#7f1d1d)}.jc-floating-nav .thumb-space img{width:100%;height:100%;object-fit:cover;border-radius:9px}.jc-floating-nav .dock-label{white-space:nowrap;line-height:1.1}.jc-floating-nav .dock-item:hover,.jc-floating-nav .dock-item:focus-visible{transform:translateY(-5px) scale(1.04);color:#fff;background:#e509141c;border-color:#e5091466;box-shadow:0 8px 24px #0006}.jc-floating-nav .dock-item:active{transform:translateY(-1px) scale(.97)}@keyframes jcDockArrive{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes jcDockFloat{0%,100%{margin-bottom:0}50%{margin-bottom:4px}}@media(max-width:620px){.jc-floating-nav{gap:2px!important;padding:7px 6px!important;border-radius:19px!important}.jc-floating-nav .dock-item{min-width:43px;padding:4px 3px;font-size:.58rem}.jc-floating-nav .dock-thumb{width:32px;height:30px;font-size:1rem}.jc-floating-nav .dock-label{max-width:52px;overflow:hidden;text-overflow:ellipsis}}@media(max-width:380px){.jc-floating-nav{max-width:calc(100vw - 12px)!important;gap:0!important}.jc-floating-nav .dock-item{min-width:39px;padding-inline:2px}.jc-floating-nav .dock-thumb{width:29px;height:27px}}@media(prefers-reduced-motion:reduce){.jc-floating-nav{animation:none!important}.jc-floating-nav .dock-item{transition:none!important}}</style>
 </head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
@@ -598,14 +599,14 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     </aside>
   </div>
 
-  <nav class="dock">
-    <a class="dock-avatar" href="my-profiles.html" id="dock-avatar-wrap"><img id="dock-avatar" src="" alt="" /></a>
-    <button class="dock-btn" data-dock="search" type="button" title="بحث">🔍</button>
-    <span class="dock-sep"></span>
-    <button class="dock-btn" data-dock="movies" type="button" title="أفلام">🎬</button>
-    <button class="dock-btn" data-dock="series" type="button" title="مسلسلات">🎞️</button>
-    <button class="dock-btn" data-dock="tv" type="button" title="قنوات">📺</button>
-    <button class="dock-btn active" data-dock="home" type="button" title="الرئيسية">🏠</button>
+  <nav class="dock jc-floating-nav" aria-label="التنقل الرئيسي">
+    <a class="dock-item" href="index.html" aria-label="الرئيسية"><span class="dock-thumb thumb-home">⌂</span><span class="dock-label">الرئيسية</span></a>
+    <button class="dock-item" data-dock="search" type="button" aria-label="بحث"><span class="dock-thumb thumb-search">⌕</span><span class="dock-label">بحث</span></button>
+    <a class="dock-item" href="profiles.html#history" aria-label="حفظ"><span class="dock-thumb thumb-saved">▤</span><span class="dock-label">حفظ</span></a>
+    <a class="dock-item" href="profiles.html#favorites" aria-label="مفضلة"><span class="dock-thumb thumb-fav">♥</span><span class="dock-label">مفضلة</span></a>
+    <a class="dock-item" href="profiles.html#watched" aria-label="شاهدته"><span class="dock-thumb thumb-watched">✓</span><span class="dock-label">شاهدته</span></a>
+    <a class="dock-item" href="my-profiles.html" aria-label="مساحتي"><span class="dock-thumb thumb-space"><img id="dock-avatar" src="" alt=""></span><span class="dock-label">مساحتي</span></a>
+    <a class="dock-item owner-only" href="reports.html" aria-label="البلاغات" hidden><span class="dock-thumb thumb-reports">⚑</span><span class="dock-label">البلاغات</span></a>
   </nav>
 
   <div class="auth-overlay" id="auth-overlay">
