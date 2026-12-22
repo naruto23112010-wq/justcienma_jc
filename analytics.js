@@ -86,11 +86,15 @@
     if (!id) throw new Error('معرف العمل مطلوب');
 
     if (type === 'movie') {
-      return `${VIDAPI_BASE_URL}/embed/movie/${encodeURIComponent(id)}`;
+      const url = new URL(`/embed/movie/${encodeURIComponent(id)}`, VIDAPI_BASE_URL);
+      url.searchParams.set("ds_lang", "ar");
+      return url.toString();
     }
 
     if (type === 'tv') {
-      return `${VIDAPI_BASE_URL}/embed/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`;
+      const url = new URL(`/embed/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`, VIDAPI_BASE_URL);
+      url.searchParams.set("ds_lang", "ar");
+      return url.toString();
     }
 
     throw new Error('نوع العمل غير مدعوم');
