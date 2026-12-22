@@ -128,8 +128,8 @@
       </div>
       <div class="actions">
         <button class="btn red" id="refresh" type="button">تحديث البيانات</button>
-        <a class="btn" href="admin.html">الأدمن</a>
-        <a class="btn" href="reports.html">البلاغات</a>
+        <a class="btn owner-only" hidden href="admin.html">الأدمن</a>
+        <a class="btn owner-only" hidden href="reports.html">البلاغات</a>
         <a class="btn" href="index.html">الرئيسية</a>
       </div>
     </header>
@@ -251,6 +251,7 @@
         }
       } catch {}
 
+      document.querySelectorAll('.owner-only').forEach((el) => { el.hidden = !isOwner; el.style.display = isOwner ? '' : 'none'; });
       $('guard-panel').style.display = isOwner ? 'none' : 'block';
       $('analytics-content').style.display = isOwner ? 'block' : 'none';
       if (!isOwner) return;
