@@ -584,6 +584,13 @@ function playCustomSource(index) {
     customVideo.preload = "metadata";
     customVideo.style.cssText = "width:100%;height:100%;display:none;background:#000;";
     box.insertBefore(customVideo, frame);
+    ["play", "pause", "loadedmetadata", "emptied"].forEach(eventName => {
+      customVideo.addEventListener(eventName, () => {
+        document.getElementById("play-pause-player").textContent =
+          customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
+        updatePlaybackTools();
+      });
+    });
   }
   frame.src = "about:blank";
   frame.style.display = "none";
@@ -891,15 +898,6 @@ document.getElementById("play-pause-player").addEventListener("click", () => {
 });
 document.getElementById("seek-back-player").addEventListener("click", () => seekNativeVideo(-10));
 document.getElementById("seek-forward-player").addEventListener("click", () => seekNativeVideo(10));
-if (customVideo) {
-  ["play", "pause", "loadedmetadata", "emptied"].forEach(eventName => {
-    customVideo.addEventListener(eventName, () => {
-      document.getElementById("play-pause-player").textContent =
-        customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
-      updatePlaybackTools();
-    });
-  });
-}
 
 /* Vidora progress messages: accept only the documented provider origin. */
 window.addEventListener("message", event => {
