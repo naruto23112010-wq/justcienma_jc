@@ -311,12 +311,11 @@ img,video,iframe{max-width:100%}
       </div>
     </div>
 
-    <div class="row player-tools playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل">
+    <div class="row player-tools playback-tools" id="native-playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل" hidden>
       <button class="btn" id="play-pause-player" type="button">⏸ إيقاف مؤقت</button>
       <button class="btn" id="seek-back-player" type="button">⏪ 10 ثواني</button>
       <button class="btn" id="seek-forward-player" type="button">10 ثواني ⏩</button>
     </div>
-    <div class="muted" id="playback-tools-hint" style="text-align:center">أدوات التحكم الخارجية متاحة للمصادر التي تسمح بالتحكم من الصفحة.</div>
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
@@ -592,12 +591,12 @@ async function loadCustomMedia() {
 }
 
 function updatePlaybackTools() {
-  const nativePlayerActive = Boolean(customVideo && customVideo.style.display === "block" && customVideo.currentSrc);
-  const buttons = ["play-pause-player", "seek-back-player", "seek-forward-player"];
-  buttons.forEach(id => { document.getElementById(id).disabled = !nativePlayerActive; });
-  document.getElementById("playback-tools-hint").textContent = nativePlayerActive
-    ? "تقدر توقف الفيديو أو تقدّم وترجّع 10 ثواني من هنا."
-    : "السيرفر الخارجي بيتحكم في الفيديو من شريطه الداخلي؛ مش بيسمح حاليًا بأزرار تحكم من خارج المشغل.";
+  const tools = document.getElementById("native-playback-tools");
+  if (!tools) return;
+  const nativePlayerActive = Boolean(customVideo && customVideo.style.display === "block" && (customVideo.currentSrc || customVideo.src || customHls));
+  tools.hidden = !nativePlayerActive;
+  const playButton = document.getElementById("play-pause-player");
+  if (playButton && customVideo) playButton.textContent = customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
 }
 
 function playCustomSource(index) {
@@ -614,7 +613,7 @@ function playCustomSource(index) {
     customVideo.preload = "metadata";
     customVideo.style.cssText = "width:100%;height:100%;display:none;background:#000;";
     box.insertBefore(customVideo, frame);
-    ["play", "pause", "loadedmetadata", "emptied"].forEach(eventName => {
+    ["play", "pause", "loadedmetadata", "emptied", "canplay", "playing", "durationchange"].forEach(eventName => {
       customVideo.addEventListener(eventName, () => {
         document.getElementById("play-pause-player").textContent =
           customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
@@ -651,6 +650,7 @@ function playCustomSource(index) {
   document.getElementById("player-status").textContent =
     source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
   updatePlaybackTools();
+  if (source.type !== "embed") customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
 }
 
 async function loadMedia() {
