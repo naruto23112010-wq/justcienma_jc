@@ -120,8 +120,8 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn" href="index.html">← الرئيسية</a>
         <a class="btn" href="profiles.html">سجل المشاهدة</a>
-        <a class="btn" href="admin.html">الأدمن</a>
-        <a class="btn" href="reports.html">البلاغات</a>
+        <a class="btn owner-only" href="admin.html" hidden>الأدمن</a>
+        <a class="btn owner-only" href="reports.html" hidden>البلاغات</a>
       </div>
     </div>
   </div>
@@ -144,7 +144,8 @@
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
         <p id="profile-auth-copy">سجّل بحساب الإيميل نفسه المستخدم في الموقع. بعد الدخول تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
-        <div class="profile-auth-fields" id="profile-auth-fields">
+        <button class="btn sky" id="profile-auth-google" type="button" style="width:100%;margin:12px 0;">🌐 المتابعة باستخدام Google</button>
+          <div class="profile-auth-fields" id="profile-auth-fields">
           <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
           <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
           <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn" id="profile-auth-reset" type="button">نسيت كلمة المرور؟</button></div>
@@ -342,10 +343,15 @@
       };
     }
 
-    function updateProfileAccess() {
+    async function updateProfileAccess() {
       const gate = document.getElementById('profile-auth-gate');
       const status = document.getElementById('profile-auth-status');
       const signedIn = Boolean(profilesUser);
+      let isOwner = false;
+      if (profilesUser && profilesSupabase) {
+        try { const { data } = await profilesSupabase.from('admin_roles').select('role').eq('user_id', profilesUser.id).maybeSingle(); isOwner = data?.role === 'owner'; } catch {}
+      }
+      document.querySelectorAll('.owner-only').forEach(el => { el.hidden = !isOwner; el.style.display = isOwner ? 'inline-flex' : 'none'; });
       gate.classList.toggle('profile-guest-lock', !signedIn);
       document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
       document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
@@ -505,6 +511,13 @@
       profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
+    };
+    document.getElementById('profile-auth-google').onclick = async () => {
+      if (!profilesSupabase) return;
+      const status = document.getElementById('profile-auth-status');
+      status.textContent = 'جاري تحويلك إلى Google...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
+      if (error) status.textContent = error.message;
     };
     document.getElementById('profile-auth-reset').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
