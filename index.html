@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT — الإصدار المحدث</title>
+  <title>Just Cinema</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -345,7 +345,7 @@ html,body{max-width:100%;overflow-x:hidden}
  #jc-profile-gate .gate-profile img{width:68px;height:68px}#jc-profile-gate .gate-profile strong{font-size:.88rem}#jc-profile-gate .gate-profile small{font-size:.66rem}
  #jc-profile-gate .gate-add{width:100%;justify-content:center;margin-top:0}#jc-profile-gate .gate-actions{width:100%}
 }
-@media(max-width:360px){.topbar{align-items:center}.top-actions #lang-btn{display:none}.dock-btn{flex-basis:35px;width:35px}.dock-avatar{flex-basis:33px;width:33px;height:33px}}
+@media(max-width:360px){.topbar{align-items:center}.dock-btn{flex-basis:35px;width:35px}.dock-avatar{flex-basis:33px;width:33px;height:33px}}
 </style>
 
 <style id="jc-mobile-first-fixes">
@@ -406,7 +406,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <img class="brand-logo" id="user-logo" src="https://api.dicebear.com/9.x/identicon/svg?seed=JustCinemaXT" alt="JC" />
       <div class="brand-stack">
         <div class="brand-row">
-          <a class="brand" href="index.html">JustCinema XT</a>
+          <a class="brand" href="index.html" data-jc-brand>سينما</a>
         </div>
         <a class="watch-sub" href="my-profiles.html" id="profile-btn">بروفايلاتي</a>
       </div>
@@ -1281,6 +1281,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       'تسجيل الخروج':'Sign out','دخول':'Sign in','إنشاء الحساب':'Create account'
     };
     function applyStaticTranslations() {
+      const brand = document.querySelector('[data-jc-brand]');
+      if (brand) brand.textContent = lang === 'ar' ? 'سينما' : 'Just Cinema';
+      document.title = lang === 'ar' ? 'سينما' : 'Just Cinema';
       document.querySelectorAll('h1,h2,h3,p,button,a,label,option,span,.sec-sub').forEach((el) => {
         if (el.children.length) return;
         const arabic = el.dataset.jcArText || el.textContent.trim();
@@ -1300,6 +1303,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'AR';
+      document.getElementById('lang-btn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
     }
 
     document.getElementById('lang-btn').onclick = () => {
