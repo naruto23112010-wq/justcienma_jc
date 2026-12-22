@@ -437,3 +437,42 @@ a { color:inherit; }
 @media (prefers-reduced-motion:reduce) {
   html:focus-within { scroll-behavior:auto; }
 }
+
+/* Mobile-first refinement */
+@media (max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:clip}
+ body{min-height:100svh}
+ .top,.topbar,.panel,.hero-banner,.auth-box,.search-panel{border-radius:15px!important}
+ .top>*,.topbar>*,.sec-head>*{min-width:0}
+ .top-actions{max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .top-actions::-webkit-scrollbar{display:none}
+ .hero{min-height:clamp(250px,58svh,390px)!important}
+ .hero-c{max-width:100%}
+ .filters-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filters-row select{width:100%;min-width:0}
+ .tv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tv-card{min-width:0;padding:11px 8px}
+ .tv-stage-bar{gap:8px;flex-wrap:wrap}
+ .tv-video-wrap{aspect-ratio:16/9;min-height:0}
+ .server-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .server-buttons>*{min-width:0;width:100%}
+ .player-box iframe,.player-box video{min-height:clamp(190px,56vw,300px)}
+ .form-row,.form-grid{gap:10px}
+ .form-row button,.form-grid button,.auth-buttons button{min-height:44px}
+ .dock{max-width:calc(100vw - 16px)!important}
+ body:has(#jc-profile-gate.is-open) .dock{display:none!important}
+ #jc-profile-gate{min-height:100svh;height:100dvh;padding:max(18px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom))}
+ #jc-profile-gate .gate-shell{width:100%}
+ #jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jc-profile-gate .gate-profile{min-width:0}
+ .profile-wizard{padding:0!important;align-items:stretch!important}
+ .wizard-dialog{width:100%;max-width:none;min-height:100%;max-height:100dvh;overflow-y:auto;border-radius:0!important;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))!important}
+ .avatar-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .profiles-grid,.saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .top-actions .btn-sm{font-size:.64rem!important;padding:6px!important}
+ .grid.rail .card{flex-basis:106px!important}
+ #jc-profile-gate .gate-profile img{width:68px;height:68px}
+ .dock-btn{flex-basis:33px!important;width:33px!important;height:33px!important}
+}
