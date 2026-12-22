@@ -108,7 +108,27 @@
     @keyframes wizardFade{from{opacity:0}to{opacity:1}}@keyframes wizardRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:560px){.profile-wizard{padding:8px}.wizard-dialog{padding:16px;border-radius:20px}.avatar-library-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}.profile-create-head{padding:16px}}
     @media(prefers-reduced-motion:reduce){.profile-wizard.open,.wizard-dialog{animation:none}.wizard-progress span,.avatar-choice{transition:none}}
-  </style>
+  
+    /* Netflix-inspired profile manager polish */
+    .profile-management-panel{border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(22,24,34,.98),rgba(8,11,20,.98));box-shadow:0 24px 70px #0007}
+    .profile-create-head{position:relative;overflow:hidden;border-color:#ffffff16;background:radial-gradient(circle at 90% 0%,rgba(229,9,20,.28),transparent 38%),linear-gradient(120deg,#20232c,#11131b 65%,#17121c)}
+    .profile-create-head:after{content:'';position:absolute;width:190px;height:190px;right:-75px;top:-110px;border:1px solid #ffffff13;border-radius:50%;box-shadow:0 0 0 22px #ffffff06,0 0 0 45px #ffffff04;pointer-events:none}
+    .wizard-dialog{background:linear-gradient(155deg,#191b24,#0c101a 70%);border-color:#ffffff1c;box-shadow:0 32px 100px #000b,0 0 55px #e5091412}
+    .wizard-progress span{background:linear-gradient(90deg,#e50914,#ff5964,#f59e0b)}
+    .avatar-filter.active{background:#e50914;border-color:#ff5c66;box-shadow:0 6px 20px #e5091433}
+    .avatar-library-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;max-height:350px}
+    .avatar-choice{background:linear-gradient(145deg,#222630,#11151e);border-color:#ffffff12;padding:10px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+    .avatar-choice img{width:72px;height:72px;border:2px solid #ffffff16;object-fit:cover}
+    .avatar-choice:hover{transform:translateY(-4px) scale(1.025);border-color:#e50914;box-shadow:0 12px 26px #0008}
+    .avatar-choice.selected{border-color:#e50914;background:#e509141c;box-shadow:0 0 0 2px #e5091430,0 12px 28px #0006}
+    .p-card{background:linear-gradient(145deg,#1c202a,#0e1119);border:1px solid #ffffff17;border-radius:18px;padding:18px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+    .p-card:hover{transform:translateY(-5px);border-color:#e5091477;box-shadow:0 16px 36px #0008}
+    .p-card.active{border-color:#e50914;box-shadow:0 0 0 1px #e5091455,0 15px 36px #0007}
+    .p-avatar{width:88px;height:88px;border:3px solid #ffffff22;box-shadow:0 8px 25px #0008}
+    .btn.sky{background:linear-gradient(135deg,#e50914,#b20710);color:#fff}
+    .wizard-status{color:#fca5a5}
+    @media(prefers-reduced-motion:reduce){.p-card,.avatar-choice{transition:none}}
+</style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
 <style id="jc-profiles-only">.stats-row,.panel:not(.profile-management-panel){display:none!important}.profile-management-panel{display:block!important}.wrap{padding-top:22px}.profile-management-panel{margin-top:0}@media(max-width:560px){.profile-management-panel{padding:14px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
@@ -211,11 +231,6 @@
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
-    const CUSTOM_AVATARS = [
-      {name:'نيون كلاسيك',group:'تصميمات ADHAM',url:'data:image/webp;base64,UklGRvQEAABXRUJQVlA4IOgEAABwGgCdASpgAGAAPwFoq1ArJaOirxWtcWAgCWwAvreqkj6vBgJctxHz2ynwVvz3hz6sm8DwRsKzf/QpCmogJLQtJruvnTXyrtzY3CYTKkubAkL7Y/nwjTC1duiY8fQDPbe4Uk/7gcugTve5ZneEvKOG3PC6LEko+ZZlb8Nn+IZ09YwR5ZuMpfgz5vgegGmdIk/hfl7DxXPnyKiYqNUGntmJe1qgkGw5njpK4iICeSTLKo7/Ar+dePX3ycJHmhBn9uM8JCYhcuXeEB34W25h958Q6IQvm1VsT0WZmfNAAP73zhv+X0Ifu7HoAooZrw/gmO/szX9NbCa4jef5Cf9ayrDn9hLtu7wyvA+MEVlL4qmu62z6P5FM1BjxHNx3KPHoDrI892veMXkjkxnPItH2qiKn72WRzEAXEcTBoEmXWunxsdunORZ1UfjS+TkGIRHWhSjjg2WrDN4QkAXhCa0D9ToMDugLicc7MPWgTbEVeduatY+o15lwkEZgcr/9lKSbSgwlRB+879YuWx9AcVqAipkQ78GAKW9w4rQwdSD1IaKtthMhsKzAuWJD0xu0opnfwDe6ezcFDUuzPGp3K4mco36z7NoItyb8IVBlzZ1WlwerOZlfs2TgbwnxKS/a8x0efSxWfnzq2Cs/NVzuXUTE0592XQeLofSl8B3RmP06xF9OFUbyYQ0qmRAmdi84SCcyhiCHHyjGogmJ//i9lAClY5+vuuX/CKmuH/35WUTedfnc6VG1qmGMNlV0SINbnPs9OpTXmcFuBXdrCoS65edT1WpEheVT16T3+kLwp7+pEQ9MInb8yiKwVUXYBZt4n+dgaEVnNl7//rDk55D5gS4PA4uaDjq2hYV5OXu3MGDMJ4rzDvd5dvq7G0qp0xcyW0LEdU0xDrU+ocuwhrnBHQnysXhFMsoQ2fVnGzwNS1ATV0k8B1Ekg1US8RLO3qoR0Dbz657XlKi5VPs+odKFD1b6rNqmGF6jq/96ZvA0QyngtTXxKZLmISgLa2THeUhRQ0jyD06a4CWuw71WZyGP3BEqOiN21mZnDWAR5nBcFbUs5jG3OA62o2lPqhS8/Br4wop1ZYV8IBd2oRH9liMda95PgHF018QcLntKdD0PlGBy0kdoep0mXv8v+ThCgP6xQC8/HVWWHnDQ9oiiCCihF5zFpIyHnlDM4GA6o7xTsnTii4RbDl6olPbd4KBbfNbNufQUGkZFk/wxKlOw/5/kyc1mC7hEcxSlm+9Imt2U2f7vplxx7VYc2V12EHlGQGdWwpJBycpv6zjdIHW7M1ieNF42U6g1HS7FvnAML6mRQhRaAIzz0zzy2iB5dzjeFAJRLEk2P2I0ahEoyjzCD1XwclIGMYbwIQy3c3nG+7mUWvVHopZybMHnfzfRNR+HMqOiGPMRKa72EMHbsZ4PyHU+1/KJjoyS3qiVW5gUlgsTerhYeIiFI5z0X4pxgapEi41eHJVd4peRBQoI5YunAk6oJ95Y3YQtMyBdVMswwX4n30JEv359HWUYWfpOuj3sCiDJW2dabnV9fTE+75/ymk6H8+mZTHUcOhJYF7ziMxPEzc9avDnhbntyeTAj6szfML5ywn6zCtEyRwaK4WSxidMFf6FxiQW0Hg12yQc94/m7mYEypWZrx97zHnMGvlnlxOUtaLkQZeRjjr3Y+1AAAA=='},
-      {name:'نيون سينمائي',group:'تصميمات ADHAM',url:'data:image/webp;base64,UklGRvAEAABXRUJQVlA4IOQEAACwGQCdASpgAGAAPv1kq06rJSOiM5XckWAfiWwAxQv3DDScrN2qhCcKLcEc8tpwu9GP2Q0vtczj1lfgwAzpH5weXh/O+sBHYIDoIN2/CvyH4MzMR9uaOfoZwIAFoXNCcZVu/2/i4WrqGYS5Qwh2cybuiSoa8ikSZy4N1LdXJVBa2O41TcaGlZpRk+CfpnIWHmejnazt1yOY5Z26xAH9mEQrcAarX0HLKfdKH99IaeEHnQKUCv2rIPuJaOZnM5fMxlqmuClyEDPYvRonCA14P3VoghYNEM4AAP76yaGYkX940YE2cK6aZn06vaUSwYucNewvDMJuVYwnUY3gOeMdlTKKQCRYBqvo0pLVA1wVgFHkwzpkwtzkf2JIgS0N5mnAVY5O1Dqp3/r98xHu7fXyUybz4MkcbicFmAayRggmysXdQRBD3BGVA6RsSSKvZezw+GNwA2jEcVyAwJXmD21Xys7R67fZTB6TpP90uJOjcnXB+cmF5ikI5ruvhe9/BPyJJJqZVVAJOknc+WpsRFHjxCwzzBmiEL87WqLsZpbuXm3QDFwBBIHWIkxA9IOITW+FYJK3mEeWi5Bqwv0h3f7acBg2XTbKQoy6gGLDTeDw2lzk58W65alS06eduLmBWO0I3G/LTZU5gUMYMSDhb6pTVLPUd4u9wAWNL1SXTWkWP+nycE3XRzcBTLOQvX5e3XlxMTb1yd7U6awmSg0RPIVZciDy1xnNEV4uINSlrsL5jFJ5oFebo57Fd8QFEaJU7OUkyjFzJHoX7UT2CQHDsOoVQedxrcVKchRHT2FI+8m86GujWwEH3BwSQFIXJOFKC7GeEUTunxvU4xr+rS63FsglmhBmD6+kQt6YKwfxD6pkEz1NtbhrmrpUgaVCVfCTjHnR0Wammsm1MRAsMxqgwlXSyVtDtSU+u0s3YDivK319evgc+34kEEv7CYGwp86kenNW1+mN8O5J561qmj3Q98a2SuP/9ldTtM3EO8zxsTZ00JQAk+y+9BsIMbGP/JMepLW82QmuFimN2MfZY3RgHJgwc7Cg2bHra0onrTkwIb/JyB/+moehBt9RTcFys31umN7+UeJfVm/0qp8amtb6Oz+uRI9mtJ3pjUU4MmN5I8JrMf7MLKvxjm+LBPwsvMlgjG1hD6EBBKvE8FS0dKFeiFwfiJVyu7JBa+EeF0IoWYMVAo7nLmXPixe6Y1jILcEAlXMDxTiZ5gpu8cO2M7RD/lCXdc0TupF4DXUvCxnD/lc5SjVUEIeEWEWqN4g6iY9j7Tj+hoF9VDG8i64tqj8CCOUEiKFr6i8kRw60uDryYDSsLvXPTxPBr4K+QOYOfpAQYu/Qp40d2P9jN4wiPI8ynD1ES2qRQ00suNg8qmpYUvmIJhY9PtCuN83PdGUUNbsjXOJr4MaG3WUcZizPRnKISqgYNYBFud83vv9cFHDiai5934QvQD1oyHxDD/hKLDhoLJhqILWWLHaUhcDikjCumRoH4qF5Xgl1xUeVH8ybuS7a1Fui/Guy7trzW8IKtPnYqorjO4/Jh+K+6IILf0lLSiJmsfxZzHGdl9FZbcU4w6cy1n1H7SJvvBhtjLhohxNtTCR7SoIJt+l8uHIBmXUiPkNba8D/z+7JTtFTTPBsJ88St+IC+hjvrMDewoZrwxJbAf2GEgyAAAAA'},
-      {name:'نيون أنمي',group:'تصميمات ADHAM',url:'data:image/webp;base64,UklGRogEAABXRUJQVlA4IHwEAADwGQCdASpgAGAAPwFysFIrJqSiqrgKUWAgCWwAvgQ5k9yqbz3Og5FxP0k7fPnmNOn6LdDWjrlYW4O58jGgtQ23uwiL0RF+WpI16BdQEfAj2uBYJXUpD+Ec2IHOa6M9QqwCLpktL+lIhiMGktu3AG9ZLciMJPE7kBpk6qt9S+BfknLTh8yZ9MeIJ0XdBObPcSLDXK+7AawNKx+zyWvOIT2kXYb98va0qKHpKywnQCu4HxlqNc1wUUL6FAUz/+93+bI33YNZbezVQa3UW+pl/5dcxR0HlYOm4ZgA/vxDnADV8ST43B0mVqPEZEl1o65O/2hhhWtO6QJGk3LpzMM63K32OLxAKWnqQ+2ieU1RqgBQOhy/bBIXBbmZ25DXb2eEi/0h3mNP8R1sbkpFQfmR+NEz37y4vnViIeFjEgCXQ/7h/JWs6ATg+D5ZXit+NF1do3GMpiz0KDZDBd65p83BRhA/E25yPldyODFDzThSUDUIyWEl/LB84g4oDDMn4bjYs16jpBIXmfkzTOzmqfI2sgSYkl/5KjrO6sk8QjozXAh6tnroVxrQxgSevY2w15FV6XxBR0wQGOKS97ln3IHHMMoLjIsWs4+QX2ixeOBv3BwmOB8jFJRodn9UBsQQUrIpEVzH45H1OUaMHk5AQsWBPF4N2TEjRfxUwLJYXONwLPdht8iO8DOPah3673zfkKL4F8tiBAajhXMQXqPOTpB56CJynFdx5toAIggNUiIKmOgLzNyccka3H4u88I0uEWNYQ7hvBppByFJH2cSK3kK/dIhOKdOVYyFDzSrBWBT2k51dxaH7rSk1BxlnaeGMpAIzXcHr3UoMTzTJCVLe33iUa3OsGGcESoT8unWuyU+BDBZTiVrSyADarJi1okJTM/fLjG5hUnRfXIPhhcen7ghBCVr6Cz9CkFMeORoZsaPd+kXEW10VsBj7oC/ZPglsU2RCP0u8igKu69PDkw49v3/ZNV0S/m53vRg53YaQqCqq/WLW+rPvCYq5GcFuduJHwOZ4mCnIHSguziGlXQZODHPFclRqO+CBbnAkkLyYyUnJ1esB8qsmilnqdnjrM6aVVLc8uhY4Psp4UpPAueyVVmgjXRQR4H+qYKKZXzGCs5UT5WYVReGly7isyRE+UNM6W5MkcPfUpKN7MZN1irboG1/YQrM2szs/BjcMlMg6G3tuavi0Er3nDqFQMfB132UwD3GSKuRPj7/Gwotd4qs+NiUpysZBlS/q/GcBKH9XfQSYbW6DgUWDmRrYeGMsnir5/p6+kbLyRhfYwhWMYfJq99txmRy0aSmkcDrh1lMvm3iC+Sfnj5ZwrU564nlwNfroJ6TsPgVvHUDazKTTrOX13/UIv43Z+0bLae3Atpb+xvy07Yj5JtL5e36rh1idU4DemRBtu78/gz5tIGqKMz31kiz880tBlx1dXIFYAvu02YLa2xSEtmq35O31ViR1w+++ujeE5kCrOmnPPzUTd2MeqjNyjalFJ2mQ29Fa751DcQL3T/B+tiehRZCCFPuLKAAAAA'}
-    ];
     const AVATAR_SOURCES = [
       {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},{name:'Captain America',group:'Marvel',page:'Captain America'},
       {name:'Thor',group:'Marvel',page:'Thor (Marvel Comics)'},{name:'Spider-Man',group:'Marvel',page:'Spider-Man'},
@@ -230,14 +245,14 @@
       {name:'SpongeBob',group:'كرتون',page:'SpongeBob SquarePants'},{name:'Ben 10',group:'كرتون',page:'Ben Tennyson'},
       {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},{name:'Gumball',group:'كرتون',page:'Gumball Watterson'}
     ];
-    let AVATARS = [...CUSTOM_AVATARS, ...AVATAR_SOURCES.map(item=>({...item,url:''}))];
+    let AVATARS = AVATAR_SOURCES.map(item=>({...item,url:''}));
     async function loadAvatarLibrary() {
       let cursor=0;
       const worker=async()=>{while(cursor<AVATAR_SOURCES.length){const index=cursor++;const item=AVATAR_SOURCES[index];try{
         const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(item.page);
         const response=await fetch(url);if(!response.ok)continue;const data=await response.json();
         const page=Object.values(data?.query?.pages||{}).find(p=>p&&!p.missing&&p.thumbnail?.source);if(!page)continue;
-        if(String(page.title||'').toLowerCase().includes(item.page.split(' (')[0].toLowerCase())) AVATARS[CUSTOM_AVATARS.length + index].url=page.thumbnail.source;
+        if(String(page.title||'').toLowerCase().includes(item.page.split(' (')[0].toLowerCase())) AVATARS[index].url=page.thumbnail.source;
       }catch(error){console.warn('Avatar image unavailable:',item.name,error);}}};
       await Promise.all(Array.from({length:4},worker));avatarLibraryReady=true;renderAvatarPicker();
     }
@@ -253,7 +268,7 @@
     function renderAvatarPicker() {
       const picker = document.getElementById('avatar-picker');
       if (!picker) return;
-      const groups = ['الكل','تصميمات ADHAM','Marvel','DC','مسلسلات','أنمي','كرتون'];
+      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
       const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
       picker.innerHTML = `
         <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
@@ -451,7 +466,7 @@
       if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
       wizardMode = profile ? 'edit' : 'create';
       editingProfileName = profile?.name || '';
-      selectedAvatar = profile?.avatar || (AVATARS.find(a => a.url)?.url || DEFAULT_AVATAR);
+      selectedAvatar = profile?.avatar || DEFAULT_AVATAR;
       document.getElementById('wizard-name').value = profile?.name || '';
       document.getElementById('wizard-pin').value = profile?.pin || '';
       document.getElementById('wizard-avatar-preview').src = selectedAvatar;
@@ -495,13 +510,24 @@
       }
     };
     document.getElementById('wizard-back').onclick = () => showWizardStep(Math.max(1,wizardStep-1));
-    document.getElementById('wizard-avatar-file').onchange = e => {
+    document.getElementById('wizard-avatar-file').onchange = async e => {
       const file=e.target.files?.[0];
       if (!file) return;
-      if (file.size > 600*1024) { document.getElementById('wizard-status').textContent='الصورة لازم تكون أقل من 600 كيلوبايت.'; e.target.value=''; return; }
-      const reader=new FileReader();
-      reader.onload=()=>{selectedAvatar=String(reader.result);document.getElementById('wizard-avatar-preview').src=selectedAvatar;document.getElementById('wizard-final-avatar').src=selectedAvatar;};
-      reader.readAsDataURL(file);
+      const status=document.getElementById('wizard-status');
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { status.textContent='اختار صورة PNG أو JPG أو WebP فقط.'; e.target.value=''; return; }
+      if (file.size > 8*1024*1024) { status.textContent='حجم الصورة كبير. الحد الأقصى 8 ميجابايت.'; e.target.value=''; return; }
+      status.textContent='جاري تجهيز الصورة...';
+      try {
+        const dataUrl=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'));reader.readAsDataURL(file);
+        });
+        const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('الصورة غير صالحة'));image.src=dataUrl;});
+        const canvas=document.createElement('canvas');const scale=Math.min(1,640/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext('2d');if(!ctx)throw new Error('تعذر تجهيز الصورة');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        let compressed=canvas.toDataURL('image/webp',0.78);if(compressed.length>520000)compressed=canvas.toDataURL('image/jpeg',0.68);
+        if(compressed.length>600000)throw new Error('الصورة لسه كبيرة بعد الضغط. جرّب صورة أصغر.');
+        selectedAvatar=compressed;document.getElementById('wizard-avatar-preview').src=selectedAvatar;document.getElementById('wizard-final-avatar').src=selectedAvatar;status.textContent='الصورة جاهزة للاستخدام.';
+      } catch(err) { status.textContent=err.message||'حصل خطأ أثناء تجهيز الصورة.';e.target.value=''; }
     };
     document.getElementById('wizard-save').onclick = () => {
       if (!profilesUser) return;
@@ -522,9 +548,14 @@
         profile={name,avatar:selectedAvatar,pin};
         list.push(profile);
       }
-      localStorage.setItem(LIST_KEY,JSON.stringify(list));
-      localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
-      localStorage.setItem('jc_custom_avatar_v1',profile.avatar);
+      try {
+        localStorage.setItem(LIST_KEY,JSON.stringify(list));
+        localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
+        localStorage.setItem('jc_custom_avatar_v1',profile.avatar);
+      } catch (error) {
+        document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. اختار صورة أصغر أو احذف بروفايل قديم.';
+        return;
+      }
       closeWizard();
       render();
     };
