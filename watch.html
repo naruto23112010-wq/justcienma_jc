@@ -251,28 +251,28 @@
       <span class="rating" id="media-rating"></span>
     </div>
 
+
+    <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
+      <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>اكتشف تفاصيل العمل</h2></div><span class="jc-editorial-rating" id="jc-editorial-rating"></span></div>
+      <p class="jc-overview" id="jc-overview"></p><div class="jc-facts" id="jc-facts"></div>
+      <div class="jc-cast-block" id="jc-cast-block" hidden><h3>طاقم التمثيل</h3><div class="jc-cast-rail" id="jc-cast"></div></div>
+      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>تنقّل بين الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
+      <div class="jc-related-block" id="jc-related-block" hidden><h3 id="jc-related-title">قد يعجبك أيضًا</h3><div class="jc-related-grid" id="jc-related"></div></div>
+    </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
+    <p class="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: السيرفرات الخارجية قد تعرض إعلانات أو نوافذ من مزوّد الخدمة. علامة AD للتنبيه فقط، وليست إعلانًا من JustCinema.</p>
 
     <div class="row server-buttons" id="server-list">
-      <button class="btn active" type="button" data-server="vidapi">
-        VidAPI
-      </button>
+      <button class="btn active jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn" type="button" data-server="vidfast">
-        VidFast
-      </button>
+      <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn" type="button" data-server="vidora">
-        Vidora
-      </button>
+      <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn" type="button" data-server="autoembed">
-        AutoEmbed
-      </button>
+      <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn" type="button" data-server="2embed" id="twoembed-server">
-        2Embed
-      </button>
+      <button class="btn jc-external-server" type="button" data-server="2embed" id="twoembed-server" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>2Embed</span><span class="jc-ad-tag">AD</span></button>
+      <button class="btn jc-own-server" type="button" disabled title="سيتم تفعيله بعد تجهيز الاستضافة">JC Server <small>قريبًا</small></button>
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -643,6 +643,98 @@ async function loadMedia() {
 
   recordHistory();
   loadCinemaAvailability();
+  loadEditorialDetails(data).catch(error => console.warn("Editorial details unavailable:", error));
+}
+
+
+/* Enriched title details, cast, related titles and TV episode navigation. */
+function jcEscape(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function jcImage(path,size) { return path ? "https://image.tmdb.org/t/p/"+(size||"w185")+path : ""; }
+function jcWatchUrl(type,id,s,e) {
+  let url="watch.html?type="+encodeURIComponent(type)+"&id="+encodeURIComponent(id);
+  if(type==="tv"&&s!=null&&e!=null) url+="&season="+encodeURIComponent(s)+"&episode="+encodeURIComponent(e);
+  return url;
+}
+function jcDate(value) {
+  if(!value)return "";
+  const date=new Date(value+"T12:00:00");
+  return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("ar-EG",{year:"numeric",month:"long",day:"numeric"}).format(date);
+}
+async function loadEditorialDetails(data) {
+  if(customId)return;
+  const section=document.getElementById("jc-editorial");
+  const [credits,recommendations]=await Promise.all([
+    tmdbRequest(mediaType+"/"+encodeURIComponent(mediaId)+"/credits").catch(()=>null),
+    tmdbRequest(mediaType+"/"+encodeURIComponent(mediaId)+"/recommendations").catch(()=>null)
+  ]);
+  section.hidden=false;
+  document.getElementById("jc-editorial-rating").textContent=data.vote_average?"★ "+Number(data.vote_average).toFixed(1)+" / 10":"";
+  document.getElementById("jc-overview").textContent=data.overview||"لا تتوفر نبذة تفصيلية لهذا العمل حاليًا.";
+  const facts=[],release=data.release_date||data.first_air_date;
+  if(release)facts.push(["سنة الإصدار",release.slice(0,4)]);
+  if(Array.isArray(data.genres)&&data.genres.length)facts.push(["التصنيف",data.genres.map(g=>g.name).join(" • ")]);
+  if(data.runtime)facts.push(["المدة",data.runtime+" دقيقة"]);
+  if(mediaType==="tv"){
+    if(data.number_of_seasons)facts.push(["المواسم",data.number_of_seasons]);
+    if(data.number_of_episodes)facts.push(["الحلقات",data.number_of_episodes]);
+    if(data.status)facts.push(["الحالة",data.status]);
+  }
+  document.getElementById("jc-facts").innerHTML=facts.map(f=>'<div class="jc-fact"><small>'+jcEscape(f[0])+'</small><strong>'+jcEscape(f[1])+'</strong></div>').join("");
+  const cast=credits&&Array.isArray(credits.cast)?credits.cast.slice(0,12):[];
+  if(cast.length){
+    document.getElementById("jc-cast-block").hidden=false;
+    document.getElementById("jc-cast").innerHTML=cast.map(person=>{
+      const photo=jcImage(person.profile_path,"w185");
+      return '<article class="jc-cast-card">'+(photo?'<img src="'+photo+'" alt="" loading="lazy">':'<div class="jc-cast-placeholder">🎭</div>')+'<strong>'+jcEscape(person.name)+'</strong><small>'+jcEscape(person.character||"ممثل")+'</small></article>';
+    }).join("");
+  }
+  if(mediaType==="tv")await loadEpisodeNavigation(data);
+  let related=recommendations&&Array.isArray(recommendations.results)?recommendations.results:[];
+  let relatedTitle="أعمال مشابهة";
+  if(mediaType==="movie"&&data.belongs_to_collection&&data.belongs_to_collection.id){
+    try{
+      const collection=await tmdbRequest("collection/"+data.belongs_to_collection.id);
+      if(Array.isArray(collection.parts)&&collection.parts.length){related=collection.parts.filter(item=>String(item.id)!==String(mediaId));relatedTitle="أجزاء السلسلة";}
+    }catch(_){}
+  }
+  related=related.filter(item=>item.poster_path).slice(0,8);
+  if(related.length){
+    document.getElementById("jc-related-block").hidden=false;
+    document.getElementById("jc-related-title").textContent=relatedTitle;
+    document.getElementById("jc-related").innerHTML=related.map(item=>{
+      const itemType=item.media_type||mediaType,title=item.title||item.name||"عمل",date=item.release_date||item.first_air_date||"";
+      return '<a class="jc-related-card" href="'+jcWatchUrl(itemType,item.id)+'"><img src="'+jcImage(item.poster_path,"w342")+'" alt="" loading="lazy"><strong>'+jcEscape(title)+'</strong><small>'+(date?jcEscape(date.slice(0,4)):"")+'</small></a>';
+    }).join("");
+  }
+}
+async function loadEpisodeNavigation(data) {
+  document.getElementById("jc-episodes-block").hidden=false;
+  const air=document.getElementById("jc-next-air"),nextAir=data.next_episode_to_air;
+  if(nextAir&&nextAir.air_date)air.textContent="الحلقة القادمة: "+jcDate(nextAir.air_date);
+  else if(data.status==="Ended")air.textContent="اكتمل عرض المسلسل";
+  else air.textContent="موعد الحلقة القادمة لم يُعلن بعد";
+  const nav=document.getElementById("jc-episode-nav");
+  if(season==null||episode==null){nav.innerHTML='<p class="jc-episode-hint">اختار موسم وحلقة لعرض أزرار التنقّل هنا.</p>';return;}
+  const sn=Number(season),en=Number(episode);
+  if(!Number.isInteger(sn)||!Number.isInteger(en)||sn<1||en<1)return;
+  let seasonData;
+  try{seasonData=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+sn);}
+  catch(_){nav.innerHTML='<p class="jc-episode-hint">تعذر تحميل قائمة الحلقات حاليًا.</p>';return;}
+  const eps=Array.isArray(seasonData.episodes)?seasonData.episodes:[],idx=eps.findIndex(ep=>Number(ep.episode_number)===en);
+  let prev=idx>0?{s:sn,e:en-1}:null,next=idx>=0&&idx<eps.length-1?{s:sn,e:en+1}:null;
+  if(!prev&&sn>1&&en===1){
+    try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+(sn-1));if(ps.episodes&&ps.episodes.length)prev={s:sn-1,e:ps.episodes[ps.episodes.length-1].episode_number};}catch(_){}
+  }
+  if(!next&&idx>=0&&idx===eps.length-1){
+    const later=(Array.isArray(data.seasons)?data.seasons:[]).filter(s=>s.season_number>sn&&s.episode_count>0).sort((a,b)=>a.season_number-b.season_number)[0];
+    if(later)next={s:later.season_number,e:1};
+  }
+  const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+en;
+  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled"><small>السابق</small><strong>لا توجد حلقة</strong></span>';
+  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
+  nav.innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>الموسم '+sn+' • الحلقة '+en+'</span></div>'+nextHtml;
 }
 
 /* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
