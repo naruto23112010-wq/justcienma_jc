@@ -347,6 +347,46 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 @media(max-width:360px){.topbar{align-items:center}.top-actions #lang-btn{display:none}.dock-btn{flex-basis:35px;width:35px}.dock-avatar{flex-basis:33px;width:33px;height:33px}}
 </style>
+
+<style id="jc-mobile-first-fixes">
+/* Mobile-first layout hardening */
+*,*::before,*::after{min-width:0}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+img,video,iframe{max-width:100%}
+button,a{touch-action:manipulation}
+button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
+@media(max-width:700px){
+  body{font-size:15px}
+  .topbar{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;padding:8px 10px;gap:8px}
+  .top-right-brand{flex:1 1 145px;min-width:0}
+  .top-actions{display:flex;flex:0 1 auto;max-width:100%;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .top-actions .btn,.top-actions button{min-height:38px;padding:8px 10px;font-size:.78rem}
+  main{width:100%;max-width:100%;padding-inline:10px}
+  .hero{width:100%;min-height:260px;padding:22px 14px}
+  .hero h1{font-size:clamp(1.45rem,7vw,2.15rem);line-height:1.2}
+  .hero p{font-size:.88rem;line-height:1.65;max-width:42ch}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .grid:not(.rail)>.card{min-width:0;width:100%}
+  .card img,.poster,.card-poster{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+  .sec-head{gap:8px;align-items:flex-start}
+  .sec-head h2{font-size:1rem;line-height:1.35}
+  .banner-grid,.tv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .panel,.auth-box,.drawer{max-width:100%;min-width:0}
+  input,select,textarea{max-width:100%;min-height:42px}
+  .dock{max-width:calc(100vw - 16px);padding:5px 7px;gap:3px;bottom:max(8px,env(safe-area-inset-bottom))}
+  .dock-btn{flex:0 0 36px;width:36px;height:38px}
+  .dock-avatar{flex:0 0 34px;width:34px;height:34px}
+  .drawer{width:min(340px,92vw);padding:16px 13px max(22px,env(safe-area-inset-bottom))}
+  .auth-overlay{align-items:flex-end;padding:10px}
+  .auth-box{width:100%;max-height:88dvh;border-radius:18px 18px 12px 12px;padding:18px}
+}
+@media(max-width:380px){
+  .grid{gap:7px}
+  .card-title{font-size:.78rem}
+  .top-actions .btn,.top-actions button{padding:7px 8px;font-size:.72rem}
+  .dock-btn{flex-basis:33px;width:33px}
+}
+</style>
 </head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
