@@ -239,15 +239,13 @@
     const DEFAULT_AVATAR = '';
     const avatarInitial = (name) => Array.from(String(name || 'J').trim())[0]?.toUpperCase() || 'J';
     const defaults = [
-      { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
+      { name: 'Kids', avatar: '', pin: '', isKids: true }
     ];
     let activeTab = 'history';
 
     let activeAvatarGroup = 'الكل';
-    let selectedAvatar = DEFAULT_AVATAR;
-    let avatarLibraryReady = false;
     function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:'',pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
@@ -385,7 +383,6 @@
       if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
       wizardMode = profile ? 'edit' : 'create';
       editingProfileName = profile?.name || '';
-      selectedAvatar = profile?.avatar || DEFAULT_AVATAR;
       document.getElementById('wizard-name').value = profile?.name || '';
       document.getElementById('wizard-pin').value = profile?.pin || '';
       document.getElementById('wizard-monogram').textContent = avatarInitial(profile?.name || 'J');
