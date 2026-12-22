@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema — المشاهدة</title>
+  <title>سينما</title>
 
   <style>
     :root {
@@ -250,7 +250,7 @@ img,video,iframe{max-width:100%}
 
   <header class="top">
     <div class="row">
-      <span class="brand-tag">JC</span>
+      <span class="brand-tag" id="watch-brand">سينما</span>
       <a class="btn" href="index.html">← الرئيسية</a>
       <a class="btn" href="profiles.html">مساحتي</a>
       <a class="btn" href="reports.html">البلاغات</a>
@@ -354,12 +354,26 @@ img,video,iframe{max-width:100%}
   </section>
 
   <footer class="site-credit">
-    © 2026 JustCinema XT — by just_adham
+    © 2026 Just Cinema
   </footer>
 
 </div>
 
 <div class="status-toast" id="status-toast"></div>
+
+
+<script>
+(function(){
+  const key='jc_site_lang';
+  let lang=localStorage.getItem(key)||'ar';
+  const brand=document.getElementById('watch-brand');
+  const title=document.querySelector('title');
+  function paint(){if(brand)brand.textContent=lang==='ar'?'سينما':'Just Cinema';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';if(title)title.textContent=lang==='ar'?'سينما':'Just Cinema';}
+  const top=document.querySelector('.top');
+  if(top){const btn=document.createElement('button');btn.className='btn';btn.type='button';btn.id='watch-lang-btn';btn.addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem(key,lang);paint();btn.textContent=lang==='ar'?'EN':'AR';});btn.textContent=lang==='ar'?'EN':'AR';top.append(btn);}
+  paint();
+})();
+</script>
 
 <script src="analytics.js"></script>
 <script>

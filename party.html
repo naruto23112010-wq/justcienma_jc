@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سينما | مشاهدة جماعية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#070b16;--panel:#111b2e;--line:#263a59;--cyan:#38bdf8;--muted:#9aabc3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#102849,var(--bg) 55%);color:#f3f7ff;font-family:system-ui, sans-serif;min-height:100vh;padding:18px}.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:1.5rem}.panel{background:#101a2c;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}.muted{color:var(--muted);line-height:1.7;font-size:.9rem}input,button{font:inherit;border-radius:11px;padding:11px 13px}input{background:#081222;border:1px solid var(--line);color:white;min-width:0;flex:1}button{border:0;background:linear-gradient(135deg,#0284c7,var(--cyan));color:#04111f;font-weight:900;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 180px}.code{font-size:1.35rem;letter-spacing:.12em;font-weight:950;color:var(--cyan)}#messages{height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#080f1d;border:1px solid var(--line);border-radius:12px;margin:12px 0}.msg{padding:9px 12px;border-radius:12px;background:#17263d;overflow-wrap:anywhere}.msg b{color:var(--cyan)}.hidden{display:none!important}.warn{border-color:#8a6330;background:#211b11}.small{font-size:.78rem;color:var(--muted)}a{color:var(--cyan)}@media(max-width:520px){body{padding:12px}.panel{padding:13px}.top{align-items:flex-start}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="index.html">سينما</a><button id="lang" type="button">EN</button></header>
+<section class="panel"><h1>🍿 مشاهدة جماعية</h1><p class="muted">اعمل غرفة وشارك كودها مع أصحابك. تقدروا تتكلموا في شات واحد أثناء فتح نفس صفحة العمل.</p>
+<div class="row"><input id="name" maxlength="24" placeholder="اسمك في الغرفة"><button id="create">إنشاء غرفة</button></div>
+<div class="row" style="margin-top:9px"><input id="room-input" maxlength="8" placeholder="كود الغرفة"><button id="join">انضمام</button></div>
+<p id="status" class="muted" aria-live="polite">اكتب اسمك وأنشئ غرفة أو أدخل كود غرفة.</p></section>
+<section id="room" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">كود الدعوة</div><div class="code" id="room-code"></div></div><button id="copy">نسخ رابط الدعوة</button></div>
+<div id="messages" aria-live="polite"></div><form id="chat" class="row"><input id="message" maxlength="500" placeholder="اكتب رسالة..." required><button>إرسال</button></form><p class="small">الغرفة مؤقتة. اقفل الصفحة لمغادرتها.</p></section>
+<section class="panel warn"><b>ملاحظة مهمة عن المزامنة</b><p class="muted">الشات ومشاركة الغرفة يعملان لحظيًا. مزامنة التشغيل والإيقاف والتقديم التلقائي تعتمد على دعم سيرفر الفيديو للتحكم الخارجي. مشغلات VidAPI المضمنة لا توفّر حاليًا أوامر تحكم موثقة من الصفحة، لذلك كل شخص يشغّل الفيديو من المشغل عنده.</p></section>
+</main>
+<script>
+(function(){
+const SUPABASE_URL='https://mgdsdwtqidkfpugjigrg.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let channel=null,code='';
+const lang=localStorage.getItem('jc_site_lang')||'ar';
+function say(s){$('status').textContent=s}
+function add(name,message){const el=document.createElement('div');el.className='msg';const b=document.createElement('b');b.textContent=name+': ';el.append(b,document.createTextNode(message));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function enter(roomCode){if(!client){say('خدمة الغرف غير متاحة حاليًا.');return}code=roomCode.toUpperCase();channel=client.channel('jc-watch-party-'+code,{config:{broadcast:{self:false}}});channel.on('broadcast',{event:'chat'},({payload})=>add(payload.name||'ضيف',payload.message||''));channel.subscribe(status=>{if(status==='SUBSCRIBED'){ $('room').classList.remove('hidden');$('room-code').textContent=code;say('أنت داخل الغرفة. ابعت كود الدعوة لأصحابك.');add('سينما','تم الاتصال بالغرفة.')}})}
+$('create').onclick=()=>{if(!$('name').value.trim()){say('اكتب اسمك الأول.');return}enter(makeCode())};
+$('join').onclick=()=>{if(!$('name').value.trim()||!$('room-input').value.trim()){say('اكتب اسمك وكود الغرفة.');return}enter($('room-input').value.trim())};
+$('chat').onsubmit=e=>{e.preventDefault();const message=$('message').value.trim();if(!message||!channel)return;channel.send({type:'broadcast',event:'chat',payload:{name:$('name').value.trim().slice(0,24),message}});add('أنت',message);$('message').value=''};
+$('copy').onclick=async()=>{const url=new URL(location.href);url.searchParams.set('room',code);try{await navigator.clipboard.writeText(url.href);say('اتنسخ رابط الدعوة.')}catch{say('انسخ الكود يدويًا: '+code)}};
+if(new URLSearchParams(location.search).has('room'))$('room-input').value=new URLSearchParams(location.search).get('room');
+$('lang').textContent=lang==='ar'?'EN':'AR';$('lang').onclick=()=>{const next=lang==='ar'?'en':'ar';localStorage.setItem('jc_site_lang',next);location.reload()};
+window.addEventListener('pagehide',()=>{if(channel)client.removeChannel(channel)});
+})();
+</script></body></html>
