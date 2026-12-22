@@ -238,14 +238,13 @@
     }
 
     async function init() {
-      let isOwner = sessionStorage.getItem('jc_owner_unlocked_v1') === '1';
+      let isOwner = false;
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session?.user) {
           const { data } = await supabaseClient.from('admin_roles').select('role').eq('user_id', session.user.id).maybeSingle();
           if (data?.role === 'owner') {
             isOwner = true;
-            sessionStorage.setItem('jc_owner_unlocked_v1', '1');
           }
         }
       } catch {}
