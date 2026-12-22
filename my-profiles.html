@@ -246,16 +246,6 @@
       {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},{name:'Gumball',group:'كرتون',page:'Gumball Watterson'}
     ];
     let AVATARS = AVATAR_SOURCES.map(item=>({...item,url:''}));
-    async function loadAvatarLibrary() {
-      let cursor=0;
-      const worker=async()=>{while(cursor<AVATAR_SOURCES.length){const index=cursor++;const item=AVATAR_SOURCES[index];try{
-        const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(item.page);
-        const response=await fetch(url);if(!response.ok)continue;const data=await response.json();
-        const page=Object.values(data?.query?.pages||{}).find(p=>p&&!p.missing&&p.thumbnail?.source);if(!page)continue;
-        if(String(page.title||'').toLowerCase().includes(item.page.split(' (')[0].toLowerCase())) AVATARS[index].url=page.thumbnail.source;
-      }catch(error){console.warn('Avatar image unavailable:',item.name,error);}}};
-      await Promise.all(Array.from({length:4},worker));avatarLibraryReady=true;renderAvatarPicker();
-    }
     const DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#111827"/><circle cx="100" cy="76" r="37" fill="url(#g)"/><path d="M28 190c8-44 34-66 72-66s64 22 72 66" fill="url(#g)"/></svg>');
     const defaults = [
       { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
@@ -328,7 +318,7 @@
     }
 
     function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham').map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
@@ -400,9 +390,9 @@
 
     function render() {
       const list = getProfiles();
-      let active = getActive() || list[0];
-      if (active && String(active.name || '').trim().toLowerCase() === 'adham') active = list[0];
-      if (active && (!getActive() || String(getActive().name || '').trim().toLowerCase() === 'adham')) {
+      const storedActive = getActive();
+      let active = storedActive && list.some(p => p.name === storedActive.name) ? list.find(p => p.name === storedActive.name) : list[0];
+      if (active) {
         localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
         localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
       }
