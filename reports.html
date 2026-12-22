@@ -164,7 +164,7 @@
     };
 
     async function checkOwner() {
-      let isOwner = sessionStorage.getItem('jc_owner_unlocked_v1') === '1';
+      let isOwner = false;
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session?.user) {
