@@ -256,7 +256,7 @@
       <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>اكتشف تفاصيل العمل</h2></div><span class="jc-editorial-rating" id="jc-editorial-rating"></span></div>
       <p class="jc-overview" id="jc-overview"></p><div class="jc-facts" id="jc-facts"></div>
       <div class="jc-cast-block" id="jc-cast-block" hidden><h3>طاقم التمثيل</h3><div class="jc-cast-rail" id="jc-cast"></div></div>
-      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>تنقّل بين الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
+      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>تنقّل بين الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-picker"><label>الموسم<select id="jc-season-select" aria-label="اختيار الموسم"></select></label><label>الحلقة<select id="jc-episode-select" aria-label="اختيار الحلقة"></select></label></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
       <div class="jc-related-block" id="jc-related-block" hidden><h3 id="jc-related-title">قد يعجبك أيضًا</h3><div class="jc-related-grid" id="jc-related"></div></div>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
@@ -272,7 +272,7 @@
       <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="2embed" id="twoembed-server" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>2Embed</span><span class="jc-ad-tag">AD</span></button>
-      <button class="btn jc-own-server" type="button" disabled title="سيتم تفعيله بعد تجهيز الاستضافة">JC Server <small>قريبًا</small></button>
+      
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -710,31 +710,51 @@ async function loadEditorialDetails(data) {
   }
 }
 async function loadEpisodeNavigation(data) {
-  document.getElementById("jc-episodes-block").hidden=false;
+  const block=document.getElementById("jc-episodes-block");
+  block.hidden=false;
   const air=document.getElementById("jc-next-air"),nextAir=data.next_episode_to_air;
   if(nextAir&&nextAir.air_date)air.textContent="الحلقة القادمة: "+jcDate(nextAir.air_date);
   else if(data.status==="Ended")air.textContent="اكتمل عرض المسلسل";
   else air.textContent="موعد الحلقة القادمة لم يُعلن بعد";
-  const nav=document.getElementById("jc-episode-nav");
-  if(season==null||episode==null){nav.innerHTML='<p class="jc-episode-hint">اختار موسم وحلقة لعرض أزرار التنقّل هنا.</p>';return;}
-  const sn=Number(season),en=Number(episode);
-  if(!Number.isInteger(sn)||!Number.isInteger(en)||sn<1||en<1)return;
+
+  const seasonSelect=document.getElementById("jc-season-select");
+  const episodeSelect=document.getElementById("jc-episode-select");
+  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0);
+  if(!seasons.length){seasonSelect.innerHTML='<option value="">لا توجد مواسم متاحة</option>';episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
+  const requestedSeason=season==null?Number(seasons[0].season_number):Number(season);
+  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:Number(seasons[0].season_number);
+  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">الموسم '+Number(item.season_number)+'</option>').join("");
+  seasonSelect.value=String(selectedSeason);
+
   let seasonData;
-  try{seasonData=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+sn);}
-  catch(_){nav.innerHTML='<p class="jc-episode-hint">تعذر تحميل قائمة الحلقات حاليًا.</p>';return;}
-  const eps=Array.isArray(seasonData.episodes)?seasonData.episodes:[],idx=eps.findIndex(ep=>Number(ep.episode_number)===en);
-  let prev=idx>0?{s:sn,e:en-1}:null,next=idx>=0&&idx<eps.length-1?{s:sn,e:en+1}:null;
-  if(!prev&&sn>1&&en===1){
-    try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+(sn-1));if(ps.episodes&&ps.episodes.length)prev={s:sn-1,e:ps.episodes[ps.episodes.length-1].episode_number};}catch(_){}
+  try{seasonData=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+selectedSeason);}
+  catch(_){episodeSelect.innerHTML='<option value="">تعذر تحميل الحلقات</option>';document.getElementById("jc-episode-nav").innerHTML='<p class="jc-episode-hint">تعذر تحميل قائمة الحلقات حاليًا.</p>';return;}
+  const eps=Array.isArray(seasonData.episodes)?seasonData.episodes:[];
+  if(!eps.length){episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
+  const requestedEpisode=episode==null?Number(eps[0].episode_number):Number(episode);
+  const selectedEpisode=eps.some(ep=>Number(ep.episode_number)===requestedEpisode)?requestedEpisode:Number(eps[0].episode_number);
+  episodeSelect.innerHTML=eps.map(ep=>'<option value="'+Number(ep.episode_number)+'">الحلقة '+Number(ep.episode_number)+' • '+jcEscape(ep.name||"بدون عنوان")+'</option>').join("");
+  episodeSelect.value=String(selectedEpisode);
+
+  const navigate=(s,e)=>{window.location.href=jcWatchUrl("tv",mediaId,s,e);};
+  seasonSelect.onchange=()=>navigate(Number(seasonSelect.value),1);
+  episodeSelect.onchange=()=>navigate(selectedSeason,Number(episodeSelect.value));
+
+  const idx=eps.findIndex(ep=>Number(ep.episode_number)===selectedEpisode);
+  let prev=idx>0?{s:selectedSeason,e:Number(eps[idx-1].episode_number)}:null;
+  let next=idx>=0&&idx<eps.length-1?{s:selectedSeason,e:Number(eps[idx+1].episode_number)}:null;
+  if(!prev){
+    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
+    if(earlier){try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(earlier.season_number));if(ps.episodes&&ps.episodes.length)prev={s:Number(earlier.season_number),e:Number(ps.episodes[ps.episodes.length-1].episode_number)};}catch(_){}}
   }
-  if(!next&&idx>=0&&idx===eps.length-1){
-    const later=(Array.isArray(data.seasons)?data.seasons:[]).filter(s=>s.season_number>sn&&s.episode_count>0).sort((a,b)=>a.season_number-b.season_number)[0];
-    if(later)next={s:later.season_number,e:1};
+  if(!next){
+    const later=seasons.filter(item=>Number(item.season_number)>selectedSeason).sort((a,b)=>Number(a.season_number)-Number(b.season_number))[0];
+    if(later){try{const ns=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(later.season_number));if(ns.episodes&&ns.episodes.length)next={s:Number(later.season_number),e:Number(ns.episodes[0].episode_number)};}catch(_){}}
   }
-  const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+en;
-  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled"><small>السابق</small><strong>لا توجد حلقة</strong></span>';
-  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
-  nav.innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>الموسم '+sn+' • الحلقة '+en+'</span></div>'+nextHtml;
+  const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+selectedEpisode;
+  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← الموسم '+prev.s+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled"><small>السابق</small><strong>لا توجد حلقة</strong></span>';
+  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>الموسم '+next.s+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
+  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>الموسم '+selectedSeason+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
 }
 
 /* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
