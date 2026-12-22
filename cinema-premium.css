@@ -128,3 +128,8 @@ hr{border:0;border-top:1px solid var(--jc-line)}
 .jc-hero-count{font-size:.68rem;color:#e8e2f5;font-variant-numeric:tabular-nums;min-width:39px;text-align:center}
 @media(max-width:650px){.hero{min-height:430px;padding:25px 17px 78px;background-position:60% center}.hero::after{background:linear-gradient(0deg,#080711 0%,rgba(5,5,12,.62) 54%,rgba(5,5,12,.12) 100%)!important}.hero-c{width:100%;max-width:100%}.hero-c h1{font-size:2rem!important;max-width:15ch}.hero-c p{font-size:.84rem!important;max-width:95%}.jc-hero-controls{inset-inline-end:16px;bottom:18px}.jc-hero-count{display:none}}
 @media(prefers-reduced-motion:reduce){.jc-hero-enter{animation:none}.jc-hero-image{transition:none}}
+
+/* Current theatrical availability badge */
+.jc-cinema-badge{display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin-top:11px;padding:8px 13px;border:1px solid rgba(250,204,21,.42);border-radius:999px;background:linear-gradient(110deg,rgba(250,204,21,.16),rgba(245,158,11,.08));color:#fde68a;font-size:.82rem;font-weight:900;letter-spacing:.1px;box-shadow:0 5px 22px rgba(245,158,11,.09)}
+.jc-cinema-badge[hidden]{display:none!important}
+.jc-cinema-badge-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#facc15;box-shadow:0 0 0 4px rgba(250,204,21,.13),0 0 12px rgba(250,204,21,.6)}
