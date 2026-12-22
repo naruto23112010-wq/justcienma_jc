@@ -479,7 +479,7 @@
       const name=document.getElementById('wizard-name').value.trim();
       const pin=document.getElementById('wizard-pin').value.trim();
       if (!name || !selectedAvatar) return;
-      if (pin && !/^\\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
+      if (pin && !/^\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
       const list=getProfiles();
       const duplicate=list.some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
       if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.'; return; }
@@ -506,7 +506,14 @@
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
     };
-    document.getElementById('profile-auth-reset').onclick = async () => {\n      const status = document.getElementById('profile-auth-status');\n      const email = document.getElementById('profile-auth-email').value.trim();\n      if (!profilesSupabase || !email) { status.textContent = 'اكتب بريدك الإلكتروني الأول.'; return; }\n      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });\n      status.textContent = error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور. افتحها واتبع الخطوات.';\n    };\n    document.getElementById('profile-auth-submit').onclick = async () => {
+    document.getElementById('profile-auth-reset').onclick = async () => {
+      const status = document.getElementById('profile-auth-status');
+      const email = document.getElementById('profile-auth-email').value.trim();
+      if (!profilesSupabase || !email) { status.textContent = 'اكتب بريدك الإلكتروني الأول.'; return; }
+      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
+      status.textContent = error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور. افتحها واتبع الخطوات.';
+    };
+    document.getElementById('profile-auth-submit').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
       if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
       const email = document.getElementById('profile-auth-email').value.trim();
