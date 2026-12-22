@@ -319,6 +319,32 @@
 @media(max-width:520px){#jc-profile-gate{align-items:flex-start;padding-top:48px}#jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#jc-profile-gate .gate-profile{padding:13px 8px}#jc-profile-gate .gate-profile img{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){#jc-profile-gate.is-open,#jc-profile-gate .gate-profile{animation:none;transition:none}}
 </style>
+<style id="jc-mobile-overhaul">
+html,body{max-width:100%;overflow-x:hidden}
+.topbar{gap:8px;min-height:62px}.top-actions{gap:6px}
+.dock{max-width:calc(100vw - 20px);width:max-content;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;padding:6px 9px;bottom:max(10px,env(safe-area-inset-bottom))}
+.dock::-webkit-scrollbar{display:none}.dock-btn{flex:0 0 38px;width:38px;height:38px}.dock-avatar{flex:0 0 36px;width:36px;height:36px}
+.drawer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.drawer-overlay{z-index:1000}
+#jc-profile-gate{padding:clamp(16px,4vw,34px)}#jc-profile-gate .gate-shell{width:min(980px,100%);margin:auto}
+#jc-profile-gate .gate-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#jc-profile-gate .gate-add{margin-top:18px}
+@media(max-width:640px){
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .topbar{padding:8px 10px;flex-wrap:wrap}.top-right-brand{min-width:0;flex:1}.brand{font-size:1rem}.brand-logo{width:30px;height:30px}.watch-sub{font-size:.68rem}
+ .top-actions{flex:0 0 auto;flex-wrap:nowrap}#top-tg{display:none}.top-actions .btn-sm{padding:7px 9px;font-size:.72rem}
+ .hero{min-height:300px;padding:22px 14px 28px;background-position:center}.hero h1{font-size:clamp(1.45rem,7vw,2rem)}
+ main{padding:16px 12px}.cartoon-entry{margin:12px 10px 0;align-items:flex-start}.cartoon-entry-info{min-width:0}.cartoon-entry h2{font-size:.9rem}.cartoon-entry-btn{font-size:.7rem;padding:8px}
+ .jc-discovery-strip{margin-inline:10px;max-width:calc(100% - 20px)}.jc-discovery-actions{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.jc-discovery-actions::-webkit-scrollbar{display:none}.jc-discovery-actions button{flex:0 0 auto;white-space:nowrap}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.rail{display:flex;overflow-x:auto}.grid.rail .card{flex:0 0 132px}
+ .banner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sec-head h2{font-size:1.02rem}.sec-sub{font-size:.72rem}
+ .dock{left:10px;right:10px;transform:none;justify-content:flex-start}.dock-sep{flex:0 0 1px}
+ #jc-profile-gate{align-items:center;padding:18px 14px}#jc-profile-gate .gate-shell{max-height:calc(100dvh - 36px);overflow:auto;padding:8px 2px 18px}
+ #jc-profile-gate h1{font-size:clamp(1.65rem,8vw,2.25rem);margin:14px 0 6px}#jc-profile-gate .gate-sub{font-size:.82rem;margin-bottom:18px}
+ #jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#jc-profile-gate .gate-profile{padding:12px 7px;border-radius:17px;gap:7px}
+ #jc-profile-gate .gate-profile img{width:68px;height:68px}#jc-profile-gate .gate-profile strong{font-size:.88rem}#jc-profile-gate .gate-profile small{font-size:.66rem}
+ #jc-profile-gate .gate-add{width:100%;justify-content:center;margin-top:14px}
+}
+@media(max-width:360px){.topbar{align-items:center}.top-actions #lang-btn{display:none}.dock-btn{flex-basis:35px;width:35px}.dock-avatar{flex-basis:33px;width:33px;height:33px}}
+</style>
 </head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
@@ -327,7 +353,7 @@
       <h1 id="jc-gate-title">مين بيتفرج؟</h1>
       <p class="gate-sub">اختار بروفايلك عشان نجهزلك عالمك السينمائي</p>
       <div class="gate-grid" id="jc-gate-grid"></div>
-      <a class="gate-add" href="profiles.html#add-form"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a>
+      <a class="gate-add" href="my-profiles.html"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a>
       <div class="gate-note">اختيار البروفايل بيتجدد مع كل زيارة جديدة للموقع</div>
     </div>
   </section>
@@ -340,7 +366,7 @@
         <div class="brand-row">
           <a class="brand" href="index.html">JustCinema XT</a>
         </div>
-        <a class="watch-sub" href="profiles.html" id="profile-btn">مساحتي • Watch</a>
+        <a class="watch-sub" href="profiles.html" id="profile-btn">سجل المشاهدة</a>
       </div>
     </div>
 
@@ -521,7 +547,8 @@
       <button type="button" data-go="anime">⚡ الأنمي</button>
       <button type="button" data-go="tv">📺 القنوات</button>
       <a id="drawer-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener">✈️ قناة التليجرام</a>
-      <a href="profiles.html">👤 مساحتي والبروفايلات</a>
+      <a href="profiles.html">🕒 سجل المشاهدة</a>
+      <a href="my-profiles.html">👤 بروفايلاتي</a>
       <a class="owner-only" href="admin.html">⚙️ الأدمن</a>
       <a class="owner-only" href="reports.html">⚑ البلاغات</a>
       <a class="owner-only" href="analytics.html">📊 الإحصائيات</a>
@@ -529,7 +556,7 @@
   </div>
 
   <nav class="dock">
-    <a class="dock-avatar" href="profiles.html" id="dock-avatar-wrap"><img id="dock-avatar" src="" alt="" /></a>
+    <a class="dock-avatar" href="my-profiles.html" id="dock-avatar-wrap"><img id="dock-avatar" src="" alt="" /></a>
     <button class="dock-btn" data-dock="search" type="button" title="بحث">🔍</button>
     <span class="dock-sep"></span>
     <button class="dock-btn" data-dock="movies" type="button" title="أفلام">🎬</button>
@@ -1146,6 +1173,7 @@
     document.getElementById('menu-btn').onclick = () => drawerOverlay.classList.add('open');
     document.getElementById('drawer-close').onclick = () => drawerOverlay.classList.remove('open');
     drawerOverlay.onclick = (e) => { if (e.target === drawerOverlay) drawerOverlay.classList.remove('open'); };
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')drawerOverlay.classList.remove('open');});
     document.querySelectorAll('.drawer [data-go]').forEach((b) => { b.onclick = () => { setCategory(b.dataset.go); drawerOverlay.classList.remove('open'); }; });
     document.querySelectorAll('.dock-btn[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
 
