@@ -506,6 +506,13 @@
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
     };
+    document.getElementById('profile-auth-google').onclick = async () => {
+      if (!profilesSupabase) return;
+      const status = document.getElementById('profile-auth-status');
+      status.textContent = 'جاري تحويلك إلى Google...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
+      if (error) status.textContent = error.message;
+    };
     document.getElementById('profile-auth-reset').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
       const email = document.getElementById('profile-auth-email').value.trim();
