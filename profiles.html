@@ -244,7 +244,6 @@
     const defaults = [
       { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
     ];
-    let selectedAvatar = DEFAULT_AVATAR;
     let activeTab = 'history';
 
     let activeAvatarGroup = 'الكل';
@@ -357,11 +356,9 @@
 
     function updateProfileAccess() {
       const gate = document.getElementById('profile-auth-gate');
-      const form = document.getElementById('add-form');
       const status = document.getElementById('profile-auth-status');
       const signedIn = Boolean(profilesUser);
       gate.classList.toggle('profile-guest-lock', !signedIn);
-      form.style.display = signedIn ? 'flex' : 'none';
       document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
       document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
       document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
