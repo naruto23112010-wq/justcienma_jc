@@ -245,6 +245,10 @@
     <h1 id="media-title" style="margin:0;font-size:1.3rem">
       جاري تحميل العمل...
     </h1>
+    <div class="jc-cinema-badge" id="jc-cinema-badge" hidden>
+      <span class="jc-cinema-badge-dot" aria-hidden="true"></span>
+      متاح حاليًا في السينما
+    </div>
 
     <div class="muted" id="media-meta"></div>
     <div class="muted" id="episode-meta"></div>
@@ -652,6 +656,30 @@ async function loadMedia() {
 
   recordHistory();
   loadWatchProviders();
+  loadCinemaAvailability();
+}
+
+/* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
+async function loadCinemaAvailability() {
+  const badge = document.getElementById("jc-cinema-badge");
+  badge.hidden = true;
+  if (mediaType !== "movie") return;
+
+  try {
+    const pages = await Promise.all(
+      [1, 2, 3, 4, 5].map(page =>
+        tmdbRequest(`movie/now_playing?region=EG&page=${page}`)
+      )
+    );
+    const isCurrentlyInCinema = pages.some(page =>
+      Array.isArray(page?.results) &&
+      page.results.some(movie => String(movie.id) === String(mediaId))
+    );
+    badge.hidden = !isCurrentlyInCinema;
+  } catch (error) {
+    console.warn("Cinema availability lookup unavailable:", error);
+    badge.hidden = true;
+  }
 }
 
 /* Official watch availability in Egypt, sourced from TMDB. */
