@@ -141,3 +141,41 @@ hr{border:0;border-top:1px solid var(--jc-line)}
 .jc-cinema-badge-live{display:inline-flex;align-items:center;gap:6px;margin-inline-start:5px;padding:6px 9px;border:1px solid rgba(74,222,128,.2);border-radius:999px;background:rgba(22,101,52,.17);color:#a7f3c0;font-size:.67rem;font-weight:800;white-space:nowrap}
 .jc-cinema-badge-live i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 9px rgba(74,222,128,.7)}
 @media(max-width:480px){.jc-cinema-badge{gap:9px;padding:9px 10px}.jc-cinema-badge-icon{width:34px;height:34px;flex-basis:34px}.jc-cinema-badge-live{font-size:.6rem;padding:5px 7px}}
+
+/* JustCinema editorial details and episode navigation */
+.jc-editorial{margin-top:18px!important;padding:clamp(16px,3vw,26px)!important;background:linear-gradient(145deg,rgba(20,24,48,.98),rgba(8,12,27,.98))!important}
+.jc-editorial-head,.jc-subhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.jc-editorial-kicker{font-size:.65rem;letter-spacing:.18em;color:#9ca3ff;font-weight:900}
+.jc-editorial-head h2{margin:5px 0 0;font-size:1.25rem}
+.jc-editorial-rating{color:#fbbf24;font-weight:900}
+.jc-overview{color:#d5d7e8;line-height:1.95;margin:16px 0;max-width:980px}
+.jc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.jc-fact{padding:12px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:rgba(255,255,255,.035);display:grid;gap:5px}
+.jc-fact small,.jc-cast-card small,.jc-related-card small{color:#aaa7c0;font-size:.74rem}
+.jc-fact strong{font-size:.86rem}
+.jc-cast-block,.jc-related-block,.jc-episodes-block{margin-top:24px}
+.jc-editorial h3{font-size:1rem;margin:0 0 12px}
+.jc-cast-rail{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin}
+.jc-cast-card{flex:0 0 112px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.jc-cast-card img,.jc-cast-placeholder{width:112px;height:140px;object-fit:cover;border-radius:12px;background:#17172d;border:1px solid rgba(167,139,250,.2)}
+.jc-cast-placeholder{display:grid;place-items:center;font-size:2rem}
+.jc-cast-card strong{font-size:.8rem;line-height:1.4}
+.jc-cast-card small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jc-episode-nav{display:grid;grid-template-columns:1fr minmax(150px,1.2fr) 1fr;gap:10px;align-items:stretch}
+.jc-episode-link,.jc-current-episode{min-height:74px;padding:12px;border-radius:13px;border:1px solid rgba(167,139,250,.22);background:rgba(255,255,255,.035);display:flex;flex-direction:column;justify-content:center;gap:5px;text-decoration:none}
+.jc-episode-link{color:#f7f5ff;transition:.2s}
+.jc-episode-link:hover{border-color:#9b8cff;background:rgba(139,92,246,.12)}
+.jc-episode-link small,.jc-current-episode small{color:#aaa7c0}
+.jc-episode-link.is-next{border-color:rgba(103,232,249,.4)}
+.jc-episode-link.is-disabled{opacity:.45}
+.jc-current-episode{text-align:center;background:rgba(139,92,246,.1)}
+.jc-current-episode span{font-size:.72rem;color:#aaa7c0}
+.jc-episode-hint{color:#aaa7c0;margin:0}
+.jc-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.jc-related-card{min-width:0;color:#f7f5ff;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.jc-related-card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:11px;border:1px solid rgba(167,139,250,.2);background:#17172d;transition:.2s}
+.jc-related-card:hover img{transform:translateY(-3px);border-color:#a78bfa}
+.jc-related-card strong{font-size:.8rem;line-height:1.4}
+.jc-external-server{gap:7px}
+.jc-ad-tag{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:19px;padding:0 5px;border-radius:5px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.48);color:#fbbf24;font-size:.62rem;font-weight:1000;letter-spacing:.04em}
+@media(max-width:600px){.jc-episode-nav{grid-template-columns:1fr 1fr}.jc-current-episode{grid-column:1/-1;grid-row:1}.jc-cast-card{flex-basis:96px}.jc-cast-card img,.jc-cast-placeholder{width:96px;height:122px}.jc-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
