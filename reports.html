@@ -95,8 +95,8 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn red" id="clear-btn" type="button">مسح السجل</button>
-        <a class="btn" href="admin.html">الأدمن</a>
-        <a class="btn" href="analytics.html">الإحصائيات</a>
+        <a class="btn owner-only" hidden href="admin.html">الأدمن</a>
+        <a class="btn owner-only" hidden href="analytics.html">الإحصائيات</a>
         <a class="btn" href="index.html">الرئيسية</a>
       </div>
     </header>
@@ -172,6 +172,7 @@
           if (data?.role === 'owner') isOwner = true;
         }
       } catch {}
+      document.querySelectorAll('.owner-only').forEach((el) => { el.hidden = !isOwner; el.style.display = isOwner ? '' : 'none'; });
       document.getElementById('guard-panel').style.display = isOwner ? 'none' : 'block';
       document.getElementById('reports-panel').style.display = isOwner ? 'block' : 'none';
       if (isOwner) render();
