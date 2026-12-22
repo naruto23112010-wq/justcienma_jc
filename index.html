@@ -814,9 +814,10 @@
       paintHero(0);
       if (jcHeroTimer) window.clearInterval(jcHeroTimer);
       jcHeroTimer = null;
-      if (jcHeroItems.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (jcHeroItems.length > 1) {
+        // Keep the featured carousel moving automatically; only pause while the tab is hidden.
         jcHeroTimer = window.setInterval(() => {
-          if (!jcHeroPaused && !document.hidden) paintHero(jcHeroIndex + 1);
+          if (!document.hidden) paintHero(jcHeroIndex + 1);
         }, 6500);
       }
     }
@@ -827,11 +828,7 @@
       if (step && jcHeroItems.length > 1) paintHero(jcHeroIndex + Number(step.dataset.heroStep));
       else if (dot) paintHero(Number(dot.dataset.heroIndex));
     });
-    const heroElement = document.getElementById('hero');
-    heroElement?.addEventListener('mouseenter', () => { jcHeroPaused = true; });
-    heroElement?.addEventListener('mouseleave', () => { jcHeroPaused = false; });
-    heroElement?.addEventListener('focusin', () => { jcHeroPaused = true; });
-    heroElement?.addEventListener('focusout', () => { jcHeroPaused = false; });
+    // The hero keeps rotating even when the pointer is over it; controls remain usable.
 
     function renderBanners() {
       document.getElementById('studio-banners').innerHTML = STUDIOS.map((s, i) => `
