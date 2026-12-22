@@ -912,7 +912,7 @@
     async function loadKidsHome() {
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       const [movies, shows] = await Promise.all([
-        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_genres=16%7C10751&certification_country=US&certification.lte=PG&sort_by=popularity.desc&page=1`).catch(() => ({results:[]})),
+        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_genres=16%7C10751&certification_country=US&certification.lte=G&sort_by=popularity.desc&page=1`).catch(() => ({results:[]})),
         safeJson(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=${tLang}&with_genres=16%7C10762&sort_by=popularity.desc&page=1`).catch(() => ({results:[]}))
       ]);
       const kidMovies = (movies.results || []).filter(x => x.poster_path);
@@ -1032,7 +1032,7 @@
       if (genre) params.set('with_genres', genre);
       if (year) params.set(media === 'tv' ? 'first_air_date_year' : 'primary_release_year', year);
       if (kidsMode) {
-        params.set('with_genres', media === 'tv' ? '16%7C10762' : '16%7C10751');
+        params.set('with_genres', media === 'tv' ? '16|10762' : '16|10751');
         if (media === 'movie') { params.set('certification_country','US'); params.set('certification.lte','PG'); }
       }
 
@@ -1152,7 +1152,7 @@
           const genres = Array.isArray(x.genre_ids) ? x.genre_ids : [];
           return x.media_type === 'tv' ? (genres.includes(16) || genres.includes(10762)) : (genres.includes(16) || genres.includes(10751));
         });
-        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, searchType === 'multi' ? (it.media_type || 'movie') : searchType)).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || 'movie') : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
       } catch { grid.innerHTML = '<div class="err-box">تعذر إتمام البحث.</div>'; }
     };
 
