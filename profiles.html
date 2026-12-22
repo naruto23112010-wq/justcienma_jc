@@ -183,6 +183,7 @@
         if (entered !== profile.pin) return alert('رمز PIN غير صحيح.');
       }
       localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
+      localStorage.setItem('jc_custom_avatar_v1', profile.avatar || DEFAULT_AVATAR);
       render();
     }
 
@@ -245,7 +246,10 @@
           if (!latest[index]) return;
           latest[index].avatar = select.value;
           localStorage.setItem(LIST_KEY, JSON.stringify(latest));
-          if ((getActive() || {}).name === latest[index].name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(latest[index]));
+          if ((getActive() || {}).name === latest[index].name) {
+            localStorage.setItem(ACTIVE_KEY, JSON.stringify(latest[index]));
+            localStorage.setItem('jc_custom_avatar_v1', latest[index].avatar || DEFAULT_AVATAR);
+          }
           render();
         });
       });
