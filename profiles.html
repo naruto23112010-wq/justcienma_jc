@@ -146,23 +146,46 @@
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    const AVATARS = [
-      {name:'مغامر',url:'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham'},
-      {name:'بطل',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Hero'},
-      {name:'فضائي',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Space'},
-      {name:'نينجا',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Ninja'},
-      {name:'فنان',url:'https://api.dicebear.com/9.x/lorelei/svg?seed=Artist'},
-      {name:'غامض',url:'https://api.dicebear.com/9.x/thumbs/svg?seed=Mystery'},
-      {name:'سريع',url:'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Flash'},
-      {name:'هادئ',url:'https://api.dicebear.com/9.x/lorelei/svg?seed=Calm'},
-      {name:'روبوت',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Robot'},
-      {name:'بكسل',url:'https://api.dicebear.com/9.x/pixel-art-neutral/svg?seed=Pixel'},
-      {name:'كرتوني',url:'https://api.dicebear.com/9.x/thumbs/svg?seed=Toon'},
-      {name:'ملون',url:'https://api.dicebear.com/9.x/fun-emoji/svg?seed=Color'}
+    const KIDS_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinemaKids';
+    const AVATAR_SOURCES = [
+      {name:'Iron Man',group:'Marvel',type:'person',query:'Robert Downey Jr'},
+      {name:'Captain America',group:'Marvel',type:'person',query:'Chris Evans'},
+      {name:'Thor',group:'Marvel',type:'person',query:'Chris Hemsworth'},
+      {name:'Spider-Man',group:'Marvel',type:'person',query:'Tom Holland'},
+      {name:'Black Widow',group:'Marvel',type:'person',query:'Scarlett Johansson'},
+      {name:'Doctor Strange',group:'Marvel',type:'person',query:'Benedict Cumberbatch'},
+      {name:'Batman',group:'DC',type:'person',query:'Robert Pattinson'},
+      {name:'Superman',group:'DC',type:'person',query:'Henry Cavill'},
+      {name:'Wonder Woman',group:'DC',type:'person',query:'Gal Gadot'},
+      {name:'Aquaman',group:'DC',type:'person',query:'Jason Momoa'},
+      {name:'Harley Quinn',group:'DC',type:'person',query:'Margot Robbie'},
+      {name:'Joker',group:'DC',type:'person',query:'Joaquin Phoenix'},
+      {name:'Dexter Morgan',group:'مسلسلات',type:'person',query:'Michael C Hall'},
+      {name:'Walter White',group:'مسلسلات',type:'person',query:'Bryan Cranston'},
+      {name:'Jesse Pinkman',group:'مسلسلات',type:'person',query:'Aaron Paul'},
+      {name:'Saul Goodman',group:'مسلسلات',type:'person',query:'Bob Odenkirk'},
+      {name:'Goku • Dragon Ball',group:'أنمي',type:'tv',query:'Dragon Ball Z'},
+      {name:'Naruto Uzumaki',group:'أنمي',type:'tv',query:'Naruto Shippuden'},
+      {name:'Luffy • One Piece',group:'أنمي',type:'tv',query:'One Piece'},
+      {name:'Tanjiro • Demon Slayer',group:'أنمي',type:'tv',query:'Demon Slayer Kimetsu no Yaiba'},
+      {name:'Gojo • Jujutsu Kaisen',group:'أنمي',type:'tv',query:'Jujutsu Kaisen'},
+      {name:'Eren • Attack on Titan',group:'أنمي',type:'tv',query:'Attack on Titan'},
+      {name:'Light • Death Note',group:'أنمي',type:'tv',query:'Death Note'},
+      {name:'Deku • My Hero Academia',group:'أنمي',type:'tv',query:'My Hero Academia'},
+      {name:'SpongeBob',group:'كرتون',type:'tv',query:'SpongeBob SquarePants'},
+      {name:'Ben 10',group:'كرتون',type:'tv',query:'Ben 10'},
+      {name:'Tom & Jerry',group:'كرتون',type:'tv',query:'The Tom and Jerry Show'},
+      {name:'Finn • Adventure Time',group:'كرتون',type:'tv',query:'Adventure Time'},
+      {name:'Scooby-Doo',group:'كرتون',type:'tv',query:'Scooby-Doo Where Are You'},
+      {name:'Rick Sanchez',group:'كرتون',type:'tv',query:'Rick and Morty'},
+      {name:'Gumball',group:'كرتون',type:'tv',query:'The Amazing World of Gumball'},
+      {name:'Bugs Bunny',group:'كرتون',type:'tv',query:'The Looney Tunes Show'}
     ];
+    const AVATARS = AVATAR_SOURCES.map((item) => ({...item,url:'https://api.dicebear.com/9.x/fun-emoji/svg?seed=' + encodeURIComponent(item.name)}));
+    const DEFAULT_AVATAR = AVATARS[0].url;
     const DEFAULT_AVATAR = AVATARS[0].url;
     const defaults = [
-      { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids', pin: '', isKids: true }
+      { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
     ];
     let selectedAvatar = DEFAULT_AVATAR;
     let activeTab = 'history';
@@ -170,19 +193,52 @@
     function renderAvatarPicker() {
       const picker = document.getElementById('avatar-picker');
       if (!picker) return;
-      picker.innerHTML = AVATARS.map((avatar, index) => `
-        <button class="avatar-choice" type="button" data-avatar-choice="${index}" aria-pressed="${selectedAvatar === avatar.url}">
-          <img src="${avatar.url}" alt="" loading="lazy" />
-          <span>${avatar.name}</span>
-        </button>
-      `).join('');
-      picker.querySelectorAll('[data-avatar-choice]').forEach(button => {
+      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
+      const visible = activeAvatarGroup === 'الكل' ? AVATARS : AVATARS.filter(a => a.group === activeAvatarGroup);
+      picker.innerHTML = `
+        <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
+          ${groups.map(g => `<button class="btn ${activeAvatarGroup === g ? 'sky' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
+        </div>
+        <div class="avatar-library-grid">
+          ${visible.map((avatar) => `
+            <button class="avatar-choice" type="button" data-avatar-url="${esc(avatar.url)}" aria-pressed="${selectedAvatar === avatar.url}">
+              <img src="${esc(avatar.url)}" alt="" loading="lazy" />
+              <span>${esc(avatar.name)}</span>
+            </button>
+          `).join('')}
+        </div>`;
+      picker.querySelectorAll('[data-avatar-group]').forEach(button => {
+        button.addEventListener('click', () => { activeAvatarGroup = button.dataset.avatarGroup; renderAvatarPicker(); });
+      });
+      picker.querySelectorAll('[data-avatar-url]').forEach(button => {
         button.addEventListener('click', () => {
-          selectedAvatar = AVATARS[Number(button.dataset.avatarChoice)].url;
+          selectedAvatar = button.dataset.avatarUrl;
           document.getElementById('p-avatar').value = selectedAvatar;
           renderAvatarPicker();
         });
       });
+    }
+
+    let activeAvatarGroup = 'الكل';
+    async function loadAvatarLibrary() {
+      const queue = AVATAR_SOURCES.map((item, index) => ({item,index}));
+      let cursor = 0;
+      const workers = Array.from({length:5}, async () => {
+        while (cursor < queue.length) {
+          const current = queue[cursor++];
+          const {item,index} = current;
+          try {
+            const endpoint = item.type === 'person' ? 'search/person' : 'search/tv';
+            const response = await fetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=en-US&query=${encodeURIComponent(item.query)}`);
+            const data = await response.json();
+            const result = (data.results || []).find(x => item.type === 'person' ? x.profile_path : x.poster_path) || (data.results || [])[0];
+            const path = item.type === 'person' ? result?.profile_path : result?.poster_path;
+            if (path) AVATARS[index].url = `https://image.tmdb.org/t/p/w185${path}`;
+          } catch {}
+        }
+      });
+      await Promise.all(workers);
+      renderAvatarPicker();
     }
 
     async function loadLatestHero() {
@@ -195,7 +251,7 @@
     }
 
     function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham') : []; return clean.length ? clean : defaults; }
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham').map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
@@ -270,10 +326,12 @@
           <strong>${esc(p.name)}</strong>
           <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
             <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
-            <select class="avatar-select" data-avatar-select="${i}" aria-label="تغيير صورة ${esc(p.name)}">
-              ${AVATARS.map(a => `<option value="${esc(a.url)}" ${p.avatar === a.url ? 'selected' : ''}>${a.name}</option>`).join('')}
-            </select>
-            ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+            ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
+              <select class="avatar-select" data-avatar-select="${i}" aria-label="تغيير صورة ${esc(p.name)}">
+                ${AVATARS.map(a => `<option value="${esc(a.url)}" ${p.avatar === a.url ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}
+              </select>
+              ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+            `}
           </div>
         </div>
       `).join('');
@@ -372,6 +430,7 @@
       updateProfileAccess();
     }
     renderAvatarPicker();
+    loadAvatarLibrary();
     loadLatestHero();
     render();
   </script>
