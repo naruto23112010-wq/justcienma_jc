@@ -201,20 +201,30 @@
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
-    let AVATARS = [];
-    const AVATAR_MANIFEST_URL = 'profile-avatars.json';
+    const AVATAR_SOURCES = [
+      {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},{name:'Captain America',group:'Marvel',page:'Captain America'},
+      {name:'Thor',group:'Marvel',page:'Thor (Marvel Comics)'},{name:'Spider-Man',group:'Marvel',page:'Spider-Man'},
+      {name:'Black Widow',group:'Marvel',page:'Black Widow (Natasha Romanoff)'},{name:'Doctor Strange',group:'Marvel',page:'Doctor Strange'},
+      {name:'Deadpool',group:'Marvel',page:'Deadpool'},{name:'Loki',group:'Marvel',page:'Loki (Marvel Comics)'},
+      {name:'Batman',group:'DC',page:'Batman'},{name:'Superman',group:'DC',page:'Superman'},{name:'Wonder Woman',group:'DC',page:'Wonder Woman'},
+      {name:'The Flash',group:'DC',page:'Flash (comics)'},{name:'Joker',group:'DC',page:'Joker (character)'},{name:'Harley Quinn',group:'DC',page:'Harley Quinn'},
+      {name:'Dexter Morgan',group:'مسلسلات',page:'Dexter Morgan'},{name:'Walter White',group:'مسلسلات',page:'Walter White (Breaking Bad)'},
+      {name:'Jesse Pinkman',group:'مسلسلات',page:'Jesse Pinkman'},{name:'Saul Goodman',group:'مسلسلات',page:'Saul Goodman'},
+      {name:'Goku',group:'أنمي',page:'Goku'},{name:'Naruto',group:'أنمي',page:'Naruto Uzumaki'},{name:'Luffy',group:'أنمي',page:'Monkey D. Luffy'},
+      {name:'Gojo',group:'أنمي',page:'Satoru Gojo'},{name:'Tanjiro',group:'أنمي',page:'Tanjiro Kamado'},
+      {name:'SpongeBob',group:'كرتون',page:'SpongeBob SquarePants'},{name:'Ben 10',group:'كرتون',page:'Ben Tennyson'},
+      {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},{name:'Gumball',group:'كرتون',page:'Gumball Watterson'}
+    ];
+    let AVATARS = AVATAR_SOURCES.map(item=>({...item,url:''}));
     async function loadAvatarLibrary() {
-      try {
-        const response = await fetch(AVATAR_MANIFEST_URL, {cache:'force-cache'});
-        if (!response.ok) throw new Error('Avatar library request failed: '+response.status);
-        const items = await response.json();
-        AVATARS = items.map((item,index)=>({...item,url:item.image,id:'user-avatar-'+index,group:'صورك'}));
-      } catch (error) {
-        console.error('Profile avatar library unavailable:',error);
-        AVATARS = [];
-      }
-      avatarLibraryReady = true;
-      renderAvatarPicker();
+      let cursor=0;
+      const worker=async()=>{while(cursor<AVATAR_SOURCES.length){const index=cursor++;const item=AVATAR_SOURCES[index];try{
+        const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles='+encodeURIComponent(item.page);
+        const response=await fetch(url);if(!response.ok)continue;const data=await response.json();
+        const page=Object.values(data?.query?.pages||{}).find(p=>p&&!p.missing&&p.thumbnail?.source);if(!page)continue;
+        if(String(page.title||'').toLowerCase().includes(item.page.split(' (')[0].toLowerCase())) AVATARS[index].url=page.thumbnail.source;
+      }catch(error){console.warn('Avatar image unavailable:',item.name,error);}}};
+      await Promise.all(Array.from({length:4},worker));avatarLibraryReady=true;renderAvatarPicker();
     }
     const DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#111827"/><circle cx="100" cy="76" r="37" fill="url(#g)"/><path d="M28 190c8-44 34-66 72-66s64 22 72 66" fill="url(#g)"/></svg>');
     const defaults = [
@@ -228,8 +238,8 @@
     function renderAvatarPicker() {
       const picker = document.getElementById('avatar-picker');
       if (!picker) return;
-      const groups = ['الكل','صورك'];
-      const visible = AVATARS.filter(a => a.url);
+      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
+      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
       picker.innerHTML = `
         <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
           ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
