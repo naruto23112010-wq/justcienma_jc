@@ -129,7 +129,15 @@ hr{border:0;border-top:1px solid var(--jc-line)}
 @media(max-width:650px){.hero{min-height:430px;padding:25px 17px 78px;background-position:60% center}.hero::after{background:linear-gradient(0deg,#080711 0%,rgba(5,5,12,.62) 54%,rgba(5,5,12,.12) 100%)!important}.hero-c{width:100%;max-width:100%}.hero-c h1{font-size:2rem!important;max-width:15ch}.hero-c p{font-size:.84rem!important;max-width:95%}.jc-hero-controls{inset-inline-end:16px;bottom:18px}.jc-hero-count{display:none}}
 @media(prefers-reduced-motion:reduce){.jc-hero-enter{animation:none}.jc-hero-image{transition:none}}
 
-/* Current theatrical availability badge */
-.jc-cinema-badge{display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin-top:11px;padding:8px 13px;border:1px solid rgba(250,204,21,.42);border-radius:999px;background:linear-gradient(110deg,rgba(250,204,21,.16),rgba(245,158,11,.08));color:#fde68a;font-size:.82rem;font-weight:900;letter-spacing:.1px;box-shadow:0 5px 22px rgba(245,158,11,.09)}
+
+/* Premium theatrical release badge */
+.jc-cinema-badge{display:inline-flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:14px 0 3px;padding:10px 14px;border:1px solid rgba(236,190,91,.38);border-radius:13px;background:linear-gradient(115deg,rgba(91,62,20,.34),rgba(21,24,31,.96) 58%,rgba(18,24,34,.96));color:#fff4d6;box-shadow:0 8px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);position:relative;overflow:hidden}
+.jc-cinema-badge:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#f8df9a,#b9852f)}
 .jc-cinema-badge[hidden]{display:none!important}
-.jc-cinema-badge-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#facc15;box-shadow:0 0 0 4px rgba(250,204,21,.13),0 0 12px rgba(250,204,21,.6)}
+.jc-cinema-badge-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(236,190,91,.25);border-radius:10px;background:rgba(236,190,91,.1);font-size:19px}
+.jc-cinema-badge-copy{display:flex;flex-direction:column;gap:3px;line-height:1.15}
+.jc-cinema-badge-copy strong{font-size:.86rem;font-weight:900;color:#fff3d2}
+.jc-cinema-badge-copy small{font-size:.58rem;font-weight:800;letter-spacing:1.6px;color:#c8a96b}
+.jc-cinema-badge-live{display:inline-flex;align-items:center;gap:6px;margin-inline-start:5px;padding:6px 9px;border:1px solid rgba(74,222,128,.2);border-radius:999px;background:rgba(22,101,52,.17);color:#a7f3c0;font-size:.67rem;font-weight:800;white-space:nowrap}
+.jc-cinema-badge-live i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 9px rgba(74,222,128,.7)}
+@media(max-width:480px){.jc-cinema-badge{gap:9px;padding:9px 10px}.jc-cinema-badge-icon{width:34px;height:34px;flex-basis:34px}.jc-cinema-badge-live{font-size:.6rem;padding:5px 7px}}
