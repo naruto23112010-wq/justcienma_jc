@@ -103,6 +103,7 @@
     @keyframes wizardFade{from{opacity:0}to{opacity:1}}@keyframes wizardRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:560px){.profile-wizard{padding:8px}.wizard-dialog{padding:16px;border-radius:20px}.avatar-library-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}.profile-create-head{padding:16px}}
     @media(prefers-reduced-motion:reduce){.profile-wizard.open,.wizard-dialog{animation:none}.wizard-progress span,.avatar-choice{transition:none}}
+  .profile-management-panel{display:none!important}
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
@@ -142,7 +143,7 @@
       <div class="saved-grid" id="saved-grid"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel profile-management-panel">
       <h2 style="margin:0;">إدارة البروفايلات</h2>
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
