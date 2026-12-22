@@ -108,8 +108,8 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn" href="reports.html">البلاغات</a>
-        <a class="btn" href="analytics.html">الإحصائيات</a>
+        <a class="btn owner-only" hidden href="reports.html">البلاغات</a>
+        <a class="btn owner-only" hidden href="analytics.html">الإحصائيات</a>
         <a class="btn red" href="index.html">الرئيسية</a>
       </div>
     </header>
@@ -416,6 +416,7 @@
         }
       } catch {}
 
+      document.querySelectorAll('.owner-only').forEach((el) => { el.hidden = !isOwner; el.style.display = isOwner ? '' : 'none'; });
       if (!isOwner) sessionStorage.removeItem('jc_owner_unlocked_v1');
       document.getElementById('locked-panel').style.display = isOwner ? 'none' : 'block';
       document.getElementById('admin-content').style.display = isOwner ? 'block' : 'none';
