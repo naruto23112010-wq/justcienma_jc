@@ -51,6 +51,11 @@
     .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
     .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
     .profile-auth-status{margin-top:8px;font-size:.82rem;color:#7dd3fc}
+    .profile-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .profile-auth-top-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .profile-auth-top-status{font-size:.75rem;color:#cbd5e1}
+    .profile-auth-top:disabled{cursor:default;opacity:1;background:linear-gradient(135deg,#166534,#14532d);box-shadow:none}
+    @media(max-width:560px){.profile-top-actions{width:100%;justify-content:stretch}.profile-top-actions>a{flex:1;text-align:center}.profile-auth-top-wrap{width:100%;display:grid;grid-template-columns:1fr}.profile-auth-top{width:100%}.profile-auth-top-status{text-align:center}}
     .profile-guest-lock{opacity:.7;filter:saturate(.6)}
     @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}.profile-auth-actions{display:grid;grid-template-columns:1fr 1fr}.profile-auth-actions button:first-child{grid-column:1/-1}.profile-create-head{align-items:stretch}.profile-create-head .btn{width:100%;justify-content:center}.hero-banner{min-height:180px}.wrap{padding:12px 10px 90px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p-card{padding:10px 7px}.p-card .btn{font-size:.72rem;padding:7px 8px}}
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
@@ -117,7 +122,11 @@
           <div class="muted">إدارة ملفات المشاهدة • النشط: <strong id="active-label" style="color:#7dd3fc;">Adham</strong></div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div class="profile-top-actions">
+        <div class="profile-auth-top-wrap">
+          <button class="btn sky profile-auth-top" id="profile-auth-google-top" type="button">🌐 تسجيل الدخول بجوجل</button>
+          <span class="profile-auth-top-status" id="profile-auth-top-status" role="status" aria-live="polite">تسجيل الدخول اختياري للتصفح</span>
+        </div>
         <a class="btn" href="index.html">← الرئيسية</a>
         <a class="btn" href="profiles.html">سجل المشاهدة</a>
         <a class="btn owner-only" href="admin.html" hidden>الأدمن</a>
@@ -358,6 +367,15 @@
       document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
       document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
       status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+      const topButton = document.getElementById('profile-auth-google-top');
+      const topStatus = document.getElementById('profile-auth-top-status');
+      if (topButton && topStatus) {
+        topButton.disabled = signedIn;
+        topButton.textContent = signedIn ? '✓ تم التسجيل بالفعل' : '🌐 تسجيل الدخول بجوجل';
+        topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
+      }
+      const googleButton = document.getElementById('profile-auth-google');
+      if (googleButton) googleButton.hidden = signedIn;
     }
 
     function render() {
@@ -511,6 +529,10 @@
       profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
+    };
+    document.getElementById('profile-auth-google-top').onclick = () => {
+      if (profilesUser) return;
+      document.getElementById('profile-auth-google').click();
     };
     document.getElementById('profile-auth-google').onclick = async () => {
       if (!profilesSupabase) return;
