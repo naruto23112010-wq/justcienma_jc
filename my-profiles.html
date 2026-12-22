@@ -128,6 +128,20 @@
     .btn.sky{background:linear-gradient(135deg,#e50914,#b20710);color:#fff}
     .wizard-status{color:#fca5a5}
     @media(prefers-reduced-motion:reduce){.p-card,.avatar-choice{transition:none}}
+
+/* Netflix-like profile wizard, with no avatar images until approved assets are ready */
+.profile-management-panel{border:1px solid #ffffff14;background:linear-gradient(145deg,#17191f,#0c0e13);border-radius:24px;padding:clamp(16px,3vw,26px);box-shadow:0 24px 70px #0008}
+.profile-create-head{position:relative;isolation:isolate;overflow:hidden;min-height:150px;padding:clamp(18px,3vw,30px);border:1px solid #ffffff12;border-radius:20px;background:linear-gradient(105deg,#202329 0%,#17191f 55%,#301014 100%)}
+.profile-create-head:after{content:'JC';position:absolute;z-index:-1;right:4%;top:-34px;font-size:clamp(110px,20vw,190px);font-weight:1000;letter-spacing:-.1em;color:#ffffff08;line-height:1}
+.profile-create-head .eyebrow{color:#f87171;letter-spacing:.2em}.profile-create-head h3{font-size:clamp(1.35rem,3vw,2rem);font-weight:950;letter-spacing:-.03em}.profile-create-head .btn{min-height:46px;padding:0 20px;border-radius:9px;background:#e50914;box-shadow:0 8px 26px #e5091430}
+.profile-wizard{padding:12px}.wizard-backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(10px)}.wizard-dialog{width:min(540px,100%);max-height:min(88dvh,760px);padding:clamp(20px,4vw,34px);border:1px solid #ffffff1b;border-radius:20px;background:linear-gradient(155deg,#202127,#111318 70%);box-shadow:0 35px 100px #000c;animation:wizardRise .3s cubic-bezier(.2,.8,.2,1) both}
+.wizard-header h3{font-size:1.45rem;font-weight:950}.wizard-progress{height:4px;background:#ffffff16;margin-top:8px}.wizard-progress span{background:#e50914;transition:width .35s cubic-bezier(.2,.8,.2,1)}.wizard-step-label{color:#aaa;font-size:.78rem}.wizard-step-title{font-size:1.25rem;font-weight:900;margin:22px 0 16px}
+.wizard-step input:not([type=file]){min-height:52px;padding:14px 16px;border:1px solid #ffffff24;border-radius:9px;background:#090a0e;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}.wizard-step input:focus{border-color:#e50914;box-shadow:0 0 0 3px #e5091426}
+.profile-preview-no-image{min-height:90px;padding:16px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}.profile-monogram{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:10px;background:linear-gradient(145deg,#e50914,#711018);color:#fff;font-size:1.6rem;font-weight:950;box-shadow:0 8px 24px #e5091430}
+.wizard-actions{gap:10px}.wizard-actions .btn{min-height:44px;min-width:100px;border-radius:8px}.wizard-actions .btn.sky{background:#e50914}.wizard-status{min-height:22px}
+.p-card{position:relative;overflow:hidden;align-content:start;justify-items:center;min-height:210px;padding:20px 14px;border:1px solid #ffffff15;border-radius:14px;background:linear-gradient(155deg,#202127,#111318);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.p-card:before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#e50914,transparent);opacity:0;transition:opacity .25s}.p-card:hover{transform:translateY(-5px);border-color:#e5091477;box-shadow:0 18px 38px #0008}.p-card:hover:before,.p-card.active:before{opacity:1}.p-card.active{border-color:#e50914;background:linear-gradient(155deg,#2a1b1e,#111318)}.p-card .profile-monogram{width:82px;height:82px;border-radius:14px;font-size:2rem}.p-card strong{font-size:1rem;font-weight:900}.p-card .btn{border-radius:7px}.p-card .btn.sky{background:#e50914}
+@media(max-width:560px){.profile-wizard{padding:8px}.wizard-dialog{padding:20px 16px;border-radius:16px}.profile-create-head{align-items:flex-start;gap:18px}.profile-create-head .btn{width:100%}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-card{min-height:190px;padding:16px 8px}.p-card .profile-monogram{width:68px;height:68px}}
+@media(prefers-reduced-motion:reduce){.wizard-dialog,.profile-wizard.open{animation:none}.p-card,.wizard-progress span{transition:none}}
 </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
@@ -182,7 +196,7 @@
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
       <div class="profile-create-head">
-        <div><span class="eyebrow">JUST CINEMA PROFILES</span><h3>إنشاء بروفايل جديد</h3><p>اختار اسم وصورة من مكتبة الشخصيات اللي رفعتها، وحدد رمز حماية اختياري.</p></div>
+        <div><span class="eyebrow">JUST CINEMA • PROFILES</span><h3>مين بيتفرج دلوقتي؟</h3><p>أنشئ مساحة مشاهدة مستقلة لكل شخص، مع سجل ومفضلة وإعدادات منفصلة.</p></div>
         <button class="btn sky" id="create-profile-open" type="button">＋ إنشاء بروفايل</button>
       </div>
       <div class="profile-wizard" id="profile-wizard" aria-hidden="true">
@@ -190,25 +204,20 @@
         <section class="wizard-dialog" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
           <header class="wizard-header"><div><span class="eyebrow">JUST CINEMA PROFILES</span><h3 id="wizard-title">إنشاء بروفايل جديد</h3></div><button class="wizard-close" type="button" data-wizard-close aria-label="إغلاق">×</button></header>
           <div class="wizard-progress"><span id="wizard-progress-bar"></span></div>
-          <div class="wizard-step-label" id="wizard-step-label">الخطوة 1 من 3 • الاسم</div>
+          <div class="wizard-step-label" id="wizard-step-label">الخطوة 1 من 2 • الاسم</div>
           <div class="wizard-step" data-wizard-step="1">
-            <label for="wizard-name">هتسمي البروفايل إيه؟</label>
-            <input id="wizard-name" maxlength="24" placeholder="مثلاً: Adham" autocomplete="off" />
-            <div class="wizard-hint">اكتب اسم واضح يظهر على شاشة اختيار البروفايل.</div>
-            <div class="wizard-preview"><img id="wizard-avatar-preview" src="" alt="معاينة الصورة" /><div><strong id="wizard-preview-name">اسم البروفايل</strong><small>معاينة البروفايل</small></div></div>
+            <div class="wizard-step-title">إيه الاسم اللي يظهر على البروفايل؟</div>
+            <label for="wizard-name">اسم البروفايل</label>
+            <input id="wizard-name" maxlength="24" placeholder="اكتب الاسم هنا" autocomplete="off" />
+            <div class="wizard-hint">تقدر تستخدم اسمك أو اسم مميز للمساحة دي. الاسم من حرفين إلى 24 حرفًا.</div>
+            <div class="wizard-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-monogram">J</div><div><strong id="wizard-preview-name">اسم البروفايل</strong><small>ملف مشاهدة جديد</small></div></div>
           </div>
           <div class="wizard-step" data-wizard-step="2" hidden>
-            <div class="wizard-step-title">اختار شخصيتك المفضلة</div>
-            <p class="wizard-hint">صور الشخصيات بتظهر بعد التحقق من صفحة الشخصية نفسها. الصور اللي مش متأكدين منها مش هنعرضها.</p>
-            <div class="avatar-picker" id="avatar-picker" aria-label="مكتبة صور الشخصيات"></div>
-            <label class="upload-avatar">أو ارفع صورة من جهازك<input id="wizard-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-          </div>
-          <div class="wizard-step" data-wizard-step="3" hidden>
-            <div class="wizard-step-title">آخر لمسة</div>
-            <div class="wizard-final-preview"><img id="wizard-final-avatar" src="" alt="" /><div><strong id="wizard-final-name"></strong><small>بروفايلك جاهز</small></div></div>
-            <label for="wizard-pin">رمز PIN اختياري</label>
-            <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 أرقام لحماية الدخول" />
-            <div class="wizard-hint">ده رمز دخول للبروفايل على الجهاز، مش كلمة مرور حساب الإيميل. سيبه فاضي لو مش محتاجه.</div>
+            <div class="wizard-step-title">حماية البروفايل</div>
+            <label for="wizard-pin">رمز PIN (اختياري)</label>
+            <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="new-password" />
+            <div class="wizard-hint">اختار 4 أرقام لو عايز تقفل البروفايل. تقدر تسيبه فاضي وتضيفه بعدين.</div>
+            <div class="wizard-final-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-final-monogram">J</div><div><strong id="wizard-final-name"></strong><small>جاهز تبدأ المشاهدة</small></div></div>
           </div>
           <footer class="wizard-actions"><button class="btn" id="wizard-back" type="button" hidden>رجوع</button><span></span><button class="btn sky" id="wizard-next" type="button">التالي</button><button class="btn sky" id="wizard-save" type="button" hidden>إنشاء البروفايل</button></footer>
           <div class="wizard-status" id="wizard-status" role="status"></div>
@@ -226,27 +235,9 @@
     let profilesUser = null;
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
-    const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
-    const IMG = 'https://image.tmdb.org/t/p/w500';
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
-    const AVATAR_SOURCES = [
-      {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},{name:'Captain America',group:'Marvel',page:'Captain America'},
-      {name:'Thor',group:'Marvel',page:'Thor (Marvel Comics)'},{name:'Spider-Man',group:'Marvel',page:'Spider-Man'},
-      {name:'Black Widow',group:'Marvel',page:'Black Widow (Natasha Romanoff)'},{name:'Doctor Strange',group:'Marvel',page:'Doctor Strange'},
-      {name:'Deadpool',group:'Marvel',page:'Deadpool'},{name:'Loki',group:'Marvel',page:'Loki (Marvel Comics)'},
-      {name:'Batman',group:'DC',page:'Batman'},{name:'Superman',group:'DC',page:'Superman'},{name:'Wonder Woman',group:'DC',page:'Wonder Woman'},
-      {name:'The Flash',group:'DC',page:'Flash (comics)'},{name:'Joker',group:'DC',page:'Joker (character)'},{name:'Harley Quinn',group:'DC',page:'Harley Quinn'},
-      {name:'Dexter Morgan',group:'مسلسلات',page:'Dexter Morgan'},{name:'Walter White',group:'مسلسلات',page:'Walter White (Breaking Bad)'},
-      {name:'Jesse Pinkman',group:'مسلسلات',page:'Jesse Pinkman'},{name:'Saul Goodman',group:'مسلسلات',page:'Saul Goodman'},
-      {name:'Goku',group:'أنمي',page:'Goku'},{name:'Naruto',group:'أنمي',page:'Naruto Uzumaki'},{name:'Luffy',group:'أنمي',page:'Monkey D. Luffy'},
-      {name:'Gojo',group:'أنمي',page:'Satoru Gojo'},{name:'Tanjiro',group:'أنمي',page:'Tanjiro Kamado'},
-      {name:'SpongeBob',group:'كرتون',page:'SpongeBob SquarePants'},{name:'Ben 10',group:'كرتون',page:'Ben Tennyson'},
-      {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},{name:'Gumball',group:'كرتون',page:'Gumball Watterson'}
-    ];
-    let AVATARS = AVATAR_SOURCES.map(item=>({...item,url:''}));
-    const DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#111827"/><circle cx="100" cy="76" r="37" fill="url(#g)"/><path d="M28 190c8-44 34-66 72-66s64 22 72 66" fill="url(#g)"/></svg>');
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const DEFAULT_AVATAR = '';
+    const avatarInitial = (name) => Array.from(String(name || 'J').trim())[0]?.toUpperCase() || 'J';
     const defaults = [
       { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
     ];
@@ -255,68 +246,6 @@
     let activeAvatarGroup = 'الكل';
     let selectedAvatar = DEFAULT_AVATAR;
     let avatarLibraryReady = false;
-    function renderAvatarPicker() {
-      const picker = document.getElementById('avatar-picker');
-      if (!picker) return;
-      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
-      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
-      picker.innerHTML = `
-        <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
-          ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
-        </div>
-        <div class="avatar-library-grid">
-          ${visible.map((avatar) => `
-            <button class="avatar-choice ${selectedAvatar === avatar.url ? 'selected' : ''}" type="button" data-avatar-url="${esc(avatar.url)}" aria-pressed="${selectedAvatar === avatar.url}">
-              <img src="${esc(avatar.url)}" alt="${esc(avatar.name)}" loading="lazy" />
-              <span>${esc(avatar.name)}</span>
-            </button>
-          `).join('')}
-        </div>
-        ${visible.length ? '' : '<div class="avatar-empty">مفيش صور مؤكدة في القسم ده حاليًا.</div>'}
-        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تجهيز الصور الأصلية والتحقق من صفحات الشخصيات…</div>' : ''}
-      `;
-      picker.querySelectorAll('[data-avatar-group]').forEach(button => button.addEventListener('click', () => { activeAvatarGroup = button.dataset.avatarGroup; renderAvatarPicker(); }));
-      picker.querySelectorAll('[data-avatar-url]').forEach(button => button.addEventListener('click', () => {
-        selectedAvatar = button.dataset.avatarUrl;
-        document.getElementById('wizard-avatar-preview').src = selectedAvatar;
-        renderAvatarPicker();
-      }));
-    }
-
-    async function loadAvatarLibrary() {
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < AVATAR_SOURCES.length) {
-          const index = cursor++;
-          const item = AVATAR_SOURCES[index];
-          try {
-            const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=' + encodeURIComponent(item.page);
-            const response = await fetch(url);
-            if (!response.ok) continue;
-            const data = await response.json();
-            const pages = Object.values(data?.query?.pages || {});
-            const page = pages.find(p => p && !p.missing && p.thumbnail?.source);
-            if (!page) continue;
-            AVATARS[index].url = page.thumbnail.source;
-          } catch (error) {
-            console.warn('Avatar image unavailable:', item.name, error);
-          }
-        }
-      };
-      await Promise.all(Array.from({length:4},worker));
-      avatarLibraryReady = true;
-      renderAvatarPicker();
-    }
-
-    async function loadLatestHero() {
-      try {
-        const r = await fetch(`https://api.themoviedb.org/3/movie/now_playing?api_key=${API_KEY}&language=ar-SA`);
-        const d = await r.json();
-        const item = (d.results || []).find((x) => x.backdrop_path);
-        if (item) document.getElementById('hero-banner').style.backgroundImage = `url(https://image.tmdb.org/t/p/w1280${item.backdrop_path})`;
-      } catch {}
-    }
-
     function getProfiles() {
       try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
@@ -402,7 +331,7 @@
       grid.innerHTML = list.map((p, i) => `
         <div class="p-card ${active?.name === p.name ? 'active' : ''}">
           ${p.pin ? '<span class="p-lock">🔒 PIN</span>' : ''}
-          <img class="p-avatar" src="${esc(p.avatar)}" alt="${esc(p.name)}" />
+          <div class="profile-monogram" aria-label="${esc(p.name)}">${esc(avatarInitial(p.name))}</div>
           <strong>${esc(p.name)}</strong>
           <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
             <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
@@ -445,11 +374,11 @@
     function showWizardStep(step) {
       wizardStep = step;
       document.querySelectorAll('[data-wizard-step]').forEach(el => el.hidden = Number(el.dataset.wizardStep) !== step);
-      document.getElementById('wizard-progress-bar').style.width = (step / 3 * 100) + '%';
-      document.getElementById('wizard-step-label').textContent = ['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-progress-bar').style.width = (step / 2 * 100) + '%';
+      document.getElementById('wizard-step-label').textContent = ['','الخطوة 1 من 2 • الاسم','الخطوة 2 من 2 • الحماية'][step];
       document.getElementById('wizard-back').hidden = step === 1;
-      document.getElementById('wizard-next').hidden = step === 3;
-      document.getElementById('wizard-save').hidden = step !== 3;
+      document.getElementById('wizard-next').hidden = step === 2;
+      document.getElementById('wizard-save').hidden = step !== 2;
       document.getElementById('wizard-status').textContent = '';
     }
     function openWizard(profile) {
@@ -459,13 +388,12 @@
       selectedAvatar = profile?.avatar || DEFAULT_AVATAR;
       document.getElementById('wizard-name').value = profile?.name || '';
       document.getElementById('wizard-pin').value = profile?.pin || '';
-      document.getElementById('wizard-avatar-preview').src = selectedAvatar;
-      document.getElementById('wizard-final-avatar').src = selectedAvatar;
+      document.getElementById('wizard-monogram').textContent = avatarInitial(profile?.name || 'J');
+      document.getElementById('wizard-final-monogram').textContent = avatarInitial(profile?.name || 'J');
       document.getElementById('wizard-preview-name').textContent = profile?.name || 'اسم البروفايل';
       document.getElementById('wizard-final-name').textContent = profile?.name || '';
       document.getElementById('wizard-title').textContent = profile ? 'تعديل البروفايل' : 'إنشاء بروفايل جديد';
       document.getElementById('wizard-save').textContent = profile ? 'حفظ التعديلات' : 'إنشاء البروفايل';
-      document.getElementById('wizard-avatar-file').value = '';
       showWizardStep(1);
       wizard.classList.add('open');
       wizard.setAttribute('aria-hidden','false');
@@ -482,6 +410,8 @@
     document.getElementById('wizard-name').addEventListener('input',e => {
       const value=e.target.value.trim();
       document.getElementById('wizard-preview-name').textContent=value || 'اسم البروفايل';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value || 'J');
+      document.getElementById('wizard-final-monogram').textContent=avatarInitial(value || 'J');
       document.getElementById('wizard-final-name').textContent=value || 'اسم البروفايل';
     });
     document.getElementById('wizard-next').onclick = () => {
@@ -490,40 +420,17 @@
         if (name.length < 2) { document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.'; return; }
         const duplicate=getProfiles().some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
         if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.'; return; }
+        document.getElementById('wizard-final-name').textContent=name;
+        document.getElementById('wizard-final-monogram').textContent=avatarInitial(name);
         showWizardStep(2);
-        renderAvatarPicker();
-      } else if (wizardStep === 2) {
-        if (!selectedAvatar) { document.getElementById('wizard-status').textContent='اختار صورة من المكتبة أو ارفع صورة من جهازك.'; return; }
-        document.getElementById('wizard-final-avatar').src=selectedAvatar;
-        document.getElementById('wizard-final-name').textContent=document.getElementById('wizard-name').value.trim();
-        showWizardStep(3);
       }
     };
     document.getElementById('wizard-back').onclick = () => showWizardStep(Math.max(1,wizardStep-1));
-    document.getElementById('wizard-avatar-file').onchange = async e => {
-      const file=e.target.files?.[0];
-      if (!file) return;
-      const status=document.getElementById('wizard-status');
-      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { status.textContent='اختار صورة PNG أو JPG أو WebP فقط.'; e.target.value=''; return; }
-      if (file.size > 8*1024*1024) { status.textContent='حجم الصورة كبير. الحد الأقصى 8 ميجابايت.'; e.target.value=''; return; }
-      status.textContent='جاري تجهيز الصورة...';
-      try {
-        const dataUrl=await new Promise((resolve,reject)=>{
-          const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تعذر قراءة الصورة'));reader.readAsDataURL(file);
-        });
-        const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('الصورة غير صالحة'));image.src=dataUrl;});
-        const canvas=document.createElement('canvas');const scale=Math.min(1,640/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-        const ctx=canvas.getContext('2d');if(!ctx)throw new Error('تعذر تجهيز الصورة');ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        let compressed=canvas.toDataURL('image/webp',0.78);if(compressed.length>520000)compressed=canvas.toDataURL('image/jpeg',0.68);
-        if(compressed.length>600000)throw new Error('الصورة لسه كبيرة بعد الضغط. جرّب صورة أصغر.');
-        selectedAvatar=compressed;document.getElementById('wizard-avatar-preview').src=selectedAvatar;document.getElementById('wizard-final-avatar').src=selectedAvatar;status.textContent='الصورة جاهزة للاستخدام.';
-      } catch(err) { status.textContent=err.message||'حصل خطأ أثناء تجهيز الصورة.';e.target.value=''; }
-    };
     document.getElementById('wizard-save').onclick = () => {
       if (!profilesUser) return;
       const name=document.getElementById('wizard-name').value.trim();
       const pin=document.getElementById('wizard-pin').value.trim();
-      if (!name || !selectedAvatar) return;
+      if (!name) return;
       if (pin && !/^\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
       const list=getProfiles();
       const duplicate=list.some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
@@ -532,16 +439,16 @@
       if (wizardMode==='edit') {
         const index=list.findIndex(p=>p.name===editingProfileName);
         if (index<0 || list[index].isKids) return;
-        profile={...list[index],name,avatar:selectedAvatar,pin};
+        profile={...list[index],name,avatar:'',pin};
         list[index]=profile;
       } else {
-        profile={name,avatar:selectedAvatar,pin};
+        profile={name,avatar:'',pin};
         list.push(profile);
       }
       try {
         localStorage.setItem(LIST_KEY,JSON.stringify(list));
         localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
-        localStorage.setItem('jc_custom_avatar_v1',profile.avatar);
+        localStorage.setItem('jc_custom_avatar_v1','');
       } catch (error) {
         document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. اختار صورة أصغر أو احذف بروفايل قديم.';
         return;
