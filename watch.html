@@ -122,6 +122,25 @@
       border:0;
       display:block;
     }
+    .player-box:fullscreen {
+      width:100vw;
+      height:100vh;
+      max-width:none;
+      aspect-ratio:auto;
+      border:0;
+      border-radius:0;
+      background:#000;
+    }
+    .player-box:fullscreen iframe,
+    .player-box:fullscreen video {
+      width:100%;
+      height:100%;
+      min-height:0;
+    }
+    .player-tools { gap:8px; }
+    @media(max-width:600px) {
+      .player-tools .btn { flex:1 1 auto; justify-content:center; }
+    }
 
     .muted {
       color:var(--muted);
@@ -280,12 +299,13 @@
       </div>
     </div>
 
+    <div class="row player-tools" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
+      <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
+      <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
+    </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
-    </div>
-    <div class="row" style="justify-content:center;margin-top:10px">
-      <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
-      <span class="muted">لو الترجمة مش ظاهرة، افتح CC أو Subtitles من إعدادات المشغل نفسه.</span>
     </div>
   </section>
 
@@ -782,6 +802,24 @@ playerFrame.addEventListener("error", () => {
   clearTimeout(playerLoadTimer);
   document.getElementById("player-status").textContent =
     "حصل خطأ في تحميل المشغل. جرّب إعادة التحميل أو السيرفر الآخر.";
+});
+document.getElementById("fullscreen-player").addEventListener("click", async () => {
+  const playerBox = document.querySelector(".player-box");
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (playerBox.requestFullscreen) {
+      await playerBox.requestFullscreen();
+    } else {
+      showToast("التكبير الكامل غير مدعوم في المتصفح ده");
+    }
+  } catch (error) {
+    showToast("المتصفح منع تكبير المشغل");
+  }
+});
+document.getElementById("subtitle-help").addEventListener("click", () => {
+  showToast("افتح CC أو Subtitles من شريط التحكم داخل السيرفر واختر Arabic إن وُجدت");
+  try { playerFrame.focus(); } catch {}
 });
 document.getElementById("retry-player").addEventListener("click", () => {
   selectServer(currentServer, false);
