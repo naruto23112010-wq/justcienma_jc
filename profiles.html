@@ -58,6 +58,13 @@
     .s-rate { position: absolute; top: 8px; left: 8px; background: rgba(4,9,20,.88); color: var(--gold); font-size: .72rem; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
     .s-title { padding: 8px; font-size: .82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .muted { color: var(--muted); font-size: .86rem; }
+    .avatar-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:10px; margin-top:12px; }
+    .avatar-choice { border:2px solid var(--border); border-radius:14px; padding:7px; background:var(--card); color:var(--text); cursor:pointer; display:grid; gap:5px; justify-items:center; font-size:.72rem; font-weight:800; }
+    .avatar-choice img { width:54px; height:54px; object-fit:cover; border-radius:50%; background:var(--surface); }
+    .avatar-choice[aria-pressed="true"] { border-color:var(--cyan); background:rgba(56,189,248,.12); box-shadow:0 0 0 2px rgba(56,189,248,.12); }
+    .avatar-select { width:100%; min-width:0; padding:7px; font-size:.76rem; }
+    .p-avatar { width:82px; height:82px; }
+    @media(max-width:520px){ .profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-card{padding:11px}.avatar-picker{grid-template-columns:repeat(4,minmax(0,1fr))} }
   </style>
   <link rel="stylesheet" href="premium.css">
 </head>
@@ -97,12 +104,11 @@
       <form class="form-row" id="add-form">
         <input id="p-name" type="text" placeholder="اسم البروفايل (مثال: أدهم)" required />
         <input id="p-pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN اختياري (4 أرقام)" />
-        <select id="p-avatar">
-          <option value="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids">Kids (ملون)</option>
-          <option value="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham">Adham</option>
-          <option value="https://api.dicebear.com/9.x/thumbs/svg?seed=dexter">Dexter</option>
-          <option value="https://api.dicebear.com/9.x/thumbs/svg?seed=heisenberg">Breaking Bad</option>
-        </select>
+        <input id="p-avatar" type="hidden" value="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham" />
+        <div style="flex:1 0 100%;">
+          <strong style="display:block;margin:8px 0 4px;">اختار صورة البروفايل</strong>
+          <div class="avatar-picker" id="avatar-picker" aria-label="صور البروفايل"></div>
+        </div>
         <button class="btn sky" type="submit">+ إضافة</button>
       </form>
       <div class="profiles-grid" id="profiles-grid"></div>
@@ -116,11 +122,45 @@
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
+    const AVATARS = [
+      {name:'مغامر',url:'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham'},
+      {name:'بطل',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Hero'},
+      {name:'فضائي',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Space'},
+      {name:'نينجا',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Ninja'},
+      {name:'فنان',url:'https://api.dicebear.com/9.x/lorelei/svg?seed=Artist'},
+      {name:'غامض',url:'https://api.dicebear.com/9.x/thumbs/svg?seed=Mystery'},
+      {name:'سريع',url:'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Flash'},
+      {name:'هادئ',url:'https://api.dicebear.com/9.x/lorelei/svg?seed=Calm'},
+      {name:'روبوت',url:'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Robot'},
+      {name:'بكسل',url:'https://api.dicebear.com/9.x/pixel-art-neutral/svg?seed=Pixel'},
+      {name:'كرتوني',url:'https://api.dicebear.com/9.x/thumbs/svg?seed=Toon'},
+      {name:'ملون',url:'https://api.dicebear.com/9.x/fun-emoji/svg?seed=Color'}
+    ];
+    const DEFAULT_AVATAR = AVATARS[0].url;
     const defaults = [
-      { name: 'Adham', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=Adham', pin: '' },
+      { name: 'Adham', avatar: DEFAULT_AVATAR, pin: '' },
       { name: 'Kids', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=kids', pin: '' }
     ];
+    let selectedAvatar = DEFAULT_AVATAR;
     let activeTab = 'history';
+
+    function renderAvatarPicker() {
+      const picker = document.getElementById('avatar-picker');
+      if (!picker) return;
+      picker.innerHTML = AVATARS.map((avatar, index) => `
+        <button class="avatar-choice" type="button" data-avatar-choice="${index}" aria-pressed="${selectedAvatar === avatar.url}">
+          <img src="${avatar.url}" alt="" loading="lazy" />
+          <span>${avatar.name}</span>
+        </button>
+      `).join('');
+      picker.querySelectorAll('[data-avatar-choice]').forEach(button => {
+        button.addEventListener('click', () => {
+          selectedAvatar = AVATARS[Number(button.dataset.avatarChoice)].url;
+          document.getElementById('p-avatar').value = selectedAvatar;
+          renderAvatarPicker();
+        });
+      });
+    }
 
     async function loadLatestHero() {
       try {
@@ -189,12 +229,26 @@
           <strong>${esc(p.name)}</strong>
           <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
             <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            <select class="avatar-select" data-avatar-select="${i}" aria-label="تغيير صورة ${esc(p.name)}">
+              ${AVATARS.map(a => `<option value="${esc(a.url)}" ${p.avatar === a.url ? 'selected' : ''}>${a.name}</option>`).join('')}
+            </select>
             ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
           </div>
         </div>
       `).join('');
 
       grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
+      grid.querySelectorAll('[data-avatar-select]').forEach((select) => {
+        select.addEventListener('change', () => {
+          const index = Number(select.dataset.avatarSelect);
+          const latest = getProfiles();
+          if (!latest[index]) return;
+          latest[index].avatar = select.value;
+          localStorage.setItem(LIST_KEY, JSON.stringify(latest));
+          if ((getActive() || {}).name === latest[index].name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(latest[index]));
+          render();
+        });
+      });
       grid.querySelectorAll('[data-del]').forEach((b) => {
         b.onclick = () => {
           const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
@@ -218,7 +272,7 @@
       e.preventDefault();
       const name = document.getElementById('p-name').value.trim();
       const pin = document.getElementById('p-pin').value.trim();
-      const avatar = document.getElementById('p-avatar').value;
+      const avatar = document.getElementById('p-avatar').value || DEFAULT_AVATAR;
       if (!name) return;
       const list = getProfiles();
       const profile = { name, avatar, pin };
@@ -231,6 +285,7 @@
       render();
     };
 
+    renderAvatarPicker();
     loadLatestHero();
     render();
   </script>
