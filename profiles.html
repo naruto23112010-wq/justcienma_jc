@@ -245,6 +245,7 @@
       if (selectedAvatar === 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=Iron%20Man') selectedAvatar = AVATARS[0].url;
       document.getElementById('p-avatar').value = selectedAvatar;
       renderAvatarPicker();
+      render();
     }
 
     async function loadLatestHero() {
