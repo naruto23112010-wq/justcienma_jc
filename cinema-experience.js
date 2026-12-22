@@ -39,3 +39,40 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
 })();
+
+/* Profile-aware continue-watching shelf. Uses the existing history store. */
+(()=>{
+  'use strict';
+  const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const init=()=>{
+    const section=document.getElementById('jc-continue-section');
+    const rail=document.getElementById('jc-continue-rail');
+    if(!section||!rail)return;
+    let profile={};
+    try{profile=JSON.parse(localStorage.getItem('ac_active_profile_v1')||'{}')||{}}catch{}
+    const key='adham_saved_'+(profile.name||'Adham');
+    let history=[];
+    try{history=JSON.parse(localStorage.getItem(key)||'[]')||[]}catch{}
+    const items=history.filter(item=>item&&item.id&&item.title)
+      .sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)).slice(0,10);
+    if(!items.length)return;
+    rail.innerHTML=items.map(item=>{
+      const custom=item.media_type==='custom'||item.custom;
+      const href=custom?'watch.html?custom='+encodeURIComponent(item.id):'watch.html?type='+encodeURIComponent(item.media_type==='tv'?'tv':'movie')+'&id='+encodeURIComponent(item.id);
+      const poster=item.poster_path&&String(item.poster_path).startsWith('/')?'https://image.tmdb.org/t/p/w185'+item.poster_path:(item.poster_url||'');
+      const image=poster?'<img src="'+esc(poster)+'" alt="" loading="lazy">':'<div class="jc-resume-poster"></div>';
+      const kind=item.media_type==='tv'?'مسلسل':custom?'من مكتبة JustCinema':'فيلم';
+      return '<article class="jc-resume-card">'+image+'<div class="jc-resume-info"><strong>'+esc(item.title)+'</strong><span>'+kind+'</span><a href="'+href+'">استكمال العمل ←</a></div></article>';
+    }).join('');
+    section.hidden=false;
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+/* Discovery shortcuts deliberately coexist with the original navigation handlers. */
+document.addEventListener('click',event=>{
+  const search=event.target.closest('[data-jc-search]');
+  if(search){const panel=document.getElementById('search-panel');panel?.classList.add('open');document.getElementById('search-input')?.focus();panel?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const jump=event.target.closest('[data-jc-jump]');
+  if(jump){document.getElementById(jump.dataset.jcJump)?.scrollIntoView({behavior:'smooth',block:'start'});}
+});
