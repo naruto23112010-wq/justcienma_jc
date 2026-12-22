@@ -138,6 +138,8 @@
       min-height:0;
     }
     .player-tools { gap:8px; }
+    .playback-tools .btn { min-width:112px; justify-content:center; }
+    .playback-tools .btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
     @media(max-width:600px) {
       .player-tools .btn { flex:1 1 auto; justify-content:center; }
     }
@@ -280,6 +282,12 @@
       </div>
     </div>
 
+    <div class="row player-tools playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل">
+      <button class="btn" id="play-pause-player" type="button">⏸ إيقاف مؤقت</button>
+      <button class="btn" id="seek-back-player" type="button">⏪ 10 ثواني</button>
+      <button class="btn" id="seek-forward-player" type="button">10 ثواني ⏩</button>
+    </div>
+    <div class="muted" id="playback-tools-hint" style="text-align:center">أدوات التحكم الخارجية متاحة للمصادر التي تسمح بالتحكم من الصفحة.</div>
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
@@ -553,6 +561,15 @@ async function loadCustomMedia() {
   playCustomSource(0);
 }
 
+function updatePlaybackTools() {
+  const nativePlayerActive = Boolean(customVideo && customVideo.style.display === "block" && customVideo.currentSrc);
+  const buttons = ["play-pause-player", "seek-back-player", "seek-forward-player"];
+  buttons.forEach(id => { document.getElementById(id).disabled = !nativePlayerActive; });
+  document.getElementById("playback-tools-hint").textContent = nativePlayerActive
+    ? "تقدر توقف الفيديو أو تقدّم وترجّع 10 ثواني من هنا."
+    : "السيرفر الخارجي بيتحكم في الفيديو من شريطه الداخلي؛ مش بيسمح حاليًا بأزرار تحكم من خارج المشغل.";
+}
+
 function playCustomSource(index) {
   const source = customSources[index];
   if (!source) return;
@@ -596,6 +613,7 @@ function playCustomSource(index) {
   });
   document.getElementById("player-status").textContent =
     source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
+  updatePlaybackTools();
 }
 
 async function loadMedia() {
@@ -855,6 +873,33 @@ function selectServer(server, showMessage = true) {
 }
 
 const playerFrame = document.getElementById("justcinema-player");
+
+function seekNativeVideo(offset) {
+  if (!customVideo || customVideo.style.display !== "block" || !Number.isFinite(customVideo.duration)) return;
+  const target = Math.max(0, Math.min(customVideo.duration, customVideo.currentTime + offset));
+  customVideo.currentTime = target;
+}
+
+document.getElementById("play-pause-player").addEventListener("click", () => {
+  if (!customVideo || customVideo.style.display !== "block") return;
+  if (customVideo.paused) {
+    const result = customVideo.play();
+    if (result && typeof result.catch === "function") result.catch(() => showToast("اضغط تشغيل من مشغل الفيديو أولًا"));
+  } else {
+    customVideo.pause();
+  }
+});
+document.getElementById("seek-back-player").addEventListener("click", () => seekNativeVideo(-10));
+document.getElementById("seek-forward-player").addEventListener("click", () => seekNativeVideo(10));
+if (customVideo) {
+  ["play", "pause", "loadedmetadata", "emptied"].forEach(eventName => {
+    customVideo.addEventListener(eventName, () => {
+      document.getElementById("play-pause-player").textContent =
+        customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
+      updatePlaybackTools();
+    });
+  });
+}
 
 /* Vidora progress messages: accept only the documented provider origin. */
 window.addEventListener("message", event => {
