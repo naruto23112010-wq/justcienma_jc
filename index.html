@@ -584,7 +584,7 @@ html,body{max-width:100%;overflow-x:hidden}
         <input id="auth-password" type="password" autocomplete="current-password" />
         <div class="auth-buttons">
           <button class="btn-sm sky" id="auth-submit" type="button">دخول</button>
-          <button class="btn-sm" id="auth-switch" type="button">إنشاء حساب</button>
+          <button class="btn-sm" id="auth-switch" type="button">إنشاء حساب</button><button class="btn-sm" id="auth-reset" type="button">نسيت كلمة المرور؟</button>
         </div>
       </div>
       <div id="auth-recovery-area" style="display:none;margin-top:14px;">
@@ -736,12 +736,12 @@ html,body{max-width:100%;overflow-x:hidden}
       document.getElementById('auth-title').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
       document.getElementById('auth-submit').textContent = authMode === 'login' ? 'دخول' : 'إنشاء الحساب';
     };
-    document.getElementById('auth-submit').onclick = async () => {
+    document.getElementById('auth-reset').onclick = async () => {\n      const email = document.getElementById('auth-email').value.trim();\n      if (!email) return showAuthMessage('اكتب بريدك الإلكتروني الأول.', true);\n      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });\n      showAuthMessage(error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور.');\n    };\n    document.getElementById('auth-submit').onclick = async () => {
       if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       if (!email || password.length < 6) return showAuthMessage('أدخل بريد صحيح وكلمة مرور 6 أحرف+.', true);
-      const res = authMode === 'signup' ? await supabaseClient.auth.signUp({ email, password }) : await supabaseClient.auth.signInWithPassword({ email, password });
+      let res;\n      try { res = authMode === 'signup' ? await supabaseClient.auth.signUp({ email, password }) : await supabaseClient.auth.signInWithPassword({ email, password }); }\n      catch (error) { return showAuthMessage(error?.message || 'تعذر الاتصال بخدمة الحسابات.', true); }
       if (res.error) return showAuthMessage(res.error.message, true);
 
       // Only show the account area when Supabase has issued a real session.
