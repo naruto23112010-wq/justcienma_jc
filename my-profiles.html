@@ -378,7 +378,7 @@
       document.getElementById('wizard-status').textContent = '';
     }
     function openWizard(profile) {
-      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
+      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-google').focus(); return; }
       wizardMode = profile ? 'edit' : 'create';
       editingProfileName = profile?.name || '';
       document.getElementById('wizard-name').value = profile?.name || '';
