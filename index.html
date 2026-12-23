@@ -1029,6 +1029,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     async function loadHome() {
       if (isKidsProfile()) { document.body.classList.add("kids-mode"); await loadKidsHome(); return; }
       document.body.classList.remove("kids-mode");
+      document.querySelectorAll('[data-kids-hide]').forEach(el => { el.hidden = false; });
+      const discovery = document.querySelector('.jc-discovery-strip'); if (discovery) discovery.hidden = false;
       loadCustomMedia();
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       // Rotate the discovery page daily so the homepage does not feel frozen.
