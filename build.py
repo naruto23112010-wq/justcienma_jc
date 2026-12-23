@@ -342,7 +342,7 @@ def add(items, cat):
 add(D['trending'], 'trending'); add(D['nowplaying'], 'movies'); add(D['topRated'], 'movies')
 add(D['arabic'], 'arabic'); add(D['anime'], 'anime'); add(D['arabicTv'], 'series')
 add(D['popularTv'], 'series')
-add(D['action'], 'movies'); add(D['comedy'], 'movies'); add(D['upcoming'], 'popular')
+add(D['action'], 'movies'); add(D['comedy'], 'movies'); add(D['upcoming'], 'popular'); add(D['animeTv'], 'anime')
 for _name, _items in STUDIO_DATA.items():
     add(_items, 'studio')
 CATALOG_JSON = json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))
@@ -557,7 +557,7 @@ pathlib.Path('watch.html').write_text(shell.page(
     extra_js='<script src="assets/player.js" defer></script>'), encoding='utf-8')
 
 # ---------- cartoon.html ----------
-CART = [m for m in (D['anime'] + D['arabic'] + D['comedy']) if m['poster']]
+CART = [m for m in (D['anime'] + D['animeTv'] + D['arabic'] + D['comedy']) if m['poster']]
 seen_c, cart_items = set(), []
 for m in CART:
     k = (m['media_type'], m['id'])
@@ -569,20 +569,20 @@ CART_BODY = f"""<main id="main">
       <div class="page-hero__kicker">عالم الكرتون</div>
       <h1>كرتون وأنمي مدبلج</h1>
       <p>أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة، مرتبة عشان توصل لأي حاجة بسرعة.</p>
-      <div class="page-hero__stats">
-        <span class="chip is-on">{len(cart_items)} عمل</span>
-        <a class="chip" href="cartoon.html#dubbed"><svg aria-hidden="true"><use href="#i-spark"/></svg>مدبلج</a>
-        <a class="chip" href="cartoon.html#subbed"><svg aria-hidden="true"><use href="#i-spark"/></svg>مترجم</a>
-        <a class="chip" href="cartoon.html#movies"><svg aria-hidden="true"><use href="#i-film"/></svg>أفلام</a>
-        <a class="chip" href="cartoon.html#series"><svg aria-hidden="true"><use href="#i-tv"/></svg>مسلسلات</a>
+      <div class="page-hero__stats" id="cartoon-filters">
+        <a class="chip is-on" href="#all" data-filter="all"><svg aria-hidden="true"><use href="#i-spark"/></svg>الكل <b id="cartoon-count">{len(cart_items)}</b></a>
+        <a class="chip" href="#movies" data-filter="movie"><svg aria-hidden="true"><use href="#i-film"/></svg>أفلام</a>
+        <a class="chip" href="#series" data-filter="tv"><svg aria-hidden="true"><use href="#i-tv"/></svg>مسلسلات</a>
+        <a class="chip" href="#anime" data-filter="anime"><svg aria-hidden="true"><use href="#i-spark"/></svg>أنمي</a>
       </div>
     </div>
   </section>
   <section class="sec section-pad">
     <div class="wrap">
-      <div class="browse__grid">
-        {"".join(card(m) for m in cart_items[:30])}
+      <div class="browse__grid" id="cartoon-grid">
+        {"".join(f'<div class="cat-item" data-kind="{m["media_type"]}" data-anime="{"1" if (m in D["anime"] or m in D["animeTv"]) else "0"}">{card(m)}</div>' for m in cart_items[:40])}
       </div>
+      <p class="empty" id="cartoon-empty" hidden>مفيش أعمال في القسم ده لسه.</p>
     </div>
   </section>
 </main>"""
@@ -596,7 +596,33 @@ CART_LD = {"@context": "https://schema.org", "@type": "CollectionPage",
 pathlib.Path('cartoon.html').write_text(shell.page(
     "كرتون وأنمي مدبلج | جست سينما",
     "أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.",
-    "/cartoon", CART_BODY, active="cartoon", jsonld=CART_LD, catalog=catalog), encoding='utf-8')
+    "/cartoon", CART_BODY, active="cartoon", jsonld=CART_LD, catalog=catalog,
+    extra_js="""<script>
+(function(){
+  var grid=document.getElementById('cartoon-grid'); if(!grid) return;
+  var items=[].slice.call(grid.querySelectorAll('.cat-item'));
+  var chips=[].slice.call(document.querySelectorAll('[data-filter]'));
+  var empty=document.getElementById('cartoon-empty'), count=document.getElementById('cartoon-count');
+  function apply(f){
+    var n=0;
+    items.forEach(function(el){
+      var kind=el.dataset.kind, anime=el.dataset.anime==='1';
+      var show = f==='all' ? true : f==='anime' ? anime : kind===f;
+      el.hidden=!show; if(show) n++;
+    });
+    chips.forEach(function(c){ c.classList.toggle('is-on', c.dataset.filter===f); });
+    if(count) count.textContent=n;
+    if(empty) empty.hidden = n>0;
+  }
+  function fromHash(){ var h=(location.hash||'').replace('#',''); return ['movies','series','anime','all'].indexOf(h)>=0?h:'all'; }
+  var map={movies:'movie',series:'tv',anime:'anime',all:'all'};
+  chips.forEach(function(c){ c.addEventListener('click', function(e){ e.preventDefault(); var k=c.dataset.filter;
+    history.replaceState(null,'','#'+(k==='movie'?'movies':k==='tv'?'series':k));
+    apply(k); }); });
+  addEventListener('hashchange', function(){ apply(map[fromHash()]); });
+  apply(map[fromHash()]);
+})();
+</script>"""), encoding='utf-8')
 
 # ---------- profiles.html ----------
 def history_card(m, pct, left):
@@ -642,7 +668,7 @@ PROF_BODY = f"""<main id="main">
       <div class="stat"><b>4</b><span>قنوات مباشرة</span></div>
     </div>
 
-    <section class="sec section-pad" aria-labelledby="lib-h">
+    <section class="sec section-pad" id="library" aria-labelledby="lib-h">
       <div class="sec__head">
         <div>
           <div class="sec__kicker">مكتبتي</div>
@@ -662,10 +688,26 @@ PROF_BODY = f"""<main id="main">
 </main>"""
 
 PROF_JS = """<script>
-document.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('[data-seg]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b); });
-  ['history','favs','done'].forEach(k => { const el = document.getElementById('seg-' + k); if (el) el.hidden = k !== b.dataset.seg; });
-}));
+(function(){
+  const tabs = [...document.querySelectorAll('[data-seg]')];
+  const panels = { history: 'seg-history', favs: 'seg-favs', done: 'seg-done' };
+  const hashMap = { '#history': 'history', '#favorites': 'favs', '#watched': 'done' };
+  const hashOf = { history: '#history', favs: '#favorites', done: '#watched' };
+  const show = (key, scroll) => {
+    if (!panels[key]) key = 'history';
+    tabs.forEach(x => { const on = x.dataset.seg === key; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+    Object.entries(panels).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.hidden = k !== key; });
+    if (scroll) document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  tabs.forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.seg;
+    history.replaceState(null, '', hashOf[key] || '#history');
+    show(key, false);
+  }));
+  const fromHash = () => hashMap[location.hash] || 'history';
+  addEventListener('hashchange', () => show(fromHash(), true));
+  show(fromHash(), false);
+})();
 </script>
 """
 pathlib.Path('profiles.html').write_text(shell.page(
@@ -1057,7 +1099,7 @@ for m in catalog:
     title = f"مشاهدة {m['n']} ({m['y']}) | جست سينما" if m['y'] else f"مشاهدة {m['n']} | جست سينما"
     desc = f"شاهد {m['n']} على جست سينما بجودة عالية — {kind} {m['y']}، مع أعمال مشابهة واختيارات على مزاجك."
     item = next((x for x in (D['trending'] + D['topRated'] + D['nowplaying'] + D['arabic']
-                 + D['anime'] + D['arabicTv'] + D['popularTv'] + D['comedy'] + D['action'] + D['upcoming']
+                 + D['anime'] + D['arabicTv'] + D['popularTv'] + D['animeTv'] + D['comedy'] + D['action'] + D['upcoming']
                  + [x for _v in STUDIO_DATA.values() for x in _v])
                  if x['id'] == m['id'] and x['media_type'] == m['t']), None)
     if not item:
