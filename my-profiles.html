@@ -223,11 +223,28 @@
             <div class="wizard-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-monogram">J</div><div><strong id="wizard-preview-name">اسم البروفايل</strong><small>ملف مشاهدة جديد</small></div></div>
           </div>
           <div class="wizard-step" data-wizard-step="2" hidden>
-            <div class="wizard-step-title">حماية البروفايل</div>
-            <label for="wizard-pin">رمز PIN (اختياري)</label>
+            <div class="wizard-step-title">اختار صورة البروفايل</div>
+            <p class="wizard-hint">اختار صورة من التصنيفات، أو ارفع صورة من موبايلك.</p>
+            <div class="avatar-groups" id="avatar-groups">
+              <button type="button" class="avatar-filter active" data-avatar-group="أنمي">أنمي</button>
+              <button type="button" class="avatar-filter" data-avatar-group="كرتون">كرتون</button>
+              <button type="button" class="avatar-filter" data-avatar-group="مارفل وأبطال خارقين">مارفل وأبطال خارقين</button>
+              <button type="button" class="avatar-filter" data-avatar-group="مسلسلات وأفلام">مسلسلات وأفلام</button>
+              <button type="button" class="avatar-filter" data-avatar-group="شخصيات بنات">شخصيات بنات</button>
+              <button type="button" class="avatar-filter" data-avatar-group="شخصيات ولاد">شخصيات ولاد</button>
+            </div>
+            <div class="avatar-library-grid" id="avatar-library-grid"></div>
+            <label class="upload-avatar" for="wizard-avatar-upload">＋ اختار صورة من جهازك
+              <input id="wizard-avatar-upload" type="file" accept="image/*" />
+            </label>
+            <div class="wizard-final-preview"><img id="wizard-final-avatar" alt="معاينة الصورة" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema" /><div><strong id="wizard-final-name"></strong><small>معاينة البروفايل</small></div></div>
+          </div>
+          <div class="wizard-step" data-wizard-step="3" hidden>
+            <div class="wizard-step-title">حماية البروفايل (اختياري)</div>
+            <label for="wizard-pin">رمز PIN</label>
             <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="new-password" />
-            <div class="wizard-hint">اختار 4 أرقام لو عايز تقفل البروفايل. تقدر تسيبه فاضي وتضيفه بعدين.</div>
-            <div class="wizard-final-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-final-monogram">J</div><div><strong id="wizard-final-name"></strong><small>جاهز تبدأ المشاهدة</small></div></div>
+            <div class="wizard-hint">اختار 4 أرقام لو عايز تقفل البروفايل. تقدر تسيبه فاضي.</div>
+            <div class="wizard-final-preview"><img id="wizard-final-avatar-confirm" alt="" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema" /><div><strong id="wizard-final-name-confirm"></strong><small>جاهز تبدأ المشاهدة</small></div></div>
           </div>
           <footer class="wizard-actions"><button class="btn" id="wizard-back" type="button" hidden>رجوع</button><span></span><button class="btn sky" id="wizard-next" type="button">التالي</button><button class="btn sky" id="wizard-save" type="button" hidden>إنشاء البروفايل</button></footer>
           <div class="wizard-status" id="wizard-status" role="status"></div>
@@ -378,90 +395,120 @@
     let wizardStep = 1;
     let wizardMode = 'create';
     let editingProfileName = '';
+    let selectedAvatar = '';
+    let wizardUploadedAvatar = '';
     const wizard = document.getElementById('profile-wizard');
+    const avatarGroups = {
+      'أنمي':['Anya','Mikasa','Sakura','Gojo','Naruto','Luffy'],
+      'كرتون':['Ben10','Raven','Gumball','Popeye','Mulan','Rapunzel'],
+      'مارفل وأبطال خارقين':['IronMan','SpiderMan','Thor','Hulk','BlackPanther','DoctorStrange'],
+      'مسلسلات وأفلام':['Dexter','Sherlock','Mentalist','Wednesday','IronManMovie','Loki'],
+      'شخصيات بنات':['WonderWoman','AnyaGirl','Violet','Marin','Hinata','Misa'],
+      'شخصيات ولاد':['Tanjiro','Itachi','GojoBoy','Batman','Miles','LuffyBoy']
+    };
+    const avatarStyle = group => group === 'كرتون' ? 'fun-emoji' : 'adventurer';
+    function renderAvatarChoices(group='أنمي') {
+      const grid=document.getElementById('avatar-library-grid');
+      const names=avatarGroups[group]||[];
+      grid.innerHTML=names.map((name,index)=>{
+        const url='https://api.dicebear.com/9.x/'+avatarStyle(group)+'/svg?seed='+encodeURIComponent(name+'-JC');
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'"><img loading="lazy" src="'+url+'" alt=""><span>'+name+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
+        selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
+        document.getElementById('wizard-final-avatar').src=selectedAvatar;
+        document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+        grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
+        document.getElementById('wizard-avatar-upload').value='';
+      });
+      document.querySelectorAll('[data-avatar-group]').forEach(button=>{
+        button.classList.toggle('active',button.dataset.avatarGroup===group);
+        button.onclick=()=>renderAvatarChoices(button.dataset.avatarGroup);
+      });
+    }
     function showWizardStep(step) {
-      wizardStep = step;
-      document.querySelectorAll('[data-wizard-step]').forEach(el => el.hidden = Number(el.dataset.wizardStep) !== step);
-      document.getElementById('wizard-progress-bar').style.width = (step / 2 * 100) + '%';
-      document.getElementById('wizard-step-label').textContent = ['','الخطوة 1 من 2 • الاسم','الخطوة 2 من 2 • الحماية'][step];
-      document.getElementById('wizard-back').hidden = step === 1;
-      document.getElementById('wizard-next').hidden = step === 2;
-      document.getElementById('wizard-save').hidden = step !== 2;
-      document.getElementById('wizard-status').textContent = '';
+      wizardStep=step;
+      document.querySelectorAll('[data-wizard-step]').forEach(el=>el.hidden=Number(el.dataset.wizardStep)!==step);
+      document.getElementById('wizard-progress-bar').style.width=(step/3*100)+'%';
+      document.getElementById('wizard-step-label').textContent=['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-back').hidden=step===1;
+      document.getElementById('wizard-next').hidden=step===3;
+      document.getElementById('wizard-save').hidden=step!==3;
+      document.getElementById('wizard-status').textContent='';
     }
     function openWizard(profile) {
-      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-google').focus(); return; }
-      wizardMode = profile ? 'edit' : 'create';
-      editingProfileName = profile?.name || '';
-      document.getElementById('wizard-name').value = profile?.name || '';
-      document.getElementById('wizard-pin').value = profile?.pin || '';
-      document.getElementById('wizard-monogram').textContent = avatarInitial(profile?.name || 'J');
-      document.getElementById('wizard-final-monogram').textContent = avatarInitial(profile?.name || 'J');
-      document.getElementById('wizard-preview-name').textContent = profile?.name || 'اسم البروفايل';
-      document.getElementById('wizard-final-name').textContent = profile?.name || '';
-      document.getElementById('wizard-title').textContent = profile ? 'تعديل البروفايل' : 'إنشاء بروفايل جديد';
-      document.getElementById('wizard-save').textContent = profile ? 'حفظ التعديلات' : 'إنشاء البروفايل';
-      showWizardStep(1);
-      wizard.classList.add('open');
-      wizard.setAttribute('aria-hidden','false');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => document.getElementById('wizard-name').focus(), 50);
+      if(!profilesUser){document.getElementById('profile-auth-status').textContent='سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.';document.getElementById('profile-auth-google').focus();return;}
+      wizardMode=profile?'edit':'create';editingProfileName=profile?.name||'';
+      selectedAvatar=profile?.avatar||'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema';
+      wizardUploadedAvatar=profile?.avatar?.startsWith('data:image/')?profile.avatar:'';
+      document.getElementById('wizard-name').value=profile?.name||'';
+      document.getElementById('wizard-pin').value=profile?.pin||'';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(profile?.name||'J');
+      document.getElementById('wizard-preview-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name-confirm').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-avatar').src=selectedAvatar;
+      document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+      document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
+      document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
+      renderAvatarChoices('أنمي');showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      setTimeout(()=>document.getElementById('wizard-name').focus(),50);
     }
-    function closeWizard() {
-      wizard.classList.remove('open');
-      wizard.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-    }
-    document.getElementById('create-profile-open').onclick = () => openWizard(null);
-    wizard.querySelectorAll('[data-wizard-close]').forEach(el => el.addEventListener('click',closeWizard));
-    document.getElementById('wizard-name').addEventListener('input',e => {
-      const value=e.target.value.trim();
-      document.getElementById('wizard-preview-name').textContent=value || 'اسم البروفايل';
-      document.getElementById('wizard-monogram').textContent=avatarInitial(value || 'J');
-      document.getElementById('wizard-final-monogram').textContent=avatarInitial(value || 'J');
-      document.getElementById('wizard-final-name').textContent=value || 'اسم البروفايل';
+    function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    document.getElementById('create-profile-open').onclick=()=>openWizard(null);
+    wizard.querySelectorAll('[data-wizard-close]').forEach(el=>el.addEventListener('click',closeWizard));
+    document.getElementById('wizard-name').addEventListener('input',e=>{
+      const value=e.target.value.trim()||'اسم البروفايل';
+      document.getElementById('wizard-preview-name').textContent=value;
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value);
+      document.getElementById('wizard-final-name').textContent=value;
+      document.getElementById('wizard-final-name-confirm').textContent=value;
     });
-    document.getElementById('wizard-next').onclick = () => {
-      if (wizardStep === 1) {
+    document.getElementById('wizard-avatar-upload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){document.getElementById('wizard-status').textContent='اختار ملف صورة صالح.';return;}
+      if(file.size>8*1024*1024){document.getElementById('wizard-status').textContent='الصورة كبيرة؛ اختار صورة أقل من 8 ميجابايت.';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=document.createElement('canvas'),size=320;canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+          wizardUploadedAvatar=canvas.toDataURL('image/webp',.78);selectedAvatar=wizardUploadedAvatar;
+          document.getElementById('wizard-final-avatar').src=selectedAvatar;document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+          document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+          document.getElementById('wizard-status').textContent='تم تجهيز الصورة. هتتحفظ مع البروفايل.';
+        };
+        img.onerror=()=>document.getElementById('wizard-status').textContent='مش قادر أقرأ الصورة دي.';
+        img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    document.getElementById('wizard-next').onclick=()=>{
+      if(wizardStep===1){
         const name=document.getElementById('wizard-name').value.trim();
-        if (name.length < 2) { document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.'; return; }
-        const duplicate=getProfiles().some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-        if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.'; return; }
-        document.getElementById('wizard-final-name').textContent=name;
-        document.getElementById('wizard-final-monogram').textContent=avatarInitial(name);
-        showWizardStep(2);
-      }
+        if(name.length<2){document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.';return;}
+        const duplicate=getProfiles().some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+        if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.';return;}
+        document.getElementById('wizard-final-name').textContent=name;document.getElementById('wizard-final-name-confirm').textContent=name;showWizardStep(2);
+      } else if(wizardStep===2){if(!selectedAvatar){document.getElementById('wizard-status').textContent='اختار صورة أو ارفع صورة من جهازك.';return;}showWizardStep(3);}
     };
-    document.getElementById('wizard-back').onclick = () => showWizardStep(Math.max(1,wizardStep-1));
-    document.getElementById('wizard-save').onclick = () => {
-      if (!profilesUser) return;
-      const name=document.getElementById('wizard-name').value.trim();
-      const pin=document.getElementById('wizard-pin').value.trim();
-      if (!name) return;
-      if (pin && !/^\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
-      const list=getProfiles();
-      const duplicate=list.some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-      if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.'; return; }
+    document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
+    document.getElementById('wizard-save').onclick=()=>{
+      if(!profilesUser)return;
+      const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
+      if(!name)return;
+      if(pin&&!/^\\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+      if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.';return;}
       let profile;
-      if (wizardMode==='edit') {
-        const index=list.findIndex(p=>p.name===editingProfileName);
-        if (index<0 || list[index].isKids) return;
-        profile={...list[index],name,avatar:'',pin};
-        list[index]=profile;
-      } else {
-        profile={name,avatar:'',pin};
-        list.push(profile);
-      }
-      try {
-        localStorage.setItem(LIST_KEY,JSON.stringify(list));
-        localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
-        localStorage.setItem('jc_custom_avatar_v1','');
-      } catch (error) {
-        document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. اختار صورة أصغر أو احذف بروفايل قديم.';
-        return;
-      }
-      closeWizard();
-      render();
+      if(wizardMode==='edit'){
+        const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;
+        profile={...list[index],name,avatar:selectedAvatar,pin};list[index]=profile;
+      }else{profile={name,avatar:selectedAvatar,pin};list.push(profile);}
+      try{localStorage.setItem(LIST_KEY,JSON.stringify(list));localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));localStorage.setItem('jc_custom_avatar_v1',profile.avatar||'');}
+      catch(error){document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. جرّب صورة أصغر.';return;}
+      closeWizard();render();
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
     document.getElementById('profile-auth-google-top').onclick = () => {
