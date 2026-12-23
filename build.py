@@ -146,7 +146,18 @@ anime = "\n".join(card(m) for m in D['anime'][:12] if m['poster'])
 popular = "\n".join(card(m) for m in D['topRated'][:12] if m['poster'])
 
 STUDIO_DATA = json.load(open('/downloads/jc/studios.json'))
-STUDIOS = [("A24","أعمال A24"),("MARVEL","مارفل"),("DC","دي سي"),("PIXAR","بيكسار"),("NETFLIX","نتفليكس"),("APPLE TV+","أبل تي في")]
+STUDIO_LABELS = [("A24","أعمال A24"),("MARVEL","مارفل"),("DC","دي سي"),("PIXAR","بيكسار"),("NETFLIX","نتفليكس"),("APPLE TV+","أبل تي في")]
+
+# only studios whose works actually have a prerendered page (no dead cards)
+KNOWN_IDS = set()
+for _l in (D['trending'], D['nowplaying'], D['topRated'], D['arabic'], D['anime'],
+           D['arabicTv'], D['popularTv'], D['action'], D['comedy'], D['upcoming']):
+    for _m in _l:
+        if _m.get('poster'):
+            KNOWN_IDS.add(_m['id'])
+STUDIO_DATA = {k: v for k, v in STUDIO_DATA.items() if v}
+STUDIOS = [(n, sub) for n, sub in STUDIO_LABELS if n in STUDIO_DATA]
+print('studios kept:', [(n, len(STUDIO_DATA[n])) for n, _ in STUDIOS])
 studios = "\n".join(f"""<a class="studio" href="studio.html?s={esc(n)}">
   <div><div class="studio__name">{esc(n)}</div><div class="studio__sub">{esc(s)}</div></div>
   <svg class="studio__arrow" aria-hidden="true" width="18" height="18"><use href="#i-arrow-left"/></svg>
@@ -332,6 +343,8 @@ add(D['trending'], 'trending'); add(D['nowplaying'], 'movies'); add(D['topRated'
 add(D['arabic'], 'arabic'); add(D['anime'], 'anime'); add(D['arabicTv'], 'series')
 add(D['popularTv'], 'series')
 add(D['action'], 'movies'); add(D['comedy'], 'movies'); add(D['upcoming'], 'popular')
+for _name, _items in STUDIO_DATA.items():
+    add(_items, 'studio')
 CATALOG_JSON = json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))
 
 RAIL_TOP10 = rail([topcard(m, i+1) for i, m in enumerate(D['trending'][:10])], 'top10',
@@ -1044,7 +1057,8 @@ for m in catalog:
     title = f"مشاهدة {m['n']} ({m['y']}) | جست سينما" if m['y'] else f"مشاهدة {m['n']} | جست سينما"
     desc = f"شاهد {m['n']} على جست سينما بجودة عالية — {kind} {m['y']}، مع أعمال مشابهة واختيارات على مزاجك."
     item = next((x for x in (D['trending'] + D['topRated'] + D['nowplaying'] + D['arabic']
-                 + D['anime'] + D['arabicTv'] + D['popularTv'] + D['comedy'] + D['action'] + D['upcoming'])
+                 + D['anime'] + D['arabicTv'] + D['popularTv'] + D['comedy'] + D['action'] + D['upcoming']
+                 + [x for _v in STUDIO_DATA.values() for x in _v])
                  if x['id'] == m['id'] and x['media_type'] == m['t']), None)
     if not item:
         continue
