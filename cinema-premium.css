@@ -192,3 +192,41 @@ hr{border:0;border-top:1px solid var(--jc-line)}
 .jc-editorial{margin-top:22px!important}
 .jc-editorial-head h2{font-size:1.35rem}
 .jc-editorial .jc-facts{margin-top:4px}
+
+
+/* Compact title details; keep the player as the primary visual focus. */
+.player-box{width:100%;min-height:0;aspect-ratio:16/9;margin-top:12px!important;border-radius:16px;overflow:hidden}
+.player-box iframe,.player-box video{display:block;width:100%;height:100%;min-height:0;aspect-ratio:16/9}
+.jc-summary{padding:10px 13px!important;margin-top:8px!important;border-radius:13px!important}
+.jc-summary-head{gap:8px}
+.jc-summary .jc-overview{font-size:.82rem;line-height:1.65;margin:6px 0 0}
+.jc-editorial{padding:12px!important;margin-top:12px!important;border-radius:14px!important}
+.jc-editorial-head h2{font-size:1.05rem!important}
+.jc-editorial-kicker{font-size:.56rem}
+.jc-editorial .jc-overview{font-size:.8rem;line-height:1.65;margin:8px 0}
+.jc-facts{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important;gap:6px!important}
+.jc-fact{padding:8px 9px!important;border-radius:9px!important;gap:3px!important}
+.jc-fact small,.jc-cast-card small,.jc-related-card small{font-size:.66rem!important}
+.jc-fact strong{font-size:.76rem!important;line-height:1.4}
+.jc-cast-block,.jc-related-block,.jc-episodes-block{margin-top:15px!important}
+.jc-editorial h3{font-size:.88rem!important;margin-bottom:8px!important}
+.jc-cast-rail{gap:8px}
+.jc-cast-card{flex-basis:84px;gap:4px}
+.jc-cast-card img,.jc-cast-placeholder{width:84px;height:108px;border-radius:9px}
+.jc-cast-card strong,.jc-related-card strong{font-size:.7rem!important;line-height:1.35}
+.jc-related-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))!important;gap:8px!important}
+.jc-related-card{gap:4px}
+.jc-related-card img{border-radius:8px}
+.jc-episode-picker{gap:8px;margin:9px 0}
+.jc-episode-picker label{font-size:.72rem}
+.jc-episode-picker select{padding:9px;border-radius:9px}
+.jc-episode-link,.jc-current-episode{min-height:60px;padding:8px;border-radius:10px;font-size:.78rem}
+@media(max-width:600px){
+  .player-box{width:100%;aspect-ratio:16/9;min-height:0;margin-top:9px!important;border-radius:12px}
+  .jc-summary{padding:9px 10px!important}
+  .jc-editorial{padding:10px!important;margin-top:9px!important}
+  .jc-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .jc-cast-card{flex-basis:76px}
+  .jc-cast-card img,.jc-cast-placeholder{width:76px;height:98px}
+  .jc-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
