@@ -1,0 +1,35 @@
+/* JC purple + sky-blue identity layer. Additive: keeps existing page logic intact. */
+:root{
+ --jc-bg:#090817;--jc-surface:#120f25;--jc-card:#191631;
+ --jc-purple:#8b5cf6;--jc-purple-bright:#a78bfa;--jc-sky:#67c9ff;--jc-sky-bright:#a5e3ff;
+ --jc-line:rgba(167,139,250,.22);--jc-glow:0 16px 48px rgba(0,0,0,.34);
+}
+html{background:#090817!important;color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% -8%,rgba(124,58,237,.2),transparent 38%),radial-gradient(ellipse at 95% 6%,rgba(56,189,248,.12),transparent 34%),#090817!important}
+:where(.topbar,.top,.drawer,.panel,.auth-box,.search-panel,.tv-stage,.player-box,.cartoon-wrap,.section-panel,.hero-banner){
+ border-color:var(--jc-line)!important
+}
+.topbar,.top{background:rgba(12,10,27,.9)!important;backdrop-filter:blur(22px)}
+.jc-brand-mark,.jc-admin-mark{display:block;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 0 13px rgba(139,92,246,.3))}
+.jc-brand-mark{width:38px;height:38px;border-radius:12px}
+.jc-admin-mark{width:48px;height:48px;border-radius:15px}
+.brand{color:#f5f3ff!important;text-shadow:0 0 20px rgba(167,139,250,.18)}
+.brand-logo{border-color:rgba(103,201,255,.5)!important}
+.watch-sub,.banner-arrow{color:var(--jc-sky-bright)!important}
+.btn.active,.btn.sky,.btn-sm.sky,.search-tab.active,.stat-pill.active,.cta,.cartoon-entry-btn,.btn-primary,.primary-btn{
+ background:linear-gradient(120deg,#7c3aed 0%,#8b5cf6 48%,#38bdf8 100%)!important;color:#fff!important;border-color:transparent!important;
+ box-shadow:0 8px 26px rgba(124,58,237,.24)
+}
+.icon-btn,.btn,.btn-sm,.search-tab,.arrow-btn{border-color:rgba(167,139,250,.25)!important}
+.icon-btn:hover,.btn:hover,.btn-sm:hover,.search-tab:hover,.arrow-btn:hover{border-color:rgba(103,201,255,.68)!important;box-shadow:0 8px 25px rgba(56,189,248,.1)}
+.card,.poster,.p-card,.s-card,.item,.kpi,.banner-card,.tv-card{border-color:rgba(167,139,250,.18)!important}
+.card:hover,.poster:hover,.p-card:hover,.s-card:hover,.banner-card:hover,.tv-card:hover{border-color:rgba(103,201,255,.5)!important}
+input,select,textarea{border-color:rgba(167,139,250,.25)!important}
+input:focus,select:focus,textarea:focus{border-color:#67c9ff!important;box-shadow:0 0 0 3px rgba(103,201,255,.13)!important}
+.hero .badge,.badge{color:#dbeafe!important;background:rgba(124,58,237,.2)!important;border-color:rgba(103,201,255,.4)!important}
+.tag-type{background:linear-gradient(120deg,#7c3aed,#38bdf8)!important}
+.cartoon-entry{background:linear-gradient(115deg,rgba(54,31,105,.72),rgba(12,19,42,.96))!important;border-color:rgba(167,139,250,.3)!important}
+.sec-head{border-color:rgba(167,139,250,.14)}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #67c9ff!important;outline-offset:3px}
+@media(max-width:560px){.jc-brand-mark{width:32px;height:32px}.brand-row{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
