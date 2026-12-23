@@ -301,6 +301,7 @@ img,video,iframe{max-width:100%}
       <iframe
         id="justcinema-player"
         allowfullscreen
+        sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
         title="مشغل الفيديو"
@@ -316,8 +317,6 @@ img,video,iframe{max-width:100%}
 
     <div class="row player-tools playback-tools" id="native-playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل" hidden>
       <button class="btn" id="play-pause-player" type="button">⏸ إيقاف مؤقت</button>
-      <button class="btn" id="seek-back-player" type="button">⏪ 10 ثواني</button>
-      <button class="btn" id="seek-forward-player" type="button">10 ثواني ⏩</button>
     </div>
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
@@ -929,8 +928,6 @@ document.getElementById("play-pause-player").addEventListener("click", () => {
     customVideo.pause();
   }
 });
-document.getElementById("seek-back-player").addEventListener("click", () => seekNativeVideo(-10));
-document.getElementById("seek-forward-player").addEventListener("click", () => seekNativeVideo(10));
 
 /* Vidora progress messages: accept only the documented provider origin. */
 window.addEventListener("message", event => {
