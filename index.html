@@ -706,11 +706,15 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const btn = document.getElementById('account-btn');
       if (!currentUser) {
         btn.textContent = 'تسجيل الدخول';
+        const googleButton = document.getElementById('auth-google');
+        if (googleButton) { googleButton.disabled = false; delete googleButton.dataset.loading; }
         document.getElementById('auth-form-area').style.display = 'block';
         document.getElementById('auth-account-area').style.display = 'none';
         return;
       }
-      btn.textContent = user.email ? user.email.slice(0, 10) : 'حسابي';
+      btn.textContent = '✓ تم تسجيل الدخول';
+      const googleButton = document.getElementById('auth-google');
+      if (googleButton) { googleButton.disabled = true; googleButton.textContent = '✓ تم تسجيل الدخول'; }
       document.getElementById('auth-form-area').style.display = 'none';
       document.getElementById('auth-account-area').style.display = 'block';
       document.getElementById('auth-user-email').textContent = currentUser.email || '';
@@ -742,10 +746,18 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     document.getElementById('auth-close').onclick = () => authOverlay.classList.remove('open');
     authOverlay.onclick = (e) => { if (e.target === authOverlay) authOverlay.classList.remove('open'); };
     document.getElementById('auth-google').onclick = async () => {
+      const googleButton = document.getElementById('auth-google');
       if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
+      if (currentUser || googleButton.dataset.loading === '1') return;
+      googleButton.dataset.loading = '1';
+      googleButton.disabled = true;
       showAuthMessage('جاري تحويلك إلى Google...');
       const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/index.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
-      if (error) showAuthMessage(error.message, true);
+      if (error) {
+        delete googleButton.dataset.loading;
+        googleButton.disabled = false;
+        showAuthMessage(error.message, true);
+      }
     };
     document.getElementById('auth-logout').onclick = async () => {
       if (supabaseClient) await supabaseClient.auth.signOut();
@@ -754,7 +766,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
     if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event, s) => {
-        refreshAccount(s?.user || null);
+        setTimeout(() => refreshAccount(s?.user || null), 0);
       });
       supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
 
