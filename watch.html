@@ -219,6 +219,8 @@
   <link rel="stylesheet" href="jc-branding.css">
 
 <style id="jc-watch-mobile-fixes">
+#server-list [hidden] { display: none !important; }
+
 html,body{width:100%;max-width:100%;overflow-x:clip}
 img,video,iframe{max-width:100%}
 @media(max-width:700px){
@@ -942,7 +944,11 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    button.hidden = kids && button.dataset.server !== "vidora";
+    const hideButton = kids && button.dataset.server !== "vidora";
+    button.hidden = hideButton;
+    button.style.setProperty("display", hideButton ? "none" : "", "important");
+    button.setAttribute("aria-hidden", hideButton ? "true" : "false");
+    button.tabIndex = hideButton ? -1 : 0;
   });
 
   if (disclaimer && kids) {
