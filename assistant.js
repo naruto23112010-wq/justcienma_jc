@@ -6,9 +6,9 @@
 #jc-ai-launch{z-index:2147482000!important;visibility:visible!important;opacity:1!important;display:flex!important;pointer-events:auto!important}
 @media(max-width:520px){#jc-ai-launch{right:14px!important;left:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;min-height:42px!important;padding:10px 14px!important;font-size:12px!important}}
 `;document.head.append(style);
- const launch=document.createElement('button');launch.id='jc-ai-launch';launch.type='button';launch.innerHTML='<span aria-hidden="true">✦</span> مساعد Just Cinema';launch.setAttribute('aria-expanded','false');
+ const launch=document.getElementById('jc-ai-launch') || document.createElement('button');launch.id='jc-ai-launch';launch.type='button';launch.innerHTML='<span aria-hidden="true">✦</span> مساعد Just Cinema';launch.setAttribute('aria-expanded','false');
  const panel=document.createElement('section');panel.id='jc-ai-panel';panel.setAttribute('aria-label','مساعد Just Cinema');panel.innerHTML='<header id="jc-ai-head"><div><strong>✦ مساعد Just Cinema</strong><small>مساعد مجاني — بدون API أو مفاتيح</small></div><button id="jc-ai-close" type="button" aria-label="إغلاق">✕</button></header><div id="jc-ai-messages" aria-live="polite"><div class="jc-ai-msg bot">أهلاً بيك! 🎬 أنا مساعد Just Cinema المجاني. اسألني عن البحث أو الأقسام أو البروفايلات أو المشغل والترجمة.</div></div><form id="jc-ai-form"><input id="jc-ai-input" maxlength="1000" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button id="jc-ai-send" type="submit">إرسال</button></form>';
- document.body.append(launch,panel);
+ if(!launch.isConnected) document.body.append(launch); document.body.append(panel);
  const messages=panel.querySelector('#jc-ai-messages'),input=panel.querySelector('#jc-ai-input'),send=panel.querySelector('#jc-ai-send');
  const add=(text,who)=>{const node=document.createElement('div');node.className='jc-ai-msg '+who;node.textContent=text;messages.append(node);messages.scrollTop=messages.scrollHeight;return node};
  const rules=[
