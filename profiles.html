@@ -160,7 +160,7 @@
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
       <div class="profile-create-head">
-        <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اختار اسم وصورة، وخصص بروفايلك في 3 خطوات بسيطة.</p></div>
+        <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اكتب الاسم الأول، وبعدها اختار صورة شخصيتك من الأقسام.</p></div>
         <button class="btn sky" id="create-profile-open" type="button">＋ إنشاء بروفايل</button>
       </div>
       <div class="profile-wizard" id="profile-wizard" aria-hidden="true">
@@ -208,7 +208,7 @@
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
+    const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9a8d4"/><stop offset=".55" stop-color="#fef08a"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs><circle cx="100" cy="100" r="96" fill="#172554"/><circle cx="100" cy="100" r="83" fill="url(#k)"/><circle cx="42" cy="50" r="18" fill="#fb7185"/><circle cx="158" cy="50" r="18" fill="#fb7185"/><circle cx="70" cy="91" r="9" fill="#312e81"/><circle cx="130" cy="91" r="9" fill="#312e81"/><circle cx="73" cy="87" r="3" fill="#fff"/><circle cx="133" cy="87" r="3" fill="#fff"/><ellipse cx="100" cy="119" rx="14" ry="10" fill="#fb7185"/><path d="M67 133q33 38 66 0" fill="none" stroke="#7c2d12" stroke-width="8" stroke-linecap="round"/><circle cx="42" cy="120" r="9" fill="#fb7185" opacity=".7"/><circle cx="158" cy="120" r="9" fill="#fb7185" opacity=".7"/><path d="M100 14l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff" opacity=".9"/></svg>');
     const AVATAR_SOURCES = [
       {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},
       {name:'Captain America',group:'Marvel',page:'Captain America'},
@@ -261,8 +261,9 @@
     function renderAvatarPicker() {
       const picker = document.getElementById('avatar-picker');
       if (!picker) return;
-      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
-      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
+      const groups = ['الكل','أنمي','كرتون','مارفل وأبطال خارقين','مسلسلات وأفلام','شخصيات بنات','شخصيات ولاد'];
+      const girlNames = new Set(['Black Widow','Wonder Woman','Harley Quinn','Mikasa Ackerman','Sakura Haruno','Hinata Hyuga','Anya Forger','Violet Evergarden','Marin Kitagawa','Misa Amane','Rangiku Matsumoto','Tsunade','Maki Zenin','Yor Forger']);
+      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || (activeAvatarGroup === 'أنمي' && a.group === 'أنمي') || (activeAvatarGroup === 'كرتون' && a.group === 'كرتون') || (activeAvatarGroup === 'مارفل وأبطال خارقين' && ['Marvel','DC'].includes(a.group)) || (activeAvatarGroup === 'مسلسلات وأفلام' && a.group === 'مسلسلات') || (activeAvatarGroup === 'شخصيات بنات' && (girlNames.has(a.name) || a.gender === 'female')) || (activeAvatarGroup === 'شخصيات ولاد' && (!girlNames.has(a.name) && a.gender !== 'female'))));
       picker.innerHTML = `
         <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
           ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
@@ -280,7 +281,7 @@
           `).join('')}
         </div>
         ${visible.length ? '' : '<div class="avatar-empty">مفيش صور مؤكدة في القسم ده حاليًا.</div>'}
-        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تجهيز الصور الأصلية والتحقق من صفحات الشخصيات…</div>' : ''}
+        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تحميل مكتبة الشخصيات…</div>' : ''}
       `;
       picker.querySelectorAll('[data-avatar-group]').forEach(button => button.addEventListener('click', () => { activeAvatarGroup = button.dataset.avatarGroup; renderAvatarPicker(); }));
       picker.querySelectorAll('[data-avatar-url]').forEach(button => button.addEventListener('click', () => {
