@@ -1194,7 +1194,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       currentCat = cat; pageNum = 1;
       window.JCAnalytics?.trackView?.(cat);
       document.querySelectorAll('.drawer [data-go]').forEach((b) => b.classList.toggle('active', b.dataset.go === cat));
-      document.querySelectorAll('.dock-btn[data-dock]').forEach((b) => b.classList.toggle('active', b.dataset.dock === cat));
+      document.querySelectorAll('.dock-item[data-dock]').forEach((b) => b.classList.toggle('active', b.dataset.dock === cat));
       const searchPanel = document.getElementById('search-panel');
       searchPanel.classList.toggle('open', cat === 'search');
       if (cat === 'search') document.getElementById('search-input').focus();
@@ -1212,7 +1212,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     drawerOverlay.onclick = (e) => { if (e.target === drawerOverlay) drawerOverlay.classList.remove('open'); };
     document.addEventListener('keydown',e=>{if(e.key==='Escape')drawerOverlay.classList.remove('open');});
     document.querySelectorAll('.drawer [data-go]').forEach((b) => { b.onclick = () => { setCategory(b.dataset.go); drawerOverlay.classList.remove('open'); }; });
-    document.querySelectorAll('.dock-btn[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
+    document.querySelectorAll('.dock-item[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
 
     document.querySelectorAll('.arrow-btn[data-rail]').forEach((b) => {
       b.onclick = () => { const rail = document.getElementById(b.dataset.rail); if (rail) rail.scrollBy({ left: Number(b.dataset.dir) * 360, behavior: 'smooth' }); };
