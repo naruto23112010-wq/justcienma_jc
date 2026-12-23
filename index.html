@@ -620,21 +620,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="btn-sm" id="auth-close" type="button">✕</button>
       </div>
       <div id="auth-form-area">
-        <button class="btn-sm sky" id="auth-google" type="button" style="width:100%;justify-content:center;margin:14px 0 4px;">🌐 المتابعة باستخدام Google</button>
-        <div style="display:flex;align-items:center;gap:10px;color:#888;font-size:.78rem;margin:8px 0;"><span style="height:1px;background:#444;flex:1"></span>أو بالبريد الإلكتروني<span style="height:1px;background:#444;flex:1"></span></div>
-        <label for="auth-email">البريد الإلكتروني</label>
-        <input id="auth-email" type="email" autocomplete="email" />
-        <label for="auth-password">كلمة المرور</label>
-        <input id="auth-password" type="password" autocomplete="current-password" />
-        <div class="auth-buttons">
-          <button class="btn-sm sky" id="auth-submit" type="button">دخول</button>
-          <button class="btn-sm" id="auth-switch" type="button">إنشاء حساب</button><button class="btn-sm" id="auth-reset" type="button">نسيت كلمة المرور؟</button>
-        </div>
-      </div>
-      <div id="auth-recovery-area" style="display:none;margin-top:14px;">
-        <label for="auth-new-password">كلمة المرور الجديدة</label>
-        <input id="auth-new-password" type="password" autocomplete="new-password" />
-        <button class="btn-sm sky" id="auth-save-new-password" type="button" style="width:100%;margin-top:8px;">حفظ كلمة المرور الجديدة</button>
+        <button class="btn-sm sky" id="auth-google" type="button" style="width:100%;justify-content:center;margin:18px 0 8px;">🌐 المتابعة باستخدام Google</button>
+        <p style="margin:10px 0 4px;color:#aaa;text-align:center;font-size:.9rem;">سجّل دخولك بأمان باستخدام حساب Google فقط.</p>
       </div>
       <div id="auth-account-area" style="display:none;">
         <div id="auth-user-email" style="margin:12px 0;"></div>
@@ -754,46 +741,11 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     document.getElementById('account-btn').onclick = () => { authOverlay.classList.add('open'); showAuthMessage(''); };
     document.getElementById('auth-close').onclick = () => authOverlay.classList.remove('open');
     authOverlay.onclick = (e) => { if (e.target === authOverlay) authOverlay.classList.remove('open'); };
-    document.getElementById('auth-switch').onclick = () => {
-      authMode = authMode === 'login' ? 'signup' : 'login';
-      document.getElementById('auth-title').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
-      document.getElementById('auth-submit').textContent = authMode === 'login' ? 'دخول' : 'إنشاء الحساب';
-    };
     document.getElementById('auth-google').onclick = async () => {
       if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
       showAuthMessage('جاري تحويلك إلى Google...');
       const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/index.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
       if (error) showAuthMessage(error.message, true);
-    };
-    document.getElementById('auth-reset').onclick = async () => {
-      const email = document.getElementById('auth-email').value.trim();
-      if (!email) return showAuthMessage('اكتب بريدك الإلكتروني الأول.', true);
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
-      showAuthMessage(error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور.');
-    };
-    document.getElementById('auth-submit').onclick = async () => {
-      if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      if (!email || password.length < 6) return showAuthMessage('أدخل بريد صحيح وكلمة مرور 6 أحرف+.', true);
-      let res;
-      try { res = authMode === 'signup' ? await supabaseClient.auth.signUp({ email, password }) : await supabaseClient.auth.signInWithPassword({ email, password }); }
-      catch (error) { return showAuthMessage(error?.message || 'تعذر الاتصال بخدمة الحسابات.', true); }
-      if (res.error) return showAuthMessage(res.error.message, true);
-
-      // Only show the account area when Supabase has issued a real session.
-      if (!res.data.session) {
-        await refreshAccount(null);
-        if (authMode === 'signup') {
-          showAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، وبعد التأكيد سجّل الدخول من هنا.');
-        } else {
-          showAuthMessage('لم يتم إنشاء جلسة دخول. جرّب تسجيل الدخول مرة أخرى.', true);
-        }
-        return;
-      }
-
-      await refreshAccount(res.data.session.user);
-      showAuthMessage(authMode === 'signup' ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح.' : 'تم تسجيل الدخول بنجاح.');
     };
     document.getElementById('auth-logout').onclick = async () => {
       if (supabaseClient) await supabaseClient.auth.signOut();
@@ -802,31 +754,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
     if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event, s) => {
-        if (event === 'PASSWORD_RECOVERY') {
-          authOverlay.classList.add('open');
-          document.getElementById('auth-form-area').style.display = 'none';
-          document.getElementById('auth-account-area').style.display = 'none';
-          document.getElementById('auth-recovery-area').style.display = 'block';
-          showAuthMessage('اكتب كلمة مرور جديدة لحسابك.');
-          return;
-        }
         refreshAccount(s?.user || null);
       });
       supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
 
-      document.getElementById('auth-save-new-password').onclick = async () => {
-        const password = document.getElementById('auth-new-password').value;
-        if (password.length < 6) return showAuthMessage('كلمة المرور لازم تكون 6 أحرف على الأقل.', true);
-        try {
-          const { error } = await supabaseClient.auth.updateUser({ password });
-          if (error) return showAuthMessage(error.message, true);
-          document.getElementById('auth-recovery-area').style.display = 'none';
-          await refreshAccount((await supabaseClient.auth.getUser()).data.user);
-          showAuthMessage('تم تحديث كلمة المرور بنجاح.');
-        } catch (error) {
-          showAuthMessage(error?.message || 'تعذر تحديث كلمة المرور.', true);
-        }
-      };
     }
 
     async function safeJson(url) {
