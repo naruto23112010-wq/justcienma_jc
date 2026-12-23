@@ -295,8 +295,6 @@ img,video,iframe{max-width:100%}
 
       <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn jc-external-server" type="button" data-server="2embed" id="twoembed-server" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>2Embed</span><span class="jc-ad-tag">AD</span></button>
-      
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -602,7 +600,7 @@ async function loadCustomMedia() {
     button.addEventListener("click", function() { playCustomSource(index); });
     serverList.append(button);
   });
-  document.getElementById("twoembed-server").hidden = true;
+
   recordHistory();
   playCustomSource(0);
 }
@@ -683,24 +681,6 @@ async function loadMedia() {
     vote_average: Number(data.vote_average || 0),
     imdb_id: ""
   };
-
-  // 2Embed's movie route requires an IMDb ID, while JustCinema stores TMDB IDs.
-  if (mediaType === "movie") {
-    try {
-      const externalIds = await tmdbRequest(`movie/${encodeURIComponent(mediaId)}/external_ids`);
-      mediaData.imdb_id = externalIds.imdb_id || "";
-    } catch (error) {
-      console.warn("IMDb ID lookup unavailable:", error);
-    }
-  }
-
-  const twoEmbedButton = document.getElementById("twoembed-server");
-  if (twoEmbedButton) {
-    twoEmbedButton.hidden = mediaType !== "movie" || !mediaData.imdb_id;
-    twoEmbedButton.title = mediaData.imdb_id
-      ? "تشغيل نسخة الفيلم عبر 2Embed"
-      : "معرف IMDb غير متاح لهذا الفيلم";
-  }
 
   document.title = `${mediaData.title} — JustCinema`;
 
@@ -882,7 +862,7 @@ let playerLoadToken = 0;
 function selectServer(server, showMessage = true) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile()) server = "vidora";
-  if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" && server !== "2embed") {
+  if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" ) {
     return;
   }
   const token = ++playerLoadToken;
@@ -912,11 +892,10 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverLabel = server === "vidfast" ? "VidFast" : server === "vidora" ? "Vidora" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "vidora" ? "Vidora" : server === "autoembed" ? "AutoEmbed" : "VidAPI";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
   const playerParams = getPlayerParams();
-  if (server === "2embed") playerParams.imdbId = mediaData.imdb_id;
 
   const loaded = window.JCPlayers.loadPlayer(
     "justcinema-player",
@@ -1027,7 +1006,7 @@ document.getElementById("fullscreen-player").addEventListener("click", async () 
   }
 });
 document.getElementById("subtitle-help").addEventListener("click", () => {
-  showToast("افتح CC أو Subtitles من شريط التحكم داخل السيرفر واختر Arabic إن وُجدت");
+  showToast("السيرفر يوفّر الترجمة العربية تلقائيًا إذا كانت متاحة لهذا العمل. ويمكنك مراجعة CC داخل المشغّل.");
   try { playerFrame.focus(); } catch {}
 });
 document.getElementById("retry-player").addEventListener("click", () => {
