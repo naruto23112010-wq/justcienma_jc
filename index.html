@@ -407,10 +407,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <header class="topbar">
     <div class="top-right-brand">
       <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
-      <img class="brand-logo" id="user-logo" src="https://api.dicebear.com/9.x/identicon/svg?seed=JustCinemaXT" alt="JC" />
       <div class="brand-stack">
         <div class="brand-row">
-          <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="JC" width="38" height="38" />
+          <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="Just Cinema JC" width="46" height="46" />
           <a class="brand" href="index.html" data-jc-brand>سينما</a>
         </div>
         <a class="watch-sub" href="my-profiles.html" id="profile-btn">بروفايلاتي</a>
@@ -468,11 +467,12 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="search-tab" data-stype="tv" type="button">مسلسلات</button>
         <button class="search-tab" data-stype="person" type="button">أشخاص</button>
       </div>
-      <form class="search-row" id="search-form">
-        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." />
-        <button class="btn-sm sky" type="submit">بحث</button>
+      <form class="search-row" id="search-form" role="search" autocomplete="off">
+        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في Just Cinema" aria-controls="search-grid" aria-describedby="search-hint" />
+        <button class="btn-sm sky" type="submit" id="search-submit">بحث</button>
       </form>
-      <div class="grid" id="search-grid"></div>
+      <div id="search-hint" class="search-hint" aria-live="polite">اكتب اسم العمل وهتظهر النتائج تلقائيًا.</div>
+      <div class="grid" id="search-grid" aria-live="polite" aria-busy="false"></div>
     </section>
 
     <section id="view-home">
@@ -702,7 +702,6 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const src = saved || prof?.avatar || PRESET_AVATARS[0].url;
       const img = document.getElementById('dock-avatar');
       img.src = src;
-      document.getElementById('user-logo').src = localStorage.getItem('jc_custom_logo_v1') || 'https://api.dicebear.com/9.x/identicon/svg?seed=JustCinemaXT';
     }
 
     function applyOwnerVisibility(isOwner) {
@@ -1235,14 +1234,28 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         if (document.getElementById('search-input').value.trim()) document.getElementById('search-form').requestSubmit();
       };
     });
-    document.getElementById('search-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const q = document.getElementById('search-input').value.trim();
-      if (!q) return;
+    const searchInput = document.getElementById('search-input');
+    const searchGrid = document.getElementById('search-grid');
+    const searchHint = document.getElementById('search-hint');
+    let searchDebounce = null;
+    let searchRequestId = 0;
+
+    async function runLiveSearch() {
+      const q = searchInput.value.trim();
+      const requestId = ++searchRequestId;
+      if (!q) {
+        searchGrid.innerHTML = '';
+        searchGrid.setAttribute('aria-busy', 'false');
+        searchHint.textContent = 'اكتب اسم العمل وهتظهر النتائج تلقائيًا.';
+        return;
+      }
       const endpoint = isKidsProfile() && searchType === 'person' ? 'search/multi' : (searchType === 'multi' ? 'search/multi' : `search/${searchType}`);
-      const grid = document.getElementById('search-grid');
+      searchGrid.setAttribute('aria-busy', 'true');
+      searchHint.textContent = 'بدورلك على النتائج...';
+      searchGrid.innerHTML = '<div class="jc-search-loading" role="status"><span class="jc-spinner"></span> جاري البحث...</div>';
       try {
-        const data = await safeJson(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}`);
+        const data = await safeJson(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}&include_adult=false&page=1`);
+        if (requestId !== searchRequestId || q !== searchInput.value.trim()) return;
         const items = (data.results || []).filter((x) => {
           if (searchType === 'person') return !isKidsProfile() && x.profile_path;
           if (!x.poster_path) return false;
@@ -1251,8 +1264,25 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
           const kind = x.media_type || (searchType === 'tv' ? 'tv' : 'movie');
           return kind === 'tv' ? (genres.includes(16) || genres.includes(10762)) : (genres.includes(16) || genres.includes(10751));
         });
-        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
-      } catch { grid.innerHTML = '<div class="err-box">تعذر إتمام البحث.</div>'; }
+        searchGrid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        searchHint.textContent = items.length ? `لقيتلك ${items.length} نتيجة. النتائج بتتحدث مع كل حرف.` : 'ملقتش نتائج مطابقة، جرّب اسم تاني.';
+      } catch {
+        if (requestId !== searchRequestId) return;
+        searchGrid.innerHTML = '<div class="err-box">تعذر إتمام البحث. اتأكد من الاتصال وحاول تاني.</div>';
+        searchHint.textContent = 'حصلت مشكلة أثناء البحث.';
+      } finally {
+        if (requestId === searchRequestId) searchGrid.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(runLiveSearch, 220);
+    });
+    document.getElementById('search-form').onsubmit = (e) => {
+      e.preventDefault();
+      clearTimeout(searchDebounce);
+      runLiveSearch();
     };
 
     const UI_EN = {
