@@ -145,6 +145,7 @@ arabic = "\n".join(card(m) for m in D['arabic'][:12] if m['poster'])
 anime = "\n".join(card(m) for m in D['anime'][:12] if m['poster'])
 popular = "\n".join(card(m) for m in D['topRated'][:12] if m['poster'])
 
+STUDIO_DATA = json.load(open('/downloads/jc/studios.json'))
 STUDIOS = [("A24","أعمال A24"),("MARVEL","مارفل"),("DC","دي سي"),("PIXAR","بيكسار"),("NETFLIX","نتفليكس"),("APPLE TV+","أبل تي في")]
 studios = "\n".join(f"""<a class="studio" href="studio.html?s={esc(n)}">
   <div><div class="studio__name">{esc(n)}</div><div class="studio__sub">{esc(s)}</div></div>
@@ -330,6 +331,7 @@ def add(items, cat):
 add(D['trending'], 'trending'); add(D['nowplaying'], 'movies'); add(D['topRated'], 'movies')
 add(D['arabic'], 'arabic'); add(D['anime'], 'anime'); add(D['arabicTv'], 'series')
 add(D['popularTv'], 'series')
+add(D['action'], 'movies'); add(D['comedy'], 'movies'); add(D['upcoming'], 'popular')
 CATALOG_JSON = json.dumps(catalog, ensure_ascii=False, separators=(',', ':'))
 
 RAIL_TOP10 = rail([topcard(m, i+1) for i, m in enumerate(D['trending'][:10])], 'top10',
@@ -453,14 +455,26 @@ WATCH_BODY = f"""<main id="main">
   </nav>
 
   <!-- المشغّل: نفس منطق hls.js الموجود عندك بيركّب نفسه جوه #jc-player -->
-  <div class="stage" id="jc-player" data-src="" data-type="{WM['media_type']}" data-id="{WM['id']}">
+  <div class="stage" id="jc-player" data-src="" data-type="{WM['media_type']}" data-id="{WM['id']}" data-season="1" data-episode="1">
     <img src="{IMG}w1280{WM['backdrop']}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
     <div class="stage__overlay">
       <button class="stage__play" type="button" aria-label="تشغيل {esc(WM['title'])}">
         <svg aria-hidden="true"><use href="#i-play"/></svg>
       </button>
-      <p class="stage__note">مساحة المشغّل — نفس سكربت التشغيل الحالي بيمسك العنصر ده.</p>
+      <p class="stage__note">المشغّل بيبدأ من VidFast. لو الشاشة فضيت، جرّب سيرفر تاني من تحت.</p>
     </div>
+    <iframe class="stage__frame" id="justcinema-player" title="المشغل"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            referrerpolicy="no-referrer" allowfullscreen hidden></iframe>
+  </div>
+
+  <div class="player-bar" id="player-bar">
+    <div class="player-servers" role="group" aria-label="اختيار السيرفر">
+      <button class="srv is-on" type="button" data-server="vidfast">VidFast<span class="srv__tag">افتراضي</span></button>
+      <button class="srv" type="button" data-server="vidora">Vidora</button>
+    </div>
+    <button class="btn btn--ghost btn--sm" type="button" id="player-retry" hidden>جرّب VidFast</button>
+    <p class="player-status" id="player-status" role="status">VidFast هو الافتراضي — دوس تشغيل.</p>
   </div>
 
   <div class="watch__grid">
@@ -497,7 +511,7 @@ WATCH_BODY = f"""<main id="main">
           {"".join(f'<a class="side__item" href="{wh(m)}"><img src="{IMG}w92{m["poster"]}" alt="" width="42" height="60" loading="lazy"><span>{esc(m["title"])}</span></a>' for m in D['topRated'][1:5] if m['poster'])}
         </div>
       </div>
-      <div class="side__card">
+      <div class="side__card owner-only" hidden>
         <h3>مشكلة في التشغيل؟</h3>
         <p style="font-size:.84rem;color:var(--muted);line-height:1.8">بلّغنا وهنراجع العمل في أسرع وقت.</p>
         <a class="btn btn--ghost btn--sm" href="reports.html" style="margin-top:12px">إبلاغ<svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
@@ -526,7 +540,8 @@ WATCH_LD = {
 pathlib.Path('watch.html').write_text(shell.page(
     f"مشاهدة {WM['title']} | جست سينما",
     f"شاهد {WM['title']} ({WM['year']}) على جست سينما بجودة عالية، مع أعمال مشابهة واختيارات على مزاجك.",
-    "/watch", WATCH_BODY, active="movies", jsonld=WATCH_LD, catalog=catalog), encoding='utf-8')
+    "/watch", WATCH_BODY, active="movies", jsonld=WATCH_LD, catalog=catalog,
+    extra_js='<script src="assets/player.js" defer></script>'), encoding='utf-8')
 
 # ---------- cartoon.html ----------
 CART = [m for m in (D['anime'] + D['arabic'] + D['comedy']) if m['poster']]
@@ -938,14 +953,26 @@ def prerender_body(m):
   </nav>
 
   <!-- المشغّل: نفس منطق hls.js الحالي بيركّب نفسه جوه #jc-player -->
-  <div class="stage" id="jc-player" data-type="{m['media_type']}" data-id="{m['id']}">
+  <div class="stage" id="jc-player" data-type="{m['media_type']}" data-id="{m['id']}" data-season="1" data-episode="1">
     <img src="{IMG}w1280{m['backdrop']}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
     <div class="stage__overlay">
       <button class="stage__play" type="button" aria-label="تشغيل {esc(m['title'])}">
         <svg aria-hidden="true"><use href="#i-play"/></svg>
       </button>
-      <p class="stage__note">مساحة المشغّل — نفس سكربت التشغيل الحالي بيمسك العنصر ده.</p>
+      <p class="stage__note">المشغّل بيبدأ من VidFast. لو الشاشة فضيت، جرّب سيرفر تاني من تحت.</p>
     </div>
+    <iframe class="stage__frame" id="justcinema-player" title="المشغل"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            referrerpolicy="no-referrer" allowfullscreen hidden></iframe>
+  </div>
+
+  <div class="player-bar" id="player-bar">
+    <div class="player-servers" role="group" aria-label="اختيار السيرفر">
+      <button class="srv is-on" type="button" data-server="vidfast">VidFast<span class="srv__tag">افتراضي</span></button>
+      <button class="srv" type="button" data-server="vidora">Vidora</button>
+    </div>
+    <button class="btn btn--ghost btn--sm" type="button" id="player-retry" hidden>جرّب VidFast</button>
+    <p class="player-status" id="player-status" role="status">VidFast هو الافتراضي — دوس تشغيل.</p>
   </div>
 
   <div class="watch__grid">
@@ -980,7 +1007,7 @@ def prerender_body(m):
           {"".join(f'<a class="side__item" href="{wh(x)}"><img src="{IMG}w92{x["poster"]}" alt="" width="42" height="60" loading="lazy"><span>{esc(x["title"])}</span></a>' for x in related[1:5])}
         </div>
       </div>
-      <div class="side__card">
+      <div class="side__card owner-only" hidden>
         <h3>مشكلة في التشغيل؟</h3>
         <p style="font-size:.84rem;color:var(--muted);line-height:1.8">بلّغنا وهنراجع العمل في أسرع وقت.</p>
         <a class="btn btn--ghost btn--sm" href="reports.html" style="margin-top:12px">إبلاغ<svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
@@ -1016,13 +1043,236 @@ for m in catalog:
     kind = "مسلسل" if m['t'] == 'tv' else "فيلم"
     title = f"مشاهدة {m['n']} ({m['y']}) | جست سينما" if m['y'] else f"مشاهدة {m['n']} | جست سينما"
     desc = f"شاهد {m['n']} على جست سينما بجودة عالية — {kind} {m['y']}، مع أعمال مشابهة واختيارات على مزاجك."
-    item = next((x for x in D['trending'] + D['topRated'] + D['nowplaying'] + D['arabic']
-                 + D['anime'] + D['arabicTv'] if x['id'] == m['id'] and x['media_type'] == m['t']), None)
+    item = next((x for x in (D['trending'] + D['topRated'] + D['nowplaying'] + D['arabic']
+                 + D['anime'] + D['arabicTv'] + D['popularTv'] + D['comedy'] + D['action'] + D['upcoming'])
+                 if x['id'] == m['id'] and x['media_type'] == m['t']), None)
     if not item:
         continue
     pathlib.Path(f"watch-{m['id']}.html").write_text(shell.page(
         title, desc, f"/watch-{m['id']}.html", prerender_body(item),
         active="movies" if m['t'] != 'tv' else "series",
-        jsonld=prerender_ld(item), catalog=catalog), encoding='utf-8')
+        jsonld=prerender_ld(item), catalog=catalog,
+        extra_js='<script src="assets/player.js" defer></script>'), encoding='utf-8')
     made += 1
 print('prerendered titles:', made)
+
+# =====================================================================
+#  Catalog pages — every nav / footer / "عرض الكل" target is a real page
+# =====================================================================
+def uniq(items):
+    seen, out = set(), []
+    for m in items:
+        k = (m['media_type'], m['id'])
+        if k in seen or not m['poster']:
+            continue
+        seen.add(k); out.append(m)
+    return out
+
+MOVIES  = uniq(D['nowplaying'] + D['topRated'] + D['action'])
+SERIES  = uniq(D['arabicTv'] + D['popularTv'])
+ANIME   = uniq(D['anime'])
+ARABIC  = uniq(D['arabic'])
+NEW     = uniq(D['nowplaying'])
+POPULAR = uniq(D['upcoming'] + D['topRated'])
+TOP10   = uniq(D['trending'])[:10]
+RELATED = uniq(D['topRated'] + D['trending'])[:24]
+
+def catalog_body(h1, kicker, sub, items, chips=(), top10=False):
+    chip_html = "".join(f'<a class="chip{" is-on" if i == 0 else ""}" href="#"><svg aria-hidden="true"><use href="#i-spark"/></svg>{esc(c)}</a>'
+                        for i, c in enumerate(chips))
+    if top10:
+        grid = "".join(topcard(m, i + 1) for i, m in enumerate(items))
+        return f"""<main id="main">
+  <section class="page-hero"><div class="wrap">
+    <div class="page-hero__kicker">{esc(kicker)}</div>
+    <h1>{esc(h1)}</h1>
+    <p>{esc(sub)}</p>
+    <div class="page-hero__stats"><span class="chip is-on">{len(items)} عمل</span>{chip_html}</div>
+  </div></section>
+  <section class="sec section-pad"><div class="wrap">
+    <div class="rail" style="flex-wrap:wrap;overflow:visible;margin:0;padding:0;gap:clamp(12px,1.6vw,20px)">{grid}</div>
+  </div></section>
+</main>"""
+    grid = "".join(card(m) for m in items)
+    return f"""<main id="main">
+  <section class="page-hero"><div class="wrap">
+    <div class="page-hero__kicker">{esc(kicker)}</div>
+    <h1>{esc(h1)}</h1>
+    <p>{esc(sub)}</p>
+    <div class="page-hero__stats"><span class="chip is-on">{len(items)} عمل</span>{chip_html}</div>
+  </div></section>
+  <section class="sec section-pad"><div class="wrap">
+    <div class="browse__grid">{grid}</div>
+  </div></section>
+</main>"""
+
+CATALOG_PAGES = [
+    ("movies.html", "movies", "أفلام", "أفلام", "أحدث الأفلام وأشهرها، مرتبة حسب ما الناس بتتفرج عليه.",
+     MOVIES, ("الكل", "أكشن", "كوميدي", "دراما")),
+    ("series.html", "series", "مسلسلات", "مسلسلات", "مسلسلات عربية وأجنبية، وحلقات جديدة كل أسبوع.",
+     SERIES, ("الكل", "عربي", "أجنبي")),
+    ("anime.html", "anime", "كرتون وأنمي", "أنمي", "أنمي وكرتون مدبلج ومترجم، أفلام ومسلسلات.",
+     ANIME, ("الكل", "مدبلج", "مترجم")),
+    ("arabic.html", "arabic", "سينما عربية", "عربي", "أفلام مصر والعالم العربي، من الكلاسيكي للحديث.",
+     ARABIC, ("الكل", "مصر", "خليجي", "لبناني")),
+    ("new.html", "new", "أحدث الإضافات", "جديد", "آخر ما انضاف للمكتبة، أول بأول.",
+     NEW, ("الكل", "أفلام", "مسلسلات")),
+    ("popular.html", "popular", "الأكثر شعبية", "شائع", "اللي الناس بتتفرج عليه أكتر دلوقتي.",
+     POPULAR, ("الكل", "أفلام", "مسلسلات")),
+    ("related.html", "related", "أعمال مشابهة", "اقتراحات", "اختيارات قريبة من اللي بتشاهده، على مزاجك.",
+     RELATED, ("الكل", "نفس التصنيف", "نفس الاستوديو")),
+]
+
+for slug, active, h1, kicker, sub, items, chips in CATALOG_PAGES:
+    title = f"{h1} | جست سينما"
+    desc = f"{sub} على جست سينما — {len(items)} عمل بجودة عالية وبدون إعلانات."
+    pathlib.Path(slug).write_text(shell.page(
+        title, desc, "/" + slug.replace('.html', ''),
+        catalog_body(h1, kicker, sub, items, chips), active=active,
+        jsonld={"@context": "https://schema.org", "@type": "CollectionPage",
+                "name": title, "description": desc, "url": f"{SITE}/{slug.replace('.html','')}",
+                "inLanguage": "ar",
+                "mainEntity": {"@type": "ItemList", "numberOfItems": len(items),
+                               "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m['title']}
+                                                   for i, m in enumerate(items[:15])]}},
+        catalog=catalog), encoding='utf-8')
+
+# top 10 page
+pathlib.Path('top10.html').write_text(shell.page(
+    "توب 10 في مصر | جست سينما",
+    "الأكثر مشاهدة هذا الأسبوع في مصر على جست سينما — توب 10 متجدد.",
+    "/top10", catalog_body("توب 10 في مصر", "الأعلى رواجًا",
+                           "الأكثر مشاهدة هذا الأسبوع، متجدد كل أسبوع.", TOP10, top10=True),
+    active="home",
+    jsonld={"@context": "https://schema.org", "@type": "ItemList",
+            "name": "توب 10 في مصر — جست سينما", "numberOfItems": len(TOP10),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m['title'],
+                                 "url": f"{SITE}/{wh(m)}"} for i, m in enumerate(TOP10)]},
+    catalog=catalog), encoding='utf-8')
+
+# live.html
+LIVE_GRID = "".join(f"""<div class="live">
+  <a class="live__link" href="live.html?ch={i}">
+    <div class="live__media" style="--h:{h}">
+      <span class="live__logo">{esc(l)}</span>
+      <span class="live__badge"><i class="live__pulse"></i>مباشر</span>
+    </div>
+  </a>
+  <div class="live__name">{esc(n)}</div><div class="live__meta">{esc(s)}</div>
+</div>""" for i, (l, n, s, h) in enumerate(CHANNELS))
+pathlib.Path('live.html').write_text(shell.page(
+    "قنوات مباشرة أونلاين | جست سينما",
+    "قنوات أفلام ومسلسلات ورياضة وأخبار مباشرة على جست سينما، تشتغل داخل المتصفح بدون تطبيق.",
+    "/live", f"""<main id="main">
+  <section class="page-hero"><div class="wrap">
+    <div class="page-hero__kicker">بث مباشر</div>
+    <h1>قنوات مباشرة</h1>
+    <p>شغّل القناة داخل الموقع بدون تطبيق. القنوات بتتحدث من لوحة التحكم.</p>
+    <div class="page-hero__stats"><span class="chip is-on">{len(CHANNELS)} قنوات</span>
+      <span class="chip"><svg aria-hidden="true"><use href="#i-live"/></svg>مباشر</span></div>
+  </div></section>
+  <section class="sec section-pad"><div class="wrap">
+    <div class="browse__grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">{LIVE_GRID}</div>
+  </div></section>
+</main>""", active="live", catalog=catalog), encoding='utf-8')
+
+# about / privacy / terms
+def text_page(slug, active, h1, kicker, blocks):
+    body = f"""<main id="main">
+  <section class="page-hero"><div class="wrap">
+    <div class="page-hero__kicker">{esc(kicker)}</div>
+    <h1>{esc(h1)}</h1>
+  </div></section>
+  <section class="sec section-pad"><div class="wrap">
+    <div class="panel">{blocks}</div>
+  </div></section>
+</main>"""
+    return body
+
+ABOUT = """<h2>عن الموقع</h2>
+<p style="color:#cfc9da;line-height:1.9">جست سينما مكتبة سينمائية عربية: أفلام ومسلسلات وأنمي وكرتون وقنوات مباشرة، في مكان واحد وبدون إعلانات. الموقع بيجمع بيانات الأعمال من TMDB، وبيخليك تختار بروفايل وتحفظ اللي بتشوفه وتكمّل من حيث وقفت.</p>
+<h2 style="margin-top:22px">إزاي بيشتغل</h2>
+<ul style="color:#cfc9da;line-height:2;padding-inline-start:20px">
+<li>البروفايلات بتخلي كل فرد في البيت له سجله وترشيحاته.</li>
+<li>المكتبة بتتحدث من لوحة التحكم، والقنوات بتتضاف من نفس المكان.</li>
+<li>مشاهدة جماعية بتخليك تتفرج مع أصحابك على نفس العمل.</li>
+</ul>"""
+PRIVACY = """<h2>الخصوصية</h2>
+<p style="color:#cfc9da;line-height:1.9">الموقع بيحفظ حاجات بسيطة على جهازك: البروفايل المختار، سجل المشاهدة، والمفضلة. الحاجات دي بتفضل على جهازك وبتقدر تمسحها في أي وقت من إعدادات المتصفح.</p>
+<h2 style="margin-top:22px">الحساب</h2>
+<p style="color:#cfc9da;line-height:1.9">لو سجّلت دخول، الحساب بيتحفظ عند مزود الخدمة اللي بيشغل الدخول، وبيستخدم بس عشان تعرف ترجع لسجلك من أي جهاز.</p>
+<h2 style="margin-top:22px">الإعلانات</h2>
+<p style="color:#cfc9da;line-height:1.9">الموقع نفسه مش بيعرض إعلانات. بعض سيرفرات التشغيل الخارجية ممكن تعرض إعلانات من عندها، وإحنا بنختار السيرفرات الأنضف.</p>"""
+TERMS = """<h2>الشروط</h2>
+<p style="color:#cfc9da;line-height:1.9">الموقع بيعرض بيانات الأعمال (أسماء، بوسترات، ملخصات) من TMDB. المحتوى نفسه ملك أصحابه، والموقع مش بيدّعي ملكية أي عمل.</p>
+<h2 style="margin-top:22px">الاستخدام</h2>
+<ul style="color:#cfc9da;line-height:2;padding-inline-start:20px">
+<li>ممنوع استخدام الموقع لأي غرض غير قانوني.</li>
+<li>البروفايلات والإعدادات مسؤولية صاحب الحساب.</li>
+<li>بنغيّر أو نوقف أي جزء من الخدمة وقت ما نحتاج.</li>
+</ul>
+<h2 style="margin-top:22px">البلاغات</h2>
+<p style="color:#cfc9da;line-height:1.9">لو فيه عمل بيخصك وعايزه يتشال، ابعتلنا وهنراجعه.</p>"""
+for slug, active, h1, kicker, blocks, t, d in [
+    ("about.html", "home", "عن الموقع", "جست سينما", ABOUT,
+     "عن جست سينما | أفلام ومسلسلات وقنوات مباشرة",
+     "جست سينما — مكتبة أفلام ومسلسلات وأنمي وقنوات مباشرة، بروفايلات لكل فرد في البيت، وبدون إعلانات."),
+    ("privacy.html", "home", "الخصوصية", "قانوني", PRIVACY,
+     "الخصوصية | جست سينما",
+     "إيه اللي بيتحفظ على جهازك في جست سينما، وإيه اللي بيتحفظ في حسابك، وإزاي تمسحه."),
+    ("terms.html", "home", "الشروط", "قانوني", TERMS,
+     "الشروط | جست سينما",
+     "شروط استخدام جست سينما: المحتوى، الاستخدام، والبلاغات."),
+]:
+    pathlib.Path(slug).write_text(shell.page(
+        t, d, "/" + slug.replace('.html', ''), text_page(slug, active, h1, kicker, blocks),
+        active=active, catalog=catalog), encoding='utf-8')
+
+# sitemaps, regenerated every build
+def sitemap(name, locs):
+    urls = "\n".join(f"  <url><loc>{l}</loc><changefreq>weekly</changefreq><priority>{p}</priority></url>" for l, p in locs)
+    pathlib.Path(name).write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + urls + '\n</urlset>\n', encoding='utf-8')
+
+main_locs = [(f"{SITE}/", "1.0")] + [(f"{SITE}/{s.replace('.html','')}", "0.9") for s in
+    ["movies.html", "series.html", "arabic.html", "anime.html", "cartoon.html", "live.html",
+     "new.html", "popular.html", "top10.html", "about.html", "privacy.html", "terms.html"]]
+sitemap('sitemap.xml', main_locs)
+watch_locs = [(f"{SITE}/watch-{p.stem.split('-')[1]}.html", "0.7")
+              for p in sorted(pathlib.Path('.').glob('watch-*.html'))]
+sitemap('sitemap-watch.xml', watch_locs)
+print('catalog pages + sitemaps ok; watch urls:', len(watch_locs))
+
+
+# studio.html — real page, one section per studio from TMDB
+studio_sections = ""
+for name, items in STUDIO_DATA.items():
+    if not items:
+        continue
+    cards = "".join(card(m) for m in items)
+    studio_sections += f"""  <section class="sec section-pad" aria-labelledby="st-{esc(name).replace(' ', '-')}">
+    <div class="wrap">
+      <div class="sec__head"><div>
+        <div class="sec__kicker">استوديو</div>
+        <h2 class="sec__title" id="st-{esc(name).replace(' ', '-')}">{esc(name)}</h2>
+        <div class="sec__sub">{len(items)} عمل من مكتبة الاستوديو</div>
+      </div></div>
+      <div class="browse__grid">{cards}</div>
+    </div>
+  </section>
+"""
+pathlib.Path('studio.html').write_text(shell.page(
+    "تصفح حسب الاستوديو | جست سينما",
+    "أفلام A24 ومارفل وDC وبيكسار ونتفليكس وأبل تي في، مرتبة حسب الاستوديو على جست سينما.",
+    "/studio", f"""<main id="main">
+  <section class="page-hero"><div class="wrap">
+    <div class="page-hero__kicker">استوديوهات</div>
+    <h1>تصفح حسب الاستوديو</h1>
+    <p>اختار الاستوديو وابدأ من مكتبته — من A24 لبيكسار.</p>
+  </div></section>
+{studio_sections}</main>""", active="movies",
+    jsonld={"@context": "https://schema.org", "@type": "CollectionPage", "name": "تصفح حسب الاستوديو | جست سينما",
+            "url": f"{SITE}/studio", "inLanguage": "ar"},
+    catalog=catalog), encoding='utf-8')
+print('studio page ok')

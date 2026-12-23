@@ -150,67 +150,6 @@
   });
   addEventListener('hashchange', () => { if (overlay.classList.contains('is-open')) close(); });
 
-  /* ---------- in-page browse views (production: real /movies etc.) ---------- */
-  const home = $('#view-home');
-  const browse = $('#view-browse');
-  const VIEWS = {
-    movies:  { title: 'أفلام',           cat: 'movies',   sub: 'أحدث وأشهر الأفلام في المكتبة' },
-    series:  { title: 'مسلسلات',          cat: 'series',   sub: 'مسلسلات عربية وحلقات جديدة كل أسبوع' },
-    arabic:  { title: 'سينما عربية',      cat: 'arabic',   sub: 'أفلام مصر والعالم العربي' },
-    anime:   { title: 'كرتون وأنمي',      cat: 'anime',    sub: 'مدبلج ومترجم' },
-    trending:{ title: 'الأكثر رواجًا',    cat: 'trending', sub: 'توب 10 هذا الأسبوع في مصر' },
-    popular: { title: 'الأعلى تقييمًا',   cat: 'popular',  sub: 'أعمال مختارة بتقييم مرتفع' }
-  };
-  const showHome = () => {
-    if (!browse || !home) return;
-    browse.hidden = true; home.hidden = false;
-    document.title = document.title.replace(/^.*\|/, 'جست سينما |');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-  const showView = key => {
-    const v = VIEWS[key];
-    if (!v || !browse || !home) return false;
-    const items = catalog.filter(c => c.c.includes(v.cat));
-    $('#browse-title').textContent = v.title;
-    $('#browse-sub').textContent = `${v.sub} — ${items.length} عمل`;
-    $('#browse-grid').innerHTML = items.map(cardHTML).join('');
-    home.hidden = true; browse.hidden = false;
-    document.title = `${v.title} | جست سينما`;
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    return true;
-  };
-
-  const toast = msg => {
-    let t = $('#jc-toast');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = 'jc-toast'; t.className = 'toast'; t.setAttribute('role', 'status');
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.classList.add('is-on');
-    clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('is-on'), 2600);
-  };
-
-  const hasViews = !!(home && browse);
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]');
-    if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey) return;
-    const href = a.getAttribute('href');
-    if (!hasViews) {
-      if (href && /^watch/.test(href)) return; // real prerendered page
-      return;
-    }
-    const view = a.dataset.view || (href && href.match(/^(movies|series|arabic|anime|trending|popular)\.html/)?.[1]);
-    if (view && VIEWS[view]) { e.preventDefault(); showView(view); history.replaceState(null, '', '#' + view); return; }
-    if (href === 'index.html' || href === './') { e.preventDefault(); showHome(); history.replaceState(null, '', location.pathname); return; }
-    if (href === 'watch.html') {
-      e.preventDefault();
-      toast('الصفحة العامة للمشاهدة — كل عمل ليه صفحته watch-<id>.html.');
-    }
-  });
-
   /* ---------- "مين بيتفرج؟" gate ---------- */
   const gate = $('#gate');
   if (gate) {
@@ -260,5 +199,77 @@
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
+  }
+
+  /* ---------- player: one default server, honest failure ---------- */
+  const frame = $('#justcinema-player');
+  if (frame) {
+    const stage = $('.stage');
+    const bar = $('#player-bar');
+    const status = $('#player-status');
+    const retry = $('#player-retry');
+    const srvs = $$('[data-server]', bar || document);
+    const ORDER = ['vidfast', 'vidora'];
+    let current = 'vidfast', token = 0, watchdog = null, advanced = false;
+
+    const say = (msg, kind) => {
+      if (!status) return;
+      status.textContent = msg;
+      status.classList.toggle('is-warn', kind === 'warn');
+      status.classList.toggle('is-bad', kind === 'bad');
+    };
+    const label = s => s === 'vidfast' ? 'VidFast' : s === 'vidora' ? 'Vidora' : s;
+
+    const start = server => {
+      current = server;
+      const my = ++token;
+      advanced = false;
+      srvs.forEach(b => b.classList.toggle('is-on', b.dataset.server === server));
+      if (stage) stage.classList.add('has-frame');
+      frame.hidden = false;
+      if (retry) retry.hidden = true;
+      say(`جاري تشغيل ${label(server)}…`);
+      clearTimeout(watchdog);
+
+      const players = window.JCPlayers;
+      if (!players || typeof players.loadPlayer !== 'function') {
+        say('مكتبة المشغلات مش متحمّلة، فالسيرفرات مش هتشتغل.', 'bad');
+        return;
+      }
+      const st = document.getElementById('jc-player');
+      const params = st ? { type: st.dataset.type, id: st.dataset.id, season: st.dataset.season, episode: st.dataset.episode } : {};
+      const ok = players.loadPlayer('justcinema-player', server, params);
+      if (!ok) { fail('مش قادرين نجهز رابط التشغيل للسيرفر ده.'); return; }
+
+      frame.onload = () => {
+        if (my !== token) return;
+        clearTimeout(watchdog);
+        /* load fires for 403s and error pages too, so we never claim success.
+           Give the viewer a way out instead. */
+        say(`${label(server)} بدأ التحميل — لو الشاشة فاضية، جرّب سيرفر تاني.`);
+        if (retry) {
+          retry.hidden = false;
+          retry.textContent = 'جرّب ' + label(ORDER[(ORDER.indexOf(server) + 1) % ORDER.length]);
+        }
+      };
+      watchdog = setTimeout(() => { if (my === token) fail(`${label(server)} مش بيرد.`); }, 7000);
+    };
+
+    const fail = msg => {
+      clearTimeout(watchdog);
+      say(msg + ' جرّب سيرفر تاني من تحت.', 'bad');
+      if (retry) retry.hidden = false;
+      if (!advanced) {
+        advanced = true;
+        const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+        setTimeout(() => { if (next !== current) { say(`بنحوّل تلقائيًا لـ ${label(next)}…`, 'warn'); start(next); } }, 1400);
+      }
+    };
+
+    srvs.forEach(b => b.addEventListener('click', () => start(b.dataset.server)));
+    if (retry) retry.addEventListener('click', () => start('vidfast'));
+    const playBtn = $('.stage__play');
+    if (playBtn) playBtn.addEventListener('click', () => start('vidfast'));
+    frame.addEventListener('error', () => fail('المشغل رجّع خطأ.'));
   }
 })();
