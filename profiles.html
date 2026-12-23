@@ -1,570 +1,653 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT — سجل المشاهدة</title>
-  <style>
-    :root {
-      --bg: #040914;
-      --surface: #0a1528;
-      --card: #0e1d36;
-      --accent: #0ea5e9;
-      --accent2: #0284c7;
-      --cyan: #38bdf8;
-      --gold: #facc15;
-      --text: #f0f9ff;
-      --muted: #94a3b8;
-      --border: rgba(56, 189, 248, .22);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0 0 100px;
-      font-family: system-ui, -apple-system, Tahoma, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #0b2244 0%, var(--bg) 58%);
-      color: var(--text);
-    }
-    .hero-banner {
-      position: relative; min-height: 220px; display: flex; align-items: flex-end;
-      padding: 24px 18px; background-size: cover; background-position: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-banner::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(0deg, var(--bg) 8%, rgba(4,9,20,.65) 100%);
-    }
-    .hero-inner { position: relative; z-index: 2; max-width: 1080px; width: 100%; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .wrap { max-width: 1080px; margin: auto; padding: 18px 16px; }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; }
-    .brand-badge { background: linear-gradient(135deg, var(--accent2), var(--cyan)); color: #041022; font-weight: 900; font-size: .9rem; padding: 5px 9px; border-radius: 8px; }
-    .btn { background: var(--surface); color: #e0f2fe; border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; cursor: pointer; text-decoration: none; font-weight: 700; font-size: .86rem; }
-    .btn:hover { border-color: var(--cyan); }
-    .btn.sky { background: linear-gradient(135deg, var(--accent2), var(--cyan)); color: #041022; border: 0; font-weight: 900; }
-    .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 20px; }
-    .stat-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: #f0f9ff; font-weight: 800; font-size: .86rem; cursor: pointer; }
-    .stat-pill.active { background: var(--cyan); color: #041022; border-color: transparent; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
-    .profile-auth-gate{padding:14px 16px;margin:14px 0;border:1px solid rgba(56,189,248,.3);border-radius:14px;background:linear-gradient(120deg,rgba(14,165,233,.1),rgba(99,102,241,.1))}
-    .profile-auth-gate p{margin:7px 0 12px;color:var(--muted);line-height:1.7;font-size:.86rem}
-    .profile-auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-    .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
-    .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-    .profile-auth-status{margin-top:8px;font-size:.82rem;color:#7dd3fc}
-    .profile-guest-lock{opacity:.7;filter:saturate(.6)}
-    @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}}
-    .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
-    .p-card { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; display: grid; gap: 8px; position: relative; }
-    .p-card.active { border-color: var(--cyan); }
-    .p-lock { position: absolute; top: 10px; left: 10px; background: rgba(4,9,20,.85); border: 1px solid var(--border); color: var(--gold); font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
-    .p-avatar { width: 70px; height: 70px; border-radius: 50%; margin: 0 auto; object-fit: cover; border: 2px solid var(--cyan); background: var(--bg); }
-    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    input, select { background: var(--bg); color: #fff; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; flex: 1; min-width: 150px; }
-    .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; margin-top: 10px; }
-    .s-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; color: #fff; text-decoration: none; position: relative; }
-    .s-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; }
-    .s-rate { position: absolute; top: 8px; left: 8px; background: rgba(4,9,20,.88); color: var(--gold); font-size: .72rem; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
-    .s-title { padding: 8px; font-size: .82rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .muted { color: var(--muted); font-size: .86rem; }
-.avatar-picker { display:block; margin-top:12px; }
-    .avatar-groups { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
-    .avatar-library-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:10px; }
-    .avatar-library-grid .avatar-choice { min-width:0; }
-    .avatar-choice span { max-width:100%; overflow-wrap:anywhere; }
-    .avatar-credit { margin-top:10px; color:var(--muted); font-size:.72rem; line-height:1.6; }
-    .avatar-choice { border:2px solid var(--border); border-radius:14px; padding:7px; background:var(--card); color:var(--text); cursor:pointer; display:grid; gap:5px; justify-items:center; font-size:.72rem; font-weight:800; }
-    .avatar-choice img { width:54px; height:54px; object-fit:cover; border-radius:50%; background:var(--surface); }
-    .avatar-choice[aria-pressed="true"] { border-color:var(--cyan); background:rgba(56,189,248,.12); box-shadow:0 0 0 2px rgba(56,189,248,.12); }
-    .avatar-select { width:100%; min-width:0; padding:7px; font-size:.76rem; }
-    .p-avatar { width:82px; height:82px; }
-    @media(max-width:520px){ .profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.p-card{padding:11px}.avatar-picker{grid-template-columns:repeat(4,minmax(0,1fr))} }
-    .profile-create-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px;border:1px solid rgba(139,92,246,.25);border-radius:22px;background:radial-gradient(circle at 10% 0%,rgba(124,58,237,.2),transparent 42%),linear-gradient(125deg,#111127,#0b1830);margin:18px 0}
-    .profile-create-head h3{margin:5px 0;font-size:1.35rem}.profile-create-head p{margin:0;color:var(--muted);font-size:.88rem}
-    .eyebrow{font-size:.68rem;letter-spacing:.18em;color:#a78bfa;font-weight:900}
-    .profile-wizard{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px}
-    .profile-wizard.open{display:flex;animation:wizardFade .22s ease both}
-    .wizard-backdrop{position:absolute;inset:0;background:rgba(2,4,15,.82);backdrop-filter:blur(14px)}
-    .wizard-dialog{position:relative;width:min(720px,100%);max-height:min(92vh,900px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid rgba(167,139,250,.28);border-radius:26px;background:linear-gradient(155deg,#17162d,#0a1428 72%);box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 60px rgba(124,58,237,.12);animation:wizardRise .32s cubic-bezier(.2,.8,.2,1) both}
-    .wizard-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.wizard-header h3{margin:5px 0 14px;font-size:1.35rem}
-    .wizard-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:#ffffff0a;color:#fff;font-size:1.5rem;cursor:pointer}
-    .wizard-progress{height:6px;background:#ffffff12;border-radius:99px;overflow:hidden}.wizard-progress span{display:block;height:100%;width:33.33%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#38bdf8);transition:width .28s}
-    .wizard-step-label{margin:12px 0 20px;color:#a5b4fc;font-size:.78rem;font-weight:800}
-    .wizard-step label{display:block;margin:10px 0 8px;font-weight:850}.wizard-step input:not([type=file]){width:100%;min-width:0;padding:14px 15px;border:1px solid rgba(167,139,250,.28);border-radius:14px;background:#070d1d;color:#fff;font-size:1rem}
-    .wizard-hint{margin:9px 0;color:#9ca3b8;font-size:.8rem;line-height:1.7}.wizard-preview,.wizard-final-preview{display:flex;align-items:center;gap:13px;margin-top:20px;padding:13px;border:1px solid rgba(167,139,250,.2);border-radius:16px;background:#ffffff08}
-    .wizard-preview img,.wizard-final-preview img{width:62px;height:62px;object-fit:cover;border-radius:50%;border:2px solid #a78bfa}.wizard-preview strong,.wizard-final-preview strong{display:block}.wizard-preview small,.wizard-final-preview small{display:block;color:#9ca3b8;margin-top:4px}
-    .wizard-step-title{font-size:1.08rem;font-weight:900;margin:8px 0}.avatar-picker{display:block;margin-top:12px}.avatar-groups{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.avatar-filter{padding:8px 12px;border-radius:99px;border:1px solid #ffffff1c;background:#ffffff08;color:#cbd5e1;cursor:pointer;font-weight:800}.avatar-filter.active{background:#8b5cf6;color:#fff;border-color:#a78bfa}
-    .avatar-library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;max-height:330px;overflow:auto;padding:3px}
-    .avatar-choice{min-width:0;padding:9px 6px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08;color:#fff;display:grid;justify-items:center;gap:7px;cursor:pointer;transition:.2s}
-    .avatar-choice:hover{transform:translateY(-3px);border-color:#a78bfa}.avatar-choice.selected{border:2px solid #67e8f9;background:#0e749033}
-    .avatar-choice img{width:64px;height:64px;object-fit:cover;border-radius:50%;background:#111827}.avatar-choice span{font-size:.72rem;font-weight:800;text-align:center}
-    .avatar-empty,.avatar-loading{padding:15px;text-align:center;color:#9ca3b8;font-size:.82rem}
-    .upload-avatar{display:block;margin-top:14px;padding:13px;border:1px dashed #a78bfa66;border-radius:14px;color:#c4b5fd;cursor:pointer;text-align:center}.upload-avatar input{display:block;margin:10px auto 0;max-width:100%}
-    .wizard-actions{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid #ffffff12}.wizard-actions span{flex:1}.wizard-status{min-height:20px;margin-top:10px;color:#fda4af;font-size:.82rem}
-    @keyframes wizardFade{from{opacity:0}to{opacity:1}}@keyframes wizardRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @media(max-width:560px){.profile-wizard{padding:8px}.wizard-dialog{padding:16px;border-radius:20px}.avatar-library-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:300px}.profile-create-head{padding:16px}}
-    @media(prefers-reduced-motion:reduce){.profile-wizard.open,.wizard-dialog{animation:none}.wizard-progress span,.avatar-choice{transition:none}}
-  .profile-management-panel{display:none!important}
-  </style>
-  <link rel="stylesheet" href="premium.css">
-  <link rel="stylesheet" href="cinema-premium.css">
-<style id="jc-history-only">
-.profile-management-panel{display:none!important}.stats-row{align-items:center}.hero-inner{gap:14px}
-@media(max-width:560px){.hero-banner{min-height:180px;padding:18px 14px}.hero-inner{align-items:flex-start}.stats-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stat-pill{justify-content:center;padding:10px 8px;font-size:.78rem}.saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
-</style><style id="jc-profile-tabs-premium">.stats-row{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0 22px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:linear-gradient(120deg,rgba(24,25,31,.96),rgba(10,12,18,.96));box-shadow:0 14px 36px #0005}.stat-pill{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:1px solid #ffffff15;border-radius:15px;background:#ffffff08;color:#e8e8ed;transition:transform .25s ease,background .25s,border-color .25s}.stat-pill:before{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;color:#fff;font-size:1.1rem;background:linear-gradient(145deg,#334155,#111827)}.stat-pill:nth-child(1):before{content:'▤';background:linear-gradient(145deg,#0e7490,#164e63)}.stat-pill:nth-child(2):before{content:'♥';background:linear-gradient(145deg,#be185d,#581c87)}.stat-pill:nth-child(3):before{content:'✓';background:linear-gradient(145deg,#15803d,#164e63)}.stat-pill:nth-child(4):before{content:'⌫';background:linear-gradient(145deg,#7f1d1d,#451a03)}.stat-pill:hover{transform:translateY(-3px);border-color:#e5091477}.stat-pill.active{color:#fff;background:linear-gradient(120deg,#e5091438,#ffffff0b);border-color:#e5091490}.stat-pill span{font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:8px;background:#ffffff12}@media(max-width:560px){.stats-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.stat-pill{justify-content:flex-start;min-width:0;padding:8px;font-size:.75rem}.stat-pill:before{flex-basis:33px;width:33px;height:33px}.stat-pill span{margin-inline-start:auto}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجل المشاهدة والمفضلة | جست سينما</title>
+<meta name="description" content="مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.">
+<link rel="canonical" href="https://justcienmajc.vercel.app/profiles">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#060509">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="جست سينما">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="جست سينما">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="سجل المشاهدة والمفضلة | جست سينما">
+<meta property="og:description" content="مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.">
+<meta property="og:url" content="https://justcienmajc.vercel.app/profiles">
+<meta property="og:image" content="https://justcienmajc.vercel.app/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="سجل المشاهدة والمفضلة | جست سينما">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سجل المشاهدة والمفضلة | جست سينما">
+<meta name="twitter:description" content="مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.">
+<meta name="twitter:image" content="https://justcienmajc.vercel.app/assets/brand/og-image.png">
+
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/ibmplex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibmplex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jc.css">
 </head>
 <body>
-  <div class="hero-banner" id="hero-banner">
-    <div class="hero-inner">
-      <div class="brand-wrap">
-        <span class="brand-badge">JC</span>
-        <div>
-          <h1 style="margin:0;font-size:1.5rem;">سجل المشاهدة</h1>
-          <div class="muted">بروفايل نشط: <strong id="active-label" style="color:#7dd3fc;">Adham</strong></div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn" href="index.html">← الرئيسية</a>
-        <a class="btn" href="my-profiles.html">بروفايلاتي</a>
-        <a class="btn" href="admin.html">الأدمن</a>
-        <a class="btn" href="reports.html">البلاغات</a>
-      </div>
-    </div>
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 4v16M16 4v16M3 9.5h5M3 14.5h5M16 9.5h5M16 14.5h5"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="12.5" rx="2.5"/><path d="m8 3 4 4 4-4"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.4L5 21V4.5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+</svg>
+<header class="hdr" id="hdr">
+  <a class="brand" href="index.html" aria-label="جست سينما — الرئيسية">
+    <img class="brand__mark" src="assets/brand/favicon.svg" alt="" width="32" height="32">
+    <span class="brand__name"><span class="brand__latin">JUST CINEMA</span><span class="brand__ar">جست سينما</span></span>
+  </a>
+  <nav class="nav" aria-label="التنقل الرئيسي">
+    <a href="index.html">الرئيسية</a>
+<a href="movies.html">أفلام</a>
+<a href="series.html">مسلسلات</a>
+<a href="cartoon.html">كرتون وأنمي</a>
+<a href="arabic.html">عربي</a>
+<a href="live.html">قنوات مباشرة</a>
+  </nav>
+  <div class="hdr__tools">
+    <button class="searchbtn" type="button" data-search-open aria-label="بحث">
+      <svg aria-hidden="true" width="17" height="17"><use href="#i-search"/></svg><span>بحث</span><kbd>/</kbd>
+    </button>
+    <a class="iconbtn" href="my-profiles.html" data-gate-open aria-label="تبديل البروفايل">
+      <svg aria-hidden="true" width="18" height="18"><use href="#i-user"/></svg>
+    </a>
+    <a class="btn btn--brand btn--sm hdr__login" href="my-profiles.html">تسجيل الدخول</a>
   </div>
+</header>
 
+<main id="main">
   <div class="wrap">
-    <div class="stats-row">
-      <button class="stat-pill active" data-tab="history" type="button">🕒 السجل <span id="cnt-history">0</span></button>
-      <button class="stat-pill" data-tab="favorites" type="button">♡ المفضلة <span id="cnt-favorites">0</span></button>
-      <button class="stat-pill" data-tab="watched" type="button">✓ شاهدته <span id="cnt-watched">0</span></button>
-      <button class="stat-pill" id="clear-history-btn" type="button">🗑 مسح السجل</button>
+    <section class="profile-head">
+      <span class="avatar-init" aria-hidden="true">أ</span>
+      <div>
+        <h1>أدهم</h1>
+        <div class="m">البروفايل الرئيسي · عضو من 2026</div>
+      </div>
+      <div class="profile-head__actions">
+        <a class="btn btn--ghost btn--sm" href="my-profiles.html">إدارة البروفايلات<svg aria-hidden="true"><use href="#i-arrow-left"/></svg></a>
+        <button class="btn btn--brand btn--sm" type="button">تعديل البروفايل</button>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><b>24</b><span>عمل بدأته</span></div>
+      <div class="stat"><b>37</b><span>ساعة مشاهدة</span></div>
+      <div class="stat"><b>12</b><span>في المفضلة</span></div>
+      <div class="stat"><b>4</b><span>قنوات مباشرة</span></div>
     </div>
 
-    <section class="panel">
-      <div class="muted" id="list-date">قائمتي المحفوظة</div>
-      <div class="saved-grid" id="saved-grid"></div>
-    </section>
-
-    <section class="panel profile-management-panel">
-      <h2 style="margin:0;">إدارة البروفايلات</h2>
-      <div class="profile-auth-gate" id="profile-auth-gate">
-        <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف، لكن إنشاء البروفايلات وتعديلها يحتاج حساب بالإيميل.</p>
-        <div class="profile-auth-fields" id="profile-auth-fields">
-          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button></div>
+    <section class="sec section-pad" aria-labelledby="lib-h">
+      <div class="sec__head">
+        <div>
+          <div class="sec__kicker">مكتبتي</div>
+          <h2 class="sec__title" id="lib-h">كمّل من حيث وقفت</h2>
         </div>
-        <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
+        <div class="seg" role="tablist" aria-label="عرض المكتبة">
+          <button type="button" class="is-on" data-seg="history" role="tab" aria-selected="true">سجل المشاهدة</button>
+          <button type="button" data-seg="favs" role="tab" aria-selected="false">المفضلة</button>
+          <button type="button" data-seg="done" role="tab" aria-selected="false">شاهدته</button>
+        </div>
       </div>
-      <div class="profile-create-head">
-        <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اختار اسم وصورة، وخصص بروفايلك في 3 خطوات بسيطة.</p></div>
-        <button class="btn sky" id="create-profile-open" type="button">＋ إنشاء بروفايل</button>
-      </div>
-      <div class="profile-wizard" id="profile-wizard" aria-hidden="true">
-        <div class="wizard-backdrop" data-wizard-close></div>
-        <section class="wizard-dialog" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-          <header class="wizard-header"><div><span class="eyebrow">JUST CINEMA PROFILES</span><h3 id="wizard-title">إنشاء بروفايل جديد</h3></div><button class="wizard-close" type="button" data-wizard-close aria-label="إغلاق">×</button></header>
-          <div class="wizard-progress"><span id="wizard-progress-bar"></span></div>
-          <div class="wizard-step-label" id="wizard-step-label">الخطوة 1 من 3 • الاسم</div>
-          <div class="wizard-step" data-wizard-step="1">
-            <label for="wizard-name">هتسمي البروفايل إيه؟</label>
-            <input id="wizard-name" maxlength="24" placeholder="مثلاً: Adham" autocomplete="off" />
-            <div class="wizard-hint">اكتب اسم واضح يظهر على شاشة اختيار البروفايل.</div>
-            <div class="wizard-preview"><img id="wizard-avatar-preview" src="" alt="معاينة الصورة" /><div><strong id="wizard-preview-name">اسم البروفايل</strong><small>معاينة البروفايل</small></div></div>
-          </div>
-          <div class="wizard-step" data-wizard-step="2" hidden>
-            <div class="wizard-step-title">اختار شخصيتك المفضلة</div>
-            <p class="wizard-hint">صور الشخصيات بتظهر بعد التحقق من صفحة الشخصية نفسها. الصور اللي مش متأكدين منها مش هنعرضها.</p>
-            <div class="avatar-picker" id="avatar-picker" aria-label="مكتبة صور الشخصيات"></div>
-            <label class="upload-avatar">أو ارفع صورة من جهازك<input id="wizard-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" /></label>
-          </div>
-          <div class="wizard-step" data-wizard-step="3" hidden>
-            <div class="wizard-step-title">آخر لمسة</div>
-            <div class="wizard-final-preview"><img id="wizard-final-avatar" src="" alt="" /><div><strong id="wizard-final-name"></strong><small>بروفايلك جاهز</small></div></div>
-            <label for="wizard-pin">رمز PIN اختياري</label>
-            <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 أرقام لحماية الدخول" />
-            <div class="wizard-hint">سيب الخانة فاضية لو مش محتاج رمز.</div>
-          </div>
-          <footer class="wizard-actions"><button class="btn" id="wizard-back" type="button" hidden>رجوع</button><span></span><button class="btn sky" id="wizard-next" type="button">التالي</button><button class="btn sky" id="wizard-save" type="button" hidden>إنشاء البروفايل</button></footer>
-          <div class="wizard-status" id="wizard-status" role="status"></div>
-        </section>
-      </div>
-      <div class="profiles-grid" id="profiles-grid"></div>
+      <div class="browse__grid" id="seg-history"><article class="card">
+  <a class="card__link" href="watch-1560520.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1560520.html">باتمان: سقوط الفارس الجزء ١: سقوط الفارس</a></div>
+    <div class="card__meta">متبقي 10 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:62%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-980431.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-980431.html">أفاتار آنج: الإيربندر الأخير</a></div>
+    <div class="card__meta">متبقي 14 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:24%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1007757.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/c2m0KshJuJMxVhPaB352U8Tuk5E.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1007757.html">في كل جسد حكاية</a></div>
+    <div class="card__meta">متبقي 18 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:78%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1632181.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/eaqPI2R1w1bGcjYfgWD7I6aAUaf.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1632181.html">Socias por accidente</a></div>
+    <div class="card__meta">متبقي 22 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:41%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1311031.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/4xdWWzKsO4ua6u7qu6O43HjfthR.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1311031.html">قاتل الشياطين: قلعة اللانهاية – الفصل الأول: عودة أكازا</a></div>
+    <div class="card__meta">متبقي 26 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:15%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-278.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/A3rDnu6jv1h9bfS4N84yT1G2HZC.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-278.html">الخلاص من شاوشانك</a></div>
+    <div class="card__meta">متبقي 30 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:90%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1621552.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/MbYajYCKbnksEfQLedLjuVzwHW.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1621552.html">مواجهة إل تشابو</a></div>
+    <div class="card__meta">متبقي 34 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:33%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-238.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/i0EypgL6f5IUYoTPkzXJGrLBMi7.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-238.html">العرّاب</a></div>
+    <div class="card__meta">متبقي 38 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:55%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-687163.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/7KAoYK7La4OLXgDspPaS7GBVv8U.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-687163.html">مشروع هيل ماري</a></div>
+    <div class="card__meta">متبقي 42 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:12%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-389.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/aRvMaDLI6dD7KYopyBx4SAMq7lX.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-389.html">١٢ رجلاً غاضباً</a></div>
+    <div class="card__meta">متبقي 46 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:68%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-240.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/7N1EoBUbfkZ1KWa9hW1rLniwIuG.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-240.html">العرّاب: الجزء الثاني</a></div>
+    <div class="card__meta">متبقي 50 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:47%"></i></div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-424.html">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/k4YLDFLncG5H0FTrUhVmpMiLLHe.jpg" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-424.html">قائمة شندلر</a></div>
+    <div class="card__meta">متبقي 54 دقيقة<i class="dot"></i>فيلم</div>
+    <div class="progress-line"><i style="width:85%"></i></div>
+  </div>
+</article></div>
+      <div class="browse__grid" id="seg-favs" hidden><article class="card">
+  <a class="card__link" href="watch-517814.html" aria-label="كفرناحوم — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg" srcset="https://image.tmdb.org/t/p/w185/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg 185w, https://image.tmdb.org/t/p/w342/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-517814.html">كفرناحوم</a></div>
+    <div class="card__meta">2019<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1861770.html" aria-label="Dreams outside of time — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg" srcset="https://image.tmdb.org/t/p/w185/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg 185w, https://image.tmdb.org/t/p/w342/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1861770.html">Dreams outside of time</a></div>
+    <div class="card__meta">1994<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1480382.html" aria-label="صوت هند رجب — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg" srcset="https://image.tmdb.org/t/p/w185/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg 185w, https://image.tmdb.org/t/p/w342/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1480382.html">صوت هند رجب</a></div>
+    <div class="card__meta">2025<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1316427.html" aria-label="الكلاب السبعة — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg" srcset="https://image.tmdb.org/t/p/w185/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg 185w, https://image.tmdb.org/t/p/w342/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1316427.html">الكلاب السبعة</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1580353.html" aria-label="رهين — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/eU1iuYCeba88kNYv9KxOFqBE3io.jpg" srcset="https://image.tmdb.org/t/p/w185/eU1iuYCeba88kNYv9KxOFqBE3io.jpg 185w, https://image.tmdb.org/t/p/w342/eU1iuYCeba88kNYv9KxOFqBE3io.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1580353.html">رهين</a></div>
+    <div class="card__meta">2025<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1775465.html" aria-label="Marh&#x27;ba — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg" srcset="https://image.tmdb.org/t/p/w185/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg 185w, https://image.tmdb.org/t/p/w342/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1775465.html">Marh&#x27;ba</a></div>
+    <div class="card__meta">2011<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1389210.html" aria-label="The Double — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg" srcset="https://image.tmdb.org/t/p/w185/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg 185w, https://image.tmdb.org/t/p/w342/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1389210.html">The Double</a></div>
+    <div class="card__meta">2027<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1107267.html" aria-label="أموال اليتامى — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/yMdEwZg7umejqpruF3waMP5UFEy.jpg" srcset="https://image.tmdb.org/t/p/w185/yMdEwZg7umejqpruF3waMP5UFEy.jpg 185w, https://image.tmdb.org/t/p/w342/yMdEwZg7umejqpruF3waMP5UFEy.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1107267.html">أموال اليتامى</a></div>
+    <div class="card__meta">1952<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1827673.html" aria-label="العيون الساهرة: السّاس — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg" srcset="https://image.tmdb.org/t/p/w185/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg 185w, https://image.tmdb.org/t/p/w342/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1827673.html">العيون الساهرة: السّاس</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-608900.html" aria-label="لا أحد هناك — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/whPLYx7gFtpSrjuScrex3VhKp4C.jpg" srcset="https://image.tmdb.org/t/p/w185/whPLYx7gFtpSrjuScrex3VhKp4C.jpg 185w, https://image.tmdb.org/t/p/w342/whPLYx7gFtpSrjuScrex3VhKp4C.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.3</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-608900.html">لا أحد هناك</a></div>
+    <div class="card__meta">2018<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1312187.html" aria-label="بُومَة — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/usfAenEk0CwOB8Mb2Wthgu2zBmJ.jpg" srcset="https://image.tmdb.org/t/p/w185/usfAenEk0CwOB8Mb2Wthgu2zBmJ.jpg 185w, https://image.tmdb.org/t/p/w342/usfAenEk0CwOB8Mb2Wthgu2zBmJ.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>10.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1312187.html">بُومَة</a></div>
+    <div class="card__meta">2027<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-632100.html" aria-label="Eawdat hamidu — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/t0jnh65KCZEU69iS0Ufyo9PeQOS.jpg" srcset="https://image.tmdb.org/t/p/w185/t0jnh65KCZEU69iS0Ufyo9PeQOS.jpg 185w, https://image.tmdb.org/t/p/w342/t0jnh65KCZEU69iS0Ufyo9PeQOS.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-632100.html">Eawdat hamidu</a></div>
+    <div class="card__meta">1971<i class="dot"></i>فيلم</div>
+  </div>
+</article></div>
+      <div class="browse__grid" id="seg-done" hidden><article class="card">
+  <a class="card__link" href="watch-337372.html" aria-label="أشرف تيك — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/42XH2EafiAzdSnjhsNADMXcsUmr.jpg" srcset="https://image.tmdb.org/t/p/w185/42XH2EafiAzdSnjhsNADMXcsUmr.jpg 185w, https://image.tmdb.org/t/p/w342/42XH2EafiAzdSnjhsNADMXcsUmr.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-337372.html">أشرف تيك</a></div>
+    <div class="card__meta">2026<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-33238.html" aria-label="الرجل الجاري — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/25J6ufUoyvRVd8M6SpIYse0Ph9P.jpg" srcset="https://image.tmdb.org/t/p/w185/25J6ufUoyvRVd8M6SpIYse0Ph9P.jpg 185w, https://image.tmdb.org/t/p/w342/25J6ufUoyvRVd8M6SpIYse0Ph9P.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-33238.html">الرجل الجاري</a></div>
+    <div class="card__meta">2010<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-22980.html" aria-label="Watch What Happens Live with Andy Cohen — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg" srcset="https://image.tmdb.org/t/p/w185/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg 185w, https://image.tmdb.org/t/p/w342/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>4.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-22980.html">Watch What Happens Live with Andy Cohen</a></div>
+    <div class="card__meta">2009<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-94722.html" aria-label="Tagesschau — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/7dFZJ2ZJJdcmkp05B9NWlqTJ5tq.jpg" srcset="https://image.tmdb.org/t/p/w185/7dFZJ2ZJJdcmkp05B9NWlqTJ5tq.jpg 185w, https://image.tmdb.org/t/p/w342/7dFZJ2ZJJdcmkp05B9NWlqTJ5tq.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.7</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-94722.html">Tagesschau</a></div>
+    <div class="card__meta">1952<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-2261.html" aria-label="The Tonight Show Starring Johnny Carson — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/uSvET5YUvHNDIeoCpErrbSmasFb.jpg" srcset="https://image.tmdb.org/t/p/w185/uSvET5YUvHNDIeoCpErrbSmasFb.jpg 185w, https://image.tmdb.org/t/p/w342/uSvET5YUvHNDIeoCpErrbSmasFb.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-2261.html">The Tonight Show Starring Johnny Carson</a></div>
+    <div class="card__meta">1962<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-11890.html" aria-label="Goede Tijden, Slechte Tijden — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/p1oXgtJ0q0wAcEp3tHA5DpiynxL.jpg" srcset="https://image.tmdb.org/t/p/w185/p1oXgtJ0q0wAcEp3tHA5DpiynxL.jpg 185w, https://image.tmdb.org/t/p/w342/p1oXgtJ0q0wAcEp3tHA5DpiynxL.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>4.8</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-11890.html">Goede Tijden, Slechte Tijden</a></div>
+    <div class="card__meta">1990<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-65733.html" aria-label="دورايمون — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg" srcset="https://image.tmdb.org/t/p/w185/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg 185w, https://image.tmdb.org/t/p/w342/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-65733.html">دورايمون</a></div>
+    <div class="card__meta">2005<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-59941.html" aria-label="The Tonight Show Starring Jimmy Fallon — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg" srcset="https://image.tmdb.org/t/p/w185/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg 185w, https://image.tmdb.org/t/p/w342/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.8</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-59941.html">The Tonight Show Starring Jimmy Fallon</a></div>
+    <div class="card__meta">2014<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-2224.html" aria-label="The Daily Show — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/ixcfyK7it6FjRM36Te4OdblAq4X.jpg" srcset="https://image.tmdb.org/t/p/w185/ixcfyK7it6FjRM36Te4OdblAq4X.jpg 185w, https://image.tmdb.org/t/p/w342/ixcfyK7it6FjRM36Te4OdblAq4X.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-2224.html">The Daily Show</a></div>
+    <div class="card__meta">1996<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1399.html" aria-label="صراع العروش — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/lCqWWEyW8GlEm3z87OnCFYWQwhJ.jpg" srcset="https://image.tmdb.org/t/p/w185/lCqWWEyW8GlEm3z87OnCFYWQwhJ.jpg 185w, https://image.tmdb.org/t/p/w342/lCqWWEyW8GlEm3z87OnCFYWQwhJ.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1399.html">صراع العروش</a></div>
+    <div class="card__meta">2011<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-206559.html" aria-label="Binnelanders — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/3bzECfllho8PphdYujLUIuhncJD.jpg" srcset="https://image.tmdb.org/t/p/w185/3bzECfllho8PphdYujLUIuhncJD.jpg 185w, https://image.tmdb.org/t/p/w342/3bzECfllho8PphdYujLUIuhncJD.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-206559.html">Binnelanders</a></div>
+    <div class="card__meta">2005<i class="dot"></i>مسلسل</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-2734.html" aria-label="القانون والنظام: وحدة الضحايا الخاصة — مسلسل">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/uzfP3ILGEXhSbhfCOsgCDZW7ojk.jpg" srcset="https://image.tmdb.org/t/p/w185/uzfP3ILGEXhSbhfCOsgCDZW7ojk.jpg 185w, https://image.tmdb.org/t/p/w342/uzfP3ILGEXhSbhfCOsgCDZW7ojk.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-2734.html">القانون والنظام: وحدة الضحايا الخاصة</a></div>
+    <div class="card__meta">1999<i class="dot"></i>مسلسل</div>
+  </div>
+</article></div>
     </section>
   </div>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
-    const profilesSupabase = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-    let profilesUser = null;
-    const LIST_KEY = 'jc_profiles_list_v1';
-    const ACTIVE_KEY = 'ac_active_profile_v1';
-    const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
-    const IMG = 'https://image.tmdb.org/t/p/w500';
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
-    const AVATAR_SOURCES = [
-      {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},
-      {name:'Captain America',group:'Marvel',page:'Captain America'},
-      {name:'Thor',group:'Marvel',page:'Thor (Marvel Comics)'},
-      {name:'Spider-Man',group:'Marvel',page:'Spider-Man'},
-      {name:'Black Widow',group:'Marvel',page:'Black Widow (Natasha Romanoff)'},
-      {name:'Doctor Strange',group:'Marvel',page:'Doctor Strange'},
-      {name:'Deadpool',group:'Marvel',page:'Deadpool'},
-      {name:'Loki',group:'Marvel',page:'Loki (Marvel Comics)'},
-      {name:'Batman',group:'DC',page:'Batman'},
-      {name:'Superman',group:'DC',page:'Superman'},
-      {name:'Wonder Woman',group:'DC',page:'Wonder Woman'},
-      {name:'The Flash',group:'DC',page:'Flash (comics)'},
-      {name:'Joker',group:'DC',page:'Joker (character)'},
-      {name:'Harley Quinn',group:'DC',page:'Harley Quinn'},
-      {name:'Aquaman',group:'DC',page:'Aquaman'},
-      {name:'Green Lantern',group:'DC',page:'Green Lantern'},
-      {name:'Dexter Morgan',group:'مسلسلات',page:'Dexter Morgan'},
-      {name:'Walter White',group:'مسلسلات',page:'Walter White (Breaking Bad)'},
-      {name:'Jesse Pinkman',group:'مسلسلات',page:'Jesse Pinkman'},
-      {name:'Saul Goodman',group:'مسلسلات',page:'Saul Goodman'},
-      {name:'Gus Fring',group:'مسلسلات',page:'Gustavo Fring'},
-      {name:'Goku',group:'أنمي',page:'Goku'},
-      {name:'Naruto',group:'أنمي',page:'Naruto Uzumaki'},
-      {name:'Luffy',group:'أنمي',page:'Monkey D. Luffy'},
-      {name:'Gojo',group:'أنمي',page:'Satoru Gojo'},
-      {name:'Tanjiro',group:'أنمي',page:'Tanjiro Kamado'},
-      {name:'Eren Yeager',group:'أنمي',page:'Eren Yeager'},
-      {name:'Light Yagami',group:'أنمي',page:'Light Yagami'},
-      {name:'Deku',group:'أنمي',page:'Izuku Midoriya'},
-      {name:'SpongeBob',group:'كرتون',page:'SpongeBob SquarePants'},
-      {name:'Ben 10',group:'كرتون',page:'Ben Tennyson'},
-      {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},
-      {name:'Jerry',group:'كرتون',page:'Jerry Mouse'},
-      {name:'Scooby-Doo',group:'كرتون',page:'Scooby-Doo'},
-      {name:'Gumball',group:'كرتون',page:'Gumball Watterson'},
-      {name:'Rick Sanchez',group:'كرتون',page:'Rick Sanchez'},
-      {name:'Bugs Bunny',group:'كرتون',page:'Bugs Bunny'}
-    ];
-    const AVATARS = AVATAR_SOURCES.map((item) => ({...item,url:''}));
-    const DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#111827"/><circle cx="100" cy="76" r="37" fill="url(#g)"/><path d="M28 190c8-44 34-66 72-66s64 22 72 66" fill="url(#g)"/></svg>');
-    const defaults = [
-      { name: 'Kids', avatar: KIDS_AVATAR, pin: '', isKids: true }
-    ];
-    let activeTab = ['history','favorites','watched'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'history';
-
-    let activeAvatarGroup = 'الكل';
-    let selectedAvatar = DEFAULT_AVATAR;
-    let avatarLibraryReady = false;
-    function renderAvatarPicker() {
-      const picker = document.getElementById('avatar-picker');
-      if (!picker) return;
-      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
-      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
-      picker.innerHTML = `
-        <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
-          ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
-        </div>
-        <div class="avatar-library-grid">
-          <button class="avatar-choice ${selectedAvatar === DEFAULT_AVATAR ? 'selected' : ''}" type="button" data-avatar-url="${esc(DEFAULT_AVATAR)}" aria-pressed="${selectedAvatar === DEFAULT_AVATAR}">
-            <img src="${esc(DEFAULT_AVATAR)}" alt="صورة افتراضية" loading="lazy" />
-            <span>صورة افتراضية</span>
-          </button>
-          ${visible.map((avatar) => `
-            <button class="avatar-choice ${selectedAvatar === avatar.url ? 'selected' : ''}" type="button" data-avatar-url="${esc(avatar.url)}" aria-pressed="${selectedAvatar === avatar.url}">
-              <img src="${esc(avatar.url)}" alt="${esc(avatar.name)}" loading="lazy" />
-              <span>${esc(avatar.name)}</span>
-            </button>
-          `).join('')}
-        </div>
-        ${visible.length ? '' : '<div class="avatar-empty">مفيش صور مؤكدة في القسم ده حاليًا.</div>'}
-        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تجهيز الصور الأصلية والتحقق من صفحات الشخصيات…</div>' : ''}
-      `;
-      picker.querySelectorAll('[data-avatar-group]').forEach(button => button.addEventListener('click', () => { activeAvatarGroup = button.dataset.avatarGroup; renderAvatarPicker(); }));
-      picker.querySelectorAll('[data-avatar-url]').forEach(button => button.addEventListener('click', () => {
-        selectedAvatar = button.dataset.avatarUrl;
-        document.getElementById('wizard-avatar-preview').src = selectedAvatar;
-        renderAvatarPicker();
-      }));
-    }
-
-    async function loadAvatarLibrary() {
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < AVATAR_SOURCES.length) {
-          const index = cursor++;
-          const item = AVATAR_SOURCES[index];
-          try {
-            const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=' + encodeURIComponent(item.page);
-            const response = await fetch(url);
-            if (!response.ok) continue;
-            const data = await response.json();
-            const pages = Object.values(data?.query?.pages || {});
-            const page = pages.find(p => p && !p.missing && p.thumbnail?.source);
-            if (!page) continue;
-            AVATARS[index].url = page.thumbnail.source;
-          } catch (error) {
-            console.warn('Avatar image unavailable:', item.name, error);
-          }
-        }
-      };
-      await Promise.all(Array.from({length:4},worker));
-      avatarLibraryReady = true;
-      renderAvatarPicker();
-    }
-
-    async function loadLatestHero() {
-      try {
-        const r = await fetch(`https://api.themoviedb.org/3/movie/now_playing?api_key=${API_KEY}&language=ar-SA`);
-        const d = await r.json();
-        const item = (d.results || []).find((x) => x.backdrop_path);
-        if (item) document.getElementById('hero-banner').style.backgroundImage = `url(https://image.tmdb.org/t/p/w1280${item.backdrop_path})`;
-      } catch {}
-    }
-
-    function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham').map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:KIDS_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
-      catch { return defaults; }
-    }
-    function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
-
-    function setActive(profile) {
-      if (profile.pin) {
-        const entered = prompt(`أدخل رمز PIN لبروفايل ${profile.name}:`);
-        if (entered !== profile.pin) return alert('رمز PIN غير صحيح.');
-      }
-      localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
-      localStorage.setItem('jc_custom_avatar_v1', profile.avatar || DEFAULT_AVATAR);
-      render();
-    }
-
-    function renderSaved(profileName) {
-      const key = `adham_saved_${profileName || 'Adham'}`;
-      let items = [];
-      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
-      const favs = items.filter((x) => x.favorite);
-      const watched = items.filter((x) => x.watched);
-      document.getElementById('cnt-history').textContent = items.length;
-      document.getElementById('cnt-favorites').textContent = favs.length;
-      document.getElementById('cnt-watched').textContent = watched.length;
-
-      const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
-      document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
-      const box = document.getElementById('saved-grid');
-      if (!shown.length) { box.innerHTML = '<div class="muted">لا توجد أعمال في هذا التبويب بعد.</div>'; return; }
-      box.innerHTML = shown.map((it) => `
-        <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
-          <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
-          ${it.vote_average ? `<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>` : ''}
-          <div class="s-title">${esc(it.title || it.name || '')}</div>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/brand/favicon.svg" alt="" width="32" height="32">
+          <span class="brand__name"><span class="brand__latin">JUST CINEMA</span><span class="brand__ar">جست سينما</span></span>
         </a>
-      `).join('');
-
-      document.getElementById('clear-history-btn').onclick = () => {
-        if (!confirm('مسح سجل هذا البروفايل؟')) return;
-        localStorage.removeItem(key);
-        renderSaved(profileName);
-      };
-    }
-
-    function updateProfileAccess() {
-      const gate = document.getElementById('profile-auth-gate');
-      const status = document.getElementById('profile-auth-status');
-      const signedIn = Boolean(profilesUser);
-      gate.classList.toggle('profile-guest-lock', !signedIn);
-      document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
-      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
-      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
-      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
-      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
-    }
-
-    function render() {
-      const list = getProfiles();
-      let active = getActive() || list[0];
-      if (active && String(active.name || '').trim().toLowerCase() === 'adham') active = list[0];
-      if (active && (!getActive() || String(getActive().name || '').trim().toLowerCase() === 'adham')) {
-        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
-        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
-      }
-      document.getElementById('active-label').textContent = active?.name || 'Adham';
-
-      const grid = document.getElementById('profiles-grid');
-      grid.innerHTML = list.map((p, i) => `
-        <div class="p-card ${active?.name === p.name ? 'active' : ''}">
-          ${p.pin ? '<span class="p-lock">🔒 PIN</span>' : ''}
-          <img class="p-avatar" src="${esc(p.avatar)}" alt="${esc(p.name)}" />
-          <strong>${esc(p.name)}</strong>
-          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
-            ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
-              <button class="btn" data-edit="${i}" type="button">تعديل</button>
-              ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
-            `}
-          </div>
-        </div>
-      `).join('');
-
-      grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
-      grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
-      grid.querySelectorAll('[data-del]').forEach((b) => {
-        b.disabled = !profilesUser;
-        b.onclick = () => {
-          if (!profilesUser) return;
-          const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
-          localStorage.setItem(LIST_KEY, JSON.stringify(next));
-          if (active?.name === list[Number(b.dataset.del)]?.name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(next[0]));
-          render();
-        };
-      });
-      renderSaved(active?.name);
-      updateProfileAccess();
-    }
-
-    document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === activeTab);
-      btn.onclick = () => {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll('.stat-pill[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
-        renderSaved((getActive() || getProfiles()[0])?.name);
-      };
-    });
-
-    let wizardStep = 1;
-    let wizardMode = 'create';
-    let editingProfileName = '';
-    const wizard = document.getElementById('profile-wizard');
-    function showWizardStep(step) {
-      wizardStep = step;
-      document.querySelectorAll('[data-wizard-step]').forEach(el => el.hidden = Number(el.dataset.wizardStep) !== step);
-      document.getElementById('wizard-progress-bar').style.width = (step / 3 * 100) + '%';
-      document.getElementById('wizard-step-label').textContent = ['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
-      document.getElementById('wizard-back').hidden = step === 1;
-      document.getElementById('wizard-next').hidden = step === 3;
-      document.getElementById('wizard-save').hidden = step !== 3;
-      document.getElementById('wizard-status').textContent = '';
-    }
-    function openWizard(profile) {
-      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
-      wizardMode = profile ? 'edit' : 'create';
-      editingProfileName = profile?.name || '';
-      selectedAvatar = profile?.avatar || (AVATARS.find(a => a.url)?.url || DEFAULT_AVATAR);
-      document.getElementById('wizard-name').value = profile?.name || '';
-      document.getElementById('wizard-pin').value = profile?.pin || '';
-      document.getElementById('wizard-avatar-preview').src = selectedAvatar;
-      document.getElementById('wizard-final-avatar').src = selectedAvatar;
-      document.getElementById('wizard-preview-name').textContent = profile?.name || 'اسم البروفايل';
-      document.getElementById('wizard-final-name').textContent = profile?.name || '';
-      document.getElementById('wizard-title').textContent = profile ? 'تعديل البروفايل' : 'إنشاء بروفايل جديد';
-      document.getElementById('wizard-save').textContent = profile ? 'حفظ التعديلات' : 'إنشاء البروفايل';
-      document.getElementById('wizard-avatar-file').value = '';
-      showWizardStep(1);
-      wizard.classList.add('open');
-      wizard.setAttribute('aria-hidden','false');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => document.getElementById('wizard-name').focus(), 50);
-    }
-    function closeWizard() {
-      wizard.classList.remove('open');
-      wizard.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-    }
-    document.getElementById('create-profile-open').onclick = () => openWizard(null);
-    wizard.querySelectorAll('[data-wizard-close]').forEach(el => el.addEventListener('click',closeWizard));
-    document.getElementById('wizard-name').addEventListener('input',e => {
-      const value=e.target.value.trim();
-      document.getElementById('wizard-preview-name').textContent=value || 'اسم البروفايل';
-      document.getElementById('wizard-final-name').textContent=value || 'اسم البروفايل';
-    });
-    document.getElementById('wizard-next').onclick = () => {
-      if (wizardStep === 1) {
-        const name=document.getElementById('wizard-name').value.trim();
-        if (name.length < 2) { document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.'; return; }
-        const duplicate=getProfiles().some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-        if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.'; return; }
-        showWizardStep(2);
-        renderAvatarPicker();
-      } else if (wizardStep === 2) {
-        if (!selectedAvatar) { document.getElementById('wizard-status').textContent='اختار صورة من المكتبة أو ارفع صورة من جهازك.'; return; }
-        document.getElementById('wizard-final-avatar').src=selectedAvatar;
-        document.getElementById('wizard-final-name').textContent=document.getElementById('wizard-name').value.trim();
-        showWizardStep(3);
-      }
-    };
-    document.getElementById('wizard-back').onclick = () => showWizardStep(Math.max(1,wizardStep-1));
-    document.getElementById('wizard-avatar-file').onchange = e => {
-      const file=e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 600*1024) { document.getElementById('wizard-status').textContent='الصورة لازم تكون أقل من 600 كيلوبايت.'; e.target.value=''; return; }
-      const reader=new FileReader();
-      reader.onload=()=>{selectedAvatar=String(reader.result);document.getElementById('wizard-avatar-preview').src=selectedAvatar;document.getElementById('wizard-final-avatar').src=selectedAvatar;};
-      reader.readAsDataURL(file);
-    };
-    document.getElementById('wizard-save').onclick = () => {
-      if (!profilesUser) return;
-      const name=document.getElementById('wizard-name').value.trim();
-      const pin=document.getElementById('wizard-pin').value.trim();
-      if (!name || !selectedAvatar) return;
-      if (pin && !/^\\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
-      const list=getProfiles();
-      const duplicate=list.some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-      if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.'; return; }
-      let profile;
-      if (wizardMode==='edit') {
-        const index=list.findIndex(p=>p.name===editingProfileName);
-        if (index<0 || list[index].isKids) return;
-        profile={...list[index],name,avatar:selectedAvatar,pin};
-        list[index]=profile;
-      } else {
-        profile={name,avatar:selectedAvatar,pin};
-        list.push(profile);
-      }
-      localStorage.setItem(LIST_KEY,JSON.stringify(list));
-      localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
-      localStorage.setItem('jc_custom_avatar_v1',profile.avatar);
-      closeWizard();
-      render();
-    };
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
-    let profileAuthMode = 'login';
-    document.getElementById('profile-auth-switch').onclick = () => {
-      profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
-      document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
-      document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
-    };
-    document.getElementById('profile-auth-submit').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      const email = document.getElementById('profile-auth-email').value.trim();
-      const password = document.getElementById('profile-auth-password').value;
-      if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
-      const result = profileAuthMode === 'signup'
-        ? await profilesSupabase.auth.signUp({email,password})
-        : await profilesSupabase.auth.signInWithPassword({email,password});
-      if (result.error) { status.textContent = result.error.message; return; }
-      if (!result.data.session) { status.textContent = 'تم إنشاء الحساب. راجع بريدك لتأكيده، ثم سجّل الدخول.'; return; }
-      profilesUser = result.data.session.user;
-      status.textContent = 'تم تسجيل الدخول بنجاح.';
-      updateProfileAccess();
-      render();
-    };
-    if (profilesSupabase) {
-      profilesSupabase.auth.onAuthStateChange((event,session) => {
-        profilesUser = session?.user || null;
-        updateProfileAccess();
-        render();
-      });
-      profilesSupabase.auth.getSession().then(({data}) => {
-        profilesUser = data.session?.user || null;
-        updateProfileAccess();
-        render();
-      });
-    } else {
-      updateProfileAccess();
-    }
-    loadAvatarLibrary();
-    loadLatestHero();
-    render();
-  </script>
-<script src="cinema-experience.js" defer></script>
+        <p class="ftr__tag">مكتبة سينمائية عربية وأجنبية، أنمي وكرتون، وقنوات مباشرة — في مكان واحد، بدون إعلانات.</p>
+      </div>
+      <div class="ftr__col">
+        <h3>تصفح</h3>
+        <a href="movies.html">أفلام</a>
+        <a href="series.html">مسلسلات</a>
+        <a href="arabic.html">أفلام عربية</a>
+        <a href="cartoon.html">كرتون وأنمي</a>
+        <a href="live.html">قنوات مباشرة</a>
+      </div>
+      <div class="ftr__col">
+        <h3>حسابي</h3>
+        <a href="my-profiles.html">البروفايلات</a>
+        <a href="profiles.html#history">سجل المشاهدة</a>
+        <a href="profiles.html#favorites">المفضلة</a>
+        <a href="party.html">مشاهدة جماعية</a>
+      </div>
+      <div class="ftr__col">
+        <h3>الموقع</h3>
+        <a href="about.html">عن الموقع</a>
+        <a href="privacy.html">الخصوصية</a>
+        <a href="terms.html">الشروط</a>
+        <a href="reports.html">الإبلاغ عن مشكلة</a>
+      </div>
+    </div>
+    <div class="ftr__bottom">
+      <span>© 2026 جست سينما. كل الحقوق محفوظة.</span>
+      <div class="ftr__lang" aria-label="اللغة">
+        <button class="lang-pill is-on" type="button">العربية</button>
+        <button class="lang-pill" type="button">English</button>
+      </div>
+    </div>
+  </div>
+</footer>
+<nav class="tabs" aria-label="التنقل السريع">
+  <a class="tab" href="index.html"><svg aria-hidden="true"><use href="#i-home"/></svg>الرئيسية</a>
+  <button class="tab" type="button" data-search-open><svg aria-hidden="true"><use href="#i-search"/></svg>بحث</button>
+  <a class="tab" href="movies.html"><svg aria-hidden="true"><use href="#i-film"/></svg>أفلام</a>
+  <a class="tab" href="live.html"><svg aria-hidden="true"><use href="#i-live"/></svg>مباشر</a>
+  <a class="tab is-on" href="my-profiles.html"><svg aria-hidden="true"><use href="#i-user"/></svg>مساحتي</a>
+</nav>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-labelledby="search-label">
+  <div class="search__box">
+    <span class="sr" id="search-label">بحث في المكتبة</span>
+    <div class="search__field">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل أو أنمي…" autocomplete="off" spellcheck="false">
+      <button class="iconbtn" type="button" data-search-close aria-label="إغلاق البحث"><svg aria-hidden="true" width="17" height="17"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="search__hint"><span>اضغط <kbd>Esc</kbd> للإغلاق</span><span>النتائج من مكتبة الموقع</span></div>
+    <div class="search__results" id="search-results"></div>
+  </div>
+</div>
+<script type="application/json" id="jc-catalog">[{"t":"movie","id":1003596,"n":"أفنجرز: ظهور دكتور دووم","y":"2026","s":6.6,"p":"/vWHqv3l0QiOnqAbVfDcPwIDnPcO.jpg","c":["trending","movies"]},{"t":"movie","id":1170608,"n":"كثيب: القسم الثالث","y":"2026","s":7.4,"p":"/MpnkSyFs7dy04TALMBJ5UDs5E2.jpg","c":["trending"]},{"t":"tv","id":337372,"n":"أشرف تيك","y":"2026","s":8.9,"p":"/42XH2EafiAzdSnjhsNADMXcsUmr.jpg","c":["trending","series"]},{"t":"movie","id":940009,"n":"راي غان","y":"2026","s":7.9,"p":"/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg","c":["trending","anime"]},{"t":"movie","id":1117898,"n":"قطوط أبو زعبوط","y":"2026","s":7,"p":"/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg","c":["trending","anime"]},{"t":"movie","id":969681,"n":"سبايدر-مان: يوم جديد","y":"2026","s":8.4,"p":"/1hqkM7Xo7d5zylpSolUeYAbFbe5.jpg","c":["trending"]},{"t":"tv","id":296244,"n":"Frisco King","y":"2026","s":8.3,"p":"/Acry0shKCGOhumNxliiLD2bems4.jpg","c":["trending"]},{"t":"tv","id":292741,"n":"Nocturne","y":"2026","s":7.6,"p":"/nyvXVcPnHEwVmqCdzjjCsu1jqhm.jpg","c":["trending"]},{"t":"tv","id":259909,"n":"دكستر: القيامة","y":"2025","s":8.6,"p":"/ll4fz4faeGC2QqFSegNOijVcOM.jpg","c":["trending"]},{"t":"movie","id":1623160,"n":"En nombre de otro","y":"2026","s":7.9,"p":"/rDFHF3arthZJkySZnlhp7N3EWkh.jpg","c":["trending"]},{"t":"movie","id":1286656,"n":"أنا العب دور روكي","y":"2026","s":8.1,"p":"/6NrDtqIuUJqIWjRkHTCtdSKSlfZ.jpg","c":["trending"]},{"t":"movie","id":1423191,"n":"ريزدنت إيفل","y":"2026","s":7.5,"p":"/etkCEQyNLiJQiMj7ih9LLuhpjpz.jpg","c":["trending"]},{"t":"movie","id":1381273,"n":"نمر من ورق","y":"2026","s":7.1,"p":"/lPtmwd4Z3XsHOV7eqnOTdnsQKGW.jpg","c":["trending"]},{"t":"movie","id":1368337,"n":"الأوديسة","y":"2026","s":8,"p":"/bvjEvjhrumkl7FnzR3oopkR5pvx.jpg","c":["trending"]},{"t":"movie","id":1400940,"n":"كلايفيس","y":"2026","s":7.7,"p":"/4r5H5jVJoEDf5sakGeOTQ9jMsxZ.jpg","c":["trending"]},{"t":"tv","id":224377,"n":"هاري بوتر","y":"2026","s":6.6,"p":"/eKnU179OEQ7M6FrJqNA7kBirDS4.jpg","c":["trending"]},{"t":"movie","id":1300926,"n":"الطيور الغاضبة 3","y":"2026","s":6.4,"p":"/iFxity2iKtuXgzNGJ7L6POIm3xE.jpg","c":["trending","anime"]},{"t":"movie","id":1567605,"n":"إبنزر","y":"2026","s":7.5,"p":"/hnk5KeRYtMovEPKEsGlffIr9YEJ.jpg","c":["trending"]},{"t":"movie","id":1177369,"n":"ذا ليجند أوف زيلدا","y":"2027","s":0,"p":"/f7CIVmyodEwzybJCo0Q1aBL63ev.jpg","c":["trending"]},{"t":"movie","id":1260649,"n":"جومانجي: عالم مفتوح","y":"2026","s":8,"p":"/nD3mytqxdZ0RKysB77Ao1UbVaYC.jpg","c":["trending"]},{"t":"movie","id":1765072,"n":"يمكنك رؤية كل شيء","y":"2026","s":8.3,"p":"/deSdMsIkheiQNUQOR6Obu2xwBSB.jpg","c":["movies"]},{"t":"movie","id":1702665,"n":"جحيم العابرين","y":"2026","s":8.5,"p":"/oYu337ZCRCpg3g5wdzoixJqunkp.jpg","c":["movies","arabic"]},{"t":"movie","id":1805698,"n":"كريبتو","y":"2026","s":0,"p":"/yWibGjHkPLKbiI4aGYX6FLd0GXu.jpg","c":["movies"]},{"t":"movie","id":1693535,"n":"ليلة باظت خالص","y":"2026","s":7,"p":"/baD0iEAykIDLSSC0CTfJj0bArls.jpg","c":["movies"]},{"t":"movie","id":1580281,"n":"Sophia","y":"2026","s":0,"p":"/8b27zVzdpjRBawoIXPgUtoiCwp4.jpg","c":["movies"]},{"t":"movie","id":1716938,"n":"ممسوس","y":"2026","s":0,"p":"/3kkH4YGqBTkGY8pg67zqGyjNY3A.jpg","c":["movies"]},{"t":"movie","id":1859782,"n":"The Big Hammock","y":"2026","s":0,"p":"/uGvfrq4M4qU9xD0rc8yLAXzHUo6.jpg","c":["movies"]},{"t":"movie","id":1876863,"n":"ظل","y":"2026","s":0,"p":"/kBSlNl2kAADXToRLYAELQSLtsmV.jpg","c":["movies"]},{"t":"movie","id":1806734,"n":"I Just Need A Minute!","y":"2026","s":0,"p":"/8iFsdFWAKOwAmtu25HY7LemhrV1.jpg","c":["movies"]},{"t":"movie","id":1877584,"n":"اتحشر","y":"2026","s":0,"p":"/rfDMpXAZtUWWDma6OeJrJSYyAhx.jpg","c":["movies"]},{"t":"movie","id":1877579,"n":"ديك البلد","y":"2026","s":0,"p":"/emJzRvAINWqu3sNa8QehdqEvS9i.jpg","c":["movies"]},{"t":"movie","id":1560520,"n":"باتمان: سقوط الفارس الجزء ١: سقوط الفارس","y":"2026","s":9,"p":"/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg","c":["movies","anime"]},{"t":"movie","id":980431,"n":"أفاتار آنج: الإيربندر الأخير","y":"2026","s":8.9,"p":"/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg","c":["movies","anime"]},{"t":"movie","id":1007757,"n":"في كل جسد حكاية","y":"2026","s":8.8,"p":"/c2m0KshJuJMxVhPaB352U8Tuk5E.jpg","c":["movies"]},{"t":"movie","id":1632181,"n":"Socias por accidente","y":"2026","s":8.8,"p":"/eaqPI2R1w1bGcjYfgWD7I6aAUaf.jpg","c":["movies"]},{"t":"movie","id":1311031,"n":"قاتل الشياطين: قلعة اللانهاية – الفصل الأول: عودة أكازا","y":"2025","s":8.8,"p":"/4xdWWzKsO4ua6u7qu6O43HjfthR.jpg","c":["movies"]},{"t":"movie","id":278,"n":"الخلاص من شاوشانك","y":"1994","s":8.7,"p":"/A3rDnu6jv1h9bfS4N84yT1G2HZC.jpg","c":["movies"]},{"t":"movie","id":1621552,"n":"مواجهة إل تشابو","y":"2026","s":8.7,"p":"/MbYajYCKbnksEfQLedLjuVzwHW.jpg","c":["movies"]},{"t":"movie","id":238,"n":"العرّاب","y":"1972","s":8.7,"p":"/i0EypgL6f5IUYoTPkzXJGrLBMi7.jpg","c":["movies"]},{"t":"movie","id":687163,"n":"مشروع هيل ماري","y":"2026","s":8.6,"p":"/7KAoYK7La4OLXgDspPaS7GBVv8U.jpg","c":["movies"]},{"t":"movie","id":389,"n":"١٢ رجلاً غاضباً","y":"1957","s":8.6,"p":"/aRvMaDLI6dD7KYopyBx4SAMq7lX.jpg","c":["movies"]},{"t":"movie","id":240,"n":"العرّاب: الجزء الثاني","y":"1974","s":8.6,"p":"/7N1EoBUbfkZ1KWa9hW1rLniwIuG.jpg","c":["movies"]},{"t":"movie","id":424,"n":"قائمة شندلر","y":"1993","s":8.6,"p":"/k4YLDFLncG5H0FTrUhVmpMiLLHe.jpg","c":["movies"]},{"t":"movie","id":1218925,"n":"رجل المنشار: فصل ريزي","y":"2025","s":8.6,"p":"/108dC9XdzJL70HIYiaJIDQ9Pvpb.jpg","c":["movies"]},{"t":"movie","id":155,"n":"فارس الظلام","y":"2008","s":8.5,"p":"/6Z9znq1IxwknrdPbXyr7NJJPhpP.jpg","c":["movies"]},{"t":"movie","id":129,"n":"المخطوفة","y":"2001","s":8.5,"p":"/nzr1oupKQQOBtfKLZ0iLetz2Hy6.jpg","c":["movies","anime"]},{"t":"movie","id":936075,"n":"مايكل","y":"2026","s":8.5,"p":"/z2yFF5Zh86tZAzlcZ4Y0jBUQDRe.jpg","c":["movies"]},{"t":"movie","id":1232449,"n":"Young Hearts","y":"2024","s":8.5,"p":"/xsApLXxqTG5uorAZRF0kJi0oXfR.jpg","c":["movies"]},{"t":"movie","id":122,"n":"سيد الخواتم: عودة الملك","y":"2004","s":8.5,"p":"/4C4AoMSAI96wrnaLY5dzaL5uw09.jpg","c":["movies"]},{"t":"movie","id":497,"n":"الميل الأخضر","y":"1999","s":8.5,"p":"/vAHuvaUC885P78BNS3BMu9qM7ve.jpg","c":["movies"]},{"t":"movie","id":1630423,"n":"เลือดรักนักฆ่า","y":"2026","s":8.5,"p":"/3MLoy0RGDHFSvKKRXdu5S3eqQ1g.jpg","c":["movies"]},{"t":"movie","id":517814,"n":"كفرناحوم","y":"2019","s":8.1,"p":"/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg","c":["arabic"]},{"t":"movie","id":1861770,"n":"Dreams outside of time","y":"1994","s":0,"p":"/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg","c":["arabic"]},{"t":"movie","id":1480382,"n":"صوت هند رجب","y":"2025","s":8.1,"p":"/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg","c":["arabic"]},{"t":"movie","id":1316427,"n":"الكلاب السبعة","y":"2026","s":5.4,"p":"/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg","c":["arabic"]},{"t":"movie","id":1580353,"n":"رهين","y":"2025","s":6.4,"p":"/eU1iuYCeba88kNYv9KxOFqBE3io.jpg","c":["arabic"]},{"t":"movie","id":1775465,"n":"Marh'ba","y":"2011","s":0,"p":"/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg","c":["arabic"]},{"t":"movie","id":1389210,"n":"The Double","y":"2027","s":0,"p":"/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg","c":["arabic"]},{"t":"movie","id":1107267,"n":"أموال اليتامى","y":"1952","s":7,"p":"/yMdEwZg7umejqpruF3waMP5UFEy.jpg","c":["arabic"]},{"t":"movie","id":1827673,"n":"العيون الساهرة: السّاس","y":"2026","s":0,"p":"/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg","c":["arabic"]},{"t":"movie","id":608900,"n":"لا أحد هناك","y":"2018","s":5.3,"p":"/whPLYx7gFtpSrjuScrex3VhKp4C.jpg","c":["arabic"]},{"t":"movie","id":1312187,"n":"بُومَة","y":"2027","s":10,"p":"/usfAenEk0CwOB8Mb2Wthgu2zBmJ.jpg","c":["arabic"]},{"t":"movie","id":632100,"n":"Eawdat hamidu","y":"1971","s":0,"p":"/t0jnh65KCZEU69iS0Ufyo9PeQOS.jpg","c":["arabic"]},{"t":"movie","id":1238364,"n":"Shablul Bamidbar","y":"2008","s":0,"p":"/zqh09ZelzHDM39VbkFvCoYutw8z.jpg","c":["arabic"]},{"t":"movie","id":587867,"n":"Turning Ten","y":"2018","s":0,"p":"/2Aki6qPb2FWnhsUtfrtt0mIRG32.jpg","c":["arabic"]},{"t":"movie","id":1692006,"n":"Liberté Emprisonnée","y":"2013","s":0,"p":"/nqUUje8QqimtsQBd0Fbyy5Dqh0x.jpg","c":["arabic"]},{"t":"movie","id":553064,"n":"Roof Knocking","y":"2017","s":8,"p":"/urXgOyrTBQLo4uCHGrYaXlSAVXA.jpg","c":["arabic"]},{"t":"movie","id":1658555,"n":"حدوتة","y":"2026","s":8.1,"p":"/i54jDaO9aFr7eAVMv02lnaPXvN4.jpg","c":["arabic"]},{"t":"movie","id":1514381,"n":"إيجي بست","y":"2026","s":7,"p":"/cwtLRUsaIWqQ3bFWmIso5qwnXzv.jpg","c":["arabic"]},{"t":"movie","id":791523,"n":"وايلدوود","y":"2026","s":8.3,"p":"/oUzqytDaDFxZriDIZky06kAko6h.jpg","c":["anime"]},{"t":"movie","id":1389765,"n":"باتمان: سقوط الفارس الجزء ٢: مهمة الفارس","y":"2026","s":7.9,"p":"/pV3ssCW3jaaaMiK5sp1J3pmOCYQ.jpg","c":["anime"]},{"t":"movie","id":569094,"n":"سبايدرمان: عبر عالم العنكبوت","y":"2023","s":8.3,"p":"/uUlBggcbl57uuvDAlMm0Tmuli3N.jpg","c":["anime"]},{"t":"movie","id":1538497,"n":"حكاية سَِحر","y":"2026","s":6.5,"p":"/6Wzf1lg7Hr2kMUXZHs6WCHYN4c6.jpg","c":["anime"]},{"t":"movie","id":360920,"n":"الجرينش","y":"2018","s":6.9,"p":"/qFhv4ZSrehpCjREFiaxOabsdBd8.jpg","c":["anime"]},{"t":"movie","id":1084244,"n":"حكاية لعبة ٥","y":"2026","s":8.2,"p":"/b9yODva86tl5Em8cOoKSQQzzAy4.jpg","c":["anime"]},{"t":"movie","id":1204680,"n":"كايوتي ضد أكمي","y":"2026","s":8.1,"p":"/1kIRs8u3Tp5JzWTIWTsbGiwZfoa.jpg","c":["anime"]},{"t":"movie","id":5255,"n":"القطار القطبي السريع","y":"2004","s":6.7,"p":"/eOoCzH0MqeGr2taUZO4SwG416PF.jpg","c":["anime"]},{"t":"movie","id":324857,"n":"سبايدرمان  في بُعد العنكبوت","y":"2018","s":8.4,"p":"/dbDGLUEev5ZvDcRIurhWMvrM2dj.jpg","c":["anime"]},{"t":"movie","id":1595124,"n":"أختان غير شقيقتين","y":"2026","s":7.5,"p":"/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg","c":["anime"]},{"t":"movie","id":372058,"n":"اسمك","y":"2016","s":8.5,"p":"/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg","c":["anime"]},{"t":"movie","id":1084242,"n":"زوتروبوليس ٢","y":"2025","s":7.7,"p":"/qL1MBO7f8V7jXSB46SgpetwqNaV.jpg","c":["anime"]},{"t":"movie","id":862,"n":"حكاية لعبة","y":"1995","s":8,"p":"/rqSNdPCgJf1kw9o32RfejOmoIoK.jpg","c":["anime"]},{"t":"movie","id":354912,"n":"كوكو","y":"2017","s":8.2,"p":"/SImOPMuE5fIbEziSd35VyUfHus.jpg","c":["anime"]},{"t":"tv","id":52698,"n":"الكبير أوي","y":"2010","s":7,"p":"/vZ6mCFQazwMxZ1uOm2OmGX9tA5e.jpg","c":["series"]},{"t":"tv","id":52560,"n":"ليالي الحلمية","y":"1987","s":8.2,"p":"/dyKfhKsTw2VrR9r0zEXBmMHyu2q.jpg","c":["series"]},{"t":"tv","id":84774,"n":"راجل وست ستات","y":"2006","s":7.5,"p":"/kp2DiPrglWFpqb4LqtEZIETuWcM.jpg","c":["series"]},{"t":"tv","id":30695,"n":"باب الحارة","y":"2006","s":7.4,"p":"/mjnLbyDWHadRp2vuEejTKJ1AxWz.jpg","c":["series"]},{"t":"tv","id":99991,"n":"الميراث","y":"2020","s":5,"p":"/qkeuFU7mM4TdPwSiiVhJtBrNEbD.jpg","c":["series"]},{"t":"tv","id":98632,"n":"اللعبة","y":"2020","s":7.4,"p":"/bTOEMyTe3IZhd6S6HGk6R7G5ant.jpg","c":["series"]},{"t":"tv","id":122543,"n":"المداح","y":"2021","s":5.3,"p":"/qlVgLDGVrzFJGJdNPgKKhtXUguZ.jpg","c":["series"]},{"t":"tv","id":76950,"n":"أبو العروسة","y":"2017","s":7,"p":"/pBQhLPQMwCEunbZ0wBtyeGJIu7s.jpg","c":["series"]},{"t":"tv","id":55991,"n":"يوميات ونيس","y":"1994","s":8.1,"p":"/88hmQoQyjGKeYzg2FStsCyhw3Tw.jpg","c":["series"]},{"t":"tv","id":73782,"n":"تامر وشوقية","y":"2006","s":8.2,"p":"/df2UmB74eaBqx4qZTl36dqaGYsj.jpg","c":["series"]},{"t":"tv","id":316268,"n":"أحلى أيام","y":"2013","s":8,"p":"/p4wORYjhr7MUt7nEOS3zsHS6Pv2.jpg","c":["series"]},{"t":"tv","id":84299,"n":"الهيبة","y":"2017","s":6.6,"p":"/15xIeh33jwjdsrR5sIybahnRjpm.jpg","c":["series"]},{"t":"tv","id":336153,"n":"أحلى نصيب","y":"2026","s":9.3,"p":"/dPTFaja7u48uGcSDPWKQUEGQCow.jpg","c":["series"]},{"t":"tv","id":93719,"n":"مرايا","y":"1982","s":8.4,"p":"/60j41u7PsucOn9dXNP0yzJXtDOT.jpg","c":["series"]},{"t":"tv","id":158650,"n":"وسط البلد","y":"2022","s":5,"p":"/iE3yEpYvxbRJFXeIuJjkyPugLCF.jpg","c":["series"]},{"t":"tv","id":84333,"n":"نصيبي وقسمتك","y":"2016","s":8.3,"p":"/hyiPdPfPPqpZxesUaJeCuFtvBqr.jpg","c":["series"]},{"t":"tv","id":86325,"n":"بوابة الحلواني","y":"1992","s":1,"p":"/7bA0kG0kvwUELZ09NkMmVfqHe3H.jpg","c":["series"]},{"t":"tv","id":32949,"n":"عودة عصويد","y":"1985","s":0,"p":"/4h8iJdyqufkFZn8Ef0pQ4qeFAtv.jpg","c":["series"]},{"t":"tv","id":70734,"n":"سلسال الدم","y":"2014","s":5,"p":"/mq4vQ1x7ow10csdfnWpQn1VrEDa.jpg","c":["series"]},{"t":"tv","id":35941,"n":"لحظات حرجة","y":"2007","s":8,"p":"/puUSS43Bk4gabWErAZR28JG9CI2.jpg","c":["series"]},{"t":"tv","id":33238,"n":"الرجل الجاري","y":"2010","s":8.1,"p":"/25J6ufUoyvRVd8M6SpIYse0Ph9P.jpg","c":["series"]},{"t":"tv","id":22980,"n":"Watch What Happens Live with Andy Cohen","y":"2009","s":4.9,"p":"/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg","c":["series"]},{"t":"tv","id":94722,"n":"Tagesschau","y":"1952","s":6.7,"p":"/7dFZJ2ZJJdcmkp05B9NWlqTJ5tq.jpg","c":["series"]},{"t":"tv","id":2261,"n":"The Tonight Show Starring Johnny Carson","y":"1962","s":7.4,"p":"/uSvET5YUvHNDIeoCpErrbSmasFb.jpg","c":["series"]},{"t":"tv","id":11890,"n":"Goede Tijden, Slechte Tijden","y":"1990","s":4.8,"p":"/p1oXgtJ0q0wAcEp3tHA5DpiynxL.jpg","c":["series"]},{"t":"tv","id":65733,"n":"دورايمون","y":"2005","s":8.1,"p":"/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg","c":["series"]},{"t":"tv","id":59941,"n":"The Tonight Show Starring Jimmy Fallon","y":"2014","s":5.8,"p":"/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg","c":["series"]},{"t":"tv","id":2224,"n":"The Daily Show","y":"1996","s":6.4,"p":"/ixcfyK7it6FjRM36Te4OdblAq4X.jpg","c":["series"]},{"t":"tv","id":1399,"n":"صراع العروش","y":"2011","s":8.5,"p":"/lCqWWEyW8GlEm3z87OnCFYWQwhJ.jpg","c":["series"]},{"t":"tv","id":206559,"n":"Binnelanders","y":"2005","s":5.5,"p":"/3bzECfllho8PphdYujLUIuhncJD.jpg","c":["series"]},{"t":"tv","id":2734,"n":"القانون والنظام: وحدة الضحايا الخاصة","y":"1999","s":8,"p":"/uzfP3ILGEXhSbhfCOsgCDZW7ojk.jpg","c":["series"]},{"t":"tv","id":14424,"n":"Malhação","y":"1995","s":6.3,"p":"/bF24r2FxsjzgkJcrbBU8RC9JVoU.jpg","c":["series"]},{"t":"tv","id":2661,"n":"الدراج المقنع","y":"1971","s":6.4,"p":"/fIJNVBa6MJStPiOvhLV69nAdu0e.jpg","c":["series"]},{"t":"tv","id":456,"n":"آل سيمبسون","y":"1989","s":8,"p":"/voLbSUAVu1RfZWx0qeTFqVAixIO.jpg","c":["series"]},{"t":"tv","id":498,"n":"Late Show with David Letterman","y":"1993","s":6.4,"p":"/fTBC5EpsgKmli9VQcJMtqQ08Qj4.jpg","c":["series"]},{"t":"tv","id":63770,"n":"The Late Show with Stephen Colbert","y":"2015","s":6.1,"p":"/9jkThAGYj2yp8jsS6Nriy5mzKFT.jpg","c":["series"]},{"t":"tv","id":72879,"n":"Demain nous appartient","y":"2017","s":6.1,"p":"/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg","c":["series"]},{"t":"tv","id":61818,"n":"Late Night with Seth Meyers","y":"2014","s":5.1,"p":"/u0ttHM5ZQCvnfL0lkueEgS4h2nI.jpg","c":["series"]},{"t":"tv","id":45789,"n":"Sturm der Liebe","y":"2005","s":6,"p":"/jfFNydakwvbeACEwSd2Gh8UWtba.jpg","c":["series"]}]</script>
+<script>
+document.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-seg]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b); });
+  ['history','favs','done'].forEach(k => { const el = document.getElementById('seg-' + k); if (el) el.hidden = k !== b.dataset.seg; });
+}));
+</script>
+<script src="assets/jc.js" defer></script>
 </body>
 </html>

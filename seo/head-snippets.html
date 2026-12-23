@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طبقة الهوية والـ SEO — جست سينما</title>
+<style>
+:root{--ink:#060509;--panel:#100d18;--line:rgba(255,255,255,.1);--text:#f7f5fb;--muted:#a49db2;--brand:#8b5cf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.75}
+.wrap{max-width:1000px;margin:0 auto;padding:48px 22px 90px}
+h1{font-size:2rem;line-height:1.3;margin:0 0 10px}
+h2{font-size:1.25rem;margin:44px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:.95rem;color:#c4b5fd;margin:26px 0 8px;font-family:ui-monospace,monospace}
+p,li{color:#d7d2e2}
+.lead{color:var(--muted);margin-bottom:26px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin:14px 0}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem}
+code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.82em}
+pre{background:#0c0a13;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;direction:ltr;text-align:left}
+pre code{font-size:.78rem;line-height:1.65;color:#cfc9dd}
+.note{border-inline-start:3px solid var(--brand);background:rgba(139,92,246,.1);padding:14px 16px;border-radius:0 12px 12px 0;margin:18px 0}
+ul{padding-inline-start:20px}
+</style></head><body><div class="wrap">
+<h1>طبقة الهوية والـ SEO</h1>
+<p class="lead">لكل صفحة عنوان ووصف وOG خاص بيها، ونفس البراند في كل مكان. الملفات (أيقونات، manifest، robots، sitemap) موجودة جوه المجلد ومربوطة من كل صفحة.</p>
+
+<h2>1. جدول الصفحات</h2>
+<table>
+<thead><tr><th>الملف</th><th>المسار المقترح</th><th>العنوان</th><th>robots</th></tr></thead>
+<tbody>
+<tr><td><code>index.html</code></td><td><code>/</code></td><td>جست سينما | أفلام ومسلسلات وقنوات مباشرة</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>movies.html</code></td><td><code>/movies</code></td><td>أفلام أونلاين — أحدث الأفلام | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>series.html</code></td><td><code>/series</code></td><td>مسلسلات أونلاين — حلقات جديدة كل أسبوع | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>cartoon.html</code></td><td><code>/cartoon</code></td><td>كرتون وأنمي مدبلج | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>arabic.html</code></td><td><code>/arabic</code></td><td>سينما عربية — أفلام مصر والعالم العربي | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>live.html</code></td><td><code>/live</code></td><td>قنوات مباشرة أونلاين | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>search.html</code></td><td><code>/search</code></td><td>ابحث في مكتبة جست سينما</td><td>noindex, follow</td></tr>
+<tr><td><code>watch.html</code></td><td><code>/watch</code></td><td>مشاهدة الأفلام والمسلسلات | جست سينما</td><td>index, follow, max-image-preview:large</td></tr>
+<tr><td><code>profiles.html</code></td><td><code>/profiles</code></td><td>سجل المشاهدة والمفضلة | جست سينما</td><td>noindex, follow</td></tr>
+<tr><td><code>my-profiles.html</code></td><td><code>/my-profiles</code></td><td>البروفايلات | جست سينما</td><td>noindex, follow</td></tr>
+<tr><td><code>party.html</code></td><td><code>/party</code></td><td>مشاهدة جماعية | جست سينما</td><td>noindex, follow</td></tr>
+<tr><td><code>admin.html</code></td><td><code>/admin</code></td><td>لوحة الأونر | جست سينما</td><td>noindex, nofollow</td></tr>
+<tr><td><code>analytics.html</code></td><td><code>/analytics</code></td><td>الإحصائيات | جست سينما</td><td>noindex, nofollow</td></tr>
+<tr><td><code>reports.html</code></td><td><code>/reports</code></td><td>سجل البلاغات | جست سينما</td><td>noindex, nofollow</td></tr>
+</tbody></table>
+<div class="note">صفحات الحساب والأدمن <code>noindex</code> عن قصد: مش عايزين جوجل يفهرس سجل مشاهدة حد أو لوحة تحكم.</div>
+
+<h2>2. البلوك الجاهز للنسخ (لكل صفحة)</h2>
+<p>حط البلوك ده مكان الوسوم القديمة في أول <code>&lt;head&gt;</code>. نفس الترتيب مستخدم في الصفحات اللي بنيتها، فلو نسخت من <code>index.html</code> أو <code>watch.html</code> هتلاقيه جاهز.</p>
+<h3>index.html</h3>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;title&gt;جست سينما | أفلام ومسلسلات وقنوات مباشرة&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;جست سينما — مكتبة أفلام ومسلسلات عربية وأجنبية وأنمي وكرتون وقنوات مباشرة في مكان واحد. توب 10 أسبوعي، ترشيحات على مزاجك، وتكملة من حيث وقفت.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;جست سينما | أفلام ومسلسلات وقنوات مباشرة&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;جست سينما — مكتبة أفلام ومسلسلات عربية وأجنبية وأنمي وكرتون وقنوات مباشرة في مكان واحد. توب 10 أسبوعي، ترشيحات على مزاجك، وتكملة من حيث وقفت.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;جست سينما | أفلام ومسلسلات وقنوات مباشرة&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;جست سينما — مكتبة أفلام ومسلسلات عربية وأجنبية وأنمي وكرتون وقنوات مباشرة في مكان واحد. توب 10 أسبوعي، ترشيحات على مزاجك، وتكملة من حيث وقفت.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>movies.html</h3>
+<pre><code>&lt;!-- movies.html --&gt;
+&lt;title&gt;أفلام أونلاين — أحدث الأفلام | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;أحدث الأفلام العربية والأجنبية على جست سينما، مرتبة بالأكثر شعبية والأعلى تقييمًا، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/movies&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;أفلام أونلاين — أحدث الأفلام | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;أحدث الأفلام العربية والأجنبية على جست سينما، مرتبة بالأكثر شعبية والأعلى تقييمًا، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/movies&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;أفلام أونلاين — أحدث الأفلام | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;أحدث الأفلام العربية والأجنبية على جست سينما، مرتبة بالأكثر شعبية والأعلى تقييمًا، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>series.html</h3>
+<pre><code>&lt;!-- series.html --&gt;
+&lt;title&gt;مسلسلات أونلاين — حلقات جديدة كل أسبوع | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;مسلسلات عربية وأجنبية على جست سينما مع حلقات جديدة كل أسبوع، وتكملة من حيث وقفت على أي بروفايل.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/series&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;مسلسلات أونلاين — حلقات جديدة كل أسبوع | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;مسلسلات عربية وأجنبية على جست سينما مع حلقات جديدة كل أسبوع، وتكملة من حيث وقفت على أي بروفايل.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/series&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;مسلسلات أونلاين — حلقات جديدة كل أسبوع | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;مسلسلات عربية وأجنبية على جست سينما مع حلقات جديدة كل أسبوع، وتكملة من حيث وقفت على أي بروفايل.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>cartoon.html</h3>
+<pre><code>&lt;!-- cartoon.html --&gt;
+&lt;title&gt;كرتون وأنمي مدبلج | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/cartoon&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;كرتون وأنمي مدبلج | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/cartoon&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;كرتون وأنمي مدبلج | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>arabic.html</h3>
+<pre><code>&lt;!-- arabic.html --&gt;
+&lt;title&gt;سينما عربية — أفلام مصر والعالم العربي | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;أفلام عربية حديثة وكلاسيكية على جست سينما: سينما مصر ولبنان والخليج، مرتبة بالأكثر مشاهدة.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/arabic&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;سينما عربية — أفلام مصر والعالم العربي | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;أفلام عربية حديثة وكلاسيكية على جست سينما: سينما مصر ولبنان والخليج، مرتبة بالأكثر مشاهدة.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/arabic&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;سينما عربية — أفلام مصر والعالم العربي | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;أفلام عربية حديثة وكلاسيكية على جست سينما: سينما مصر ولبنان والخليج، مرتبة بالأكثر مشاهدة.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>live.html</h3>
+<pre><code>&lt;!-- live.html --&gt;
+&lt;title&gt;قنوات مباشرة أونلاين | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;قنوات أفلام ومسلسلات ورياضة وأخبار مباشرة على جست سينما، تشتغل داخل المتصفح بدون تطبيق.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/live&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;قنوات مباشرة أونلاين | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;قنوات أفلام ومسلسلات ورياضة وأخبار مباشرة على جست سينما، تشتغل داخل المتصفح بدون تطبيق.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/live&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;قنوات مباشرة أونلاين | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;قنوات أفلام ومسلسلات ورياضة وأخبار مباشرة على جست سينما، تشتغل داخل المتصفح بدون تطبيق.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>search.html</h3>
+<pre><code>&lt;!-- search.html --&gt;
+&lt;title&gt;ابحث في مكتبة جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;ابحث عن فيلم أو مسلسل أو أنمي في مكتبة جست سينما.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/search&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, follow&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;ابحث في مكتبة جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;ابحث عن فيلم أو مسلسل أو أنمي في مكتبة جست سينما.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/search&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;ابحث في مكتبة جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;ابحث عن فيلم أو مسلسل أو أنمي في مكتبة جست سينما.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>watch.html</h3>
+<pre><code>&lt;!-- watch.html --&gt;
+&lt;title&gt;مشاهدة الأفلام والمسلسلات | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;شاهد الأفلام والمسلسلات على جست سينما بجودة عالية، مع أعمال مشابهة واختيارات على مزاجك.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/watch&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;index, follow, max-image-preview:large&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;مشاهدة الأفلام والمسلسلات | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;شاهد الأفلام والمسلسلات على جست سينما بجودة عالية، مع أعمال مشابهة واختيارات على مزاجك.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/watch&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;مشاهدة الأفلام والمسلسلات | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;شاهد الأفلام والمسلسلات على جست سينما بجودة عالية، مع أعمال مشابهة واختيارات على مزاجك.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h3>profiles.html</h3>
+<pre><code>&lt;!-- profiles.html --&gt;
+&lt;title&gt;سجل المشاهدة والمفضلة | جست سينما&lt;/title&gt;
+&lt;meta name=&quot;description&quot; content=&quot;مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.&quot;&gt;
+&lt;link rel=&quot;canonical&quot; href=&quot;https://justcienmajc.vercel.app/profiles&quot;&gt;
+&lt;meta name=&quot;robots&quot; content=&quot;noindex, follow&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#060509&quot;&gt;
+&lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+&lt;meta property=&quot;og:site_name&quot; content=&quot;جست سينما&quot;&gt;
+&lt;meta property=&quot;og:locale&quot; content=&quot;ar_EG&quot;&gt;
+&lt;meta property=&quot;og:title&quot; content=&quot;سجل المشاهدة والمفضلة | جست سينما&quot;&gt;
+&lt;meta property=&quot;og:description&quot; content=&quot;مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://justcienmajc.vercel.app/profiles&quot;&gt;
+&lt;meta property=&quot;og:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;meta property=&quot;og:image:width&quot; content=&quot;1200&quot;&gt;
+&lt;meta property=&quot;og:image:height&quot; content=&quot;630&quot;&gt;
+&lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;
+&lt;meta name=&quot;twitter:title&quot; content=&quot;سجل المشاهدة والمفضلة | جست سينما&quot;&gt;
+&lt;meta name=&quot;twitter:description&quot; content=&quot;مساحتك على جست سينما: كمّل من حيث وقفت، راجع سجل المشاهدة، وافتح المفضلة في مكان واحد.&quot;&gt;
+&lt;meta name=&quot;twitter:image&quot; content=&quot;https://justcienmajc.vercel.app/assets/brand/og-image.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon.svg&quot; type=&quot;image/svg+xml&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;/assets/brand/favicon-32.png&quot; sizes=&quot;32x32&quot; type=&quot;image/png&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/assets/brand/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;/site.webmanifest&quot;&gt;</code></pre>
+
+<h2>3. JSON-LD الأساسي (كل الصفحات)</h2>
+<p>Organization + WebSite + SearchAction. ده اللي بيخلي جوجل يفهم إن عندك موقع باسم ثابت، ويديك صندوق بحث في نتائج البحث.</p>
+<pre><code>&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@graph&quot;: [
+    {
+      &quot;@type&quot;: &quot;Organization&quot;,
+      &quot;@id&quot;: &quot;https://justcienmajc.vercel.app/#organization&quot;,
+      &quot;name&quot;: &quot;جست سينما&quot;,
+      &quot;alternateName&quot;: [
+        &quot;Just Cinema&quot;,
+        &quot;JustCinema&quot;
+      ],
+      &quot;url&quot;: &quot;https://justcienmajc.vercel.app/&quot;,
+      &quot;logo&quot;: {
+        &quot;@type&quot;: &quot;ImageObject&quot;,
+        &quot;@id&quot;: &quot;https://justcienmajc.vercel.app/#logo&quot;,
+        &quot;url&quot;: &quot;https://justcienmajc.vercel.app/assets/brand/icon-512.png&quot;,
+        &quot;width&quot;: 512,
+        &quot;height&quot;: 512,
+        &quot;caption&quot;: &quot;شعار جست سينما&quot;
+      },
+      &quot;image&quot;: {
+        &quot;@id&quot;: &quot;https://justcienmajc.vercel.app/#logo&quot;
+      }
+    },
+    {
+      &quot;@type&quot;: &quot;WebSite&quot;,
+      &quot;@id&quot;: &quot;https://justcienmajc.vercel.app/#website&quot;,
+      &quot;url&quot;: &quot;https://justcienmajc.vercel.app/&quot;,
+      &quot;name&quot;: &quot;جست سينما&quot;,
+      &quot;inLanguage&quot;: &quot;ar&quot;,
+      &quot;publisher&quot;: {
+        &quot;@id&quot;: &quot;https://justcienmajc.vercel.app/#organization&quot;
+      },
+      &quot;potentialAction&quot;: {
+        &quot;@type&quot;: &quot;SearchAction&quot;,
+        &quot;target&quot;: {
+          &quot;@type&quot;: &quot;EntryPoint&quot;,
+          &quot;urlTemplate&quot;: &quot;https://justcienmajc.vercel.app/search?q={search_term_string}&quot;
+        },
+        &quot;query-input&quot;: &quot;required name=search_term_string&quot;
+      }
+    }
+  ]
+}
+&lt;/script&gt;</code></pre>
+
+<h2>4. عنوان صفحة العمل (watch.html) — الديناميكي</h2>
+<p>حاليًا كل الصفحات بتشترك في عنوان واحد لأن الفيلم بييجي من <code>?id=</code>. الحل الكامل هو مسار لكل عمل (<code>/watch/&lt;slug&gt;-&lt;id&gt;</code>) مع prerender. لحد ما نوصل لكده، ده أصغر حل:</p>
+<pre><code>// بعد ما بيانات العمل توصل من TMDB
+const name = movie.title || movie.name;
+document.title = `مشاهدة ${name} | جست سينما`;
+const set = (sel, val) =&gt; { const el = document.querySelector(sel); if (el) el.setAttribute(&#x27;content&#x27;, val); };
+const desc = `شاهد ${name} على جست سينما بجودة عالية — ${movie.overview?.slice(0, 120) || &#x27;&#x27;}`;
+set(&#x27;meta[name=&quot;description&quot;]&#x27;, desc);
+set(&#x27;meta[property=&quot;og:title&quot;]&#x27;, document.title);
+set(&#x27;meta[property=&quot;og:description&quot;]&#x27;, desc);
+set(&#x27;meta[property=&quot;og:image&quot;]&#x27;, `https://image.tmdb.org/t/p/w780${movie.backdrop_path || movie.poster_path}`);
+set(&#x27;meta[name=&quot;twitter:title&quot;]&#x27;, document.title);
+set(&#x27;meta[name=&quot;twitter:description&quot;]&#x27;, desc);
+set(&#x27;link[rel=&quot;canonical&quot;]&#x27;, `${location.origin}/watch/${movie.id}`);</code></pre>
+<div class="note">التحذير المهم: جوجل بيقرأ الـ HTML الأول، مش الجافاسكريبت، فالتعديل ده بيحسّن شكل اللينك على واتساب/فيسبوك وتويتر، لكنه مش بديل عن صفحة لكل فيلم. أول تحسين حقيقي في الظهور = مسار لكل عمل + prerender.</div>
+
+<h2>5. الملفات اللي لازم تترفع على الجذر</h2>
+<ul>
+<li><code>/site.webmanifest</code> — موجود ومربوط من كل صفحة (الاسم، الأيقونات، theme-color، اختصارات).</li>
+<li><code>/assets/brand/</code> — favicon.svg، favicon-16/32.png، apple-touch-icon.png، icon-192/512.png، icon-maskable-512.png، og-image.png (1200×630).</li>
+<li><code>/robots.txt</code> و <code>/sitemap.xml</code> — موجودين، وعدّل الدومين لو اتغيّر.</li>
+</ul>
+
+<h2>6. صفحة لكل عمل — اتعملت</h2>
+<p>بقى لكل عمل صفحة HTML جاهزة: <code>watch-&lt;id&gt;.html</code> (103 صفحة من بيانات TMDB)، وكل واحدة فيها عنوانها ووصفها وOG وJSON-LD خاصين بيها، وcanonical على نفس الملف. الكروت كلها بتوصلها مباشرة.</p>
+<div class="note">لو عايز اللينك يبقى <code>/watch/&lt;id&gt;</code> بدل <code>watch-&lt;id&gt;.html</code>: ضيف rewrite في <code>vercel.json</code> وغيّر الـ canonical. الملفات نفسها مش هتتغير.</div>
+
+<h2>7. اللي بعده</h2>
+<ul>
+<li>غيّر <code>{SITE}</code> في كل الملفات للدومين النهائي لو مش هتفضل على vercel.</li>
+<li>Vercel: فعّل rewrites من <code>/movies</code> لـ <code>/movies.html</code> عشان المسارات تبقى نضيفة في اللينكات.</li>
+<li>سجّل الموقع في Google Search Console وارفع <code>sitemap.xml</code>.</li>
+<li>صفحة لكل عمل: prerender وقت البناء (Vercel build step) بيولّد HTML لكل فيلم من TMDB.</li>
+</ul>
+</div></body></html>

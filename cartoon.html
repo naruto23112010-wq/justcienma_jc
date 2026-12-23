@@ -1,150 +1,641 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08060d">
-  <title>الكرتون المدبلج والأنيميشن | JustCinema</title>
-  <link rel="stylesheet" href="premium.css">
-  <style>
-    body{min-height:100vh;margin:0;background:#08060d;color:#f7f2ff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
-    .cartoon-wrap{max-width:1250px;margin:auto;padding:18px 14px 55px}
-    .cartoon-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-    .cartoon-hero{padding:22px;border:1px solid rgba(192,132,252,.3);border-radius:20px;background:radial-gradient(circle at 90% 0%,rgba(147,51,234,.28),transparent 42%),linear-gradient(145deg,#1b1030,#0e0a16)}
-    .cartoon-hero h1{margin:0 0 8px;font-size:clamp(1.35rem,4vw,2rem)}
-    .cartoon-note{color:#c7b7d9;font-size:.88rem;line-height:1.7}
-    .cartoon-controls{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
-    .cartoon-controls input,.cartoon-controls select{min-width:0;flex:1;background:#110c1b;color:#f7f2ff;border:1px solid rgba(192,132,252,.25);border-radius:12px;padding:11px}
-    .cartoon-controls select{flex:0 1 175px}
-    .cartoon-btn{border:1px solid rgba(192,132,252,.25);background:#191126;color:#f7f2ff;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer}
-    .cartoon-btn.primary{background:linear-gradient(135deg,#9333ea,#6b21a8);color:white;border:0}
-    .cartoon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
-    .cartoon-card{min-width:0;color:inherit;text-decoration:none}
-    .cartoon-poster{position:relative;aspect-ratio:2/3;background:#191126;border:1px solid rgba(192,132,252,.22);border-radius:14px;overflow:hidden}
-    .cartoon-poster img{width:100%;height:100%;object-fit:cover;display:block}
-    .cartoon-tag{position:absolute;top:8px;right:8px;background:#7e22ce;color:#fff;border-radius:7px;padding:3px 8px;font-size:.7rem;font-weight:900}
-    .cartoon-title{font-weight:800;margin:7px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .cartoon-meta{font-size:.76rem;color:#aaa0b8;margin:0 2px}
-    .cartoon-message{grid-column:1/-1;text-align:center;color:#aaa0b8;padding:26px 12px}
-    .cartoon-pager{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px}
-    @media(max-width:520px){.cartoon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cartoon-wrap{padding:13px 10px 45px}.cartoon-hero{padding:17px}}
-  </style>
-  <link rel="stylesheet" href="cinema-premium.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كرتون وأنمي مدبلج | جست سينما</title>
+<meta name="description" content="أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.">
+<link rel="canonical" href="https://justcienmajc.vercel.app/cartoon">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#060509">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="جست سينما">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="جست سينما">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="كرتون وأنمي مدبلج | جست سينما">
+<meta property="og:description" content="أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.">
+<meta property="og:url" content="https://justcienmajc.vercel.app/cartoon">
+<meta property="og:image" content="https://justcienmajc.vercel.app/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="كرتون وأنمي مدبلج | جست سينما">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كرتون وأنمي مدبلج | جست سينما">
+<meta name="twitter:description" content="أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما — اختيارات للأطفال والكبار، بجودة عالية وبدون إعلانات.">
+<meta name="twitter:image" content="https://justcienmajc.vercel.app/assets/brand/og-image.png">
+
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/brand/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/ibmplex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibmplex-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/jc.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "كرتون وأنمي مدبلج | جست سينما",
+  "description": "أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة على جست سينما.",
+  "url": "https://justcienmajc.vercel.app/cartoon",
+  "inLanguage": "ar",
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": 54,
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "راي غان"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "قطوط أبو زعبوط"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "وايلدوود"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "باتمان: سقوط الفارس الجزء ٢: مهمة الفارس"
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "name": "المخطوفة"
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "name": "سبايدرمان: عبر عالم العنكبوت"
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "name": "حكاية سَِحر"
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "name": "الجرينش"
+      },
+      {
+        "@type": "ListItem",
+        "position": 9,
+        "name": "باتمان: سقوط الفارس الجزء ١: سقوط الفارس"
+      },
+      {
+        "@type": "ListItem",
+        "position": 10,
+        "name": "الطيور الغاضبة 3"
+      },
+      {
+        "@type": "ListItem",
+        "position": 11,
+        "name": "حكاية لعبة ٥"
+      },
+      {
+        "@type": "ListItem",
+        "position": 12,
+        "name": "كايوتي ضد أكمي"
+      }
+    ]
+  }
+}
+</script>
 </head>
 <body>
-  <main class="cartoon-wrap">
-    <header class="cartoon-top">
-      <strong>JustCinema <span style="color:#c084fc">XT</span></strong>
-      <a class="cartoon-btn" href="index.html">← الرئيسية</a>
-    </header>
-    <section class="cartoon-hero">
-      <h1>🧸 عالم الكرتون المدبلج</h1>
-      <p class="cartoon-note">اكتشف أفلام ومسلسلات الأنيميشن، وابحث عن كرتونك المفضل. بيانات TMDB لا تؤكد توفر الدبلجة العربية لكل عمل، لذلك راجع اختيار الصوت داخل المشغل.</p>
-    </section>
-    <div class="cartoon-controls">
-      <input id="cartoon-query" type="search" placeholder="اكتب اسم الكرتون...">
-      <select id="cartoon-kind" aria-label="نوع العمل">
-        <option value="all">أفلام ومسلسلات</option><option value="movie">أفلام كرتون</option><option value="tv">مسلسلات كرتون</option>
-      </select>
-      <button class="cartoon-btn primary" id="cartoon-search" type="button">بحث</button>
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 4v16M16 4v16M3 9.5h5M3 14.5h5M16 9.5h5M16 14.5h5"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="12.5" rx="2.5"/><path d="m8 3 4 4 4-4"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.4L5 21V4.5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+</svg>
+<header class="hdr" id="hdr">
+  <a class="brand" href="index.html" aria-label="جست سينما — الرئيسية">
+    <img class="brand__mark" src="assets/brand/favicon.svg" alt="" width="32" height="32">
+    <span class="brand__name"><span class="brand__latin">JUST CINEMA</span><span class="brand__ar">جست سينما</span></span>
+  </a>
+  <nav class="nav" aria-label="التنقل الرئيسي">
+    <a href="index.html">الرئيسية</a>
+<a href="movies.html">أفلام</a>
+<a href="series.html">مسلسلات</a>
+<a href="cartoon.html" aria-current="page">كرتون وأنمي</a>
+<a href="arabic.html">عربي</a>
+<a href="live.html">قنوات مباشرة</a>
+  </nav>
+  <div class="hdr__tools">
+    <button class="searchbtn" type="button" data-search-open aria-label="بحث">
+      <svg aria-hidden="true" width="17" height="17"><use href="#i-search"/></svg><span>بحث</span><kbd>/</kbd>
+    </button>
+    <a class="iconbtn" href="my-profiles.html" data-gate-open aria-label="تبديل البروفايل">
+      <svg aria-hidden="true" width="18" height="18"><use href="#i-user"/></svg>
+    </a>
+    <a class="btn btn--brand btn--sm hdr__login" href="my-profiles.html">تسجيل الدخول</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero__kicker">عالم الكرتون</div>
+      <h1>كرتون وأنمي مدبلج</h1>
+      <p>أفلام ومسلسلات كرتون وأنمي مدبلجة ومترجمة، مرتبة عشان توصل لأي حاجة بسرعة.</p>
+      <div class="page-hero__stats">
+        <span class="chip is-on">54 عمل</span>
+        <a class="chip" href="cartoon.html#dubbed"><svg aria-hidden="true"><use href="#i-spark"/></svg>مدبلج</a>
+        <a class="chip" href="cartoon.html#subbed"><svg aria-hidden="true"><use href="#i-spark"/></svg>مترجم</a>
+        <a class="chip" href="cartoon.html#movies"><svg aria-hidden="true"><use href="#i-film"/></svg>أفلام</a>
+        <a class="chip" href="cartoon.html#series"><svg aria-hidden="true"><use href="#i-tv"/></svg>مسلسلات</a>
+      </div>
     </div>
-    <section id="cartoon-results" class="cartoon-grid" aria-live="polite"><div class="cartoon-message">جاري تحميل الكرتون...</div></section>
-    <nav class="cartoon-pager" aria-label="صفحات النتائج">
-      <button class="cartoon-btn" id="cartoon-prev" type="button" disabled>السابق</button>
-      <span id="cartoon-page" class="cartoon-note">1</span>
-      <button class="cartoon-btn" id="cartoon-next" type="button">التالي</button>
-    </nav>
-  </main>
-<script>
-"use strict";
-const TMDB_KEY = "6610f3cb9a6526be075db072322f7f9d";
-const TMDB_IMAGE = "https://image.tmdb.org/t/p/w500";
-const resultsEl = document.getElementById("cartoon-results");
-const queryEl = document.getElementById("cartoon-query");
-const kindEl = document.getElementById("cartoon-kind");
-let page = 1;
-let searchMode = false;
-let totalPages = 1;
-const esc = (value) => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-async function request(url) {
-  let error;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    try {
-      const response = await fetch(url, {signal:controller.signal, headers:{Accept:"application/json"}});
-      if (!response.ok) throw new Error("TMDB HTTP " + response.status);
-      return await response.json();
-    } catch (e) {
-      error = e;
-      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 450));
-    } finally { clearTimeout(timer); }
-  }
-  throw error || new Error("Request failed");
-}
-function mediaKey(item) {
-  const type = item.media_type || (item.title || item.original_title ? "movie" : "tv");
-  return type + ":" + item.id;
-}
-function renderCard(item, fallbackType) {
-  const type = item.media_type || fallbackType;
-  const title = item.title || item.name || item.original_title || item.original_name || "بدون عنوان";
-  const year = (item.release_date || item.first_air_date || "").slice(0,4);
-  const poster = item.poster_path ? TMDB_IMAGE + item.poster_path : "";
-  return '<a class="cartoon-card" href="watch.html?type=' + type + '&id=' + encodeURIComponent(item.id) + '"><div class="cartoon-poster">' +
-    (poster ? '<img loading="lazy" src="' + poster + '" alt="' + esc(title) + '">' : '') +
-    '<span class="cartoon-tag">' + (type === "tv" ? "مسلسل" : "فيلم") + '</span></div><div class="cartoon-title">' + esc(title) +
-    '</div><div class="cartoon-meta">' + esc(year) + '</div></a>';
-}
-async function loadCartoons() {
-  resultsEl.innerHTML = '<div class="cartoon-message">جاري تحميل النتائج...</div>';
-  document.getElementById("cartoon-page").textContent = page;
-  document.getElementById("cartoon-prev").disabled = page <= 1;
-  try {
-    const query = queryEl.value.trim();
-    const kinds = kindEl.value === "all" ? ["movie","tv"] : [kindEl.value];
-    let items = [];
-    let maxPages = 1;
-    if (searchMode && query) {
-      const searchType = kindEl.value === "all" ? "multi" : kindEl.value;
-      const params = new URLSearchParams({api_key:TMDB_KEY,language:"ar-SA",include_adult:"false",query,page:String(page)});
-      const data = await request("https://api.themoviedb.org/3/search/" + searchType + "?" + params);
-      items = (data.results || []).filter(x => x.poster_path && (x.media_type ? x.media_type === "movie" || x.media_type === "tv" : true) && (x.genre_ids || []).includes(16));
-      if (kindEl.value !== "all") items = items.filter(x => !x.media_type || x.media_type === kindEl.value);
-      maxPages = Math.min(data.total_pages || 1, 500);
-    } else {
-      const dailyPage = (Math.floor(Date.now()/86400000)%5)+1;
-      const batches = await Promise.all(kinds.map(async type => {
-        const params = new URLSearchParams({api_key:TMDB_KEY,language:"ar-SA",include_adult:"false",with_genres:"16",sort_by:"popularity.desc",page:String(page + dailyPage - 1)});
-        const data = await request("https://api.themoviedb.org/3/discover/" + type + "?" + params);
-        return {items:(data.results || []).map(x => ({...x,media_type:type})),pages:data.total_pages || 1};
-      }));
-      const seen = new Set();
-      for (const batch of batches) {
-        maxPages = Math.max(maxPages,batch.pages);
-        for (const item of batch.items) {
-          const key = mediaKey(item);
-          if (item.poster_path && !seen.has(key)) {seen.add(key);items.push(item);}
-        }
-      }
-      items.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-    }
-    totalPages = Math.max(1,Math.min(maxPages,500));
-    document.getElementById("cartoon-next").disabled = page >= totalPages;
-    resultsEl.innerHTML = items.length ? items.map(x => renderCard(x,x.media_type || "movie")).join("") : '<div class="cartoon-message">ملقيناش نتائج. جرّب بحث تاني.</div>';
-  } catch (error) {
-    console.error("Cartoon section error:",error);
-    resultsEl.innerHTML = '<div class="cartoon-message">حصلت مشكلة في تحميل الكرتون. جرّب تاني بعد شوية.</div>';
-  }
-}
-function submitSearch() {page=1;searchMode=Boolean(queryEl.value.trim());loadCartoons();}
-document.getElementById("cartoon-search").addEventListener("click",submitSearch);
-queryEl.addEventListener("keydown",event=>{if(event.key==="Enter")submitSearch();});
-kindEl.addEventListener("change",()=>{page=1;searchMode=Boolean(queryEl.value.trim());loadCartoons();});
-document.getElementById("cartoon-prev").addEventListener("click",()=>{if(page>1){page--;loadCartoons();}});
-document.getElementById("cartoon-next").addEventListener("click",()=>{if(page<totalPages){page++;loadCartoons();}});
-loadCartoons();
-</script>
-<script src="cinema-experience.js" defer></script>
+  </section>
+  <section class="sec section-pad">
+    <div class="wrap">
+      <div class="browse__grid">
+        <article class="card">
+  <a class="card__link" href="watch-940009.html" aria-label="راي غان — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg" srcset="https://image.tmdb.org/t/p/w185/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg 185w, https://image.tmdb.org/t/p/w342/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-940009.html">راي غان</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1117898.html" aria-label="قطوط أبو زعبوط — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg" srcset="https://image.tmdb.org/t/p/w185/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg 185w, https://image.tmdb.org/t/p/w342/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1117898.html">قطوط أبو زعبوط</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-791523.html" aria-label="وايلدوود — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/oUzqytDaDFxZriDIZky06kAko6h.jpg" srcset="https://image.tmdb.org/t/p/w185/oUzqytDaDFxZriDIZky06kAko6h.jpg 185w, https://image.tmdb.org/t/p/w342/oUzqytDaDFxZriDIZky06kAko6h.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.3</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-791523.html">وايلدوود</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1389765.html" aria-label="باتمان: سقوط الفارس الجزء ٢: مهمة الفارس — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/pV3ssCW3jaaaMiK5sp1J3pmOCYQ.jpg" srcset="https://image.tmdb.org/t/p/w185/pV3ssCW3jaaaMiK5sp1J3pmOCYQ.jpg 185w, https://image.tmdb.org/t/p/w342/pV3ssCW3jaaaMiK5sp1J3pmOCYQ.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1389765.html">باتمان: سقوط الفارس الجزء ٢: مهمة الفارس</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-129.html" aria-label="المخطوفة — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/nzr1oupKQQOBtfKLZ0iLetz2Hy6.jpg" srcset="https://image.tmdb.org/t/p/w185/nzr1oupKQQOBtfKLZ0iLetz2Hy6.jpg 185w, https://image.tmdb.org/t/p/w342/nzr1oupKQQOBtfKLZ0iLetz2Hy6.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-129.html">المخطوفة</a></div>
+    <div class="card__meta">2001<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-569094.html" aria-label="سبايدرمان: عبر عالم العنكبوت — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/uUlBggcbl57uuvDAlMm0Tmuli3N.jpg" srcset="https://image.tmdb.org/t/p/w185/uUlBggcbl57uuvDAlMm0Tmuli3N.jpg 185w, https://image.tmdb.org/t/p/w342/uUlBggcbl57uuvDAlMm0Tmuli3N.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.3</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-569094.html">سبايدرمان: عبر عالم العنكبوت</a></div>
+    <div class="card__meta">2023<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1538497.html" aria-label="حكاية سَِحر — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/6Wzf1lg7Hr2kMUXZHs6WCHYN4c6.jpg" srcset="https://image.tmdb.org/t/p/w185/6Wzf1lg7Hr2kMUXZHs6WCHYN4c6.jpg 185w, https://image.tmdb.org/t/p/w342/6Wzf1lg7Hr2kMUXZHs6WCHYN4c6.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1538497.html">حكاية سَِحر</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-360920.html" aria-label="الجرينش — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/qFhv4ZSrehpCjREFiaxOabsdBd8.jpg" srcset="https://image.tmdb.org/t/p/w185/qFhv4ZSrehpCjREFiaxOabsdBd8.jpg 185w, https://image.tmdb.org/t/p/w342/qFhv4ZSrehpCjREFiaxOabsdBd8.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-360920.html">الجرينش</a></div>
+    <div class="card__meta">2018<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1560520.html" aria-label="باتمان: سقوط الفارس الجزء ١: سقوط الفارس — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg" srcset="https://image.tmdb.org/t/p/w185/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg 185w, https://image.tmdb.org/t/p/w342/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>9.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1560520.html">باتمان: سقوط الفارس الجزء ١: سقوط الفارس</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1300926.html" aria-label="الطيور الغاضبة 3 — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/iFxity2iKtuXgzNGJ7L6POIm3xE.jpg" srcset="https://image.tmdb.org/t/p/w185/iFxity2iKtuXgzNGJ7L6POIm3xE.jpg 185w, https://image.tmdb.org/t/p/w342/iFxity2iKtuXgzNGJ7L6POIm3xE.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1300926.html">الطيور الغاضبة 3</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1084244.html" aria-label="حكاية لعبة ٥ — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/b9yODva86tl5Em8cOoKSQQzzAy4.jpg" srcset="https://image.tmdb.org/t/p/w185/b9yODva86tl5Em8cOoKSQQzzAy4.jpg 185w, https://image.tmdb.org/t/p/w342/b9yODva86tl5Em8cOoKSQQzzAy4.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.2</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1084244.html">حكاية لعبة ٥</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1204680.html" aria-label="كايوتي ضد أكمي — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/1kIRs8u3Tp5JzWTIWTsbGiwZfoa.jpg" srcset="https://image.tmdb.org/t/p/w185/1kIRs8u3Tp5JzWTIWTsbGiwZfoa.jpg 185w, https://image.tmdb.org/t/p/w342/1kIRs8u3Tp5JzWTIWTsbGiwZfoa.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1204680.html">كايوتي ضد أكمي</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-5255.html" aria-label="القطار القطبي السريع — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/eOoCzH0MqeGr2taUZO4SwG416PF.jpg" srcset="https://image.tmdb.org/t/p/w185/eOoCzH0MqeGr2taUZO4SwG416PF.jpg 185w, https://image.tmdb.org/t/p/w342/eOoCzH0MqeGr2taUZO4SwG416PF.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.7</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-5255.html">القطار القطبي السريع</a></div>
+    <div class="card__meta">2004<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-324857.html" aria-label="سبايدرمان  في بُعد العنكبوت — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/dbDGLUEev5ZvDcRIurhWMvrM2dj.jpg" srcset="https://image.tmdb.org/t/p/w185/dbDGLUEev5ZvDcRIurhWMvrM2dj.jpg 185w, https://image.tmdb.org/t/p/w342/dbDGLUEev5ZvDcRIurhWMvrM2dj.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-324857.html">سبايدرمان  في بُعد العنكبوت</a></div>
+    <div class="card__meta">2018<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-980431.html" aria-label="أفاتار آنج: الإيربندر الأخير — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg" srcset="https://image.tmdb.org/t/p/w185/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg 185w, https://image.tmdb.org/t/p/w342/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.9</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-980431.html">أفاتار آنج: الإيربندر الأخير</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1595124.html" aria-label="أختان غير شقيقتين — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg" srcset="https://image.tmdb.org/t/p/w185/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg 185w, https://image.tmdb.org/t/p/w342/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1595124.html">أختان غير شقيقتين</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-372058.html" aria-label="اسمك — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg" srcset="https://image.tmdb.org/t/p/w185/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg 185w, https://image.tmdb.org/t/p/w342/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.5</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-372058.html">اسمك</a></div>
+    <div class="card__meta">2016<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1084242.html" aria-label="زوتروبوليس ٢ — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/qL1MBO7f8V7jXSB46SgpetwqNaV.jpg" srcset="https://image.tmdb.org/t/p/w185/qL1MBO7f8V7jXSB46SgpetwqNaV.jpg 185w, https://image.tmdb.org/t/p/w342/qL1MBO7f8V7jXSB46SgpetwqNaV.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.7</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1084242.html">زوتروبوليس ٢</a></div>
+    <div class="card__meta">2025<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-862.html" aria-label="حكاية لعبة — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/rqSNdPCgJf1kw9o32RfejOmoIoK.jpg" srcset="https://image.tmdb.org/t/p/w185/rqSNdPCgJf1kw9o32RfejOmoIoK.jpg 185w, https://image.tmdb.org/t/p/w342/rqSNdPCgJf1kw9o32RfejOmoIoK.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-862.html">حكاية لعبة</a></div>
+    <div class="card__meta">1995<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-354912.html" aria-label="كوكو — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/SImOPMuE5fIbEziSd35VyUfHus.jpg" srcset="https://image.tmdb.org/t/p/w185/SImOPMuE5fIbEziSd35VyUfHus.jpg 185w, https://image.tmdb.org/t/p/w342/SImOPMuE5fIbEziSd35VyUfHus.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.2</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-354912.html">كوكو</a></div>
+    <div class="card__meta">2017<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-517814.html" aria-label="كفرناحوم — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg" srcset="https://image.tmdb.org/t/p/w185/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg 185w, https://image.tmdb.org/t/p/w342/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-517814.html">كفرناحوم</a></div>
+    <div class="card__meta">2019<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1861770.html" aria-label="Dreams outside of time — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg" srcset="https://image.tmdb.org/t/p/w185/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg 185w, https://image.tmdb.org/t/p/w342/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1861770.html">Dreams outside of time</a></div>
+    <div class="card__meta">1994<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1480382.html" aria-label="صوت هند رجب — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg" srcset="https://image.tmdb.org/t/p/w185/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg 185w, https://image.tmdb.org/t/p/w342/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>8.1</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1480382.html">صوت هند رجب</a></div>
+    <div class="card__meta">2025<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1316427.html" aria-label="الكلاب السبعة — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg" srcset="https://image.tmdb.org/t/p/w185/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg 185w, https://image.tmdb.org/t/p/w342/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1316427.html">الكلاب السبعة</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1580353.html" aria-label="رهين — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/eU1iuYCeba88kNYv9KxOFqBE3io.jpg" srcset="https://image.tmdb.org/t/p/w185/eU1iuYCeba88kNYv9KxOFqBE3io.jpg 185w, https://image.tmdb.org/t/p/w342/eU1iuYCeba88kNYv9KxOFqBE3io.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>6.4</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1580353.html">رهين</a></div>
+    <div class="card__meta">2025<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1775465.html" aria-label="Marh&#x27;ba — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg" srcset="https://image.tmdb.org/t/p/w185/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg 185w, https://image.tmdb.org/t/p/w342/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1775465.html">Marh&#x27;ba</a></div>
+    <div class="card__meta">2011<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1389210.html" aria-label="The Double — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg" srcset="https://image.tmdb.org/t/p/w185/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg 185w, https://image.tmdb.org/t/p/w342/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1389210.html">The Double</a></div>
+    <div class="card__meta">2027<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1107267.html" aria-label="أموال اليتامى — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/yMdEwZg7umejqpruF3waMP5UFEy.jpg" srcset="https://image.tmdb.org/t/p/w185/yMdEwZg7umejqpruF3waMP5UFEy.jpg 185w, https://image.tmdb.org/t/p/w342/yMdEwZg7umejqpruF3waMP5UFEy.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>7.0</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1107267.html">أموال اليتامى</a></div>
+    <div class="card__meta">1952<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-1827673.html" aria-label="العيون الساهرة: السّاس — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg" srcset="https://image.tmdb.org/t/p/w185/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg 185w, https://image.tmdb.org/t/p/w342/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-1827673.html">العيون الساهرة: السّاس</a></div>
+    <div class="card__meta">2026<i class="dot"></i>فيلم</div>
+  </div>
+</article><article class="card">
+  <a class="card__link" href="watch-608900.html" aria-label="لا أحد هناك — فيلم">
+    <div class="card__media">
+      <img src="https://image.tmdb.org/t/p/w342/whPLYx7gFtpSrjuScrex3VhKp4C.jpg" srcset="https://image.tmdb.org/t/p/w185/whPLYx7gFtpSrjuScrex3VhKp4C.jpg 185w, https://image.tmdb.org/t/p/w342/whPLYx7gFtpSrjuScrex3VhKp4C.jpg 342w"
+           sizes="(max-width:720px) 40vw, 196px" alt="" width="342" height="513" loading="lazy" decoding="async">
+      <span class="card__score"><svg aria-hidden="true"><use href="#i-star"/></svg>5.3</span>
+      <div class="card__play"><span><svg aria-hidden="true"><use href="#i-play"/></svg></span></div>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__title"><a href="watch-608900.html">لا أحد هناك</a></div>
+    <div class="card__meta">2018<i class="dot"></i>فيلم</div>
+  </div>
+</article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/brand/favicon.svg" alt="" width="32" height="32">
+          <span class="brand__name"><span class="brand__latin">JUST CINEMA</span><span class="brand__ar">جست سينما</span></span>
+        </a>
+        <p class="ftr__tag">مكتبة سينمائية عربية وأجنبية، أنمي وكرتون، وقنوات مباشرة — في مكان واحد، بدون إعلانات.</p>
+      </div>
+      <div class="ftr__col">
+        <h3>تصفح</h3>
+        <a href="movies.html">أفلام</a>
+        <a href="series.html">مسلسلات</a>
+        <a href="arabic.html">أفلام عربية</a>
+        <a href="cartoon.html">كرتون وأنمي</a>
+        <a href="live.html">قنوات مباشرة</a>
+      </div>
+      <div class="ftr__col">
+        <h3>حسابي</h3>
+        <a href="my-profiles.html">البروفايلات</a>
+        <a href="profiles.html#history">سجل المشاهدة</a>
+        <a href="profiles.html#favorites">المفضلة</a>
+        <a href="party.html">مشاهدة جماعية</a>
+      </div>
+      <div class="ftr__col">
+        <h3>الموقع</h3>
+        <a href="about.html">عن الموقع</a>
+        <a href="privacy.html">الخصوصية</a>
+        <a href="terms.html">الشروط</a>
+        <a href="reports.html">الإبلاغ عن مشكلة</a>
+      </div>
+    </div>
+    <div class="ftr__bottom">
+      <span>© 2026 جست سينما. كل الحقوق محفوظة.</span>
+      <div class="ftr__lang" aria-label="اللغة">
+        <button class="lang-pill is-on" type="button">العربية</button>
+        <button class="lang-pill" type="button">English</button>
+      </div>
+    </div>
+  </div>
+</footer>
+<nav class="tabs" aria-label="التنقل السريع">
+  <a class="tab" href="index.html"><svg aria-hidden="true"><use href="#i-home"/></svg>الرئيسية</a>
+  <button class="tab" type="button" data-search-open><svg aria-hidden="true"><use href="#i-search"/></svg>بحث</button>
+  <a class="tab" href="movies.html"><svg aria-hidden="true"><use href="#i-film"/></svg>أفلام</a>
+  <a class="tab" href="live.html"><svg aria-hidden="true"><use href="#i-live"/></svg>مباشر</a>
+  <a class="tab" href="my-profiles.html"><svg aria-hidden="true"><use href="#i-user"/></svg>مساحتي</a>
+</nav>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-labelledby="search-label">
+  <div class="search__box">
+    <span class="sr" id="search-label">بحث في المكتبة</span>
+    <div class="search__field">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل أو أنمي…" autocomplete="off" spellcheck="false">
+      <button class="iconbtn" type="button" data-search-close aria-label="إغلاق البحث"><svg aria-hidden="true" width="17" height="17"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="search__hint"><span>اضغط <kbd>Esc</kbd> للإغلاق</span><span>النتائج من مكتبة الموقع</span></div>
+    <div class="search__results" id="search-results"></div>
+  </div>
+</div>
+<script type="application/json" id="jc-catalog">[{"t":"movie","id":1003596,"n":"أفنجرز: ظهور دكتور دووم","y":"2026","s":6.6,"p":"/vWHqv3l0QiOnqAbVfDcPwIDnPcO.jpg","c":["trending","movies"]},{"t":"movie","id":1170608,"n":"كثيب: القسم الثالث","y":"2026","s":7.4,"p":"/MpnkSyFs7dy04TALMBJ5UDs5E2.jpg","c":["trending"]},{"t":"tv","id":337372,"n":"أشرف تيك","y":"2026","s":8.9,"p":"/42XH2EafiAzdSnjhsNADMXcsUmr.jpg","c":["trending","series"]},{"t":"movie","id":940009,"n":"راي غان","y":"2026","s":7.9,"p":"/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg","c":["trending","anime"]},{"t":"movie","id":1117898,"n":"قطوط أبو زعبوط","y":"2026","s":7,"p":"/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg","c":["trending","anime"]},{"t":"movie","id":969681,"n":"سبايدر-مان: يوم جديد","y":"2026","s":8.4,"p":"/1hqkM7Xo7d5zylpSolUeYAbFbe5.jpg","c":["trending"]},{"t":"tv","id":296244,"n":"Frisco King","y":"2026","s":8.3,"p":"/Acry0shKCGOhumNxliiLD2bems4.jpg","c":["trending"]},{"t":"tv","id":292741,"n":"Nocturne","y":"2026","s":7.6,"p":"/nyvXVcPnHEwVmqCdzjjCsu1jqhm.jpg","c":["trending"]},{"t":"tv","id":259909,"n":"دكستر: القيامة","y":"2025","s":8.6,"p":"/ll4fz4faeGC2QqFSegNOijVcOM.jpg","c":["trending"]},{"t":"movie","id":1623160,"n":"En nombre de otro","y":"2026","s":7.9,"p":"/rDFHF3arthZJkySZnlhp7N3EWkh.jpg","c":["trending"]},{"t":"movie","id":1286656,"n":"أنا العب دور روكي","y":"2026","s":8.1,"p":"/6NrDtqIuUJqIWjRkHTCtdSKSlfZ.jpg","c":["trending"]},{"t":"movie","id":1423191,"n":"ريزدنت إيفل","y":"2026","s":7.5,"p":"/etkCEQyNLiJQiMj7ih9LLuhpjpz.jpg","c":["trending"]},{"t":"movie","id":1381273,"n":"نمر من ورق","y":"2026","s":7.1,"p":"/lPtmwd4Z3XsHOV7eqnOTdnsQKGW.jpg","c":["trending"]},{"t":"movie","id":1368337,"n":"الأوديسة","y":"2026","s":8,"p":"/bvjEvjhrumkl7FnzR3oopkR5pvx.jpg","c":["trending"]},{"t":"movie","id":1400940,"n":"كلايفيس","y":"2026","s":7.7,"p":"/4r5H5jVJoEDf5sakGeOTQ9jMsxZ.jpg","c":["trending"]},{"t":"tv","id":224377,"n":"هاري بوتر","y":"2026","s":6.6,"p":"/eKnU179OEQ7M6FrJqNA7kBirDS4.jpg","c":["trending"]},{"t":"movie","id":1300926,"n":"الطيور الغاضبة 3","y":"2026","s":6.4,"p":"/iFxity2iKtuXgzNGJ7L6POIm3xE.jpg","c":["trending","anime"]},{"t":"movie","id":1567605,"n":"إبنزر","y":"2026","s":7.5,"p":"/hnk5KeRYtMovEPKEsGlffIr9YEJ.jpg","c":["trending"]},{"t":"movie","id":1177369,"n":"ذا ليجند أوف زيلدا","y":"2027","s":0,"p":"/f7CIVmyodEwzybJCo0Q1aBL63ev.jpg","c":["trending"]},{"t":"movie","id":1260649,"n":"جومانجي: عالم مفتوح","y":"2026","s":8,"p":"/nD3mytqxdZ0RKysB77Ao1UbVaYC.jpg","c":["trending"]},{"t":"movie","id":1765072,"n":"يمكنك رؤية كل شيء","y":"2026","s":8.3,"p":"/deSdMsIkheiQNUQOR6Obu2xwBSB.jpg","c":["movies"]},{"t":"movie","id":1702665,"n":"جحيم العابرين","y":"2026","s":8.5,"p":"/oYu337ZCRCpg3g5wdzoixJqunkp.jpg","c":["movies","arabic"]},{"t":"movie","id":1805698,"n":"كريبتو","y":"2026","s":0,"p":"/yWibGjHkPLKbiI4aGYX6FLd0GXu.jpg","c":["movies"]},{"t":"movie","id":1693535,"n":"ليلة باظت خالص","y":"2026","s":7,"p":"/baD0iEAykIDLSSC0CTfJj0bArls.jpg","c":["movies"]},{"t":"movie","id":1580281,"n":"Sophia","y":"2026","s":0,"p":"/8b27zVzdpjRBawoIXPgUtoiCwp4.jpg","c":["movies"]},{"t":"movie","id":1716938,"n":"ممسوس","y":"2026","s":0,"p":"/3kkH4YGqBTkGY8pg67zqGyjNY3A.jpg","c":["movies"]},{"t":"movie","id":1859782,"n":"The Big Hammock","y":"2026","s":0,"p":"/uGvfrq4M4qU9xD0rc8yLAXzHUo6.jpg","c":["movies"]},{"t":"movie","id":1876863,"n":"ظل","y":"2026","s":0,"p":"/kBSlNl2kAADXToRLYAELQSLtsmV.jpg","c":["movies"]},{"t":"movie","id":1806734,"n":"I Just Need A Minute!","y":"2026","s":0,"p":"/8iFsdFWAKOwAmtu25HY7LemhrV1.jpg","c":["movies"]},{"t":"movie","id":1877584,"n":"اتحشر","y":"2026","s":0,"p":"/rfDMpXAZtUWWDma6OeJrJSYyAhx.jpg","c":["movies"]},{"t":"movie","id":1877579,"n":"ديك البلد","y":"2026","s":0,"p":"/emJzRvAINWqu3sNa8QehdqEvS9i.jpg","c":["movies"]},{"t":"movie","id":1560520,"n":"باتمان: سقوط الفارس الجزء ١: سقوط الفارس","y":"2026","s":9,"p":"/5jUjHuUUn87iH7FovZDh0q6XvMp.jpg","c":["movies","anime"]},{"t":"movie","id":980431,"n":"أفاتار آنج: الإيربندر الأخير","y":"2026","s":8.9,"p":"/hN5iHcubOt8MkJN6vVDNg4iCwlW.jpg","c":["movies","anime"]},{"t":"movie","id":1007757,"n":"في كل جسد حكاية","y":"2026","s":8.8,"p":"/c2m0KshJuJMxVhPaB352U8Tuk5E.jpg","c":["movies"]},{"t":"movie","id":1632181,"n":"Socias por accidente","y":"2026","s":8.8,"p":"/eaqPI2R1w1bGcjYfgWD7I6aAUaf.jpg","c":["movies"]},{"t":"movie","id":1311031,"n":"قاتل الشياطين: قلعة اللانهاية – الفصل الأول: عودة أكازا","y":"2025","s":8.8,"p":"/4xdWWzKsO4ua6u7qu6O43HjfthR.jpg","c":["movies"]},{"t":"movie","id":278,"n":"الخلاص من شاوشانك","y":"1994","s":8.7,"p":"/A3rDnu6jv1h9bfS4N84yT1G2HZC.jpg","c":["movies"]},{"t":"movie","id":1621552,"n":"مواجهة إل تشابو","y":"2026","s":8.7,"p":"/MbYajYCKbnksEfQLedLjuVzwHW.jpg","c":["movies"]},{"t":"movie","id":238,"n":"العرّاب","y":"1972","s":8.7,"p":"/i0EypgL6f5IUYoTPkzXJGrLBMi7.jpg","c":["movies"]},{"t":"movie","id":687163,"n":"مشروع هيل ماري","y":"2026","s":8.6,"p":"/7KAoYK7La4OLXgDspPaS7GBVv8U.jpg","c":["movies"]},{"t":"movie","id":389,"n":"١٢ رجلاً غاضباً","y":"1957","s":8.6,"p":"/aRvMaDLI6dD7KYopyBx4SAMq7lX.jpg","c":["movies"]},{"t":"movie","id":240,"n":"العرّاب: الجزء الثاني","y":"1974","s":8.6,"p":"/7N1EoBUbfkZ1KWa9hW1rLniwIuG.jpg","c":["movies"]},{"t":"movie","id":424,"n":"قائمة شندلر","y":"1993","s":8.6,"p":"/k4YLDFLncG5H0FTrUhVmpMiLLHe.jpg","c":["movies"]},{"t":"movie","id":1218925,"n":"رجل المنشار: فصل ريزي","y":"2025","s":8.6,"p":"/108dC9XdzJL70HIYiaJIDQ9Pvpb.jpg","c":["movies"]},{"t":"movie","id":155,"n":"فارس الظلام","y":"2008","s":8.5,"p":"/6Z9znq1IxwknrdPbXyr7NJJPhpP.jpg","c":["movies"]},{"t":"movie","id":129,"n":"المخطوفة","y":"2001","s":8.5,"p":"/nzr1oupKQQOBtfKLZ0iLetz2Hy6.jpg","c":["movies","anime"]},{"t":"movie","id":936075,"n":"مايكل","y":"2026","s":8.5,"p":"/z2yFF5Zh86tZAzlcZ4Y0jBUQDRe.jpg","c":["movies"]},{"t":"movie","id":1232449,"n":"Young Hearts","y":"2024","s":8.5,"p":"/xsApLXxqTG5uorAZRF0kJi0oXfR.jpg","c":["movies"]},{"t":"movie","id":122,"n":"سيد الخواتم: عودة الملك","y":"2004","s":8.5,"p":"/4C4AoMSAI96wrnaLY5dzaL5uw09.jpg","c":["movies"]},{"t":"movie","id":497,"n":"الميل الأخضر","y":"1999","s":8.5,"p":"/vAHuvaUC885P78BNS3BMu9qM7ve.jpg","c":["movies"]},{"t":"movie","id":1630423,"n":"เลือดรักนักฆ่า","y":"2026","s":8.5,"p":"/3MLoy0RGDHFSvKKRXdu5S3eqQ1g.jpg","c":["movies"]},{"t":"movie","id":517814,"n":"كفرناحوم","y":"2019","s":8.1,"p":"/dQWfLmt9aU6Xe6yNPmEZJoLOPxX.jpg","c":["arabic"]},{"t":"movie","id":1861770,"n":"Dreams outside of time","y":"1994","s":0,"p":"/hIvv7AUVp7oCQbpQXaeGoYhbRWi.jpg","c":["arabic"]},{"t":"movie","id":1480382,"n":"صوت هند رجب","y":"2025","s":8.1,"p":"/ms7bBOQ4HD5txJuGItSNKyXGsxE.jpg","c":["arabic"]},{"t":"movie","id":1316427,"n":"الكلاب السبعة","y":"2026","s":5.4,"p":"/sqtFKaktHBb52pR3jygsjDAPJ1o.jpg","c":["arabic"]},{"t":"movie","id":1580353,"n":"رهين","y":"2025","s":6.4,"p":"/eU1iuYCeba88kNYv9KxOFqBE3io.jpg","c":["arabic"]},{"t":"movie","id":1775465,"n":"Marh'ba","y":"2011","s":0,"p":"/wlIraDSHdnZLjs9KRQnqL4eDU1K.jpg","c":["arabic"]},{"t":"movie","id":1389210,"n":"The Double","y":"2027","s":0,"p":"/6zEVHc4D60v8bukTSJ1YwqOmbI2.jpg","c":["arabic"]},{"t":"movie","id":1107267,"n":"أموال اليتامى","y":"1952","s":7,"p":"/yMdEwZg7umejqpruF3waMP5UFEy.jpg","c":["arabic"]},{"t":"movie","id":1827673,"n":"العيون الساهرة: السّاس","y":"2026","s":0,"p":"/9WuNpIJwrm7F8C0wCxXzSPcAABM.jpg","c":["arabic"]},{"t":"movie","id":608900,"n":"لا أحد هناك","y":"2018","s":5.3,"p":"/whPLYx7gFtpSrjuScrex3VhKp4C.jpg","c":["arabic"]},{"t":"movie","id":1312187,"n":"بُومَة","y":"2027","s":10,"p":"/usfAenEk0CwOB8Mb2Wthgu2zBmJ.jpg","c":["arabic"]},{"t":"movie","id":632100,"n":"Eawdat hamidu","y":"1971","s":0,"p":"/t0jnh65KCZEU69iS0Ufyo9PeQOS.jpg","c":["arabic"]},{"t":"movie","id":1238364,"n":"Shablul Bamidbar","y":"2008","s":0,"p":"/zqh09ZelzHDM39VbkFvCoYutw8z.jpg","c":["arabic"]},{"t":"movie","id":587867,"n":"Turning Ten","y":"2018","s":0,"p":"/2Aki6qPb2FWnhsUtfrtt0mIRG32.jpg","c":["arabic"]},{"t":"movie","id":1692006,"n":"Liberté Emprisonnée","y":"2013","s":0,"p":"/nqUUje8QqimtsQBd0Fbyy5Dqh0x.jpg","c":["arabic"]},{"t":"movie","id":553064,"n":"Roof Knocking","y":"2017","s":8,"p":"/urXgOyrTBQLo4uCHGrYaXlSAVXA.jpg","c":["arabic"]},{"t":"movie","id":1658555,"n":"حدوتة","y":"2026","s":8.1,"p":"/i54jDaO9aFr7eAVMv02lnaPXvN4.jpg","c":["arabic"]},{"t":"movie","id":1514381,"n":"إيجي بست","y":"2026","s":7,"p":"/cwtLRUsaIWqQ3bFWmIso5qwnXzv.jpg","c":["arabic"]},{"t":"movie","id":791523,"n":"وايلدوود","y":"2026","s":8.3,"p":"/oUzqytDaDFxZriDIZky06kAko6h.jpg","c":["anime"]},{"t":"movie","id":1389765,"n":"باتمان: سقوط الفارس الجزء ٢: مهمة الفارس","y":"2026","s":7.9,"p":"/pV3ssCW3jaaaMiK5sp1J3pmOCYQ.jpg","c":["anime"]},{"t":"movie","id":569094,"n":"سبايدرمان: عبر عالم العنكبوت","y":"2023","s":8.3,"p":"/uUlBggcbl57uuvDAlMm0Tmuli3N.jpg","c":["anime"]},{"t":"movie","id":1538497,"n":"حكاية سَِحر","y":"2026","s":6.5,"p":"/6Wzf1lg7Hr2kMUXZHs6WCHYN4c6.jpg","c":["anime"]},{"t":"movie","id":360920,"n":"الجرينش","y":"2018","s":6.9,"p":"/qFhv4ZSrehpCjREFiaxOabsdBd8.jpg","c":["anime"]},{"t":"movie","id":1084244,"n":"حكاية لعبة ٥","y":"2026","s":8.2,"p":"/b9yODva86tl5Em8cOoKSQQzzAy4.jpg","c":["anime"]},{"t":"movie","id":1204680,"n":"كايوتي ضد أكمي","y":"2026","s":8.1,"p":"/1kIRs8u3Tp5JzWTIWTsbGiwZfoa.jpg","c":["anime"]},{"t":"movie","id":5255,"n":"القطار القطبي السريع","y":"2004","s":6.7,"p":"/eOoCzH0MqeGr2taUZO4SwG416PF.jpg","c":["anime"]},{"t":"movie","id":324857,"n":"سبايدرمان  في بُعد العنكبوت","y":"2018","s":8.4,"p":"/dbDGLUEev5ZvDcRIurhWMvrM2dj.jpg","c":["anime"]},{"t":"movie","id":1595124,"n":"أختان غير شقيقتين","y":"2026","s":7.5,"p":"/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg","c":["anime"]},{"t":"movie","id":372058,"n":"اسمك","y":"2016","s":8.5,"p":"/yLglTwyFOUZt5fNKm0PWL1PK5gm.jpg","c":["anime"]},{"t":"movie","id":1084242,"n":"زوتروبوليس ٢","y":"2025","s":7.7,"p":"/qL1MBO7f8V7jXSB46SgpetwqNaV.jpg","c":["anime"]},{"t":"movie","id":862,"n":"حكاية لعبة","y":"1995","s":8,"p":"/rqSNdPCgJf1kw9o32RfejOmoIoK.jpg","c":["anime"]},{"t":"movie","id":354912,"n":"كوكو","y":"2017","s":8.2,"p":"/SImOPMuE5fIbEziSd35VyUfHus.jpg","c":["anime"]},{"t":"tv","id":52698,"n":"الكبير أوي","y":"2010","s":7,"p":"/vZ6mCFQazwMxZ1uOm2OmGX9tA5e.jpg","c":["series"]},{"t":"tv","id":52560,"n":"ليالي الحلمية","y":"1987","s":8.2,"p":"/dyKfhKsTw2VrR9r0zEXBmMHyu2q.jpg","c":["series"]},{"t":"tv","id":84774,"n":"راجل وست ستات","y":"2006","s":7.5,"p":"/kp2DiPrglWFpqb4LqtEZIETuWcM.jpg","c":["series"]},{"t":"tv","id":30695,"n":"باب الحارة","y":"2006","s":7.4,"p":"/mjnLbyDWHadRp2vuEejTKJ1AxWz.jpg","c":["series"]},{"t":"tv","id":99991,"n":"الميراث","y":"2020","s":5,"p":"/qkeuFU7mM4TdPwSiiVhJtBrNEbD.jpg","c":["series"]},{"t":"tv","id":98632,"n":"اللعبة","y":"2020","s":7.4,"p":"/bTOEMyTe3IZhd6S6HGk6R7G5ant.jpg","c":["series"]},{"t":"tv","id":122543,"n":"المداح","y":"2021","s":5.3,"p":"/qlVgLDGVrzFJGJdNPgKKhtXUguZ.jpg","c":["series"]},{"t":"tv","id":76950,"n":"أبو العروسة","y":"2017","s":7,"p":"/pBQhLPQMwCEunbZ0wBtyeGJIu7s.jpg","c":["series"]},{"t":"tv","id":55991,"n":"يوميات ونيس","y":"1994","s":8.1,"p":"/88hmQoQyjGKeYzg2FStsCyhw3Tw.jpg","c":["series"]},{"t":"tv","id":73782,"n":"تامر وشوقية","y":"2006","s":8.2,"p":"/df2UmB74eaBqx4qZTl36dqaGYsj.jpg","c":["series"]},{"t":"tv","id":316268,"n":"أحلى أيام","y":"2013","s":8,"p":"/p4wORYjhr7MUt7nEOS3zsHS6Pv2.jpg","c":["series"]},{"t":"tv","id":84299,"n":"الهيبة","y":"2017","s":6.6,"p":"/15xIeh33jwjdsrR5sIybahnRjpm.jpg","c":["series"]},{"t":"tv","id":336153,"n":"أحلى نصيب","y":"2026","s":9.3,"p":"/dPTFaja7u48uGcSDPWKQUEGQCow.jpg","c":["series"]},{"t":"tv","id":93719,"n":"مرايا","y":"1982","s":8.4,"p":"/60j41u7PsucOn9dXNP0yzJXtDOT.jpg","c":["series"]},{"t":"tv","id":158650,"n":"وسط البلد","y":"2022","s":5,"p":"/iE3yEpYvxbRJFXeIuJjkyPugLCF.jpg","c":["series"]},{"t":"tv","id":84333,"n":"نصيبي وقسمتك","y":"2016","s":8.3,"p":"/hyiPdPfPPqpZxesUaJeCuFtvBqr.jpg","c":["series"]},{"t":"tv","id":86325,"n":"بوابة الحلواني","y":"1992","s":1,"p":"/7bA0kG0kvwUELZ09NkMmVfqHe3H.jpg","c":["series"]},{"t":"tv","id":32949,"n":"عودة عصويد","y":"1985","s":0,"p":"/4h8iJdyqufkFZn8Ef0pQ4qeFAtv.jpg","c":["series"]},{"t":"tv","id":70734,"n":"سلسال الدم","y":"2014","s":5,"p":"/mq4vQ1x7ow10csdfnWpQn1VrEDa.jpg","c":["series"]},{"t":"tv","id":35941,"n":"لحظات حرجة","y":"2007","s":8,"p":"/puUSS43Bk4gabWErAZR28JG9CI2.jpg","c":["series"]},{"t":"tv","id":33238,"n":"الرجل الجاري","y":"2010","s":8.1,"p":"/25J6ufUoyvRVd8M6SpIYse0Ph9P.jpg","c":["series"]},{"t":"tv","id":22980,"n":"Watch What Happens Live with Andy Cohen","y":"2009","s":4.9,"p":"/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg","c":["series"]},{"t":"tv","id":94722,"n":"Tagesschau","y":"1952","s":6.7,"p":"/7dFZJ2ZJJdcmkp05B9NWlqTJ5tq.jpg","c":["series"]},{"t":"tv","id":2261,"n":"The Tonight Show Starring Johnny Carson","y":"1962","s":7.4,"p":"/uSvET5YUvHNDIeoCpErrbSmasFb.jpg","c":["series"]},{"t":"tv","id":11890,"n":"Goede Tijden, Slechte Tijden","y":"1990","s":4.8,"p":"/p1oXgtJ0q0wAcEp3tHA5DpiynxL.jpg","c":["series"]},{"t":"tv","id":65733,"n":"دورايمون","y":"2005","s":8.1,"p":"/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg","c":["series"]},{"t":"tv","id":59941,"n":"The Tonight Show Starring Jimmy Fallon","y":"2014","s":5.8,"p":"/1N4o5PmmqhlVDrcdJ2RlCFWbLGX.jpg","c":["series"]},{"t":"tv","id":2224,"n":"The Daily Show","y":"1996","s":6.4,"p":"/ixcfyK7it6FjRM36Te4OdblAq4X.jpg","c":["series"]},{"t":"tv","id":1399,"n":"صراع العروش","y":"2011","s":8.5,"p":"/lCqWWEyW8GlEm3z87OnCFYWQwhJ.jpg","c":["series"]},{"t":"tv","id":206559,"n":"Binnelanders","y":"2005","s":5.5,"p":"/3bzECfllho8PphdYujLUIuhncJD.jpg","c":["series"]},{"t":"tv","id":2734,"n":"القانون والنظام: وحدة الضحايا الخاصة","y":"1999","s":8,"p":"/uzfP3ILGEXhSbhfCOsgCDZW7ojk.jpg","c":["series"]},{"t":"tv","id":14424,"n":"Malhação","y":"1995","s":6.3,"p":"/bF24r2FxsjzgkJcrbBU8RC9JVoU.jpg","c":["series"]},{"t":"tv","id":2661,"n":"الدراج المقنع","y":"1971","s":6.4,"p":"/fIJNVBa6MJStPiOvhLV69nAdu0e.jpg","c":["series"]},{"t":"tv","id":456,"n":"آل سيمبسون","y":"1989","s":8,"p":"/voLbSUAVu1RfZWx0qeTFqVAixIO.jpg","c":["series"]},{"t":"tv","id":498,"n":"Late Show with David Letterman","y":"1993","s":6.4,"p":"/fTBC5EpsgKmli9VQcJMtqQ08Qj4.jpg","c":["series"]},{"t":"tv","id":63770,"n":"The Late Show with Stephen Colbert","y":"2015","s":6.1,"p":"/9jkThAGYj2yp8jsS6Nriy5mzKFT.jpg","c":["series"]},{"t":"tv","id":72879,"n":"Demain nous appartient","y":"2017","s":6.1,"p":"/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg","c":["series"]},{"t":"tv","id":61818,"n":"Late Night with Seth Meyers","y":"2014","s":5.1,"p":"/u0ttHM5ZQCvnfL0lkueEgS4h2nI.jpg","c":["series"]},{"t":"tv","id":45789,"n":"Sturm der Liebe","y":"2005","s":6,"p":"/jfFNydakwvbeACEwSd2Gh8UWtba.jpg","c":["series"]}]</script>
+<script src="assets/jc.js" defer></script>
 </body>
 </html>

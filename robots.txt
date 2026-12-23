@@ -1,0 +1,12 @@
+# جست سينما
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /analytics.html
+Disallow: /reports.html
+Disallow: /my-profiles.html
+Disallow: /profiles.html
+Disallow: /api/
+
+Sitemap: https://justcienmajc.vercel.app/sitemap.xml
+Sitemap: https://justcienmajc.vercel.app/sitemap-watch.xml

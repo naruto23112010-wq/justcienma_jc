@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"PA";src:url("../fonts/ibmplex-arabic-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"PL";src:url("../fonts/ibmplex-latin-700.woff2") format("woff2");font-weight:700}
+@font-face{font-family:"PL4";src:url("../fonts/ibmplex-latin-400.woff2") format("woff2");font-weight:400}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:"PA",sans-serif;
+  background:
+    radial-gradient(90% 90% at 88% 0%,rgba(139,92,246,.55),transparent 58%),
+    radial-gradient(70% 70% at 8% 100%,rgba(91,33,182,.5),transparent 62%),
+    #060509;
+  color:#f7f5fb;position:relative;display:flex;align-items:center;padding:0 84px}
+.grid{position:absolute;inset:0;opacity:.14;
+  background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(80% 80% at 50% 40%,#000,transparent 78%)}
+.wrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:48px;width:100%}
+.mark{width:196px;height:196px;border-radius:44px;flex:0 0 auto;box-shadow:0 50px 110px -34px rgba(139,92,246,.95)}
+.txt{display:grid;gap:16px;justify-items:start;max-width:730px}
+.latin{font-family:"PL",sans-serif;font-size:24px;letter-spacing:.46em;color:#c4b5fd;text-transform:uppercase}
+h1{font-size:70px;line-height:1.16;letter-spacing:-.02em;font-weight:700;max-width:15ch}
+p{font-size:25px;color:#b8b0c8;line-height:1.6;max-width:27ch}
+.row{display:flex;gap:12px;margin-top:8px}
+.pill{font-family:"PL4",sans-serif;font-size:20px;padding:9px 20px;border-radius:999px;
+  border:1px solid rgba(196,181,253,.4);color:#e9e2f7;background:rgba(139,92,246,.16)}
+</style></head><body>
+<div class="grid"></div>
+<div class="wrap">
+  <div class="txt">
+    <div class="latin">Just Cinema</div>
+    <h1>أفلام ومسلسلات وقنوات مباشرة</h1>
+    <p>مكتبة سينمائية عربية وأجنبية، وتوب 10 أسبوعي.</p>
+    <div class="row"><span class="pill">4K</span><span class="pill">بدون إعلانات</span><span class="pill">متابعة من حيث وقفت</span></div>
+  </div>
+  <img class="mark" src="favicon.svg" alt="">
+</div>
+</body></html>
