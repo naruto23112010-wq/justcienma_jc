@@ -6,13 +6,13 @@
 #jc-ai-launch{z-index:2147482000!important;visibility:visible!important;opacity:1!important;display:flex!important;pointer-events:auto!important}
 @media(max-width:520px){#jc-ai-launch{right:14px!important;left:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;min-height:42px!important;padding:10px 14px!important;font-size:12px!important}}
 `;document.head.append(style);
- const launch=document.getElementById('jc-ai-launch') || document.createElement('button');launch.id='jc-ai-launch';launch.type='button';launch.innerHTML='<span aria-hidden="true">✦</span> مساعد Just Cinema';launch.setAttribute('aria-expanded','false');
+ const launch=document.getElementById('jc-ai-launch') || document.createElement('button');launch.id='jc-ai-launch';launch.type='button';launch.innerHTML='<span aria-hidden="true">✦</span>';launch.title='مساعد Just Cinema — اسحبني لأي مكان';launch.setAttribute('aria-label','فتح مساعد Just Cinema');launch.setAttribute('aria-expanded','false');
  const panel=document.createElement('section');panel.id='jc-ai-panel';panel.setAttribute('aria-label','مساعد Just Cinema');panel.innerHTML='<header id="jc-ai-head"><div><strong>✦ مساعد Just Cinema</strong><small>مساعد مجاني — بدون API أو مفاتيح</small></div><button id="jc-ai-close" type="button" aria-label="إغلاق">✕</button></header><div id="jc-ai-messages" aria-live="polite"><div class="jc-ai-msg bot">أهلاً بيك! 🎬 أنا مساعد Just Cinema المجاني. اسألني عن البحث أو الأقسام أو البروفايلات أو المشغل والترجمة.</div></div><form id="jc-ai-form"><input id="jc-ai-input" maxlength="1000" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button id="jc-ai-send" type="submit">إرسال</button></form>';
  if(!launch.isConnected) document.body.append(launch); document.body.append(panel);
  const messages=panel.querySelector('#jc-ai-messages'),input=panel.querySelector('#jc-ai-input'),send=panel.querySelector('#jc-ai-send');
  const add=(text,who)=>{const node=document.createElement('div');node.className='jc-ai-msg '+who;node.textContent=text;messages.append(node);messages.scrollTop=messages.scrollHeight;return node};
  const rules=[
-  [/^(مرحبا|السلام عليكم|اهلا|أهلا|هاي|hi|hello)\b?/i,'أهلاً بيك! 🎬 نورت Just Cinema. اسألني عن أي ميزة في الموقع وأنا أساعدك.'],
+  [/^(مرحبا|السلام عليكم|اهلا|أهلا|هاي|hi|hello)/i,'أهلاً بيك! 🎬 نورت Just Cinema. اسألني عن أي ميزة في الموقع وأنا أساعدك.'],
   [/(بحث|search|دور|ابحث)/i,'🔎 **البحث:** افتح زر البحث من الشريط السفلي، واكتب اسم الفيلم أو المسلسل أو الكرتون أو الأنمي. النتائج بتظهر أثناء الكتابة. جرّب كمان كتابة اسم العمل بالعربي أو الإنجليزي.'],
   [/(ترجم|لغة|انجليزي|english|عربي)/i,'🌐 **اللغة والترجمة:** زر AR / EN بيبدّل لغة واجهة الموقع. ترجمة الفيلم نفسها بتعتمد على السيرفر والمشغل؛ افتح إعدادات الترجمة داخل المشغل لو كانت متاحة.'],
   [/(بروفايل|حساب|pin|ملف شخصي)/i,'👤 **البروفايلات:** افتح «بروفايلاتي» أو «مساحتي» لإدارة الملفات الشخصية وتغيير الصورة والاسم. لو البروفايل عليه PIN لازم تدخله عشان تفتحه.'],
@@ -26,7 +26,13 @@
  if(/شكرا|تسلم|متشكر/i.test(s))return 'العفو! ❤️ أي وقت تحتاج مساعدة في استخدام Just Cinema اسألني.';
  if(/مين انت|انت ايه|اسمك/i.test(s))return 'أنا مساعد Just Cinema المجاني ✦ موجود عشان أشرحلك استخدام الموقع وميزاته.';
  return 'مش لاقي إجابة مؤكدة للسؤال ده في دليل الموقع حاليًا. أقدر أساعدك في البحث والأقسام والبروفايلات والمفضلة وسجل المشاهدة والمشغل والترجمة. اكتب سؤالك بطريقة تانية أو حدّد الميزة اللي تقصدها. 😊'}
- launch.addEventListener('click',()=>{panel.classList.toggle('open');launch.setAttribute('aria-expanded',String(panel.classList.contains('open')));if(panel.classList.contains('open'))input.focus()});
+ let dragState=null, dragged=false;
+ try { const saved=JSON.parse(localStorage.getItem('jc_ai_float_position')||'null'); if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){launch.style.left=saved.x+'px';launch.style.top=saved.y+'px';launch.style.right='auto';launch.style.bottom='auto';} } catch {}
+ launch.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=launch.getBoundingClientRect();dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};dragged=false;try{launch.setPointerCapture(e.pointerId)}catch{}});
+ launch.addEventListener('pointermove',e=>{if(!dragState||dragState.id!==e.pointerId)return;const dx=e.clientX-dragState.startX,dy=e.clientY-dragState.startY;if(!dragged&&Math.hypot(dx,dy)<7)return;dragged=true;const x=Math.max(6,Math.min(window.innerWidth-launch.offsetWidth-6,dragState.left+dx));const y=Math.max(6,Math.min(window.innerHeight-launch.offsetHeight-6,dragState.top+dy));launch.style.left=x+'px';launch.style.top=y+'px';launch.style.right='auto';launch.style.bottom='auto';});
+ launch.addEventListener('pointerup',e=>{if(!dragState||dragState.id!==e.pointerId)return;if(dragged){try{localStorage.setItem('jc_ai_float_position',JSON.stringify({x:parseFloat(launch.style.left),y:parseFloat(launch.style.top)}))}catch{} }dragState=null;});
+ launch.addEventListener('pointercancel',()=>{dragState=null});
+ launch.addEventListener('click',()=>{if(dragged){dragged=false;return}panel.classList.toggle('open');launch.setAttribute('aria-expanded',String(panel.classList.contains('open')));if(panel.classList.contains('open'))input.focus()});
  panel.querySelector('#jc-ai-close').addEventListener('click',()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false')});
  panel.querySelector('#jc-ai-form').addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';send.disabled=true;const wait=add('بفكر في إجابة من دليل الموقع...','bot');window.setTimeout(()=>{wait.textContent=answer(q);send.disabled=false;input.focus()},180)});
 })();
