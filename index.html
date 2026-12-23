@@ -507,14 +507,14 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>حسب الاستوديو</h2><div class="sec-sub">اضغط على الاستوديو لعرض أعماله</div></div>
       </div>
-      <div class="banner-grid" id="studio-banners" data-kids-hide></div>
-      <div class="grid rail" id="studio-grid" data-kids-hide style="margin-bottom:22px;"></div>
+      <div class="banner-grid" id="studio-banners"></div>
+      <div class="grid rail" id="studio-grid" style="margin-bottom:22px;"></div>
 
-      <div class="sec-head" data-kids-hide>
+      <div class="sec-head" data-kids-provider-head>
         <div><h2>حسب المنصة</h2><div class="sec-sub">اختار المنصة لعرض مكتبتها</div></div>
       </div>
-      <div class="banner-grid" id="provider-banners" data-kids-hide></div>
-      <div class="grid rail" id="provider-grid" data-kids-hide style="margin-bottom:24px;"></div>
+      <div class="banner-grid" id="provider-banners"></div>
+      <div class="grid rail" id="provider-grid" style="margin-bottom:24px;"></div>
 
       <div class="sec-head" data-kids-hide>
         <div><h2>أفلام شائعة</h2><div class="sec-sub">أحدث وأشهر الأفلام</div></div>
@@ -646,7 +646,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   </div>
 
   <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد Just Cinema">✦ مساعد Just Cinema</button>
-  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:none!important}</style>
+  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}</style>
   <script src="analytics.js" defer></script>
   <script>
     const TELEGRAM_URL = 'https://t.me/avengersdoomsday_byadham';
@@ -959,23 +959,23 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     }
 
     async function loadStudio(companyId) {
-      if (isKidsProfile()) return;
       const target = document.getElementById('studio-grid');
       try {
         const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_companies=${companyId}&sort_by=popularity.desc`);
-        const items = (data.results || []).filter((x) => x.poster_path).slice(0, 12);
+        const kidsParams = isKidsProfile() ? '&with_genres=16%2C10751&certification_country=US&certification.lte=G&include_adult=false' : '';
+        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_companies=${companyId}${kidsParams}&sort_by=popularity.desc`);
+        const items = (data.results || []).filter((x) => x.poster_path && (!isKidsProfile() || (!x.adult && (x.genre_ids || []).includes(16) && (x.genre_ids || []).includes(10751)))).slice(0, 12);
         target.innerHTML = items.length ? items.map((it) => cardHTML(it, 'movie')).join('') : '<div class="err-box">لا توجد أعمال متاحة لهذا الاستوديو.</div>';
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل الاستوديو.</div>'; }
     }
 
     async function loadProvider(providerId) {
-      if (isKidsProfile()) return;
       const target = document.getElementById('provider-grid');
       try {
         const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_watch_providers=${providerId}&watch_region=EG&sort_by=popularity.desc`);
-        const items = (data.results || []).filter((x) => x.poster_path).slice(0, 12);
+        const kidsParams = isKidsProfile() ? '&with_genres=16%2C10751&certification_country=US&certification.lte=G&include_adult=false' : '';
+        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_watch_providers=${providerId}&watch_region=EG${kidsParams}&sort_by=popularity.desc`);
+        const items = (data.results || []).filter((x) => x.poster_path && (!isKidsProfile() || (!x.adult && (x.genre_ids || []).includes(16) && (x.genre_ids || []).includes(10751)))).slice(0, 12);
         target.innerHTML = items.length ? items.map((it) => cardHTML(it, 'movie')).join('') : '<div class="err-box">لا توجد أعمال متاحة لهذه المنصة.</div>';
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل المنصة.</div>'; }
     }
@@ -1011,6 +1011,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
 
     async function loadKidsHome() {
       document.querySelectorAll('[data-kids-hide]').forEach(el=>{el.hidden=true;});
+      ['studio-banners','studio-grid','provider-banners','provider-grid'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=false;});
+      document.querySelectorAll('[data-kids-studio-head],[data-kids-provider-head]').forEach(el=>{el.hidden=false;});
       const discovery=document.querySelector('.jc-discovery-strip');if(discovery)discovery.hidden=true;
       const tLang=lang==='ar'?'ar-SA':'en-US';
       const [movies,shows]=await Promise.all([
@@ -1021,6 +1023,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const kidShows=(shows.results||[]).filter(x=>x.poster_path&&!x.adult&&(x.genre_ids||[]).includes(16)&&(x.genre_ids||[]).includes(10762));
       const combined=[...kidMovies.slice(0,8),...kidShows.slice(0,4)];
       renderHero(combined,'كرتون الأطفال');
+      loadStudio(STUDIOS[0].id);
+      loadProvider(PROVIDERS[0].id);
       const rows=[['foryou-grid',combined],['top10-grid',kidMovies.slice(0,10)],['nowplaying-grid',kidMovies.slice(0,12)],['egypt-grid',kidShows.slice(0,12)],['toprated-grid',kidMovies.slice().sort((a,b)=>(b.vote_average||0)-(a.vote_average||0)).slice(0,12)],['ongoing-grid',kidShows.slice(0,12)],['arabic-grid',kidMovies.filter(x=>x.original_language==='ar').slice(0,12)]];
       rows.forEach(([id,items])=>{const node=document.getElementById(id);if(node)node.innerHTML=items.length?items.map(it=>cardHTML(it,it.name?'tv':'movie')).join(''):'<div class="err-box">مفيش كرتون أطفال متاح في القسم ده حاليًا.</div>';});
       ['foryou-grid','top10-grid','nowplaying-grid','egypt-grid','toprated-grid','ongoing-grid','arabic-grid'].forEach(id=>{const node=document.getElementById(id);if(node){node.hidden=false;const head=node.previousElementSibling;if(head?.classList.contains('sec-head'))head.hidden=false;}});
@@ -1030,6 +1034,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       if (isKidsProfile()) { document.body.classList.add("kids-mode"); await loadKidsHome(); return; }
       document.body.classList.remove("kids-mode");
       document.querySelectorAll('[data-kids-hide]').forEach(el => { el.hidden = false; });
+      document.querySelectorAll('[data-kids-studio-head],[data-kids-provider-head]').forEach(el=>{el.hidden=false;});
+      ['studio-banners','studio-grid','provider-banners','provider-grid'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=false;});
       const discovery = document.querySelector('.jc-discovery-strip'); if (discovery) discovery.hidden = false;
       loadCustomMedia();
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
@@ -1404,6 +1410,6 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     showProfileGate();
   </script>
 <script src="cinema-experience.js" defer></script>
-<script src="assistant.js?v=20261223-kidsfix2" defer></script>
+<script src="assistant.js?v=20261223-mobilekids3" defer></script>
 </body>
 </html>
