@@ -314,9 +314,6 @@ img,video,iframe{max-width:100%}
       </div>
     </div>
 
-    <div class="row player-tools playback-tools" id="native-playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل" hidden>
-      <button class="btn" id="play-pause-player" type="button">⏸ إيقاف مؤقت</button>
-    </div>
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
@@ -942,16 +939,6 @@ function seekNativeVideo(offset) {
   const target = Math.max(0, Math.min(customVideo.duration, customVideo.currentTime + offset));
   customVideo.currentTime = target;
 }
-
-document.getElementById("play-pause-player").addEventListener("click", () => {
-  if (!customVideo || customVideo.style.display !== "block") return;
-  if (customVideo.paused) {
-    const result = customVideo.play();
-    if (result && typeof result.catch === "function") result.catch(() => showToast("اضغط تشغيل من مشغل الفيديو أولًا"));
-  } else {
-    customVideo.pause();
-  }
-});
 
 /* Vidora progress messages: accept only the documented provider origin. */
 window.addEventListener("message", event => {
