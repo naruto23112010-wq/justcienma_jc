@@ -285,11 +285,11 @@ img,video,iframe{max-width:100%}
     <p class="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: السيرفرات الخارجية قد تعرض إعلانات أو نوافذ من مزوّد الخدمة. علامة AD للتنبيه فقط، وليست إعلانًا من JustCinema.</p>
 
     <div class="row server-buttons" id="server-list">
-      <button class="btn active jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
+      <button class="btn active jc-external-server" type="button" data-server="vidora" title="السيرفر الافتراضي للمشاهدة"><span>Vidora</span></button>
+
+      <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
-
-      <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
 
@@ -301,7 +301,6 @@ img,video,iframe{max-width:100%}
       <iframe
         id="justcinema-player"
         allowfullscreen
-        sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock"
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
         title="مشغل الفيديو"
@@ -394,7 +393,7 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "vidapi";
+let currentServer = "vidora";
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -878,6 +877,14 @@ function selectServer(server, showMessage = true) {
   }
 
   currentServer = server;
+
+  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
+  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
+  if (server === "vidora") {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
+  } else {
+    playerFrame.removeAttribute("sandbox");
+  }
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
