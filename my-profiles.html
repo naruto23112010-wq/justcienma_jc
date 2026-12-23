@@ -189,13 +189,8 @@
       <h2 style="margin:0;">إدارة البروفايلات</h2>
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">سجّل بحساب الإيميل نفسه المستخدم في الموقع. بعد الدخول تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
+        <p id="profile-auth-copy">سجّل دخولك باستخدام Google، وبعدها تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
         <button class="btn sky" id="profile-auth-google" type="button" style="width:100%;margin:12px 0;">🌐 المتابعة باستخدام Google</button>
-          <div class="profile-auth-fields" id="profile-auth-fields">
-          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn" id="profile-auth-reset" type="button">نسيت كلمة المرور؟</button></div>
-        </div>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
       <div class="profile-create-head">
@@ -457,12 +452,6 @@
       render();
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
-    let profileAuthMode = 'login';
-    document.getElementById('profile-auth-switch').onclick = () => {
-      profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
-      document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
-      document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
-    };
     document.getElementById('profile-auth-google-top').onclick = () => {
       if (profilesUser) return;
       document.getElementById('profile-auth-google').click();
@@ -473,29 +462,6 @@
       status.textContent = 'جاري تحويلك إلى Google...';
       const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
       if (error) status.textContent = error.message;
-    };
-    document.getElementById('profile-auth-reset').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      const email = document.getElementById('profile-auth-email').value.trim();
-      if (!profilesSupabase || !email) { status.textContent = 'اكتب بريدك الإلكتروني الأول.'; return; }
-      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
-      status.textContent = error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور. افتحها واتبع الخطوات.';
-    };
-    document.getElementById('profile-auth-submit').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      const email = document.getElementById('profile-auth-email').value.trim();
-      const password = document.getElementById('profile-auth-password').value;
-      if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
-      const result = profileAuthMode === 'signup'
-        ? await profilesSupabase.auth.signUp({email,password})
-        : await profilesSupabase.auth.signInWithPassword({email,password});
-      if (result.error) { status.textContent = result.error.message; return; }
-      if (!result.data.session) { status.textContent = 'تم إنشاء الحساب. راجع بريدك لتأكيده، ثم سجّل الدخول.'; return; }
-      profilesUser = result.data.session.user;
-      status.textContent = 'تم تسجيل الدخول بنجاح.';
-      updateProfileAccess();
-      render();
     };
     if (profilesSupabase) {
       profilesSupabase.auth.onAuthStateChange((event,session) => {
