@@ -1290,7 +1290,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
 
     function getGateProfiles() {
-      const kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=AnyaForgerKids';
+      const kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=HappyKids-Anya';
       let list = [];
       try { list = JSON.parse(localStorage.getItem('jc_profiles_list_v1') || '[]'); } catch {}
       list = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham') : [];
