@@ -282,7 +282,7 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
-    <p class="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: السيرفرات الخارجية قد تعرض إعلانات أو نوافذ من مزوّد الخدمة. علامة AD للتنبيه فقط، وليست إعلانًا من JustCinema.</p>
+    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات ليست من JustCinema ولا نتحكم فيها. لو ظهرت نافذة أو صفحة خارجية، اقفلها وارجع لصفحة المشاهدة. لتقليلها، اترك حظر النوافذ المنبثقة وإعادة التوجيه مفعّلًا، وارفض إشعارات المواقع غير المعروفة من إعدادات المتصفح. الحماية دي تقلل الإزعاج لكنها لا تضمن منع كل الإعلانات.</p>
 
     <div class="row server-buttons" id="server-list">
       <button class="btn active jc-external-server" type="button" data-server="vidora" title="السيرفر الافتراضي للمشاهدة"><span>Vidora</span></button>
@@ -460,6 +460,20 @@ async function tmdbRequest(endpoint) {
 }
 
 /* البروفايل */
+
+function getActiveProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem("ac_active_profile_v1") || "{}");
+    return profile && typeof profile === "object" ? profile : {};
+  } catch {
+    return {};
+  }
+}
+
+function isKidsProfile() {
+  const profile = getActiveProfile();
+  return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
+}
 
 function getActiveProfileName() {
   try {
@@ -864,6 +878,8 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
+  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
+  if (isKidsProfile()) server = "vidora";
   if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" && server !== "2embed") {
     return;
   }
@@ -919,6 +935,22 @@ function selectServer(server, showMessage = true) {
 }
 
 const playerFrame = document.getElementById("justcinema-player");
+
+function configureServerUI() {
+  const kids = isKidsProfile();
+  const disclaimer = document.getElementById("jc-ad-disclaimer");
+  const serverButtons = document.querySelectorAll("#server-list [data-server]");
+
+  serverButtons.forEach(button => {
+    button.hidden = kids && button.dataset.server !== "vidora";
+  });
+
+  if (disclaimer && kids) {
+    disclaimer.textContent = "بروفايل الأطفال: متاح سيرفر Vidora فقط. المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    disclaimer.classList.remove("jc-ad-disclaimer");
+    disclaimer.classList.add("jc-kids-player-note");
+  }
+}
 
 function seekNativeVideo(offset) {
   if (!customVideo || customVideo.style.display !== "block" || !Number.isFinite(customVideo.duration)) return;
@@ -1052,6 +1084,7 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 
 async function init() {
   syncActionButtons();
+  configureServerUI();
 
   try {
     if (customId) {
