@@ -263,7 +263,7 @@
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const DEFAULT_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=HappyKids-Anya';
+    const DEFAULT_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema-Kids-Playful&backgroundColor=b6e3f4,c0aede,d1d4f9';
     const avatarInitial = (name) => Array.from(String(name || 'J').trim())[0]?.toUpperCase() || 'J';
     const defaults = [
       { name: 'Kids', avatar: DEFAULT_AVATAR, pin: '', isKids: true }
