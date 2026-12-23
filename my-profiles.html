@@ -398,21 +398,15 @@
     let selectedAvatar = '';
     let wizardUploadedAvatar = '';
     const wizard = document.getElementById('profile-wizard');
-    const avatarGroups = {
-      'أنمي':['Anya','Mikasa','Sakura','Gojo','Naruto','Luffy'],
-      'كرتون':['Ben10','Raven','Gumball','Popeye','Mulan','Rapunzel'],
-      'مارفل وأبطال خارقين':['IronMan','SpiderMan','Thor','Hulk','BlackPanther','DoctorStrange'],
-      'مسلسلات وأفلام':['Dexter','Sherlock','Mentalist','Wednesday','IronManMovie','Loki'],
-      'شخصيات بنات':['WonderWoman','AnyaGirl','Violet','Marin','Hinata','Misa'],
-      'شخصيات ولاد':['Tanjiro','Itachi','GojoBoy','Batman','Miles','LuffyBoy']
-    };
-    const avatarStyle = group => group === 'كرتون' ? 'fun-emoji' : 'adventurer';
-    function renderAvatarChoices(group='أنمي') {
+    // All uploaded image assets are available as selectable profile avatars.
+    const avatarAssets = ["07dec2ee926a78e6897b3e8cd8550105.jpg","0d00e4435b895ab207cf814128cd9770.jpg","105c49c8305176c11d71680698c0e0db.jpg","1100352fe1d505b6b3589a7d15eaf58c.jpg","1141afedbdcaf76ee2cfe33429fcfd34.jpg","17a353a12ebfa2e2d640c15718ec75d3.jpg","1855b88d78a49d2d9860deaf9145f3e8.jpg","1b875bef85d9b472f684da8f0fd30773.jpg","1bfe27066b33b3cf23ea572bf56b940c.jpg","1e8356adb7ad8f82d7f5bc1a02bb714d.jpg","202ed0e93d7d38a7ca3316bd3efa6cb3.jpg","20602570c58da930c4de34dfab18f162.jpg","2085d508390a103c99b8ee40b516dc0f.jpg","2595c7bab2929cde94172aceb98399b0.jpg","30c25944a681496c5a2a835fb3a2a970.jpg","362c00f49cf1a052d77f5b85cd7670b7.jpg","48a2ca51d80a1666c4113170f9db1391.jpg","494a9c87d5e663ab879dfa159b8d7413.jpg","4a9ff762b3794485ef3377466b9166bb.jpg","5885dbfb360aa50e1b3d1e955882a1fe.jpg","58f36288b6bf00c82fe7bd4e4c311008.jpg","5a2637f1c3e2f5594ff63ca1ea554988.jpg","5dd9bec20cb0657c89bb950c2576f830.jpg","6054142f0b729942536b9544b5394577.jpg","65e725cdfbff5c4faa067bd452a1e6cd.jpg","67a0fbb2bf6e1e9adcfaa74f35f0fa45.jpg","6a96492287f9af3de792d7eebe0e6ee7.jpg","6fc4a666fa2234936760a9e53db836f5.jpg","701958221f1a8fb436682836117c6e0d.jpg","72cc3964fe0063a5d252fbd0b6d9f601.jpg","752473837380f3c097e44773cf29b435.jpg","75457ae065ea2758b3ef1d24c64370f9.jpg","7907256486375d3e3cd746a90c44b056.jpg","7db5ab6a003021bbd121da2909b0bd89.jpg","7e5d699df4d239d16cd40173a47977dd.jpg","7efcf41a6b15b7c7ba1879493ea645a6.jpg","81bf129bdd0fbd15b9bb67cc2fdaa924.jpg","8c57710e514eee689b9073b34ddb9187.jpg","8fc354611b388a114bfa85751f643953.jpg","903acc90ab3c66dfe467ab878693f9aa.jpg","93036aaa3b538c2f67c93cb94c8034e7.jpg","95108ef01f401ca67b4723a473194885.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٣٢٣.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤١٦.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٤٠.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٥٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٣٨.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٧٠٢.jpg","a9b8316bf8adcf8c37a40c017a3dea76.jpg","abe28fb86fee9ae31a293303ae8600cb.jpg","b4556a552db9b820d3517e4ed2ec366e.jpg","ba483b62918389f83c196d00e8174c8e.jpg","c184ded9d336eaff47a6407cfc5ccc17.jpg","c3ac6e6f3037083c639a85fbb2779aa9.jpg","cb760620aab138ab34f4cc38b0d87df5.jpg","cdb9155c9313c6f450d39401b8d46102.jpg","d21ab15318fba882c2b2f16e7de2496a.jpg","da9211f048e4d38859c02241d03a2d94.jpg","dc48a378fb3a86b744a0229d9ba36127.jpg","deeb69635aa9f4d823b1f78f72c9674c.jpg","e42d393bf4ec481183d809a0b8cd1989.jpg","e4a41ed20d11fcd61243381fac07dfe7.jpg","ea15b90e00df4a86bd40cfb9ed22b8f0.jpg","ed3e1dac23bd738106af961a371b1ebf.jpg","ee243e3e468599e8e1e764b2596a2694.jpg","ef5eb8f81902d3b295dea989b6acc719.jpg","f13bc852f7e274ffa74c99f2d1df638d.jpg","f49a72ede856864efc9816e63b1efe3d.jpg","ff089ca90708f2111accfd02bcc663e4.jpg"];
+    function renderAvatarChoices() {
       const grid=document.getElementById('avatar-library-grid');
-      const names=avatarGroups[group]||[];
-      grid.innerHTML=names.map((name,index)=>{
-        const url='https://api.dicebear.com/9.x/'+avatarStyle(group)+'/svg?seed='+encodeURIComponent(name+'-JC');
-        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'"><img loading="lazy" src="'+url+'" alt=""><span>'+name+'</span></button>';
+      const files=avatarAssets;
+      if(!files.length){grid.innerHTML='<div class="avatar-empty">مفيش صور متاحة حاليًا.</div>';return;}
+      grid.innerHTML=files.map((file,index)=>{
+        const url='/assets/'+encodeURIComponent(file);
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'" aria-label="اختيار الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="صورة بروفايل '+(index+1)+'"><span>صورة '+(index+1)+'</span></button>';
       }).join('');
       grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
         selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
@@ -420,10 +414,6 @@
         document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
         grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
         document.getElementById('wizard-avatar-upload').value='';
-      });
-      document.querySelectorAll('[data-avatar-group]').forEach(button=>{
-        button.classList.toggle('active',button.dataset.avatarGroup===group);
-        button.onclick=()=>renderAvatarChoices(button.dataset.avatarGroup);
       });
     }
     function showWizardStep(step) {
@@ -451,7 +441,7 @@
       document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
       document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
       document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
-      renderAvatarChoices('أنمي');showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      renderAvatarChoices();showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
       setTimeout(()=>document.getElementById('wizard-name').focus(),50);
     }
     function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
@@ -536,7 +526,7 @@
     } else {
       updateProfileAccess();
     }
-    renderAvatarChoices('أنمي');
+    renderAvatarChoices();
     loadLatestHero();
     render();
   </script>
