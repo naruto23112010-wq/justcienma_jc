@@ -263,16 +263,16 @@
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const DEFAULT_AVATAR = '';
+    const DEFAULT_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=HappyKids-Anya';
     const avatarInitial = (name) => Array.from(String(name || 'J').trim())[0]?.toUpperCase() || 'J';
     const defaults = [
-      { name: 'Kids', avatar: '', pin: '', isKids: true }
+      { name: 'Kids', avatar: DEFAULT_AVATAR, pin: '', isKids: true }
     ];
     let activeTab = 'history';
 
     let activeAvatarGroup = 'الكل';
     function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:'',pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:DEFAULT_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
