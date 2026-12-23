@@ -498,7 +498,7 @@
       if(!profilesUser)return;
       const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
       if(!name)return;
-      if(pin&&!/^\\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      if(pin&&!/^\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
       const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
       if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.';return;}
       let profile;
@@ -536,7 +536,7 @@
     } else {
       updateProfileAccess();
     }
-    loadAvatarLibrary();
+    renderAvatarChoices('أنمي');
     loadLatestHero();
     render();
   </script>
