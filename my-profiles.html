@@ -224,15 +224,7 @@
           </div>
           <div class="wizard-step" data-wizard-step="2" hidden>
             <div class="wizard-step-title">اختار صورة البروفايل</div>
-            <p class="wizard-hint">اختار صورة من التصنيفات، أو ارفع صورة من موبايلك.</p>
-            <div class="avatar-groups" id="avatar-groups">
-              <button type="button" class="avatar-filter active" data-avatar-group="أنمي">أنمي</button>
-              <button type="button" class="avatar-filter" data-avatar-group="كرتون">كرتون</button>
-              <button type="button" class="avatar-filter" data-avatar-group="مارفل وأبطال خارقين">مارفل وأبطال خارقين</button>
-              <button type="button" class="avatar-filter" data-avatar-group="مسلسلات وأفلام">مسلسلات وأفلام</button>
-              <button type="button" class="avatar-filter" data-avatar-group="شخصيات بنات">شخصيات بنات</button>
-              <button type="button" class="avatar-filter" data-avatar-group="شخصيات ولاد">شخصيات ولاد</button>
-            </div>
+            <p class="wizard-hint">اختار صورة من المكتبة، أو ارفع صورة من موبايلك.</p>
             <div class="avatar-library-grid" id="avatar-library-grid"></div>
             <label class="upload-avatar" for="wizard-avatar-upload">＋ اختار صورة من جهازك
               <input id="wizard-avatar-upload" type="file" accept="image/*" />
@@ -270,8 +262,7 @@
     ];
     let activeTab = 'history';
 
-    let activeAvatarGroup = 'الكل';
-    function getProfiles() {
+function getProfiles() {
       try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:DEFAULT_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
@@ -333,13 +324,23 @@
       status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
       const topButton = document.getElementById('profile-auth-google-top');
       const topStatus = document.getElementById('profile-auth-top-status');
-      if (topButton && topStatus) {
-        topButton.disabled = signedIn;
-        topButton.textContent = signedIn ? '✓ تم التسجيل بالفعل' : '🌐 تسجيل الدخول بجوجل';
-        topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
-      }
       const googleButton = document.getElementById('profile-auth-google');
+      [topButton, googleButton].forEach(button => {
+        if (!button) return;
+        button.disabled = signedIn;
+        button.setAttribute('aria-disabled', String(signedIn));
+      });
+      if (topButton) {
+        topButton.innerHTML = signedIn
+          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
+          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 9.5z"/></svg><span>المتابعة باستخدام Google</span>';
+      }
+      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
       if (googleButton) googleButton.hidden = signedIn;
+      if (signedIn) {
+        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
+        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      }
     }
 
     function render() {
@@ -506,17 +507,25 @@
       document.getElementById('profile-auth-google').click();
     };
     document.getElementById('profile-auth-google').onclick = async () => {
-      if (!profilesSupabase) return;
+      if (!profilesSupabase || profilesUser) return;
+      const button = document.getElementById('profile-auth-google');
       const status = document.getElementById('profile-auth-status');
+      if (button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
       status.textContent = 'جاري تحويلك إلى Google...';
       const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
-      if (error) status.textContent = error.message;
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
     };
     if (profilesSupabase) {
       profilesSupabase.auth.onAuthStateChange((event,session) => {
         profilesUser = session?.user || null;
-        updateProfileAccess();
-        render();
+        // Defer Supabase queries until after the auth callback has completed.
+        setTimeout(() => { updateProfileAccess(); render(); }, 0);
       });
       profilesSupabase.auth.getSession().then(({data}) => {
         profilesUser = data.session?.user || null;
