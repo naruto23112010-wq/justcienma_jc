@@ -164,7 +164,7 @@
 
       <section class="panel" id="users-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الإرسال للمستخدمين الموافقين على التحديثات فقط.</p></div>
+          <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الحسابات التي تستخدم نفس البريد تظهر مجمّعة في صف واحد، والإعلانات للموافقين فقط.</p></div>
           <button class="btn red" id="load-users" type="button">تحديث القائمة</button>
         </div>
         <div class="form-grid" style="margin-top:14px;">
@@ -209,16 +209,16 @@
             <select id="direct-user" aria-label="اختيار المستخدم"><option value="">اختار مستخدم من القائمة</option></select>
             <input id="direct-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
             <textarea id="direct-message" maxlength="1500" placeholder="اكتب الرسالة غير التسويقية هنا"></textarea>
-            <button class="btn" id="send-direct-message" type="button">إرسال رسالة فردية</button>
+            <button class="btn" id="send-direct-message" type="button">إرسال عبر Gmail</button>
           </div>
           <div class="muted" id="direct-status" role="status" style="margin-top:8px;"></div>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
-          <h3 style="margin:0 0 10px;">إرسال تحديث بالبريد</h3>
+          <h3 style="margin:0 0 10px;">إرسال تحديث عبر Gmail</h3>
           <div class="form-grid">
             <input id="announcement-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
             <input id="announcement-message" type="text" maxlength="1500" placeholder="نص التحديث" />
-            <button class="btn red" id="send-announcement" type="button">إرسال للموافقين فقط</button>
+            <button class="btn red" id="send-announcement" type="button">إرسال عبر Gmail للموافقين فقط</button>
           </div>
           <div class="muted" id="announcement-status" role="status" style="margin-top:8px;"></div>
         </div>
@@ -503,6 +503,7 @@
 
     let adminUsers = [];
     let usersTruncated = false;
+    let adminRawAccountCount = 0;
     let usersVisibleCount = 3;
     const USERS_BATCH_SIZE = 3;
 
@@ -537,14 +538,14 @@
         const created = user.createdAt ? new Date(user.createdAt).toLocaleString('ar-EG') : 'غير معروف';
         const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString('ar-EG') : 'لم يسجل دخولًا بعد';
         const state = user.status === 'banned' ? 'محظور مؤقتًا' : user.status === 'active' ? 'نشط • بريد مؤكد' : 'بانتظار تأكيد البريد';
-        meta.textContent = `${user.provider || 'حساب'} • ${state} • التسجيل: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'موافق على التحديثات' : 'غير مشترك'}`;
+        meta.textContent = `${user.provider || 'حساب'} • ${state}${user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''} • التسجيل: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'موافق على التحديثات' : 'غير مشترك'}`;
         info.append(email, meta);
         const badge = document.createElement('span'); badge.className = 'btn'; badge.textContent = user.status === 'banned' ? 'محظور' : user.status === 'active' ? 'نشط' : 'غير مؤكد';
         row.append(info, badge); box.append(row);
       }
 
       const optedIn = adminUsers.filter((u) => u.emailUpdates && u.confirmed).length;
-      status.textContent = `نتائج البحث: ${filtered.length} من ${adminUsers.length} حساب • المعروض: ${visibleUsers.length} • الموافقون على التحديثات: ${optedIn}` + (usersTruncated ? ' • توجد حسابات بعد حد العرض الآمن' : '');
+      status.textContent = `نتائج البحث: ${filtered.length} من ${adminUsers.length} بريد/حساب مجمّع (من أصل ${adminRawAccountCount} سجل) • المعروض: ${visibleUsers.length} • الموافقون على التحديثات: ${optedIn}` + (usersTruncated ? ' • توجد حسابات بعد حد العرض الآمن' : '');
       const moreButton = document.getElementById('users-next');
       moreButton.disabled = visibleUsers.length >= filtered.length;
       moreButton.textContent = visibleUsers.length >= filtered.length ? 'تم عرض كل النتائج' : 'تحميل 3 حسابات كمان ↓';
@@ -576,9 +577,10 @@
       try {
         const data = await callAdminCommunications({ action: 'list-users' });
         adminUsers = Array.isArray(data.users) ? data.users : [];
+        adminRawAccountCount = Number(data.rawAccountCount) || adminUsers.length;
         usersTruncated = Boolean(data.truncated);
         for (const user of adminUsers) {
-          if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email, user.id));
+          if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email + (user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''), user.id));
         }
         usersVisibleCount = USERS_BATCH_SIZE;
         renderAdminUsers();
@@ -662,7 +664,7 @@
           info.append(title, meta); row.append(info); box.append(row);
         }
       } catch (error) {
-        status.textContent = error.message || 'تعذر تحميل سجل الرسائل. تأكد من تطبيق ملف SQL.';
+        status.textContent = error.message || 'تعذر تحميل سجل الرسائل من سجل الإدارة.';
       }
     };
 
