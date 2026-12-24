@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://justcinema.vercel.app",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -114,7 +114,6 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "send-announcement") {
-    if (!subject || !message)
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
 
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
