@@ -349,24 +349,25 @@ async function hashProfilePin(pin) {
         if(error)throw error;
         let activityRows=data||[];
         const localOnly=items.filter(item=>!['movie','tv'].includes(item.media_type||'movie')||!Number.isSafeInteger(Number(item.id)));
-        if(!activityRows.length&&items.length){
+        const migrationMarker='jc_activity_migrated_v1_'+active.id;
+        if(!localStorage.getItem(migrationMarker)&&items.length){
+          const present=new Set(activityRows.map(row=>row.media_type+':'+row.media_id+':'+row.activity_type));
           const legacyRows=[];
           for(const item of items){
-            const type=item.media_type||'movie',id=Number(item.id);
+            const type=item.media_type||'movie',id=Number(item.id),mediaKey=type+':'+id;
             if(!['movie','tv'].includes(type)||!Number.isSafeInteger(id)||id<=0)continue;
             const base={profile_id:active.id,user_id:profilesUser.id,media_id:id,media_type:type,media_snapshot:{id,title:item.title||item.name||'',media_type:type,poster_path:item.poster_path||'',backdrop_path:item.backdrop_path||'',vote_average:Number(item.vote_average||0),overview:String(item.overview||'').slice(0,1200)},progress_seconds:Math.max(0,Math.floor(Number(item.progressSeconds||0))),duration_seconds:Math.max(0,Math.floor(Number(item.durationSeconds||0)))};
-            legacyRows.push({...base,activity_type:'history'});
-            if(item.favorite)legacyRows.push({...base,activity_type:'favorite'});
-            if(item.watched)legacyRows.push({...base,activity_type:'watched'});
-            if(base.progress_seconds>0)legacyRows.push({...base,activity_type:'progress'});
+            for(const activity of ['history',...(item.favorite?['favorite']:[]),...(item.watched?['watched']:[]),...(base.progress_seconds>0?['progress']:[])]){
+              const rowKey=mediaKey+':'+activity;if(!present.has(rowKey)){legacyRows.push({...base,activity_type:activity});present.add(rowKey);}
+            }
           }
           if(legacyRows.length){
             const migrated=await profilesSupabase.from('jc_profile_activity').upsert(legacyRows,{onConflict:'profile_id,media_id,media_type,activity_type'});
             if(migrated.error)throw migrated.error;
             const refreshed=await profilesSupabase.from('jc_profile_activity').select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at').eq('profile_id',active.id).order('updated_at',{ascending:false}).limit(300);
-            if(refreshed.error)throw refreshed.error;
-            activityRows=refreshed.data||[];
+            if(refreshed.error)throw refreshed.error;activityRows=refreshed.data||[];
           }
+          localStorage.setItem(migrationMarker,'1');
         }
         const map=new Map();
         for(const row of activityRows){const id=row.media_type+':'+row.media_id,item=map.get(id)||{...(row.media_snapshot||{}),id:row.media_id,media_type:row.media_type};if(row.activity_type==='history')item.updatedAt=new Date(row.updated_at).getTime();if(row.activity_type==='favorite')item.favorite=true;if(row.activity_type==='watched')item.watched=true;item.progressSeconds=Math.max(item.progressSeconds||0,row.progress_seconds||0);item.durationSeconds=Math.max(item.durationSeconds||0,row.duration_seconds||0);map.set(id,item);}
