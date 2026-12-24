@@ -583,8 +583,6 @@ async function hashProfilePin(pin) {
           if (profilesUser) {
             try { await loadCloudProfiles(); }
             catch (error) { document.getElementById('profile-auth-status').textContent='تعذر تحميل البروفايلات السحابية: '+(error.message||''); }
-          } else {
-            localStorage.setItem(LIST_KEY, JSON.stringify(defaults));
           }
         }, 0);
       });
@@ -1188,10 +1186,12 @@ async function hashProfilePin(pin) {
       if (error) throw error;
       let rows = data || [];
       if (!rows.length) {
-        const legacy = (() => { try { return JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); } catch { return []; } })().filter(profile => profile && !profile.isKids && String(profile.name || '').trim().length >= 2);
+        const previousOwner = localStorage.getItem('jc_profiles_owner_v1');
+        const mayMigrateLocal = !previousOwner || previousOwner === profilesUser.id;
+        const legacy = mayMigrateLocal ? (() => { try { return JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); } catch { return []; } })().filter(profile => profile && !profile.isKids && String(profile.name || '').trim().length >= 2) : [];
         for (const profile of legacy) {
           const avatar_url = await uploadProfileAvatar(profile.avatar || DEFAULT_AVATAR);
-          const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : null;
+          const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : (profile.pinHash || null);
           const inserted = await profilesSupabase.from('profiles').insert({ user_id: profilesUser.id, name: profile.name.trim(), avatar_url, pin_hash }).select('id,name,avatar_url,pin_hash,created_at').single();
           if (inserted.error) throw inserted.error;
           rows.push(inserted.data);
@@ -1200,6 +1200,7 @@ async function hashProfilePin(pin) {
       const cloud = rows.map(row => ({ id: row.id, name: row.name, avatar: row.avatar_url || DEFAULT_AVATAR, pinHash: row.pin_hash || '', isKids: false }));
       const next = [...defaults, ...cloud.filter(profile => profile.name.toLowerCase() !== 'kids')];
       localStorage.setItem(LIST_KEY, JSON.stringify(next));
+      localStorage.setItem('jc_profiles_owner_v1', profilesUser.id);
       const previous = getActive();
       const active = next.find(profile => profile.id && profile.id === previous?.id) || next.find(profile => profile.name === previous?.name) || next[0];
       if (active) {
