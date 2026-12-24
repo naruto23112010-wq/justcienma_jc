@@ -148,6 +148,13 @@
       <div class="muted" id="list-date">قائمتي المحفوظة</div>
       <div class="saved-grid" id="saved-grid"></div>
     </section>
+    <section class="panel" id="recommendations-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><h2 style="margin:0;">✨ اختيارات على ذوقك</h2><div class="muted">اقتراحات مبنية على سجل المشاهدة والمفضلة في البروفايل النشط.</div></div>
+        <button class="btn" id="refresh-recommendations" type="button">تحديث الاقتراحات</button>
+      </div>
+      <div class="saved-grid" id="recommendations-grid"><div class="muted">جاري تجهيز اقتراحاتك...</div></div>
+    </section>
 
     <section class="panel profile-management-panel">
       <h2 style="margin:0;">إدارة البروفايلات</h2>
@@ -403,6 +410,7 @@
       document.getElementById('cnt-history').textContent = items.length;
       document.getElementById('cnt-favorites').textContent = favs.length;
       document.getElementById('cnt-watched').textContent = watched.length;
+      void renderRecommendations(items);
 
       const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
       document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -427,6 +435,66 @@
         renderSaved(profileName);
       };
     }
+
+    let recommendationsRequest = 0;
+    async function renderRecommendations(items) {
+      const requestId = ++recommendationsRequest;
+      const box = document.getElementById('recommendations-grid');
+      const sources = (items || []).filter(item => item && ['movie','tv'].includes(item.media_type || 'movie'))
+        .sort((a,b) => (Number(b.updatedAt)||0) - (Number(a.updatedAt)||0)).slice(0,3);
+      if (!sources.length) {
+        box.innerHTML = '<div class="muted">ضيف أعمال لسجل المشاهدة أو المفضلة عشان نقدر نقترح عليك حاجات مناسبة.</div>';
+        return;
+      }
+      const seen = new Set((items || []).map(item => (item.media_type || 'movie') + ':' + item.id));
+      const cacheKey = 'jc_recommendations_' + ((getActive() || {}).id || (getActive() || {}).name || 'guest');
+      let results = [];
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && cached.expiresAt > Date.now() && Array.isArray(cached.items)) results = cached.items;
+      } catch {}
+      if (!results.length) {
+        const batches = await Promise.all(sources.map(async source => {
+          const type = source.media_type || 'movie';
+          try {
+            const response = await fetch(`https://api.themoviedb.org/3/${type}/${encodeURIComponent(source.id)}/recommendations?api_key=${API_KEY}&language=ar-SA&page=1`);
+            if (!response.ok) return [];
+            const data = await response.json();
+            return (data.results || []).map(item => ({...item, media_type:type}));
+          } catch { return []; }
+        }));
+        const unique = new Map();
+        batches.flat().forEach(item => {
+          const key = item.media_type + ':' + item.id;
+          if (!seen.has(key) && !unique.has(key)) unique.set(key, item);
+        });
+        results = [...unique.values()].sort((a,b) => (Number(b.vote_average)||0) - (Number(a.vote_average)||0)).slice(0,12);
+        try { sessionStorage.setItem(cacheKey, JSON.stringify({ expiresAt: Date.now() + 30*60*1000, items: results })); } catch {}
+      }
+      if (requestId !== recommendationsRequest) return;
+      if (!results.length) {
+        box.innerHTML = '<div class="muted">لسه مفيش اقتراحات كفاية. جرّب تضيف أعمال أكتر لسجلك.</div>';
+        return;
+      }
+      box.replaceChildren();
+      for (const item of results) {
+        const link = document.createElement('a');
+        link.className = 's-card';
+        link.href = 'watch.html?' + new URLSearchParams({ type: item.media_type, id: String(item.id) });
+        const image = document.createElement('img');
+        image.loading = 'lazy'; image.alt = item.title || item.name || '';
+        image.src = item.poster_path ? IMG + item.poster_path : '';
+        const title = document.createElement('div');
+        title.className = 's-title'; title.textContent = item.title || item.name || 'بدون عنوان';
+        link.append(image, title); box.append(link);
+      }
+    }
+    document.getElementById('refresh-recommendations').onclick = () => {
+      try { sessionStorage.removeItem('jc_recommendations_' + ((getActive() || {}).id || (getActive() || {}).name || 'guest')); } catch {}
+      const key = `adham_saved_${(getActive() || {}).name || 'Adham'}`;
+      let items = []; try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      void renderRecommendations(items);
+    };
 
     function updateProfileAccess() {
       const gate = document.getElementById('profile-auth-gate');
