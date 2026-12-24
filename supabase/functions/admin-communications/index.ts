@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 
   if (roleError || role?.role !== "owner") return json({ error: "Owner access required." }, 403);
 
-  let body: { action?: string; subject?: string; message?: string };
+  let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number };
   try {
     body = await req.json();
   } catch {
@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
     email_confirmed_at?: string | null;
     created_at: string;
     user_metadata?: Record<string, unknown>;
+    app_metadata?: { provider?: string; providers?: string[] };
   }> = [];
 
   for (let page = 1; page <= 10; page++) {
@@ -79,6 +80,7 @@ Deno.serve(async (req) => {
     confirmed: Boolean(user.email_confirmed_at),
     createdAt: user.created_at,
     emailUpdates: user.user_metadata?.email_updates === true,
+    provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
   }));
 
   if (body.action === "list-users") {
@@ -89,18 +91,52 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (body.action === "list-email-log") {
+    const { data, error } = await adminClient
+      .from("jc_email_log")
+      .select("id,created_at,recipient_id,kind,subject,status")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) return json({ error: "Email log is not ready. Apply the admin-email-log.sql setup first." }, 503);
+    return json({ logs: data || [] });
+  }
+
+  const subject = String(body.subject || "").trim().slice(0, 120);
+  const message = String(body.message || "").trim().slice(0, 1500);
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("RESEND_FROM_EMAIL");
+  if (body.action === "send-individual") {
+    if (!body.userId || !subject || !message) return json({ error: "User, subject and message are required." }, 400);
+    if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
+    const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.userId);
+    if (targetError || !target.user?.email || !target.user.email_confirmed_at) return json({ error: "Confirmed recipient not found." }, 404);
+    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p></div>`;
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\n\n${message}` }),
+      });
+      const sent = response.ok;
+      await adminClient.from("jc_email_log").insert({
+        sender_id: authData.user.id, recipient_id: body.userId,
+        kind: "individual", subject, status: sent ? "sent" : "failed",
+      });
+      if (!sent) return json({ error: "Email provider rejected the message." }, 502);
+      return json({ sent: true });
+    } catch {
+      return json({ error: "Email provider request failed." }, 502);
+    }
+  }
+
   if (body.action === "send-announcement") {
-    const subject = String(body.subject || "").trim().slice(0, 120);
-    const message = String(body.message || "").trim().slice(0, 1500);
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
 
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    const from = Deno.env.get("RESEND_FROM_EMAIL");
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
 
-    const recipients = users
-      .filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true)
-      .slice(0, 100);
+    const allRecipients = users.filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true);
+    const offset = Math.max(0, Math.min(allRecipients.length, Math.floor(Number(body.offset) || 0)));
+    const recipients = allRecipients.slice(offset, offset + 100);
 
     const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right">
       <h2>${escapeHtml(subject)}</h2>
@@ -128,16 +164,21 @@ Deno.serve(async (req) => {
               text: `${subject}\n\n${message}\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.`,
             }),
           });
-          return response.ok;
+          return { user, ok: response.ok };
         } catch {
-          return false;
+          return { user, ok: false };
         }
       }));
-      sent += results.filter(Boolean).length;
-      failed += results.filter((ok) => !ok).length;
+      await adminClient.from("jc_email_log").insert(results.map(({ user, ok }) => ({
+        sender_id: authData.user.id, recipient_id: user.id,
+        kind: "announcement", subject, status: ok ? "sent" : "failed",
+      })));
+      sent += results.filter((result) => result.ok).length;
+      failed += results.filter((result) => !result.ok).length;
     }
 
-    return json({ sent, failed, remaining: Math.max(0, users.filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true).length - recipients.length) });
+    const nextOffset = offset + recipients.length;
+    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset });
   }
 
   return json({ error: "Unknown action." }, 400);
