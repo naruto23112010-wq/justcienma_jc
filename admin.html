@@ -95,6 +95,9 @@
       flex-wrap: wrap;
     }
     .muted { color: var(--muted); font-size: .85rem; }
+    #users-list { max-height: 620px; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
+    #users-list .row { align-items: flex-start; }
+    #users-list .row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
@@ -184,8 +187,9 @@
         <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
         <div class="list" id="users-list"></div>
         <div class="media-tools" style="justify-content:center;margin-top:12px;">
-          <span class="muted" id="users-page-label">عرض أول 3 حسابات</span>
-          <button class="btn" id="users-next" type="button" disabled>تحميل المزيد ↓</button>
+          <button class="btn" id="users-prev" type="button" disabled>← السابق</button>
+          <span class="muted" id="users-page-label">صفحة 1</span>
+          <button class="btn" id="users-next" type="button" disabled>التالي →</button>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -514,8 +518,8 @@
     let adminUsers = [];
     let usersTruncated = false;
     let adminRawAccountCount = 0;
-    let usersVisibleCount = 3;
-    const USERS_BATCH_SIZE = 3;
+    let usersPage = 1;
+    const USERS_PAGE_SIZE = 10;
 
     function getFilteredAdminUsers() {
       const search = document.getElementById('users-search').value.trim().toLowerCase();
@@ -537,41 +541,46 @@
       const box = document.getElementById('users-list');
       const status = document.getElementById('users-status');
       const filtered = getFilteredAdminUsers();
-      const visibleUsers = filtered.slice(0, usersVisibleCount);
+      const pageCount = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
+      usersPage = Math.min(Math.max(1, usersPage), pageCount);
+      const startIndex = (usersPage - 1) * USERS_PAGE_SIZE;
+      const visibleUsers = filtered.slice(startIndex, startIndex + USERS_PAGE_SIZE);
       box.replaceChildren();
-
       for (const user of visibleUsers) {
         const row = document.createElement('div'); row.className = 'row';
         const info = document.createElement('div');
         const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
         const meta = document.createElement('div'); meta.className = 'muted';
-        const created = user.createdAt ? new Date(user.createdAt).toLocaleString('ar-EG') : 'غير معروف';
-        const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString('ar-EG') : 'لم يسجل دخولًا بعد';
+        const created = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-EG') : 'غير معروف';
+        const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleDateString('ar-EG') : 'لم يسجل دخولًا بعد';
         const state = user.status === 'banned' ? 'محظور مؤقتًا' : user.status === 'active' ? 'نشط • بريد مؤكد' : 'بانتظار تأكيد البريد';
         meta.textContent = `${user.provider || 'حساب'} • ${state}${user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''} • التسجيل: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'موافق على التحديثات' : 'غير مشترك'}`;
         info.append(email, meta);
         const badge = document.createElement('span'); badge.className = 'btn'; badge.textContent = user.status === 'banned' ? 'محظور' : user.status === 'active' ? 'نشط' : 'غير مؤكد';
         row.append(info, badge); box.append(row);
       }
-
       const optedIn = adminUsers.filter((u) => u.emailUpdates && u.confirmed).length;
-      status.textContent = `نتائج البحث: ${filtered.length} من ${adminUsers.length} بريد/حساب مجمّع (من أصل ${adminRawAccountCount} سجل) • المعروض: ${visibleUsers.length} • الموافقون على التحديثات: ${optedIn}` + (usersTruncated ? ' • توجد حسابات بعد حد العرض الآمن' : '');
-      const moreButton = document.getElementById('users-next');
-      moreButton.disabled = visibleUsers.length >= filtered.length;
-      moreButton.textContent = visibleUsers.length >= filtered.length ? 'تم عرض كل النتائج' : 'تحميل 3 حسابات كمان ↓';
-      document.getElementById('users-page-label').textContent = `عرض ${visibleUsers.length} من ${filtered.length}`;
+      const from = filtered.length ? startIndex + 1 : 0;
+      status.textContent = `عرض ${from}-${startIndex + visibleUsers.length} من ${filtered.length} حساب مجمّع • إجمالي السجلات: ${adminRawAccountCount} • الموافقون على التحديثات: ${optedIn}` + (usersTruncated ? ' • توجد حسابات بعد حد العرض الآمن' : '');
+      document.getElementById('users-prev').disabled = usersPage <= 1;
+      document.getElementById('users-next').disabled = usersPage >= pageCount;
+      document.getElementById('users-page-label').textContent = `صفحة ${usersPage} من ${pageCount}`;
     }
 
     document.getElementById('users-search').addEventListener('input', () => {
-      usersVisibleCount = USERS_BATCH_SIZE;
+      usersPage = 1;
       renderAdminUsers();
     });
     ['users-filter', 'users-sort'].forEach((id) => document.getElementById(id).addEventListener('change', () => {
-      usersVisibleCount = USERS_BATCH_SIZE;
+      usersPage = 1;
       renderAdminUsers();
     }));
+    document.getElementById('users-prev').onclick = () => {
+      usersPage = Math.max(1, usersPage - 1);
+      renderAdminUsers();
+    };
     document.getElementById('users-next').onclick = () => {
-      usersVisibleCount += USERS_BATCH_SIZE;
+      usersPage += 1;
       renderAdminUsers();
     };
 
@@ -592,7 +601,7 @@
         for (const user of adminUsers) {
           if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email + (user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''), user.id));
         }
-        usersVisibleCount = USERS_BATCH_SIZE;
+        usersPage = 1;
         renderAdminUsers();
       } catch (error) {
         status.textContent = error.message || 'تعذر تحميل الحسابات. تأكد من نشر Edge Function.';
