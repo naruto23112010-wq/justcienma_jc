@@ -57,6 +57,7 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  let usersTruncated = false;
   const users: Array<{
     id: string;
     email?: string;
@@ -73,6 +74,7 @@ Deno.serve(async (req) => {
     const batch = data.users || [];
     users.push(...batch);
     if (batch.length < 1000) break;
+    if (page === 10) usersTruncated = true;
   }
 
   const publicUsers = users.map((user) => ({
@@ -89,7 +91,7 @@ Deno.serve(async (req) => {
     return json({
       users: publicUsers,
       optedInCount: publicUsers.filter((user) => user.emailUpdates && user.confirmed && user.email).length,
-      truncated: users.length >= 10000,
+      truncated: usersTruncated,
     });
   }
 
@@ -132,6 +134,8 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "send-announcement") {
+    // Never silently send a partial announcement when the account list exceeds the safe pagination cap.
+    if (usersTruncated) return json({ error: "Recipient list exceeds the safe 10,000-account limit. No announcement was sent." }, 503);
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
 
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
