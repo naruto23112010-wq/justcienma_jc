@@ -12,13 +12,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
 
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
-  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return reply({ error: "Server configuration incomplete" }, 500);
 
   const auth = req.headers.get("Authorization") || "";
-  const token = auth.match(/^Bearer\s+(.+)$/i)?.[1] || "";
+  const token = auth.match(/^Bearer\\s+(.+)$/i)?.[1] || "";
   const publicClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
   const userClient = createClient(url, anon, {
     global: { headers: { Authorization: `Bearer ${token}` } },
@@ -49,14 +49,19 @@ Deno.serve(async (req) => {
 
   if (body.action === "stats") {
     if (!userId) return reply({ error: "Owner sign-in required" }, 401);
-    const { data: role } = await admin.from("admin_roles").select("role").eq("user_id", userId).maybeSingle();
+    // Read only the caller's own role using their verified JWT; never expose the roles table.
+    const { data: role, error: roleError } = await userClient
+      .from("admin_roles").select("role").eq("user_id", userId).maybeSingle();
+    if (roleError) {
+      console.error("owner role lookup failed", { code: roleError.code, message: roleError.message });
+      return reply({ error: "Owner role lookup failed", code: roleError.code }, 500);
+    }
     if (role?.role !== "owner") return reply({ error: "Owner access required" }, 403);
 
     const cutoff = new Date(Date.now() - 60000).toISOString();
     const { data: active, error: presenceError } = await admin.from("jc_live_presence")
       .select("session_id,user_id,section,last_seen").gte("last_seen", cutoff).limit(5000);
     if (presenceError) return reply({ error: "Presence table is not installed yet" }, 503);
-    // Count each signed-in account once even if it has multiple tabs/devices; guests remain session-based.
     const accountIds = new Set((active || []).map((row) => row.user_id).filter(Boolean));
     const guestSessions = new Set((active || []).filter((row) => !row.user_id).map((row) => row.session_id));
     return reply({
@@ -64,7 +69,6 @@ Deno.serve(async (req) => {
       onlineAccounts: accountIds.size,
       onlineGuests: guestSessions.size,
       presence: active || [],
-
     });
   }
   return reply({ error: "Unknown action" }, 400);
