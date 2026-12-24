@@ -184,6 +184,7 @@
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     let pollTimer = null;
+    let isLoadingStats = false;
 
     async function getTable(table, query) {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -205,6 +206,10 @@
     }
 
     async function loadStats() {
+      // Prevent the 15-second poll from starting duplicate requests while a slow load is still running.
+      if (isLoadingStats) return;
+      isLoadingStats = true;
+      $('refresh').disabled = true;
       $('status').textContent = 'جاري تحميل الإحصائيات...';
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
@@ -285,6 +290,9 @@
         console.error(error);
         $('status').textContent = 'فشل تحميل البيانات: ' + error.message;
         $('note').textContent = 'تأكد من تطبيق ملف supabase/jc-live-presence.sql ونشر دالة jc-live-presence. لم نغيّر صلاحيات الكتابة العامة.';
+      } finally {
+        isLoadingStats = false;
+        $('refresh').disabled = false;
       }
     }
 
