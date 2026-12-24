@@ -49,10 +49,8 @@ Deno.serve(async (req) => {
     if (role?.role !== "owner") return reply({ error: "Owner access required" }, 403);
 
     const cutoff = new Date(Date.now() - 60000).toISOString();
-    const [{ data: active, error: presenceError }, { data: authUsers, error: accountsError }] = await Promise.all([
-      admin.from("jc_live_presence").select("session_id,user_id,section,last_seen").gte("last_seen", cutoff).limit(5000),
-      admin.auth.admin.listUsers({ page: 1, perPage: 1 }),
-    ]);
+    const { data: active, error: presenceError } = await admin.from("jc_live_presence")
+      .select("session_id,user_id,section,last_seen").gte("last_seen", cutoff).limit(5000);
     if (presenceError) return reply({ error: "Presence table is not installed yet" }, 503);
     // Count each signed-in account once even if it has multiple tabs/devices; guests remain session-based.
     const accountIds = new Set((active || []).map((row) => row.user_id).filter(Boolean));
@@ -62,7 +60,7 @@ Deno.serve(async (req) => {
       onlineAccounts: accountIds.size,
       onlineGuests: guestSessions.size,
       presence: active || [],
-      accountsTotal: accountsError ? null : (authUsers?.total ?? null),
+
     });
   }
   return reply({ error: "Unknown action" }, 400);
