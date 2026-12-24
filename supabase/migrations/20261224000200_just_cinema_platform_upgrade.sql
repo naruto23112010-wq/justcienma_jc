@@ -138,16 +138,17 @@ create policy "Public insert analytics events"
 
 -- Shared profile avatars: public read, authenticated users may write only inside their own folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('jc-profile-avatars', 'jc-profile-avatars', true, 2097152, array['image/jpeg','image/png','image/webp'])
+values ('jc-profile-avatars', 'jc-profile-avatars', false, 2097152, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Profile avatars are publicly readable" on storage.objects;
-create policy "Profile avatars are publicly readable"
-  on storage.objects for select to public
-  using (bucket_id = 'jc-profile-avatars');
+drop policy if exists "Users read own profile avatars" on storage.objects;
+create policy "Users read own profile avatars"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'jc-profile-avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 drop policy if exists "Users upload own profile avatars" on storage.objects;
 create policy "Users upload own profile avatars"
