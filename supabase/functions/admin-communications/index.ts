@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     confirmed: Boolean(user.email_confirmed_at),
     createdAt: user.created_at,
     emailUpdates: user.user_metadata?.email_updates === true,
-    provider: Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google") ? "Google" : "بريد إلكتروني",
+    provider: Array.isArray(user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
   }));
 
   if (body.action === "list-users") {
@@ -99,12 +99,12 @@ Deno.serve(async (req) => {
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
     const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.userId);
     if (targetError || !target.user?.email || !target.user.email_confirmed_at) return json({ error: "Confirmed recipient not found." }, 404);
-    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(message).replace(/\\n/g, "<br>")}</p></div>`;
+    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p></div>`;
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\\n\\n${message}` }),
+        body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\n\n${message}` }),
       });
       if (!response.ok) return json({ error: "Email provider rejected the message." }, 502);
       return json({ sent: true });
