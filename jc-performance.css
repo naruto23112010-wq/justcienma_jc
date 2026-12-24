@@ -96,3 +96,27 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 @media(prefers-reduced-motion:reduce){
  .jc-action-btn,.jc-action-icon,.jc-reveal{transition:none!important;filter:none!important}
 }
+
+
+/* Clear feedback for the secondary controls and stronger page entrance. */
+.jc-watch-topbar a[href="profiles.html"]{border-color:rgba(52,211,153,.32);background:rgba(16,185,129,.08)}
+.jc-watch-topbar a[href="reports.html"]{border-color:rgba(251,146,60,.34);background:rgba(249,115,22,.08)}
+.jc-watch-topbar a[href="profiles.html"]:hover{border-color:#34d399;background:rgba(16,185,129,.16)}
+.jc-watch-topbar a[href="reports.html"]:hover{border-color:#fb923c;background:rgba(249,115,22,.16)}
+#fullscreen-player:hover{color:#7dd3fc;border-color:#38bdf8;box-shadow:0 7px 22px rgba(14,165,233,.14)}
+#subtitle-help:hover{color:#d8b4fe;border-color:#a78bfa;box-shadow:0 7px 22px rgba(139,92,246,.14)}
+#retry-player:hover{color:#fcd34d;border-color:#f59e0b;box-shadow:0 7px 22px rgba(245,158,11,.13)}
+#report-btn:hover{color:#fecaca;border-color:#f87171;box-shadow:0 7px 22px rgba(239,68,68,.13)}
+@keyframes jc-watch-player-in{0%{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes jc-watch-actions-in{0%{opacity:0;transform:translateY(14px) scale(.97)}70%{opacity:1;transform:translateY(-2px) scale(1.005)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes jc-action-pop{0%{transform:scale(.88)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+.jc-watch-topbar{animation:jc-watch-actions-in 460ms cubic-bezier(.2,.8,.2,1) both}
+.jc-watch-actions{animation:jc-watch-actions-in 560ms cubic-bezier(.2,.8,.2,1) 100ms both}
+.player-box{animation:jc-watch-player-in 650ms cubic-bezier(.16,1,.3,1) both}
+.jc-action-btn.active .jc-action-icon{animation:jc-action-pop 300ms cubic-bezier(.2,.8,.2,1)}
+#server-list [data-server]{transition:transform 220ms ease,box-shadow 220ms ease,border-color 220ms ease,background 220ms ease}
+#server-list [data-server]:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){
+ .jc-watch-topbar,.jc-watch-actions,.player-box{animation:none!important}
+ .jc-action-btn.active .jc-action-icon{animation:none!important}
+}
