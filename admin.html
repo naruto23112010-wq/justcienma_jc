@@ -164,6 +164,16 @@
         <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
         <div class="list" id="users-list"></div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+          <h3 style="margin:0 0 10px;">رسالة مباشرة لمستخدم</h3>
+          <div class="form-grid">
+            <select id="direct-user" aria-label="اختيار المستخدم"><option value="">اختار مستخدم من القائمة</option></select>
+            <input id="direct-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
+            <textarea id="direct-message" maxlength="1500" placeholder="اكتب الرسالة غير التسويقية هنا"></textarea>
+            <button class="btn" id="send-direct-message" type="button">إرسال رسالة فردية</button>
+          </div>
+          <div class="muted" id="direct-status" role="status" style="margin-top:8px;"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <h3 style="margin:0 0 10px;">إرسال تحديث بالبريد</h3>
           <div class="form-grid">
             <input id="announcement-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
@@ -370,8 +380,10 @@
     document.getElementById('load-users').onclick = async () => {
       const status = document.getElementById('users-status');
       const box = document.getElementById('users-list');
+      const directSelect = document.getElementById('direct-user');
       status.textContent = 'جاري تحميل الحسابات...';
       box.replaceChildren();
+      directSelect.replaceChildren(new Option('اختار مستخدم من القائمة', ''));
       try {
         const data = await callAdminCommunications({ action: 'list-users' });
         status.textContent = `إجمالي الحسابات: ${data.users.length} | الموافقون على التحديثات: ${data.optedInCount}`;
@@ -380,26 +392,59 @@
           const info = document.createElement('div');
           const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
           const meta = document.createElement('div'); meta.className = 'muted';
-          meta.textContent = `${user.confirmed ? 'مؤكد' : 'غير مؤكد'} • ${user.emailUpdates ? 'وافق على التحديثات' : 'لم يوافق على التحديثات'}`;
+          meta.textContent = `${user.provider || 'حساب'} • ${user.confirmed ? 'بريد مؤكد' : 'بريد غير مؤكد'} • ${user.emailUpdates ? 'وافق على الإعلانات' : 'غير مشترك بالإعلانات'}`;
           info.append(email, meta); row.append(info); box.append(row);
+          if (user.confirmed && user.email) directSelect.add(new Option(user.email, user.id));
         }
       } catch (error) {
         status.textContent = error.message || 'تعذر تحميل الحسابات. تأكد من نشر Edge Function.';
       }
     };
 
+    let announcementOffset = 0;
+    let announcementBatchPending = false;
     document.getElementById('send-announcement').onclick = async () => {
       const subject = document.getElementById('announcement-subject').value.trim();
       const message = document.getElementById('announcement-message').value.trim();
       const status = document.getElementById('announcement-status');
       if (!subject || !message) { status.textContent = 'اكتب العنوان والمحتوى الأول.'; return; }
-      if (!confirm('تأكيد الإرسال للمستخدمين الذين وافقوا على تحديثات البريد فقط؟')) return;
-      status.textContent = 'جاري الإرسال...';
+      if (announcementBatchPending) return;
+      if (!confirm(announcementOffset ? 'إرسال الدفعة التالية للمشتركين فقط؟' : 'تأكيد بدء الإرسال للمستخدمين الذين وافقوا على الإعلانات فقط؟')) return;
+      announcementBatchPending = true;
+      const button = document.getElementById('send-announcement');
+      button.disabled = true;
+      status.textContent = 'جاري إرسال الدفعة...';
       try {
-        const data = await callAdminCommunications({ action: 'send-announcement', subject, message });
-        status.textContent = `تم الإرسال: ${data.sent} | فشل: ${data.failed}${data.remaining ? ` | متبقٍ: ${data.remaining}` : ''}`;
+        const data = await callAdminCommunications({ action: 'send-announcement', subject, message, offset: announcementOffset });
+        announcementOffset = data.nextOffset || 0;
+        status.textContent = `تم إرسال الدفعة: ${data.sent} | فشل: ${data.failed} | متبقٍ: ${data.remaining}`;
+        button.textContent = data.remaining ? 'إرسال الدفعة التالية' : 'إرسال إعلان جديد';
+        if (!data.remaining) announcementOffset = 0;
       } catch (error) {
         status.textContent = error.message || 'تعذر الإرسال. تأكد من إعداد خدمة البريد.';
+      } finally {
+        announcementBatchPending = false;
+        button.disabled = false;
+      }
+    };
+
+    document.getElementById('send-direct-message').onclick = async () => {
+      const userId = document.getElementById('direct-user').value;
+      const subject = document.getElementById('direct-subject').value.trim();
+      const message = document.getElementById('direct-message').value.trim();
+      const status = document.getElementById('direct-status');
+      if (!userId || !subject || !message) { status.textContent = 'اختار مستخدم واكتب العنوان والرسالة.'; return; }
+      if (!confirm('إرسال رسالة فردية غير تسويقية إلى هذا المستخدم؟')) return;
+      const button = document.getElementById('send-direct-message');
+      button.disabled = true;
+      status.textContent = 'جاري إرسال الرسالة...';
+      try {
+        const data = await callAdminCommunications({ action: 'send-individual', userId, subject, message });
+        status.textContent = data.sent ? 'تم إرسال الرسالة بنجاح.' : 'تعذر إرسال الرسالة.';
+      } catch (error) {
+        status.textContent = error.message || 'تعذر إرسال الرسالة.';
+      } finally {
+        button.disabled = false;
       }
     };
 
