@@ -46,6 +46,18 @@
     .stat-pill.active { background: var(--cyan); color: #041022; border-color: transparent; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
     .profile-auth-gate{padding:18px;margin:18px 0;border:1px solid rgba(229,9,20,.38);border-radius:18px;background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(24,24,27,.96) 58%,rgba(10,10,10,.98));box-shadow:0 18px 50px rgba(0,0,0,.28)}
+    .google-g-icon{width:23px;height:23px;flex:0 0 23px;display:block}
+    .profile-google-main{width:100%;min-height:60px;margin:14px 0 4px;padding:13px 18px!important;display:flex!important;align-items:center;justify-content:center;gap:13px;border:1px solid rgba(255,255,255,.8)!important;border-radius:14px!important;background:#fff!important;color:#303134!important;font-family:Arial,sans-serif!important;font-size:1rem!important;font-weight:700!important;letter-spacing:0!important;box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 #fff;transition:transform .18s,box-shadow .18s,background .18s}
+    .profile-google-main:hover{transform:translateY(-2px);background:#f8faff!important;box-shadow:0 13px 30px rgba(0,0,0,.28)}
+    .profile-google-main:active{transform:translateY(0)}
+    .profile-google-main .google-arrow{margin-inline-start:auto;color:#5f6368;font-size:1.2rem;font-weight:400}
+    .profile-auth-top{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;padding:10px 15px!important;border:1px solid rgba(255,255,255,.65)!important;background:#fff!important;color:#303134!important;font-family:Arial,sans-serif!important;font-weight:700!important;border-radius:12px!important;box-shadow:0 5px 16px rgba(0,0,0,.18)}
+    .profile-auth-top .google-g-icon{width:19px;height:19px;flex-basis:19px}
+    .profile-auth-gate{border-color:rgba(139,92,246,.4);background:radial-gradient(circle at 95% 0%,rgba(56,189,248,.12),transparent 38%),linear-gradient(145deg,rgba(83,45,140,.22),rgba(14,15,30,.97) 65%);box-shadow:0 18px 50px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05)}
+    .profile-auth-gate>strong{display:block;font-size:1.08rem;letter-spacing:.1px}
+    .profile-auth-gate p{max-width:620px}
+    @media(max-width:560px){.profile-google-main{min-height:56px;font-size:.94rem!important}.profile-auth-top{width:100%;min-height:48px}}
+
     .profile-auth-gate p{margin:7px 0 12px;color:var(--muted);line-height:1.7;font-size:.86rem}
     .profile-auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
@@ -145,7 +157,10 @@
 </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
-<style id="jc-profiles-only">.stats-row,.panel:not(.profile-management-panel){display:none!important}.profile-management-panel{display:block!important}.wrap{padding-top:22px}.profile-management-panel{margin-top:0}@media(max-width:560px){.profile-management-panel{padding:14px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+  <link rel="stylesheet" href="jc-branding.css">
+<style id="jc-profiles-only">.stats-row,.panel:not(.profile-management-panel){display:none!important}.profile-management-panel{display:block!important}.wrap{padding-top:22px}.profile-management-panel{margin-top:0}@media(max-width:560px){.profile-management-panel{padding:14px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
+</head>
 <body>
   <div class="hero-banner" id="hero-banner">
     <div class="hero-inner">
@@ -158,7 +173,7 @@
       </div>
       <div class="profile-top-actions">
         <div class="profile-auth-top-wrap">
-          <button class="btn sky profile-auth-top" id="profile-auth-google-top" type="button">🌐 تسجيل الدخول بجوجل</button>
+          <button class="btn sky profile-auth-top" id="profile-auth-google-top" type="button"><svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span></button>
           <span class="profile-auth-top-status" id="profile-auth-top-status" role="status" aria-live="polite">تسجيل الدخول اختياري للتصفح</span>
         </div>
         <a class="btn" href="index.html">← الرئيسية</a>
@@ -186,13 +201,8 @@
       <h2 style="margin:0;">إدارة البروفايلات</h2>
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">سجّل بحساب الإيميل نفسه المستخدم في الموقع. بعد الدخول تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
-        <button class="btn sky" id="profile-auth-google" type="button" style="width:100%;margin:12px 0;">🌐 المتابعة باستخدام Google</button>
-          <div class="profile-auth-fields" id="profile-auth-fields">
-          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn" id="profile-auth-reset" type="button">نسيت كلمة المرور؟</button></div>
-        </div>
+        <p id="profile-auth-copy">سجّل دخولك باستخدام Google، وبعدها تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
+        <button class="btn sky profile-google-main" id="profile-auth-google" type="button"><svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span><span class="google-arrow" aria-hidden="true">←</span></button>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
       <div class="profile-create-head">
@@ -213,11 +223,20 @@
             <div class="wizard-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-monogram">J</div><div><strong id="wizard-preview-name">اسم البروفايل</strong><small>ملف مشاهدة جديد</small></div></div>
           </div>
           <div class="wizard-step" data-wizard-step="2" hidden>
-            <div class="wizard-step-title">حماية البروفايل</div>
-            <label for="wizard-pin">رمز PIN (اختياري)</label>
+            <div class="wizard-step-title">اختار صورة البروفايل</div>
+            <p class="wizard-hint">اختار صورة من المكتبة، أو ارفع صورة من موبايلك.</p>
+            <div class="avatar-library-grid" id="avatar-library-grid"></div>
+            <label class="upload-avatar" for="wizard-avatar-upload">＋ اختار صورة من جهازك
+              <input id="wizard-avatar-upload" type="file" accept="image/*" />
+            </label>
+            <div class="wizard-final-preview"><img id="wizard-final-avatar" alt="معاينة الصورة" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema" /><div><strong id="wizard-final-name"></strong><small>معاينة البروفايل</small></div></div>
+          </div>
+          <div class="wizard-step" data-wizard-step="3" hidden>
+            <div class="wizard-step-title">حماية البروفايل (اختياري)</div>
+            <label for="wizard-pin">رمز PIN</label>
             <input id="wizard-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="new-password" />
-            <div class="wizard-hint">اختار 4 أرقام لو عايز تقفل البروفايل. تقدر تسيبه فاضي وتضيفه بعدين.</div>
-            <div class="wizard-final-preview profile-preview-no-image"><div class="profile-monogram" id="wizard-final-monogram">J</div><div><strong id="wizard-final-name"></strong><small>جاهز تبدأ المشاهدة</small></div></div>
+            <div class="wizard-hint">اختار 4 أرقام لو عايز تقفل البروفايل. تقدر تسيبه فاضي.</div>
+            <div class="wizard-final-preview"><img id="wizard-final-avatar-confirm" alt="" src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema" /><div><strong id="wizard-final-name-confirm"></strong><small>جاهز تبدأ المشاهدة</small></div></div>
           </div>
           <footer class="wizard-actions"><button class="btn" id="wizard-back" type="button" hidden>رجوع</button><span></span><button class="btn sky" id="wizard-next" type="button">التالي</button><button class="btn sky" id="wizard-save" type="button" hidden>إنشاء البروفايل</button></footer>
           <div class="wizard-status" id="wizard-status" role="status"></div>
@@ -236,16 +255,15 @@
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const DEFAULT_AVATAR = '';
+    const DEFAULT_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema-Kids-Playful&backgroundColor=b6e3f4,c0aede,d1d4f9';
     const avatarInitial = (name) => Array.from(String(name || 'J').trim())[0]?.toUpperCase() || 'J';
     const defaults = [
-      { name: 'Kids', avatar: '', pin: '', isKids: true }
+      { name: 'Kids', avatar: DEFAULT_AVATAR, pin: '', isKids: true }
     ];
     let activeTab = 'history';
 
-    let activeAvatarGroup = 'الكل';
-    function getProfiles() {
-      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:'',pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
+function getProfiles() {
+      try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:DEFAULT_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
     function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
@@ -306,13 +324,23 @@
       status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
       const topButton = document.getElementById('profile-auth-google-top');
       const topStatus = document.getElementById('profile-auth-top-status');
-      if (topButton && topStatus) {
-        topButton.disabled = signedIn;
-        topButton.textContent = signedIn ? '✓ تم التسجيل بالفعل' : '🌐 تسجيل الدخول بجوجل';
-        topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
-      }
       const googleButton = document.getElementById('profile-auth-google');
+      [topButton, googleButton].forEach(button => {
+        if (!button) return;
+        button.disabled = signedIn;
+        button.setAttribute('aria-disabled', String(signedIn));
+      });
+      if (topButton) {
+        topButton.innerHTML = signedIn
+          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
+          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span>';
+      }
+      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
       if (googleButton) googleButton.hidden = signedIn;
+      if (signedIn) {
+        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
+        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      }
     }
 
     function render() {
@@ -368,137 +396,136 @@
     let wizardStep = 1;
     let wizardMode = 'create';
     let editingProfileName = '';
+    let selectedAvatar = '';
+    let wizardUploadedAvatar = '';
     const wizard = document.getElementById('profile-wizard');
+    // All uploaded image assets are available as selectable profile avatars.
+    const avatarAssets = ["07dec2ee926a78e6897b3e8cd8550105.jpg","0d00e4435b895ab207cf814128cd9770.jpg","105c49c8305176c11d71680698c0e0db.jpg","1100352fe1d505b6b3589a7d15eaf58c.jpg","1141afedbdcaf76ee2cfe33429fcfd34.jpg","17a353a12ebfa2e2d640c15718ec75d3.jpg","1855b88d78a49d2d9860deaf9145f3e8.jpg","1b875bef85d9b472f684da8f0fd30773.jpg","1bfe27066b33b3cf23ea572bf56b940c.jpg","1e8356adb7ad8f82d7f5bc1a02bb714d.jpg","202ed0e93d7d38a7ca3316bd3efa6cb3.jpg","20602570c58da930c4de34dfab18f162.jpg","2085d508390a103c99b8ee40b516dc0f.jpg","2595c7bab2929cde94172aceb98399b0.jpg","30c25944a681496c5a2a835fb3a2a970.jpg","362c00f49cf1a052d77f5b85cd7670b7.jpg","48a2ca51d80a1666c4113170f9db1391.jpg","494a9c87d5e663ab879dfa159b8d7413.jpg","4a9ff762b3794485ef3377466b9166bb.jpg","5885dbfb360aa50e1b3d1e955882a1fe.jpg","58f36288b6bf00c82fe7bd4e4c311008.jpg","5a2637f1c3e2f5594ff63ca1ea554988.jpg","5dd9bec20cb0657c89bb950c2576f830.jpg","6054142f0b729942536b9544b5394577.jpg","65e725cdfbff5c4faa067bd452a1e6cd.jpg","67a0fbb2bf6e1e9adcfaa74f35f0fa45.jpg","6a96492287f9af3de792d7eebe0e6ee7.jpg","6fc4a666fa2234936760a9e53db836f5.jpg","701958221f1a8fb436682836117c6e0d.jpg","72cc3964fe0063a5d252fbd0b6d9f601.jpg","752473837380f3c097e44773cf29b435.jpg","75457ae065ea2758b3ef1d24c64370f9.jpg","7907256486375d3e3cd746a90c44b056.jpg","7db5ab6a003021bbd121da2909b0bd89.jpg","7e5d699df4d239d16cd40173a47977dd.jpg","7efcf41a6b15b7c7ba1879493ea645a6.jpg","81bf129bdd0fbd15b9bb67cc2fdaa924.jpg","8c57710e514eee689b9073b34ddb9187.jpg","8fc354611b388a114bfa85751f643953.jpg","903acc90ab3c66dfe467ab878693f9aa.jpg","93036aaa3b538c2f67c93cb94c8034e7.jpg","95108ef01f401ca67b4723a473194885.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٣٢٣.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤١٦.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٤٠.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٥٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٣٨.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٧٠٢.jpg","a9b8316bf8adcf8c37a40c017a3dea76.jpg","abe28fb86fee9ae31a293303ae8600cb.jpg","b4556a552db9b820d3517e4ed2ec366e.jpg","ba483b62918389f83c196d00e8174c8e.jpg","c184ded9d336eaff47a6407cfc5ccc17.jpg","c3ac6e6f3037083c639a85fbb2779aa9.jpg","cb760620aab138ab34f4cc38b0d87df5.jpg","cdb9155c9313c6f450d39401b8d46102.jpg","d21ab15318fba882c2b2f16e7de2496a.jpg","da9211f048e4d38859c02241d03a2d94.jpg","dc48a378fb3a86b744a0229d9ba36127.jpg","deeb69635aa9f4d823b1f78f72c9674c.jpg","e42d393bf4ec481183d809a0b8cd1989.jpg","e4a41ed20d11fcd61243381fac07dfe7.jpg","ea15b90e00df4a86bd40cfb9ed22b8f0.jpg","ed3e1dac23bd738106af961a371b1ebf.jpg","ee243e3e468599e8e1e764b2596a2694.jpg","ef5eb8f81902d3b295dea989b6acc719.jpg","f13bc852f7e274ffa74c99f2d1df638d.jpg","f49a72ede856864efc9816e63b1efe3d.jpg","ff089ca90708f2111accfd02bcc663e4.jpg"];
+    function renderAvatarChoices() {
+      const grid=document.getElementById('avatar-library-grid');
+      const files=avatarAssets;
+      if(!files.length){grid.innerHTML='<div class="avatar-empty">مفيش صور متاحة حاليًا.</div>';return;}
+      grid.innerHTML=files.map((file,index)=>{
+        const url='/assets/'+encodeURIComponent(file);
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'" aria-label="اختيار الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="صورة بروفايل '+(index+1)+'"><span>صورة '+(index+1)+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
+        selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
+        document.getElementById('wizard-final-avatar').src=selectedAvatar;
+        document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+        grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
+        document.getElementById('wizard-avatar-upload').value='';
+      });
+    }
     function showWizardStep(step) {
-      wizardStep = step;
-      document.querySelectorAll('[data-wizard-step]').forEach(el => el.hidden = Number(el.dataset.wizardStep) !== step);
-      document.getElementById('wizard-progress-bar').style.width = (step / 2 * 100) + '%';
-      document.getElementById('wizard-step-label').textContent = ['','الخطوة 1 من 2 • الاسم','الخطوة 2 من 2 • الحماية'][step];
-      document.getElementById('wizard-back').hidden = step === 1;
-      document.getElementById('wizard-next').hidden = step === 2;
-      document.getElementById('wizard-save').hidden = step !== 2;
-      document.getElementById('wizard-status').textContent = '';
+      wizardStep=step;
+      document.querySelectorAll('[data-wizard-step]').forEach(el=>el.hidden=Number(el.dataset.wizardStep)!==step);
+      document.getElementById('wizard-progress-bar').style.width=(step/3*100)+'%';
+      document.getElementById('wizard-step-label').textContent=['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-back').hidden=step===1;
+      document.getElementById('wizard-next').hidden=step===3;
+      document.getElementById('wizard-save').hidden=step!==3;
+      document.getElementById('wizard-status').textContent='';
     }
     function openWizard(profile) {
-      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
-      wizardMode = profile ? 'edit' : 'create';
-      editingProfileName = profile?.name || '';
-      document.getElementById('wizard-name').value = profile?.name || '';
-      document.getElementById('wizard-pin').value = profile?.pin || '';
-      document.getElementById('wizard-monogram').textContent = avatarInitial(profile?.name || 'J');
-      document.getElementById('wizard-final-monogram').textContent = avatarInitial(profile?.name || 'J');
-      document.getElementById('wizard-preview-name').textContent = profile?.name || 'اسم البروفايل';
-      document.getElementById('wizard-final-name').textContent = profile?.name || '';
-      document.getElementById('wizard-title').textContent = profile ? 'تعديل البروفايل' : 'إنشاء بروفايل جديد';
-      document.getElementById('wizard-save').textContent = profile ? 'حفظ التعديلات' : 'إنشاء البروفايل';
-      showWizardStep(1);
-      wizard.classList.add('open');
-      wizard.setAttribute('aria-hidden','false');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => document.getElementById('wizard-name').focus(), 50);
+      if(!profilesUser){document.getElementById('profile-auth-status').textContent='سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.';document.getElementById('profile-auth-google').focus();return;}
+      wizardMode=profile?'edit':'create';editingProfileName=profile?.name||'';
+      selectedAvatar=profile?.avatar||'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema';
+      wizardUploadedAvatar=profile?.avatar?.startsWith('data:image/')?profile.avatar:'';
+      document.getElementById('wizard-name').value=profile?.name||'';
+      document.getElementById('wizard-pin').value=profile?.pin||'';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(profile?.name||'J');
+      document.getElementById('wizard-preview-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name-confirm').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-avatar').src=selectedAvatar;
+      document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+      document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
+      document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
+      renderAvatarChoices();showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      setTimeout(()=>document.getElementById('wizard-name').focus(),50);
     }
-    function closeWizard() {
-      wizard.classList.remove('open');
-      wizard.setAttribute('aria-hidden','true');
-      document.body.style.overflow = '';
-    }
-    document.getElementById('create-profile-open').onclick = () => openWizard(null);
-    wizard.querySelectorAll('[data-wizard-close]').forEach(el => el.addEventListener('click',closeWizard));
-    document.getElementById('wizard-name').addEventListener('input',e => {
-      const value=e.target.value.trim();
-      document.getElementById('wizard-preview-name').textContent=value || 'اسم البروفايل';
-      document.getElementById('wizard-monogram').textContent=avatarInitial(value || 'J');
-      document.getElementById('wizard-final-monogram').textContent=avatarInitial(value || 'J');
-      document.getElementById('wizard-final-name').textContent=value || 'اسم البروفايل';
+    function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    document.getElementById('create-profile-open').onclick=()=>openWizard(null);
+    wizard.querySelectorAll('[data-wizard-close]').forEach(el=>el.addEventListener('click',closeWizard));
+    document.getElementById('wizard-name').addEventListener('input',e=>{
+      const value=e.target.value.trim()||'اسم البروفايل';
+      document.getElementById('wizard-preview-name').textContent=value;
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value);
+      document.getElementById('wizard-final-name').textContent=value;
+      document.getElementById('wizard-final-name-confirm').textContent=value;
     });
-    document.getElementById('wizard-next').onclick = () => {
-      if (wizardStep === 1) {
+    document.getElementById('wizard-avatar-upload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){document.getElementById('wizard-status').textContent='اختار ملف صورة صالح.';return;}
+      if(file.size>8*1024*1024){document.getElementById('wizard-status').textContent='الصورة كبيرة؛ اختار صورة أقل من 8 ميجابايت.';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=document.createElement('canvas'),size=320;canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+          wizardUploadedAvatar=canvas.toDataURL('image/webp',.78);selectedAvatar=wizardUploadedAvatar;
+          document.getElementById('wizard-final-avatar').src=selectedAvatar;document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+          document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+          document.getElementById('wizard-status').textContent='تم تجهيز الصورة. هتتحفظ مع البروفايل.';
+        };
+        img.onerror=()=>document.getElementById('wizard-status').textContent='مش قادر أقرأ الصورة دي.';
+        img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    document.getElementById('wizard-next').onclick=()=>{
+      if(wizardStep===1){
         const name=document.getElementById('wizard-name').value.trim();
-        if (name.length < 2) { document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.'; return; }
-        const duplicate=getProfiles().some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-        if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.'; return; }
-        document.getElementById('wizard-final-name').textContent=name;
-        document.getElementById('wizard-final-monogram').textContent=avatarInitial(name);
-        showWizardStep(2);
-      }
+        if(name.length<2){document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.';return;}
+        const duplicate=getProfiles().some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+        if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.';return;}
+        document.getElementById('wizard-final-name').textContent=name;document.getElementById('wizard-final-name-confirm').textContent=name;showWizardStep(2);
+      } else if(wizardStep===2){if(!selectedAvatar){document.getElementById('wizard-status').textContent='اختار صورة أو ارفع صورة من جهازك.';return;}showWizardStep(3);}
     };
-    document.getElementById('wizard-back').onclick = () => showWizardStep(Math.max(1,wizardStep-1));
-    document.getElementById('wizard-save').onclick = () => {
-      if (!profilesUser) return;
-      const name=document.getElementById('wizard-name').value.trim();
-      const pin=document.getElementById('wizard-pin').value.trim();
-      if (!name) return;
-      if (pin && !/^\d{4}$/.test(pin)) { document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.'; return; }
-      const list=getProfiles();
-      const duplicate=list.some(p => p.name.toLowerCase()===name.toLowerCase() && p.name.toLowerCase()!==editingProfileName.toLowerCase());
-      if (duplicate) { document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.'; return; }
+    document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
+    document.getElementById('wizard-save').onclick=()=>{
+      if(!profilesUser)return;
+      const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
+      if(!name)return;
+      if(pin&&!/^\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+      if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.';return;}
       let profile;
-      if (wizardMode==='edit') {
-        const index=list.findIndex(p=>p.name===editingProfileName);
-        if (index<0 || list[index].isKids) return;
-        profile={...list[index],name,avatar:'',pin};
-        list[index]=profile;
-      } else {
-        profile={name,avatar:'',pin};
-        list.push(profile);
-      }
-      try {
-        localStorage.setItem(LIST_KEY,JSON.stringify(list));
-        localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
-        localStorage.setItem('jc_custom_avatar_v1','');
-      } catch (error) {
-        document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. اختار صورة أصغر أو احذف بروفايل قديم.';
-        return;
-      }
-      closeWizard();
-      render();
+      if(wizardMode==='edit'){
+        const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;
+        profile={...list[index],name,avatar:selectedAvatar,pin};list[index]=profile;
+      }else{profile={name,avatar:selectedAvatar,pin};list.push(profile);}
+      try{localStorage.setItem(LIST_KEY,JSON.stringify(list));localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));localStorage.setItem('jc_custom_avatar_v1',profile.avatar||'');}
+      catch(error){document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. جرّب صورة أصغر.';return;}
+      closeWizard();render();
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
-    let profileAuthMode = 'login';
-    document.getElementById('profile-auth-switch').onclick = () => {
-      profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
-      document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
-      document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
-    };
     document.getElementById('profile-auth-google-top').onclick = () => {
       if (profilesUser) return;
       document.getElementById('profile-auth-google').click();
     };
     document.getElementById('profile-auth-google').onclick = async () => {
-      if (!profilesSupabase) return;
+      if (!profilesSupabase || profilesUser) return;
+      const button = document.getElementById('profile-auth-google');
       const status = document.getElementById('profile-auth-status');
+      if (button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
       status.textContent = 'جاري تحويلك إلى Google...';
       const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
-      if (error) status.textContent = error.message;
-    };
-    document.getElementById('profile-auth-reset').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      const email = document.getElementById('profile-auth-email').value.trim();
-      if (!profilesSupabase || !email) { status.textContent = 'اكتب بريدك الإلكتروني الأول.'; return; }
-      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
-      status.textContent = error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور. افتحها واتبع الخطوات.';
-    };
-    document.getElementById('profile-auth-submit').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      const email = document.getElementById('profile-auth-email').value.trim();
-      const password = document.getElementById('profile-auth-password').value;
-      if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
-      const result = profileAuthMode === 'signup'
-        ? await profilesSupabase.auth.signUp({email,password})
-        : await profilesSupabase.auth.signInWithPassword({email,password});
-      if (result.error) { status.textContent = result.error.message; return; }
-      if (!result.data.session) { status.textContent = 'تم إنشاء الحساب. راجع بريدك لتأكيده، ثم سجّل الدخول.'; return; }
-      profilesUser = result.data.session.user;
-      status.textContent = 'تم تسجيل الدخول بنجاح.';
-      updateProfileAccess();
-      render();
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
     };
     if (profilesSupabase) {
       profilesSupabase.auth.onAuthStateChange((event,session) => {
         profilesUser = session?.user || null;
-        updateProfileAccess();
-        render();
+        // Defer Supabase queries until after the auth callback has completed.
+        setTimeout(() => { updateProfileAccess(); render(); }, 0);
       });
       profilesSupabase.auth.getSession().then(({data}) => {
         profilesUser = data.session?.user || null;
@@ -508,7 +535,7 @@
     } else {
       updateProfileAccess();
     }
-    loadAvatarLibrary();
+    renderAvatarChoices();
     loadLatestHero();
     render();
   </script>
