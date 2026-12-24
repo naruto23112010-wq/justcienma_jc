@@ -10,8 +10,8 @@
       --bg: #060608;
       --card: #111216;
       --card2: #16171d;
-      --accent: #ef4444;
-      --accent2: #b91c1c;
+      --accent: #8b5cf6;
+      --accent2: #38bdf8;
       --green: #4ade80;
       --text: #f8fafc;
       --muted: #9ca3af;
@@ -148,6 +148,8 @@
         <div class="kpi"><div class="lbl">إجمالي المشاهدات المسجلة</div><div class="val accent" id="views">—</div></div>
         <div class="kpi"><div class="lbl">عدد الجلسات المسجلة</div><div class="val" id="visitors">—</div></div>
         <div class="kpi"><div class="lbl">أكثر قسم مشاهدة</div><div class="val accent" id="top">—</div></div>
+        <div class="kpi"><div class="lbl">زيارات اليوم</div><div class="val" id="today-views">—</div></div>
+        <div class="kpi"><div class="lbl">زيارات آخر 7 أيام</div><div class="val" id="week-views">—</div></div>
       </section>
 
       <section class="kpis" id="account-kpis" aria-label="إحصائيات حسابات الإيميل"><div class="kpi"><div class="lbl">الحسابات المسجلة</div><div class="val" id="accounts-total">—</div></div><div class="kpi"><div class="lbl">حسابات سجلت دخولًا مرة على الأقل</div><div class="val" id="accounts-used">—</div></div><div class="kpi"><div class="lbl">إجمالي مرات تسجيل الدخول</div><div class="val accent" id="accounts-logins">—</div></div></section>
@@ -158,14 +160,13 @@
           <div id="bars" class="empty">في انتظار البيانات...</div>
         </div>
         <div class="panel">
-          <h2>🟢 الجلسات النشطة</h2>
+          <h2>👥 سجل الزوار والجلسات</h2>
           <div id="sessions" class="list"><div class="empty">في انتظار البيانات...</div></div>
         </div>
       </section>
 
       <div class="note" id="note">
-        الإحصائيات المعروضة تعتمد على الأحداث والجلسات المسجلة في Supabase.
-        عدد الجلسات ليس بالضرورة عدد الأشخاص الفريدين.
+        الإحصائيات تعتمد على الأحداث والجلسات المسجلة في Supabase. سجل الزوار يعرض معرّفات جلسات مجهولة، وليس أسماء أو إيميلات أشخاص؛ وعدد الجلسات لا يساوي بالضرورة عدد الأشخاص الفريدين.
       </div>
     </div>
   </div>
@@ -199,8 +200,13 @@
           getTable('jc_presence', 'select=session_id,section,last_seen&order=last_seen.desc&limit=1000')
         ]);
 
-        const cutoff = Date.now() - 45000;
+        const now = Date.now();
+        const cutoff = now - 45000;
+        const weekCutoff = now - 7 * 24 * 60 * 60 * 1000;
         const active = presence.filter((item) => new Date(item.last_seen).getTime() >= cutoff);
+        const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+        const todayViews = events.filter((item) => new Date(item.created_at).getTime() >= todayStart.getTime()).length;
+        const weekViews = events.filter((item) => new Date(item.created_at).getTime() >= weekCutoff).length;
         const sections = {};
         events.forEach((event) => {
           const section = event.section || 'home';
@@ -215,6 +221,8 @@
         $('views').textContent = events.length;
         $('visitors').textContent = uniqueSessions.size;
         $('top').textContent = sorted.length ? (SECTION_LABELS[sorted[0][0]] || sorted[0][0]) : '—';
+        $('today-views').textContent = todayViews.toLocaleString('ar-EG');
+        $('week-views').textContent = weekViews.toLocaleString('ar-EG');
 
         $('bars').innerHTML = sorted.length
           ? sorted.map(([key, count]) => `
@@ -225,11 +233,19 @@
             `).join('')
           : '<div class="empty">لا توجد مشاهدات حتى الآن.</div>';
 
-        $('sessions').innerHTML = active.length
-          ? active.slice(0, 10).map((item) => `
-              <div class="row"><code>${esc(String(item.session_id || '').slice(0, 12))}</code><span style="color:var(--green)">● متصل الآن</span></div>
-            `).join('')
-          : '<div class="empty">لا يوجد متصلون حاليًا.</div>';
+        const recentSessions = [...presence].sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen)).slice(0, 20);
+        $('sessions').innerHTML = recentSessions.length
+          ? recentSessions.map((item) => {
+              const isOnline = new Date(item.last_seen).getTime() >= cutoff;
+              const seen = new Date(item.last_seen).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+              const section = SECTION_LABELS[item.section] || item.section || 'غير محدد';
+              return `
+                <div class="row">
+                  <div><strong>${esc(String(item.session_id || '').slice(0, 16))}</strong><div class="muted">${esc(section)} • آخر ظهور: ${esc(seen)}</div></div>
+                  <span style="color:${isOnline ? 'var(--green)' : 'var(--muted)'}">${isOnline ? '● متصل الآن' : 'آخر زيارة'}</span>
+                </div>`;
+            }).join('')
+          : '<div class="empty">لا توجد جلسات مسجلة حتى الآن.</div>';
 
         $('status').textContent = `تم تحديث البيانات بنجاح • ${new Date().toLocaleTimeString('ar-EG')}`;
       } catch (error) {

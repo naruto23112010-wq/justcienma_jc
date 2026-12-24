@@ -5,6 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Just Cinema</title>
+  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -298,6 +300,7 @@
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
+  <link rel="stylesheet" href="jc-branding.css">
 <style>
 #jc-profile-gate{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:100%;z-index:2147483000;isolation:isolate;display:none;align-items:center;justify-content:center;padding:28px 18px;overflow:auto;background:radial-gradient(ellipse at 50% 15%,rgba(76,29,149,.34),transparent 48%),linear-gradient(145deg,rgba(4,5,18,.98),rgba(7,12,29,.99));backdrop-filter:blur(22px)}
 #jc-profile-gate.is-open{display:flex;animation:jcGateIn .55s cubic-bezier(.2,.8,.2,1) both}
@@ -404,9 +407,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <header class="topbar">
     <div class="top-right-brand">
       <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
-      <img class="brand-logo" id="user-logo" src="https://api.dicebear.com/9.x/identicon/svg?seed=JustCinemaXT" alt="JC" />
       <div class="brand-stack">
         <div class="brand-row">
+          <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="Just Cinema JC" width="46" height="46" />
           <a class="brand" href="index.html" data-jc-brand>سينما</a>
         </div>
         <a class="watch-sub" href="my-profiles.html" id="profile-btn">بروفايلاتي</a>
@@ -464,18 +467,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="search-tab" data-stype="tv" type="button">مسلسلات</button>
         <button class="search-tab" data-stype="person" type="button">أشخاص</button>
       </div>
-      <form class="search-row" id="search-form">
-        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." />
-        <button class="btn-sm sky" type="submit">بحث</button>
+      <form class="search-row" id="search-form" role="search" autocomplete="off">
+        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في Just Cinema" aria-controls="search-grid" aria-describedby="search-hint" />
+        <button class="btn-sm sky" type="submit" id="search-submit">بحث</button>
       </form>
-      <div class="grid" id="search-grid"></div>
+      <div id="search-hint" class="search-hint" aria-live="polite">اكتب اسم العمل وهتظهر النتائج تلقائيًا.</div>
+      <div class="grid" id="search-grid" aria-live="polite" aria-busy="false"></div>
     </section>
 
     <section id="view-home">
-      <div class="sec-head">
+      <div class="sec-head" data-kids-hide>
         <div><h2>مكتبة JustCinema</h2><div class="sec-sub">أعمال أضافها الأونر للموقع</div></div>
       </div>
-      <div class="grid rail" id="custom-media-grid"><div class="err-box">جاري تحميل المكتبة...</div></div>
+      <div class="grid rail" id="custom-media-grid" data-kids-hide><div class="err-box">جاري تحميل المكتبة...</div></div>
       <div class="sec-head">
         <div><h2>قد يعجبك</h2><div class="sec-sub">ترشيحات مبنية على آخر مشاهداتك ومحفوظاتك</div></div>
       </div>
@@ -500,37 +504,37 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       </div>
       <div class="grid rail" id="egypt-grid"></div>
 
-      <div class="sec-head" style="margin-top:24px;">
+      <div class="sec-head" data-kids-studio-head style="margin-top:24px;">
         <div><h2>حسب الاستوديو</h2><div class="sec-sub">اضغط على الاستوديو لعرض أعماله</div></div>
       </div>
       <div class="banner-grid" id="studio-banners"></div>
       <div class="grid rail" id="studio-grid" style="margin-bottom:22px;"></div>
 
-      <div class="sec-head">
+      <div class="sec-head" data-kids-provider-head>
         <div><h2>حسب المنصة</h2><div class="sec-sub">اختار المنصة لعرض مكتبتها</div></div>
       </div>
       <div class="banner-grid" id="provider-banners"></div>
       <div class="grid rail" id="provider-grid" style="margin-bottom:24px;"></div>
 
-      <div class="sec-head">
+      <div class="sec-head" data-kids-hide>
         <div><h2>أفلام شائعة</h2><div class="sec-sub">أحدث وأشهر الأفلام</div></div>
       </div>
-      <div class="grid rail" id="popular-movies-grid"></div>
+      <div class="grid rail" id="popular-movies-grid" data-kids-hide></div>
 
-      <div class="sec-head" style="margin-top:24px;">
+      <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>الأعلى تقييمًا</h2><div class="sec-sub">أعمال مختارة بتقييم مرتفع</div></div>
       </div>
-      <div class="grid rail" id="toprated-grid"></div>
+      <div class="grid rail" id="toprated-grid" data-kids-hide></div>
 
-      <div class="sec-head" style="margin-top:24px;">
+      <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>مسلسلات شائعة</h2><div class="sec-sub">أحدث المسلسلات والحلقات</div></div>
       </div>
-      <div class="grid rail" id="ongoing-grid"></div>
+      <div class="grid rail" id="ongoing-grid" data-kids-hide></div>
 
-      <div class="sec-head" style="margin-top:24px;">
+      <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>أفلام عربية</h2><div class="sec-sub">أفلام مصر والعالم العربي</div></div>
       </div>
-      <div class="grid rail" id="arabic-grid"></div>
+      <div class="grid rail" id="arabic-grid" data-kids-hide></div>
     </section>
 
     <section id="view-section" style="display:none;">
@@ -616,39 +620,20 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="btn-sm" id="auth-close" type="button">✕</button>
       </div>
       <div id="auth-form-area">
-        <button class="btn-sm sky" id="auth-google" type="button" style="width:100%;justify-content:center;margin:14px 0 4px;">🌐 المتابعة باستخدام Google</button>
-        <div style="display:flex;align-items:center;gap:10px;color:#888;font-size:.78rem;margin:8px 0;"><span style="height:1px;background:#444;flex:1"></span>أو بالبريد الإلكتروني<span style="height:1px;background:#444;flex:1"></span></div>
-        <label for="auth-email">البريد الإلكتروني</label>
-        <input id="auth-email" type="email" autocomplete="email" />
-        <label for="auth-password">كلمة المرور</label>
-        <input id="auth-password" type="password" autocomplete="current-password" />
-        <div class="auth-buttons">
-          <button class="btn-sm sky" id="auth-submit" type="button">دخول</button>
-          <button class="btn-sm" id="auth-switch" type="button">إنشاء حساب</button><button class="btn-sm" id="auth-reset" type="button">نسيت كلمة المرور؟</button>
-        </div>
-      </div>
-      <div id="auth-recovery-area" style="display:none;margin-top:14px;">
-        <label for="auth-new-password">كلمة المرور الجديدة</label>
-        <input id="auth-new-password" type="password" autocomplete="new-password" />
-        <button class="btn-sm sky" id="auth-save-new-password" type="button" style="width:100%;margin-top:8px;">حفظ كلمة المرور الجديدة</button>
+        <button class="btn-sm sky" id="auth-google" type="button" style="width:100%;justify-content:center;margin:18px 0 8px;">🌐 المتابعة باستخدام Google</button>
+        <p style="margin:10px 0 4px;color:#aaa;text-align:center;font-size:.9rem;">سجّل دخولك بأمان باستخدام حساب Google فقط.</p>
       </div>
       <div id="auth-account-area" style="display:none;">
         <div id="auth-user-email" style="margin:12px 0;"></div>
         <div id="auth-user-role" style="margin:8px 0;color:#7dd3fc;"></div>
-        <div style="margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);">
-          <label style="display:flex;align-items:flex-start;gap:9px;line-height:1.7;cursor:pointer;">
-            <input id="email-updates-optin" type="checkbox" style="width:18px;height:18px;flex:0 0 auto;margin-top:4px;accent-color:#38bdf8;">
-            <span>أوافق على استقبال أخبار وتحديثات JustCinema عبر البريد الإلكتروني. يمكنني إيقافها في أي وقت من هنا.</span>
-          </label>
-          <button class="btn-sm" id="save-email-preference" type="button" style="margin-top:10px;">حفظ تفضيل البريد</button>
-          <div id="email-preference-status" class="muted" role="status" style="margin-top:6px;"></div>
-        </div>
         <button class="btn-sm sky" id="auth-logout" style="width:100%;" type="button">تسجيل الخروج</button>
       </div>
       <div class="auth-message" id="auth-message" role="status"></div>
     </div>
   </div>
 
+  <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد Just Cinema">✦ مساعد Just Cinema</button>
+  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}</style>
   <script src="analytics.js" defer></script>
   <script>
     const TELEGRAM_URL = 'https://t.me/avengersdoomsday_byadham';
@@ -706,7 +691,6 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const src = saved || prof?.avatar || PRESET_AVATARS[0].url;
       const img = document.getElementById('dock-avatar');
       img.src = src;
-      document.getElementById('user-logo').src = localStorage.getItem('jc_custom_logo_v1') || 'https://api.dicebear.com/9.x/identicon/svg?seed=JustCinemaXT';
     }
 
     function applyOwnerVisibility(isOwner) {
@@ -722,19 +706,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const btn = document.getElementById('account-btn');
       if (!currentUser) {
         btn.textContent = 'تسجيل الدخول';
+        const googleButton = document.getElementById('auth-google');
+        if (googleButton) { googleButton.disabled = false; delete googleButton.dataset.loading; }
         document.getElementById('auth-form-area').style.display = 'block';
         document.getElementById('auth-account-area').style.display = 'none';
         return;
       }
-      btn.textContent = user.email ? user.email.slice(0, 10) : 'حسابي';
+      btn.textContent = '✓ تم تسجيل الدخول';
+      const googleButton = document.getElementById('auth-google');
+      if (googleButton) { googleButton.disabled = true; googleButton.textContent = '✓ تم تسجيل الدخول'; }
       document.getElementById('auth-form-area').style.display = 'none';
       document.getElementById('auth-account-area').style.display = 'block';
       document.getElementById('auth-user-email').textContent = currentUser.email || '';
       document.getElementById('auth-user-role').textContent = 'نوع الحساب: مستخدم';
-      const emailOptIn = document.getElementById('email-updates-optin');
-      if (emailOptIn) emailOptIn.checked = currentUser.user_metadata?.email_updates === true;
-      const emailPreferenceStatus = document.getElementById('email-preference-status');
-      if (emailPreferenceStatus) emailPreferenceStatus.textContent = '';
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient.from('admin_roles')
@@ -761,63 +745,18 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     document.getElementById('account-btn').onclick = () => { authOverlay.classList.add('open'); showAuthMessage(''); };
     document.getElementById('auth-close').onclick = () => authOverlay.classList.remove('open');
     authOverlay.onclick = (e) => { if (e.target === authOverlay) authOverlay.classList.remove('open'); };
-    document.getElementById('auth-switch').onclick = () => {
-      authMode = authMode === 'login' ? 'signup' : 'login';
-      document.getElementById('auth-title').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
-      document.getElementById('auth-submit').textContent = authMode === 'login' ? 'دخول' : 'إنشاء الحساب';
-    };
     document.getElementById('auth-google').onclick = async () => {
+      const googleButton = document.getElementById('auth-google');
       if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
+      if (currentUser || googleButton.dataset.loading === '1') return;
+      googleButton.dataset.loading = '1';
+      googleButton.disabled = true;
       showAuthMessage('جاري تحويلك إلى Google...');
       const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/index.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
-      if (error) showAuthMessage(error.message, true);
-    };
-    document.getElementById('auth-reset').onclick = async () => {
-      const email = document.getElementById('auth-email').value.trim();
-      if (!email) return showAuthMessage('اكتب بريدك الإلكتروني الأول.', true);
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/index.html' });
-      showAuthMessage(error ? error.message : 'لو البريد مسجل، هتوصلك رسالة لاستعادة كلمة المرور.');
-    };
-    document.getElementById('auth-submit').onclick = async () => {
-      if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      if (!email || password.length < 6) return showAuthMessage('أدخل بريد صحيح وكلمة مرور 6 أحرف+.', true);
-      let res;
-      try { res = authMode === 'signup' ? await supabaseClient.auth.signUp({ email, password }) : await supabaseClient.auth.signInWithPassword({ email, password }); }
-      catch (error) { return showAuthMessage(error?.message || 'تعذر الاتصال بخدمة الحسابات.', true); }
-      if (res.error) return showAuthMessage(res.error.message, true);
-
-      // Only show the account area when Supabase has issued a real session.
-      if (!res.data.session) {
-        await refreshAccount(null);
-        if (authMode === 'signup') {
-          showAuthMessage('تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، وبعد التأكيد سجّل الدخول من هنا.');
-        } else {
-          showAuthMessage('لم يتم إنشاء جلسة دخول. جرّب تسجيل الدخول مرة أخرى.', true);
-        }
-        return;
-      }
-
-      await refreshAccount(res.data.session.user);
-      showAuthMessage(authMode === 'signup' ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح.' : 'تم تسجيل الدخول بنجاح.');
-    };
-    document.getElementById('save-email-preference').onclick = async () => {
-      if (!currentUser || !supabaseClient) return showAuthMessage('سجّل الدخول الأول.', true);
-      const button = document.getElementById('save-email-preference');
-      const status = document.getElementById('email-preference-status');
-      const enabled = document.getElementById('email-updates-optin').checked;
-      button.disabled = true;
-      status.textContent = 'جاري حفظ اختيارك...';
-      try {
-        const { data, error } = await supabaseClient.auth.updateUser({ data: { email_updates: enabled } });
-        if (error) throw error;
-        currentUser = data.user || currentUser;
-        status.textContent = enabled ? 'تم تفعيل استقبال التحديثات.' : 'تم إيقاف استقبال التحديثات.';
-      } catch (error) {
-        status.textContent = error?.message || 'تعذر حفظ التفضيل.';
-      } finally {
-        button.disabled = false;
+      if (error) {
+        delete googleButton.dataset.loading;
+        googleButton.disabled = false;
+        showAuthMessage(error.message, true);
       }
     };
     document.getElementById('auth-logout').onclick = async () => {
@@ -827,31 +766,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
     if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event, s) => {
-        if (event === 'PASSWORD_RECOVERY') {
-          authOverlay.classList.add('open');
-          document.getElementById('auth-form-area').style.display = 'none';
-          document.getElementById('auth-account-area').style.display = 'none';
-          document.getElementById('auth-recovery-area').style.display = 'block';
-          showAuthMessage('اكتب كلمة مرور جديدة لحسابك.');
-          return;
-        }
-        refreshAccount(s?.user || null);
+        setTimeout(() => refreshAccount(s?.user || null), 0);
       });
       supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
 
-      document.getElementById('auth-save-new-password').onclick = async () => {
-        const password = document.getElementById('auth-new-password').value;
-        if (password.length < 6) return showAuthMessage('كلمة المرور لازم تكون 6 أحرف على الأقل.', true);
-        try {
-          const { error } = await supabaseClient.auth.updateUser({ password });
-          if (error) return showAuthMessage(error.message, true);
-          document.getElementById('auth-recovery-area').style.display = 'none';
-          await refreshAccount((await supabaseClient.auth.getUser()).data.user);
-          showAuthMessage('تم تحديث كلمة المرور بنجاح.');
-        } catch (error) {
-          showAuthMessage(error?.message || 'تعذر تحديث كلمة المرور.', true);
-        }
-      };
     }
 
     async function safeJson(url) {
@@ -987,8 +905,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const target = document.getElementById('studio-grid');
       try {
         const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_companies=${companyId}&sort_by=popularity.desc`);
-        const items = (data.results || []).filter((x) => x.poster_path).slice(0, 12);
+        const kidsParams = isKidsProfile() ? '&with_genres=16%2C10751&certification_country=US&certification.lte=G&include_adult=false' : '';
+        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_companies=${companyId}${kidsParams}&sort_by=popularity.desc`);
+        const items = (data.results || []).filter((x) => x.poster_path && (!isKidsProfile() || (!x.adult && (x.genre_ids || []).includes(16) && (x.genre_ids || []).includes(10751)))).slice(0, 12);
         target.innerHTML = items.length ? items.map((it) => cardHTML(it, 'movie')).join('') : '<div class="err-box">لا توجد أعمال متاحة لهذا الاستوديو.</div>';
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل الاستوديو.</div>'; }
     }
@@ -997,8 +916,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const target = document.getElementById('provider-grid');
       try {
         const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_watch_providers=${providerId}&watch_region=EG&sort_by=popularity.desc`);
-        const items = (data.results || []).filter((x) => x.poster_path).slice(0, 12);
+        const kidsParams = isKidsProfile() ? '&with_genres=16%2C10751&certification_country=US&certification.lte=G&include_adult=false' : '';
+        const data = await safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_watch_providers=${providerId}&watch_region=EG${kidsParams}&sort_by=popularity.desc`);
+        const items = (data.results || []).filter((x) => x.poster_path && (!isKidsProfile() || (!x.adult && (x.genre_ids || []).includes(16) && (x.genre_ids || []).includes(10751)))).slice(0, 12);
         target.innerHTML = items.length ? items.map((it) => cardHTML(it, 'movie')).join('') : '<div class="err-box">لا توجد أعمال متاحة لهذه المنصة.</div>';
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل المنصة.</div>'; }
     }
@@ -1033,31 +953,33 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     }
 
     async function loadKidsHome() {
-      const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-      const [movies, shows] = await Promise.all([
-        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_genres=16%7C10751&certification_country=US&certification.lte=G&sort_by=popularity.desc&page=1`).catch(() => ({results:[]})),
-        safeJson(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=${tLang}&with_genres=16%7C10762&sort_by=popularity.desc&page=1`).catch(() => ({results:[]}))
+      document.querySelectorAll('[data-kids-hide]').forEach(el=>{el.hidden=true;});
+      ['studio-banners','studio-grid','provider-banners','provider-grid'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=false;});
+      document.querySelectorAll('[data-kids-studio-head],[data-kids-provider-head]').forEach(el=>{el.hidden=false;});
+      const discovery=document.querySelector('.jc-discovery-strip');if(discovery)discovery.hidden=true;
+      const tLang=lang==='ar'?'ar-SA':'en-US';
+      const [movies,shows]=await Promise.all([
+        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&with_genres=16%2C10751&certification_country=US&certification.lte=G&sort_by=popularity.desc&page=1`).catch(()=>({results:[]})),
+        safeJson(`https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&language=${tLang}&with_genres=16%2C10762&certification_country=US&certification.lte=TV-Y7&sort_by=popularity.desc&page=1`).catch(()=>({results:[]}))
       ]);
-      const kidMovies = (movies.results || []).filter(x => x.poster_path);
-      const kidShows = (shows.results || []).filter(x => x.poster_path);
-      const combined = [...kidMovies.slice(0,8), ...kidShows.slice(0,4)];
-      renderHero(combined, 'عالم الأطفال');
-      const rows = [
-        ['foryou-grid',combined],
-        ['top10-grid',kidMovies.slice(0,10)],
-        ['nowplaying-grid',kidMovies.slice(0,12)],
-        ['egypt-grid',kidShows.slice(0,12)],
-        ['popular-movies-grid',kidMovies.slice(0,12)],
-        ['toprated-grid',kidMovies.slice().sort((a,b)=>(b.vote_average||0)-(a.vote_average||0)).slice(0,12)],
-        ['ongoing-grid',kidShows.slice(0,12)],
-        ['arabic-grid',kidMovies.filter(x=>x.original_language==='ar').slice(0,12)]
-      ];
-      rows.forEach(([id,items]) => { const node=document.getElementById(id); if(node) node.innerHTML=items.length?items.map(it=>cardHTML(it,it.name?'tv':'movie')).join(''):'<div class="err-box">لا توجد أعمال أطفال في هذا القسم حاليًا.</div>'; });
-      document.querySelectorAll('.sec-head').forEach(el=>{ if(el.textContent.includes('ترشيحات')||el.textContent.includes('أفلام')||el.textContent.includes('مسلسلات')) el.dataset.kidsFiltered='1'; });
+      const kidMovies=(movies.results||[]).filter(x=>x.poster_path&&!x.adult&&(x.genre_ids||[]).includes(16)&&(x.genre_ids||[]).includes(10751));
+      const kidShows=(shows.results||[]).filter(x=>x.poster_path&&!x.adult&&(x.genre_ids||[]).includes(16)&&(x.genre_ids||[]).includes(10762));
+      const combined=[...kidMovies.slice(0,8),...kidShows.slice(0,4)];
+      renderHero(combined,'كرتون الأطفال');
+      loadStudio(STUDIOS[0].id);
+      loadProvider(PROVIDERS[0].id);
+      const rows=[['foryou-grid',combined],['top10-grid',kidMovies.slice(0,10)],['nowplaying-grid',kidMovies.slice(0,12)],['egypt-grid',kidShows.slice(0,12)],['toprated-grid',kidMovies.slice().sort((a,b)=>(b.vote_average||0)-(a.vote_average||0)).slice(0,12)],['ongoing-grid',kidShows.slice(0,12)],['arabic-grid',kidMovies.filter(x=>x.original_language==='ar').slice(0,12)]];
+      rows.forEach(([id,items])=>{const node=document.getElementById(id);if(node)node.innerHTML=items.length?items.map(it=>cardHTML(it,it.name?'tv':'movie')).join(''):'<div class="err-box">مفيش كرتون أطفال متاح في القسم ده حاليًا.</div>';});
+      ['foryou-grid','top10-grid','nowplaying-grid','egypt-grid','toprated-grid','ongoing-grid','arabic-grid'].forEach(id=>{const node=document.getElementById(id);if(node){node.hidden=false;const head=node.previousElementSibling;if(head?.classList.contains('sec-head'))head.hidden=false;}});
     }
 
     async function loadHome() {
-      if (isKidsProfile()) { await loadKidsHome(); return; }
+      if (isKidsProfile()) { document.body.classList.add("kids-mode"); await loadKidsHome(); return; }
+      document.body.classList.remove("kids-mode");
+      document.querySelectorAll('[data-kids-hide]').forEach(el => { el.hidden = false; });
+      document.querySelectorAll('[data-kids-studio-head],[data-kids-provider-head]').forEach(el=>{el.hidden=false;});
+      ['studio-banners','studio-grid','provider-banners','provider-grid'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=false;});
+      const discovery = document.querySelector('.jc-discovery-strip'); if (discovery) discovery.hidden = false;
       loadCustomMedia();
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       // Rotate the discovery page daily so the homepage does not feel frozen.
@@ -1155,8 +1077,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       if (genre) params.set('with_genres', genre);
       if (year) params.set(media === 'tv' ? 'first_air_date_year' : 'primary_release_year', year);
       if (kidsMode) {
-        params.set('with_genres', media === 'tv' ? '16|10762' : '16|10751');
-        if (media === 'movie') { params.set('certification_country','US'); params.set('certification.lte','PG'); }
+        params.delete('with_original_language');
+        params.set('with_genres', media === 'tv' ? '16,10762' : '16,10751');
+        params.set('certification_country','US');
+        params.set('certification.lte', media === 'tv' ? 'TV-Y7' : 'G');
       }
 
       const grid = document.getElementById('sec-grid');
@@ -1221,7 +1145,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       currentCat = cat; pageNum = 1;
       window.JCAnalytics?.trackView?.(cat);
       document.querySelectorAll('.drawer [data-go]').forEach((b) => b.classList.toggle('active', b.dataset.go === cat));
-      document.querySelectorAll('.dock-btn[data-dock]').forEach((b) => b.classList.toggle('active', b.dataset.dock === cat));
+      document.querySelectorAll('.dock-item[data-dock]').forEach((b) => b.classList.toggle('active', b.dataset.dock === cat));
       const searchPanel = document.getElementById('search-panel');
       searchPanel.classList.toggle('open', cat === 'search');
       if (cat === 'search') document.getElementById('search-input').focus();
@@ -1239,7 +1163,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     drawerOverlay.onclick = (e) => { if (e.target === drawerOverlay) drawerOverlay.classList.remove('open'); };
     document.addEventListener('keydown',e=>{if(e.key==='Escape')drawerOverlay.classList.remove('open');});
     document.querySelectorAll('.drawer [data-go]').forEach((b) => { b.onclick = () => { setCategory(b.dataset.go); drawerOverlay.classList.remove('open'); }; });
-    document.querySelectorAll('.dock-btn[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
+    document.querySelectorAll('.dock-item[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
 
     document.querySelectorAll('.arrow-btn[data-rail]').forEach((b) => {
       b.onclick = () => { const rail = document.getElementById(b.dataset.rail); if (rail) rail.scrollBy({ left: Number(b.dataset.dir) * 360, behavior: 'smooth' }); };
@@ -1261,24 +1185,56 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         if (document.getElementById('search-input').value.trim()) document.getElementById('search-form').requestSubmit();
       };
     });
-    document.getElementById('search-form').onsubmit = async (e) => {
-      e.preventDefault();
-      const q = document.getElementById('search-input').value.trim();
-      if (!q) return;
+    const searchInput = document.getElementById('search-input');
+    const searchGrid = document.getElementById('search-grid');
+    const searchHint = document.getElementById('search-hint');
+    let searchDebounce = null;
+    let searchRequestId = 0;
+
+    async function runLiveSearch() {
+      const q = searchInput.value.trim();
+      const requestId = ++searchRequestId;
+      if (!q) {
+        searchGrid.innerHTML = '';
+        searchGrid.setAttribute('aria-busy', 'false');
+        searchHint.textContent = 'اكتب اسم العمل وهتظهر النتائج تلقائيًا.';
+        return;
+      }
       const endpoint = isKidsProfile() && searchType === 'person' ? 'search/multi' : (searchType === 'multi' ? 'search/multi' : `search/${searchType}`);
-      const grid = document.getElementById('search-grid');
+      searchGrid.setAttribute('aria-busy', 'true');
+      searchHint.textContent = 'بدورلك على النتائج...';
+      searchGrid.innerHTML = '<div class="jc-search-loading" role="status"><span class="jc-spinner"></span> جاري البحث...</div>';
       try {
-        const data = await safeJson(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}`);
+        const data = await safeJson(`https://api.themoviedb.org/3/${endpoint}?api_key=${API_KEY}&language=${lang === 'ar' ? 'ar-SA' : 'en-US'}&query=${encodeURIComponent(q)}&include_adult=false&page=1`);
+        if (requestId !== searchRequestId || q !== searchInput.value.trim()) return;
         const items = (data.results || []).filter((x) => {
           if (searchType === 'person') return !isKidsProfile() && x.profile_path;
           if (!x.poster_path) return false;
           if (!isKidsProfile()) return true;
           const genres = Array.isArray(x.genre_ids) ? x.genre_ids : [];
           const kind = x.media_type || (searchType === 'tv' ? 'tv' : 'movie');
-          return kind === 'tv' ? (genres.includes(16) || genres.includes(10762)) : (genres.includes(16) || genres.includes(10751));
+          if (x.adult) return false;
+          return kind === 'tv' ? (genres.includes(16) && genres.includes(10762)) : (genres.includes(16) && genres.includes(10751));
         });
-        grid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
-      } catch { grid.innerHTML = '<div class="err-box">تعذر إتمام البحث.</div>'; }
+        searchGrid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        searchHint.textContent = items.length ? `لقيتلك ${items.length} نتيجة. النتائج بتتحدث مع كل حرف.` : 'ملقتش نتائج مطابقة، جرّب اسم تاني.';
+      } catch {
+        if (requestId !== searchRequestId) return;
+        searchGrid.innerHTML = '<div class="err-box">تعذر إتمام البحث. اتأكد من الاتصال وحاول تاني.</div>';
+        searchHint.textContent = 'حصلت مشكلة أثناء البحث.';
+      } finally {
+        if (requestId === searchRequestId) searchGrid.setAttribute('aria-busy', 'false');
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(runLiveSearch, 220);
+    });
+    document.getElementById('search-form').onsubmit = (e) => {
+      e.preventDefault();
+      clearTimeout(searchDebounce);
+      runLiveSearch();
     };
 
     const UI_EN = {
@@ -1346,13 +1302,13 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
 
     function getGateProfiles() {
-      const kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinemaKids';
+      const kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema-Kids-Playful&backgroundColor=b6e3f4,c0aede,d1d4f9';
       let list = [];
       try { list = JSON.parse(localStorage.getItem('jc_profiles_list_v1') || '[]'); } catch {}
       list = Array.isArray(list) ? list.filter(p => String(p.name || '').trim().toLowerCase() !== 'adham') : [];
       let kids = list.find(p => p.isKids || String(p.name || '').trim().toLowerCase() === 'kids');
       if (!kids) { kids = {name:'Kids',avatar:kidsAvatar,pin:'',isKids:true}; list.unshift(kids); }
-      else { Object.assign(kids,{name:'Kids',avatar:kidsAvatar,pin:'',isKids:true}); }
+      else { Object.assign(kids,{name:'Kids',avatar:kids.avatar || kidsAvatar,pin:'',isKids:true}); }
       localStorage.setItem('jc_profiles_list_v1',JSON.stringify(list));
       return list;
     }
@@ -1397,6 +1353,6 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     showProfileGate();
   </script>
 <script src="cinema-experience.js" defer></script>
-<script src="assistant.js" defer></script>
+<script src="assistant.js?v=20261223-mobilekids3" defer></script>
 </body>
 </html>
