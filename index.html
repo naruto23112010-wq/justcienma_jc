@@ -627,6 +627,14 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <div id="auth-account-area" style="display:none;">
         <div id="auth-user-email" style="margin:12px 0;"></div>
         <div id="auth-user-role" style="margin:8px 0;color:#7dd3fc;"></div>
+        <div style="margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);">
+          <label for="email-updates-optin" style="display:flex;align-items:flex-start;gap:9px;line-height:1.7;cursor:pointer;">
+            <input id="email-updates-optin" type="checkbox" style="width:18px;height:18px;flex:0 0 auto;margin-top:4px;accent-color:#38bdf8;">
+            <span>أوافق على استقبال أخبار وتحديثات JustCinema عبر البريد الإلكتروني. يمكنني إيقافها في أي وقت من هنا.</span>
+          </label>
+          <button class="btn-sm" id="save-email-preference" type="button" style="margin-top:10px;">حفظ تفضيل البريد</button>
+          <div id="email-preference-status" class="muted" role="status" aria-live="polite" style="margin-top:6px;"></div>
+        </div>
         <button class="btn-sm sky" id="auth-logout" style="width:100%;" type="button">تسجيل الخروج</button>
       </div>
       <div class="auth-message" id="auth-message" role="status"></div>
@@ -725,6 +733,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       document.getElementById('auth-account-area').style.display = 'block';
       document.getElementById('auth-user-email').textContent = currentUser.email || '';
       document.getElementById('auth-user-role').textContent = 'نوع الحساب: مستخدم';
+      const emailOptIn = document.getElementById('email-updates-optin');
+      if (emailOptIn) emailOptIn.checked = currentUser.user_metadata?.email_updates === true;
+      const emailPreferenceStatus = document.getElementById('email-preference-status');
+      if (emailPreferenceStatus) emailPreferenceStatus.textContent = '';
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient.from('admin_roles')
@@ -765,6 +777,25 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         showAuthMessage(error.message, true);
       }
     };
+    document.getElementById('save-email-preference').onclick = async () => {
+      if (!currentUser || !supabaseClient) return showAuthMessage('سجّل الدخول الأول.', true);
+      const button = document.getElementById('save-email-preference');
+      const status = document.getElementById('email-preference-status');
+      const enabled = document.getElementById('email-updates-optin').checked;
+      button.disabled = true;
+      status.textContent = 'جاري حفظ اختيارك...';
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { email_updates: enabled } });
+        if (error) throw error;
+        currentUser = data.user || currentUser;
+        status.textContent = enabled ? 'تم تفعيل استقبال التحديثات.' : 'تم إيقاف استقبال التحديثات.';
+      } catch (error) {
+        status.textContent = error?.message || 'تعذر حفظ التفضيل.';
+      } finally {
+        button.disabled = false;
+      }
+    };
+
     document.getElementById('auth-logout').onclick = async () => {
       if (supabaseClient) await supabaseClient.auth.signOut();
       sessionStorage.removeItem('jc_owner_unlocked_v1');
@@ -1129,19 +1160,43 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       }
     }
 
-    function renderChannels() {
+    async function renderChannels() {
+      const grid = document.getElementById('tv-grid');
+      if (!grid) return;
       if (isKidsProfile()) {
         const kidsChannels = [
           { name: 'Cartoon Network Arabia', stream: '', fallback: 'https://www.youtube.com/@cartoonnetworkarabic/live' },
           { name: 'MBC 3', stream: '', fallback: 'https://www.youtube.com/@MBC3/live' }
         ];
-        const kidsGrid = document.getElementById('tv-grid');
-        kidsGrid.innerHTML = kidsChannels.map((c,i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">محتوى أطفال</div></div>`).join('');
-        kidsGrid.querySelectorAll('.tv-card').forEach(el => { el.onclick = () => playChannel(kidsChannels[Number(el.dataset.i)]); });
+        grid.innerHTML = kidsChannels.map((c,i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">محتوى أطفال</div></div>`).join('');
+        grid.querySelectorAll('.tv-card').forEach(el => { el.onclick = () => playChannel(kidsChannels[Number(el.dataset.i)]); });
         return;
       }
-      let custom = [];
-      try { custom = JSON.parse(localStorage.getItem('jc_custom_channels') || '[]'); } catch {}
+
+      let local = [];
+      try {
+        const value = JSON.parse(localStorage.getItem('jc_custom_channels') || '[]');
+        local = Array.isArray(value) ? value.filter((item) => item && item.name) : [];
+      } catch {}
+      let shared = [];
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.from('jc_custom_channels')
+            .select('name,stream_url,fallback_url,sort_order')
+            .eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+          if (error) throw error;
+          shared = (data || []).map((item) => ({
+            name: item.name,
+            stream: item.stream_url,
+            fallback: item.fallback_url || item.stream_url
+          }));
+        } catch (error) {
+          console.info('Shared TV channels are not available yet; keeping local channels.', error.message || error);
+        }
+      }
+      const identity = (item) => [String(item.name || '').trim().toLowerCase(), String(item.stream || '').trim().toLowerCase()].join('|');
+      const known = new Set(shared.map(identity));
+      const custom = [...shared, ...local.filter((item) => !known.has(identity(item)))];
       const defaults = [
         { name: 'MBC 1', stream: '', fallback: 'https://www.youtube.com/@mbc1/live' },
         { name: 'MBC مصر', stream: '', fallback: 'https://www.youtube.com/@MBCMASR/live' },
@@ -1149,8 +1204,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         { name: 'MBC 3', stream: '', fallback: 'https://www.youtube.com/@MBC3/live' }
       ];
       const list = [...custom, ...defaults];
-      const grid = document.getElementById('tv-grid');
-      grid.innerHTML = list.map((c, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(c.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">مباشر • Live</div></div>`).join('');
+      grid.innerHTML = list.map((channel, i) => `<div class="tv-card" data-i="${i}"><div style="font-weight:800;">${esc(channel.name)}</div><div style="color:#7dd3fc;font-size:.76rem;margin-top:4px;">مباشر • Live</div></div>`).join('');
       grid.querySelectorAll('.tv-card').forEach((el) => { el.onclick = () => playChannel(list[Number(el.dataset.i)]); });
     }
 
