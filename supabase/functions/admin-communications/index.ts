@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://justcinema.vercel.app",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
 
   if (roleError || role?.role !== "owner") return json({ error: "Owner access required." }, 403);
 
-  let body: { action?: string; subject?: string; message?: string };
+  let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number };
   try {
     body = await req.json();
   } catch {
@@ -79,6 +79,7 @@ Deno.serve(async (req) => {
     confirmed: Boolean(user.email_confirmed_at),
     createdAt: user.created_at,
     emailUpdates: user.user_metadata?.email_updates === true,
+    provider: Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google") ? "Google" : "بريد إلكتروني",
   }));
 
   if (body.action === "list-users") {
@@ -89,18 +90,38 @@ Deno.serve(async (req) => {
     });
   }
 
+  const subject = String(body.subject || "").trim().slice(0, 120);
+  const message = String(body.message || "").trim().slice(0, 1500);
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("RESEND_FROM_EMAIL");
+  if (body.action === "send-individual") {
+    if (!body.userId || !subject || !message) return json({ error: "User, subject and message are required." }, 400);
+    if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
+    const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.userId);
+    if (targetError || !target.user?.email || !target.user.email_confirmed_at) return json({ error: "Confirmed recipient not found." }, 404);
+    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(message).replace(/\\n/g, "<br>")}</p></div>`;
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\\n\\n${message}` }),
+      });
+      if (!response.ok) return json({ error: "Email provider rejected the message." }, 502);
+      return json({ sent: true });
+    } catch {
+      return json({ error: "Email provider request failed." }, 502);
+    }
+  }
+
   if (body.action === "send-announcement") {
-    const subject = String(body.subject || "").trim().slice(0, 120);
-    const message = String(body.message || "").trim().slice(0, 1500);
+    if (!subject || !message)
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
 
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    const from = Deno.env.get("RESEND_FROM_EMAIL");
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
 
-    const recipients = users
-      .filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true)
-      .slice(0, 100);
+    const allRecipients = users.filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true);
+    const offset = Math.max(0, Math.min(allRecipients.length, Math.floor(Number(body.offset) || 0)));
+    const recipients = allRecipients.slice(offset, offset + 100);
 
     const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right">
       <h2>${escapeHtml(subject)}</h2>
@@ -137,7 +158,8 @@ Deno.serve(async (req) => {
       failed += results.filter((ok) => !ok).length;
     }
 
-    return json({ sent, failed, remaining: Math.max(0, users.filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true).length - recipients.length) });
+    const nextOffset = offset + recipients.length;
+    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset });
   }
 
   return json({ error: "Unknown action." }, 400);
