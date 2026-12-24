@@ -1,45 +1,48 @@
-# Supabase admin communications setup
+# JustCinema admin communications setup
 
-This folder contains the server-side function used by the JustCinema owner dashboard.
+The owner dashboard sends individual and opted-in announcement emails through the owner's Gmail account using the Gmail API. No Resend account is used.
 
-## 1. Prepare the email history table
+## 1. Configure Google Gmail API (one-time)
 
-Run the SQL in `supabase/admin-email-log.sql` in the Supabase SQL Editor. It creates an RLS-protected delivery history readable only by the owner.
+1. Open the Google Cloud project that owns the OAuth client used for the JustCinema owner account.
+2. Enable **Gmail API** for that project.
+3. Configure the OAuth consent screen and add the owner Google account as a test user while testing.
+4. Create or reuse a **Web application OAuth client**. Keep its client secret private.
+5. Generate an offline OAuth grant for the owner account with this single Gmail scope:
+   `https://www.googleapis.com/auth/gmail.send`
+   Request offline access and explicit consent so Google returns a refresh token. The Google OAuth Playground can be used with the same OAuth client credentials for this one-time owner authorization.
+6. Copy the OAuth client ID, client secret, refresh token, and the exact Gmail address that will send the messages.
 
-## 2. Deploy the Edge Function
+**Important:** Gmail's `gmail.send` permission is a sensitive scope. If the Google OAuth app remains in Testing mode, Google refresh-token authorizations for Gmail scopes expire after 7 days. For ongoing use, review Google's publishing and verification requirements for the app's intended audience. Do not share OAuth secrets or tokens in chat, GitHub, or browser code.
 
-Install the Supabase CLI, then run from the repository root:
+## 2. Add Supabase Edge Function secrets
 
-```bash
-supabase login
-supabase link --project-ref mgdsdwtqidkfpugjigrg
-supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY RESEND_API_KEY=YOUR_RESEND_API_KEY RESEND_FROM_EMAIL="JustCinema <updates@your-verified-domain.com>"
-supabase functions deploy admin-communications
-```
+In Supabase Dashboard → Edge Functions → Secrets, add these four secrets:
 
-Use the service-role key only as a Supabase Function secret. Never put it in HTML, JavaScript shipped to browsers, or GitHub. Verify a sending domain with Resend before setting RESEND_FROM_EMAIL.
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REFRESH_TOKEN`
+- `GOOGLE_SENDER_EMAIL`
 
-## 3. Email preference and message types
+The sender address must belong to the Google account that granted the Gmail permission (or be a verified Gmail send-as alias). Keep all secrets server-side. Never put them in `admin.html`, `index.html`, or any public JavaScript file.
 
-The account panel includes an explicit email-updates opt-in. It is off by default and is stored in the signed-in user's Supabase Auth metadata as `email_updates: true`. Users can turn it off from the same account panel. Bulk announcements are sent only to confirmed accounts with this explicit opt-in.
+After adding or changing secrets, deploy the `admin-communications` Edge Function so the updated function code is active.
 
-Individual messages are intended for account-related or support communication, not promotional campaigns. The owner must select a confirmed account and confirm before sending.
+## 3. Message behavior
 
-## 4. Security
+- Individual messages go to one selected, confirmed account.
+- Announcements go only to confirmed accounts that explicitly opted in to email updates.
+- Announcement recipients are deduplicated by normalized email address so the same mailbox is not sent the same batch twice.
+- Gmail delivery is processed in batches of at most 100 recipients, with at most five concurrent sends.
+- Email history is read from `jc_admin_audit_log`; the sender does not depend on the optional `jc_email_log` table.
+- Delivery failures are recorded in the audit log without allowing a missing email-history table to cancel an otherwise successful send.
 
-The function verifies the caller's Supabase session and checks `admin_roles.role = owner` on the server before listing user emails or sending email. The browser publishable key is not an admin credential. Do not expose the service-role key.
+## 4. Account grouping
 
-The sender processes bulk announcements in batches of at most 100 recipients. The owner dashboard advances a batch offset so continuing a campaign does not resend the first batch. The owner dashboard lists accounts and email addresses only after the Edge Function independently verifies the caller's owner role. The delivery history stores recipient account IDs, message type, subject, status, and timestamp; it does not store message bodies.
+The owner dashboard groups Auth records that share the same normalized email address into one visible row and lists the available sign-in providers. This is a display and recipient-deduplication improvement; it does not delete or merge Auth user IDs or migrate profile/activity ownership. A true historical account merge needs a separately reviewed data migration to avoid losing profiles, watch history, or permissions.
 
+Supabase Auth also supports automatic identity linking for matching verified email addresses. Existing duplicate Auth records are not assumed to have been merged retroactively.
 
-## 4. Live presence and analytics
+## 5. Security
 
-Run `supabase/jc-live-presence.sql` in the Supabase SQL Editor before enabling the new live counter. Then deploy the presence endpoint:
-
-```bash
-supabase functions deploy jc-live-presence --no-verify-jwt
-```
-
-JWT verification is performed inside this function with Supabase Auth. The gateway check is disabled only because anonymous visitors also send heartbeats; authenticated requests are independently validated with `auth.getUser(token)`, and analytics reads additionally require the owner role. Keep the service-role key only in Edge Function secrets.
-
-The website records page events as before. Live presence uses a separate table, with guest sessions counted individually and authenticated users deduplicated by verified user ID. Presence expires from the online count after 60 seconds without a heartbeat. No public table write policy is added.
+The Edge Function verifies the caller's Supabase session and checks `admin_roles.role = owner` before listing account emails or sending messages. The browser publishable key is not an admin credential. The service-role key and all Google OAuth secrets remain server-side. Email message bodies are not stored in the audit log.
