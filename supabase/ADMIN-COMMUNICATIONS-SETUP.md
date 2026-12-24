@@ -30,3 +30,16 @@ Individual messages are intended for account-related or support communication, n
 The function verifies the caller's Supabase session and checks `admin_roles.role = owner` on the server before listing user emails or sending email. The browser publishable key is not an admin credential. Do not expose the service-role key.
 
 The sender processes bulk announcements in batches of at most 100 recipients. The owner dashboard advances a batch offset so continuing a campaign does not resend the first batch. The owner dashboard lists accounts and email addresses only after the Edge Function independently verifies the caller's owner role. The delivery history stores recipient account IDs, message type, subject, status, and timestamp; it does not store message bodies.
+
+
+## 4. Live presence and analytics
+
+Run `supabase/jc-live-presence.sql` in the Supabase SQL Editor before enabling the new live counter. Then deploy the presence endpoint:
+
+```bash
+supabase functions deploy jc-live-presence --no-verify-jwt
+```
+
+JWT verification is performed inside this function with Supabase Auth. The gateway check is disabled only because anonymous visitors also send heartbeats; authenticated requests are independently validated with `auth.getUser(token)`, and analytics reads additionally require the owner role. Keep the service-role key only in Edge Function secrets.
+
+The website records page events as before. Live presence uses a separate table, with guest sessions counted individually and authenticated users deduplicated by verified user ID. Presence expires from the online count after 60 seconds without a heartbeat. No public table write policy is added.

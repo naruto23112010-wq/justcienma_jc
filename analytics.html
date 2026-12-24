@@ -155,7 +155,7 @@
         <div class="kpi"><div class="lbl">زيارات آخر 7 أيام</div><div class="val" id="week-views">—</div></div>
       </section>
 
-      <section class="kpis" id="account-kpis" aria-label="إحصائيات حسابات الإيميل"><div class="kpi"><div class="lbl">الحسابات المسجلة</div><div class="val" id="accounts-total">—</div></div><div class="kpi"><div class="lbl">حسابات سجلت دخولًا مرة على الأقل</div><div class="val" id="accounts-used">—</div></div><div class="kpi"><div class="lbl">إجمالي مرات تسجيل الدخول</div><div class="val accent" id="accounts-logins">—</div></div></section>
+      <section class="kpis" id="account-kpis" aria-label="إحصائيات حسابات الإيميل"><div class="kpi"><div class="lbl">إجمالي الحسابات المسجلة</div><div class="val" id="accounts-total">—</div></div><div class="kpi"><div class="lbl">حسابات سجلت دخولًا مرة على الأقل</div><div class="val" id="accounts-used">—</div></div><div class="kpi"><div class="lbl">مرات تسجيل الدخول منذ تفعيل التتبع</div><div class="val accent" id="accounts-logins">—</div></div></section>
 
       <section class="grid">
         <div class="panel">
@@ -169,7 +169,7 @@
       </section>
 
       <div class="note" id="note">
-        الإحصائيات تعتمد على الأحداث والجلسات المسجلة في Supabase. سجل الزوار يعرض معرّفات جلسات مجهولة، وليس أسماء أو إيميلات أشخاص؛ وعدد الجلسات لا يساوي بالضرورة عدد الأشخاص الفريدين.
+        المشاهدات هنا تعني مرات فتح الأقسام أو البحث، وليست مرات تشغيل الأفلام فعليًا. سجل الجلسات يعرض معرّفات مجهولة، وليس أسماء أو إيميلات؛ والجلسة لا تساوي بالضرورة شخصًا فريدًا.
       </div>
     </div>
   </div>
@@ -188,40 +188,62 @@
     async function getTable(table, query) {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session?.access_token) throw new Error('سجّل الدخول بحساب Owner لقراءة الإحصائيات.');
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-        headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}` }
-      });
-      if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
-      return response.json();
+      const baseQuery = query.replace(/&?limit=\\d+/g, '').replace(/&?offset=\\d+/g, '');
+      const allRows = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${baseQuery}&limit=${pageSize}&offset=${offset}`, {
+          headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Range-Unit': 'items' }
+        });
+        if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
+        const rows = await response.json();
+        allRows.push(...rows);
+        if (rows.length < pageSize) break;
+        if (offset >= 100000) throw new Error('عدد السجلات تجاوز حدّ التحميل الآمن.');
+      }
+      return allRows;
     }
 
     async function loadStats() {
       $('status').textContent = 'جاري تحميل الإحصائيات...';
       try {
-        const [events, presence] = await Promise.all([
-          getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc&limit=5000'),
-          getTable('jc_presence', 'select=session_id,section,last_seen&order=last_seen.desc&limit=1000')
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session?.access_token) throw new Error('انتهت الجلسة. سجّل الدخول مرة أخرى.');
+        const [events, liveResponse] = await Promise.all([
+          getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc'),
+          fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
+            method: 'POST',
+            headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'stats' })
+          })
         ]);
+        if (!liveResponse.ok) throw new Error('تعذر تحميل الحضور المباشر: ' + await liveResponse.text());
+        const liveStats = await liveResponse.json();
+        const presence = liveStats.presence || [];
 
         const now = Date.now();
-        const cutoff = now - 45000;
+        const validEvents = events.filter((item) => Number.isFinite(new Date(item.created_at).getTime()) && new Date(item.created_at).getTime() <= now + 5 * 60 * 1000);
+        const cutoff = now - 90000;
         const weekCutoff = now - 7 * 24 * 60 * 60 * 1000;
         const active = presence.filter((item) => new Date(item.last_seen).getTime() >= cutoff);
         const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-        const todayViews = events.filter((item) => new Date(item.created_at).getTime() >= todayStart.getTime()).length;
-        const weekViews = events.filter((item) => new Date(item.created_at).getTime() >= weekCutoff).length;
+        const todayViews = validEvents.filter((item) => new Date(item.created_at).getTime() >= todayStart.getTime()).length;
+        const weekViews = validEvents.filter((item) => new Date(item.created_at).getTime() >= weekCutoff).length;
         const sections = {};
-        events.forEach((event) => {
+        validEvents.forEach((event) => {
           const section = event.section || 'home';
           sections[section] = (sections[section] || 0) + 1;
         });
 
         const sorted = Object.entries(sections).sort((a, b) => b[1] - a[1]);
         const max = Math.max(1, ...sorted.map((item) => item[1]));
-        const uniqueSessions = new Set([...events.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
+        const uniqueSessions = new Set([...validEvents.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
 
-        $('online').textContent = active.length;
-        $('views').textContent = events.length;
+        $('online').textContent = liveStats.onlineTotal ?? active.length;
+        $('accounts-total').textContent = Number(liveStats.accountTotal ?? 0).toLocaleString('ar-EG');
+        $('accounts-used').textContent = Number(liveStats.accountsEverSignedIn ?? 0).toLocaleString('ar-EG');
+        $('accounts-logins').textContent = Number(liveStats.loginEventsTracked ?? 0).toLocaleString('ar-EG');
+        $('views').textContent = validEvents.length;
         $('visitors').textContent = uniqueSessions.size;
         $('top').textContent = sorted.length ? (SECTION_LABELS[sorted[0][0]] || sorted[0][0]) : '—';
         $('today-views').textContent = todayViews.toLocaleString('ar-EG');
@@ -236,7 +258,15 @@
             `).join('')
           : '<div class="empty">لا توجد مشاهدات حتى الآن.</div>';
 
-        const recentSessions = [...presence].sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen)).slice(0, 20);
+        const latestBySession = new Map();
+        validEvents.forEach((event) => {
+          const existing = latestBySession.get(event.session_id);
+          if (event.session_id && (!existing || new Date(event.created_at) > new Date(existing.last_seen))) {
+            latestBySession.set(event.session_id, { session_id: event.session_id, section: event.section, last_seen: event.created_at });
+          }
+        });
+        presence.forEach((item) => latestBySession.set(item.session_id, item));
+        const recentSessions = [...latestBySession.values()].sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen)).slice(0, 20);
         $('sessions').innerHTML = recentSessions.length
           ? recentSessions.map((item) => {
               const isOnline = new Date(item.last_seen).getTime() >= cutoff;
@@ -254,7 +284,7 @@
       } catch (error) {
         console.error(error);
         $('status').textContent = 'فشل تحميل البيانات: ' + error.message;
-        $('note').textContent = 'راجع صلاحيات SELECT وسياسات RLS لجدولي jc_events وjc_presence.';
+        $('note').textContent = 'تأكد من تطبيق ملف supabase/jc-live-presence.sql ونشر دالة jc-live-presence. لم نغيّر صلاحيات الكتابة العامة.';
       }
     }
 

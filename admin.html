@@ -403,7 +403,9 @@
           const info = document.createElement('div');
           const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
           const meta = document.createElement('div'); meta.className = 'muted';
-          meta.textContent = `${user.provider || 'حساب'} • ${user.confirmed ? 'بريد مؤكد' : 'بريد غير مؤكد'} • ${user.emailUpdates ? 'وافق على الإعلانات' : 'غير مشترك بالإعلانات'}`;
+          const created = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-EG') : 'غير معروف';
+          const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString('ar-EG') : 'لم يسجل دخولًا بعد';
+          meta.textContent = `${user.provider || 'حساب'} • ${user.confirmed ? 'بريد مؤكد' : 'بريد غير مؤكد'} • إنشاء: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'وافق على الإعلانات' : 'غير مشترك بالإعلانات'}`;
           info.append(email, meta); row.append(info); box.append(row);
           if (user.confirmed && user.email) directSelect.add(new Option(user.email, user.id));
         }
