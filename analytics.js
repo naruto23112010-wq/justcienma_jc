@@ -105,10 +105,22 @@
 
   async function trackView(section = currentSection) {
     currentSection = String(section || 'home');
-
+    let userId = null;
+    try {
+      const { data } = authClient ? await authClient.auth.getSession() : { data: { session: null } };
+      userId = data?.session?.user?.id || null;
+    } catch {}
+    let sourceDomain = null;
+    try { sourceDomain = document.referrer ? new URL(document.referrer).hostname.slice(0, 180) : null; } catch {}
     await postRow('jc_events', {
       session_id: sessionId,
+      user_id: userId,
       section: currentSection,
+      path: (location.pathname || '/').slice(0, 500),
+      event_type: 'page_view',
+      source_domain: sourceDomain,
+      referrer: sourceDomain,
+      metadata: { title: String(document.title || '').slice(0, 180) },
       created_at: new Date().toISOString()
     });
 
