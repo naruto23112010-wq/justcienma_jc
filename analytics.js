@@ -39,7 +39,7 @@
       : `${SUPABASE_URL}/rest/v1/${table}`;
 
     try {
-      await fetch(url, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           ...baseHeaders,
@@ -50,6 +50,12 @@
         body: JSON.stringify(payload),
         keepalive: true
       });
+
+      // fetch() resolves for HTTP errors too; surface rejected analytics writes.
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        console.warn(`JCAnalytics [${table}] rejected:`, response.status, detail);
+      }
     } catch (err) {
       console.warn(`JCAnalytics [${table}] failed:`, err);
     }
