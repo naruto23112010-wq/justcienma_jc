@@ -82,12 +82,26 @@ document.addEventListener('click',event=>{
 (()=>{
  'use strict';
  const init=()=>{
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const targets=[...document.querySelectorAll('main section, .panel, .jc-editorial, .cartoon-entry, .tv-card')].filter(el=>!el.closest('[hidden]'));
-  if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('jc-in-view'));return;}
-  const style=document.createElement('style');style.textContent='.jc-reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}.jc-reveal.jc-in-view{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){.jc-reveal{opacity:1;transform:none;transition:none}}';document.head.append(style);
-  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('jc-in-view');observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets=[...document.querySelectorAll('main section, .jc-editorial, .cartoon-entry, .panel')].filter(el=>!el.closest('[hidden]')).slice(0,70);
+  if(reduceMotion||!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('jc-in-view'));return;}
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('jc-in-view');observer.unobserve(entry.target)}}),{threshold:.04,rootMargin:'0px 0px 80px 0px'});
   targets.forEach(el=>{el.classList.add('jc-reveal');observer.observe(el)});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+/* Keep off-screen artwork from competing with the first screen for bandwidth. */
+(()=> {
+ 'use strict';
+ const init=()=>{
+  const images=[...document.images];
+  images.forEach((img,index)=>{
+   if(img.closest('.hero-banner,.hero,.player-box,.video-container,.topbar,.top,.dock,.jc-profile-gate')) return;
+   if(!img.hasAttribute('loading')) img.loading='lazy';
+   if(!img.hasAttribute('decoding')) img.decoding='async';
+   if(index>8 && !img.hasAttribute('fetchpriority')) img.fetchPriority='low';
+  });
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

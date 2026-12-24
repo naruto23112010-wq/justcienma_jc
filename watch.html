@@ -251,24 +251,20 @@ img,video,iframe{max-width:100%}
   <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <link rel="stylesheet" href="justcinema-next.css?v=1" />
+<link rel="stylesheet" href="jc-performance.css?v=1">
 </head>
 
 <body>
 <div class="wrap">
 
-  <header class="top">
+  <header class="top jc-watch-topbar">
     <div class="row">
       <span class="brand-tag" id="watch-brand">سينما</span>
-      <a class="btn" href="index.html">← الرئيسية</a>
+      <a class="btn jc-home-link" href="index.html"><span aria-hidden="true">←</span><strong>الرئيسية</strong></a>
       <a class="btn" href="profiles.html">مساحتي</a>
       <a class="btn" href="reports.html">البلاغات</a>
     </div>
 
-    <div class="row">
-      <button class="btn" id="save-btn" type="button">🔖 حفظ</button>
-      <button class="btn" id="fav-btn" type="button">♡ مفضلة</button>
-      <button class="btn" id="watched-btn" type="button">✓ شاهدته</button>
-    </div>
   </header>
 
   <section class="panel">
@@ -313,6 +309,21 @@ img,video,iframe{max-width:100%}
           <button class="btn active" id="resume-watch" type="button">استكمال المشاهدة</button>
         </div>
       </div>
+    </div>
+
+    <div class="row jc-watch-actions" role="group" aria-label="إجراءات العمل">
+      <button class="btn jc-action-btn jc-save-btn" id="save-btn" type="button" aria-pressed="false" title="حفظ في مساحتي">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a1 1 0 0 1 1 1v15.5l-7-4.5-7 4.5V4.75a1 1 0 0 1 1-1Z"/></svg>
+        <span>حفظ</span>
+      </button>
+      <button class="btn jc-action-btn jc-fav-btn" id="fav-btn" type="button" aria-pressed="false" title="إضافة إلى المفضلة">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>
+        <span>مفضلة</span>
+      </button>
+      <button class="btn jc-action-btn jc-watched-btn" id="watched-btn" type="button" aria-pressed="false" title="تحديد كمُشاهَد">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.3 4.2L19.5 6.8"/></svg>
+        <span>شاهدته</span>
+      </button>
     </div>
 
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
@@ -502,14 +513,16 @@ function syncActionButtons() {
     (item.media_type || "movie") === mediaType
   ) || {};
 
-  document.getElementById("save-btn")
-    .classList.toggle("active", Boolean(found.saved));
-
-  document.getElementById("fav-btn")
-    .classList.toggle("active", Boolean(found.favorite));
-
-  document.getElementById("watched-btn")
-    .classList.toggle("active", Boolean(found.watched));
+  const states = [
+    ["save-btn", Boolean(found.saved)],
+    ["fav-btn", Boolean(found.favorite)],
+    ["watched-btn", Boolean(found.watched)]
+  ];
+  states.forEach(([id, active]) => {
+    const button = document.getElementById(id);
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
 }
 
 function recordHistory(extra = {}) {
