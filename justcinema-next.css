@@ -1,0 +1,51 @@
+/* JustCinema visual system refresh — additive, safe overrides. */
+:root {
+  color-scheme: dark;
+  --jc-bg: #070a12;
+  --jc-panel: rgba(17, 24, 39, .78);
+  --jc-panel-strong: #111827;
+  --jc-line: rgba(148, 163, 184, .16);
+  --jc-text: #f8fafc;
+  --jc-muted: #9aa8bb;
+  --jc-accent: #38bdf8;
+  --jc-accent-strong: #0ea5e9;
+  --jc-radius: 18px;
+}
+html { scroll-behavior: smooth; scrollbar-color: #334155 #080d18; }
+body { color: var(--jc-text); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+::selection { background: rgba(56,189,248,.28); color: #fff; }
+:focus-visible { outline: 2px solid var(--jc-accent) !important; outline-offset: 3px; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, .btn, a { transition: border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
+button:disabled, .btn:disabled { cursor: not-allowed; opacity: .58; transform: none !important; }
+input, select, textarea { accent-color: var(--jc-accent); }
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(56,189,248,.72) !important;
+  box-shadow: 0 0 0 3px rgba(56,189,248,.12);
+  outline: none;
+}
+img { max-width: 100%; }
+.panel, .p-card, .s-card, .profile-auth-gate, .row, .tv-card, .media-card {
+  backdrop-filter: blur(14px);
+}
+.panel, .p-card, .row {
+  border-color: var(--jc-line);
+  box-shadow: 0 10px 28px rgba(0,0,0,.14);
+}
+.btn:hover, button:hover { transform: translateY(-1px); }
+.btn:active, button:active { transform: translateY(0); }
+.muted, .hint { color: var(--jc-muted); }
+@media (max-width: 640px) {
+  body { padding-bottom: max(84px, env(safe-area-inset-bottom)); }
+  .panel { border-radius: 15px; }
+  button, .btn { min-height: 40px; }
+  input, select, textarea { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
