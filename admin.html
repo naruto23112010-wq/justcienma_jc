@@ -503,6 +503,7 @@
     }
 
     let adminUsers = [];
+    let usersTruncated = false;
     let usersPage = 0;
     const USERS_PAGE_SIZE = 40;
 
@@ -525,7 +526,7 @@
       usersPage = Math.min(usersPage, pageCount - 1);
       const pageUsers = filtered.slice(usersPage * USERS_PAGE_SIZE, (usersPage + 1) * USERS_PAGE_SIZE);
       box.replaceChildren();
-      status.textContent = `النتائج: ${filtered.length} من ${adminUsers.length} حساب • الموافقون على التحديثات: ${adminUsers.filter((u) => u.emailUpdates && u.confirmed).length}`;
+      status.textContent = `النتائج: ${filtered.length} من ${adminUsers.length} حساب • الموافقون على التحديثات: ${adminUsers.filter((u) => u.emailUpdates && u.confirmed).length}` + (usersTruncated ? ' • القائمة وصلت حد العرض الآمن' : '');
       for (const user of pageUsers) {
         const row = document.createElement('div'); row.className = 'row';
         const info = document.createElement('div');
@@ -559,7 +560,7 @@
       try {
         const data = await callAdminCommunications({ action: 'list-users' });
         adminUsers = Array.isArray(data.users) ? data.users : [];
-        if (data.truncated) status.textContent = 'تنبيه: القائمة وصلت حد العرض الآمن. استخدم البحث لتصفية النتائج المعروضة.';
+        usersTruncated = Boolean(data.truncated);
         for (const user of adminUsers) {
           if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email, user.id));
         }
