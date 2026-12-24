@@ -417,10 +417,13 @@ async function hashProfilePin(pin) {
       const googleButton = document.getElementById('profile-auth-google');
       status.textContent = signedIn ? '✓ تم تسجيل الدخول: ' + (profilesUser.email || '') : 'سجّل الدخول باستخدام Google لإدارة بروفايلاتك.';
       if (googleButton) {
+        if (!googleButton.dataset.defaultHtml) googleButton.dataset.defaultHtml = googleButton.innerHTML;
         googleButton.disabled = signedIn;
         googleButton.setAttribute('aria-disabled', String(signedIn));
         googleButton.classList.toggle('is-authenticated', signedIn);
-        if (signedIn) googleButton.innerHTML = '<span class="auth-check" aria-hidden="true">✓</span><span>تم تسجيل الدخول بنجاح</span>';
+        googleButton.innerHTML = signedIn
+          ? '<span class="auth-check" aria-hidden="true">✓</span><span>تم تسجيل الدخول بنجاح</span>'
+          : googleButton.dataset.defaultHtml;
       }
     }
 
