@@ -299,14 +299,17 @@ async function hashProfilePin(pin) {
         const {data,error}=await profilesSupabase.from('profiles').select('id,name,avatar_url,pin_hash,created_at').eq('user_id',profilesUser.id).order('created_at',{ascending:true});
         if(error)throw error;
         let rows=data||[];
-        if(!rows.length){
-          const owner=localStorage.getItem('jc_profiles_owner_v1');
-          const legacy=(!owner||owner===profilesUser.id)?(()=>{try{return JSON.parse(localStorage.getItem(LIST_KEY)||'[]')}catch{return[]}})().filter(p=>p&&!p.isKids&&String(p.name||'').trim().length>=2):[];
+        const owner=localStorage.getItem('jc_profiles_owner_v1');
+        const canMigrateLocal=owner===profilesUser.id||(!owner&&!rows.length);
+        if(canMigrateLocal){
+          localStorage.setItem('jc_profiles_owner_v1',profilesUser.id);
+          const legacy=(()=>{try{return JSON.parse(localStorage.getItem(LIST_KEY)||'[]')}catch{return[]}})().filter(p=>p&&!p.isKids&&String(p.name||'').trim().length>=2);
           for(const p of legacy){
+            if(rows.some(row=>row.name.toLowerCase()===String(p.name).trim().toLowerCase()))continue;
             const avatar_url=await uploadProfileAvatar(p.avatar||DEFAULT_AVATAR);
             const pin_hash=p.pin?await hashProfilePin(p.pin):(p.pinHash||null);
             const result=await profilesSupabase.from('profiles').insert({user_id:profilesUser.id,name:p.name.trim(),avatar_url,pin_hash}).select('id,name,avatar_url,pin_hash,created_at').single();
-            if(result.error)throw result.error; rows.push(result.data);
+            if(result.error)throw result.error;rows.push(result.data);
           }
         }
         const cloud=rows.map(row=>({id:row.id,name:row.name,avatar:row.avatar_url||DEFAULT_AVATAR,pinHash:row.pin_hash||'',isKids:false}));
