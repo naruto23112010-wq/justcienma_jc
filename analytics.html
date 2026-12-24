@@ -169,7 +169,7 @@
       </section>
 
       <div class="note" id="note">
-        الإحصائيات تعتمد على الأحداث والجلسات المسجلة في Supabase. سجل الزوار يعرض معرّفات جلسات مجهولة، وليس أسماء أو إيميلات أشخاص؛ وعدد الجلسات لا يساوي بالضرورة عدد الأشخاص الفريدين.
+        المشاهدات هنا تعني مرات فتح الأقسام أو البحث، وليست مرات تشغيل الأفلام فعليًا. سجل الجلسات يعرض معرّفات مجهولة، وليس أسماء أو إيميلات؛ والجلسة لا تساوي بالضرورة شخصًا فريدًا.
       </div>
     </div>
   </div>
@@ -188,11 +188,20 @@
     async function getTable(table, query) {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session?.access_token) throw new Error('سجّل الدخول بحساب Owner لقراءة الإحصائيات.');
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-        headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}` }
-      });
-      if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
-      return response.json();
+      const baseQuery = query.replace(/&?limit=\\d+/g, '').replace(/&?offset=\\d+/g, '');
+      const allRows = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${baseQuery}&limit=${pageSize}&offset=${offset}`, {
+          headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Range-Unit': 'items' }
+        });
+        if (!response.ok) throw new Error(`${table}: ${response.status} ${await response.text()}`);
+        const rows = await response.json();
+        allRows.push(...rows);
+        if (rows.length < pageSize) break;
+        if (offset >= 100000) throw new Error('عدد السجلات تجاوز حدّ التحميل الآمن.');
+      }
+      return allRows;
     }
 
     async function loadStats() {
@@ -201,7 +210,7 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session?.access_token) throw new Error('انتهت الجلسة. سجّل الدخول مرة أخرى.');
         const [events, liveResponse] = await Promise.all([
-          getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc&limit=5000'),
+          getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc'),
           fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
             method: 'POST',
             headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
@@ -213,27 +222,28 @@
         const presence = liveStats.presence || [];
 
         const now = Date.now();
-        const cutoff = now - 60000;
+        const validEvents = events.filter((item) => Number.isFinite(new Date(item.created_at).getTime()) && new Date(item.created_at).getTime() <= now + 5 * 60 * 1000);
+        const cutoff = now - 90000;
         const weekCutoff = now - 7 * 24 * 60 * 60 * 1000;
         const active = presence.filter((item) => new Date(item.last_seen).getTime() >= cutoff);
         const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-        const todayViews = events.filter((item) => new Date(item.created_at).getTime() >= todayStart.getTime()).length;
-        const weekViews = events.filter((item) => new Date(item.created_at).getTime() >= weekCutoff).length;
+        const todayViews = validEvents.filter((item) => new Date(item.created_at).getTime() >= todayStart.getTime()).length;
+        const weekViews = validEvents.filter((item) => new Date(item.created_at).getTime() >= weekCutoff).length;
         const sections = {};
-        events.forEach((event) => {
+        validEvents.forEach((event) => {
           const section = event.section || 'home';
           sections[section] = (sections[section] || 0) + 1;
         });
 
         const sorted = Object.entries(sections).sort((a, b) => b[1] - a[1]);
         const max = Math.max(1, ...sorted.map((item) => item[1]));
-        const uniqueSessions = new Set([...events.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
+        const uniqueSessions = new Set([...validEvents.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
 
         $('online').textContent = liveStats.onlineTotal ?? active.length;
         $('accounts-total').textContent = '—';
         $('accounts-used').textContent = liveStats.onlineAccounts == null ? '—' : Number(liveStats.onlineAccounts).toLocaleString('ar-EG');
         $('accounts-logins').textContent = '—';
-        $('views').textContent = events.length;
+        $('views').textContent = validEvents.length;
         $('visitors').textContent = uniqueSessions.size;
         $('top').textContent = sorted.length ? (SECTION_LABELS[sorted[0][0]] || sorted[0][0]) : '—';
         $('today-views').textContent = todayViews.toLocaleString('ar-EG');
@@ -248,7 +258,15 @@
             `).join('')
           : '<div class="empty">لا توجد مشاهدات حتى الآن.</div>';
 
-        const recentSessions = [...presence].sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen)).slice(0, 20);
+        const latestBySession = new Map();
+        validEvents.forEach((event) => {
+          const existing = latestBySession.get(event.session_id);
+          if (event.session_id && (!existing || new Date(event.created_at) > new Date(existing.last_seen))) {
+            latestBySession.set(event.session_id, { session_id: event.session_id, section: event.section, last_seen: event.created_at });
+          }
+        });
+        presence.forEach((item) => latestBySession.set(item.session_id, item));
+        const recentSessions = [...latestBySession.values()].sort((a, b) => new Date(b.last_seen) - new Date(a.last_seen)).slice(0, 20);
         $('sessions').innerHTML = recentSessions.length
           ? recentSessions.map((item) => {
               const isOnline = new Date(item.last_seen).getTime() >= cutoff;
