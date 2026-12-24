@@ -184,9 +184,8 @@
         <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
         <div class="list" id="users-list"></div>
         <div class="media-tools" style="justify-content:center;margin-top:12px;">
-          <button class="btn" id="users-prev" type="button" disabled>السابق</button>
-          <span class="muted" id="users-page-label">صفحة 1</span>
-          <button class="btn" id="users-next" type="button" disabled>التالي</button>
+          <span class="muted" id="users-page-label">عرض أول 3 حسابات</span>
+          <button class="btn" id="users-next" type="button" disabled>تحميل المزيد ↓</button>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -504,30 +503,33 @@
 
     let adminUsers = [];
     let usersTruncated = false;
-    let usersPage = 0;
-    const USERS_PAGE_SIZE = 40;
+    let usersVisibleCount = 3;
+    const USERS_BATCH_SIZE = 3;
 
-    function renderAdminUsers() {
-      const box = document.getElementById('users-list');
-      const status = document.getElementById('users-status');
+    function getFilteredAdminUsers() {
       const search = document.getElementById('users-search').value.trim().toLowerCase();
       const filter = document.getElementById('users-filter').value;
       const sort = document.getElementById('users-sort').value;
       const filtered = adminUsers.filter((user) => {
-        const matchesSearch = !search || (user.email || '').toLowerCase().includes(search) || (user.provider || '').toLowerCase().includes(search);
-        return matchesSearch && (filter === 'all' || user.status === filter);
+        const haystack = [user.email, user.provider, user.status].filter(Boolean).join(' ').toLowerCase();
+        return (!search || haystack.includes(search)) && (filter === 'all' || user.status === filter);
       });
       filtered.sort((a, b) => {
         if (sort === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
         if (sort === 'last-login') return new Date(b.lastSignInAt || 0) - new Date(a.lastSignInAt || 0);
         return new Date(b.createdAt) - new Date(a.createdAt);
       });
-      const pageCount = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
-      usersPage = Math.min(usersPage, pageCount - 1);
-      const pageUsers = filtered.slice(usersPage * USERS_PAGE_SIZE, (usersPage + 1) * USERS_PAGE_SIZE);
+      return filtered;
+    }
+
+    function renderAdminUsers() {
+      const box = document.getElementById('users-list');
+      const status = document.getElementById('users-status');
+      const filtered = getFilteredAdminUsers();
+      const visibleUsers = filtered.slice(0, usersVisibleCount);
       box.replaceChildren();
-      status.textContent = `النتائج: ${filtered.length} من ${adminUsers.length} حساب • الموافقون على التحديثات: ${adminUsers.filter((u) => u.emailUpdates && u.confirmed).length}` + (usersTruncated ? ' • القائمة وصلت حد العرض الآمن' : '');
-      for (const user of pageUsers) {
+
+      for (const user of visibleUsers) {
         const row = document.createElement('div'); row.className = 'row';
         const info = document.createElement('div');
         const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
@@ -540,21 +542,35 @@
         const badge = document.createElement('span'); badge.className = 'btn'; badge.textContent = user.status === 'banned' ? 'محظور' : user.status === 'active' ? 'نشط' : 'غير مؤكد';
         row.append(info, badge); box.append(row);
       }
-      document.getElementById('users-page-label').textContent = `صفحة ${usersPage + 1} من ${pageCount}`;
-      document.getElementById('users-prev').disabled = usersPage <= 0;
-      document.getElementById('users-next').disabled = usersPage >= pageCount - 1;
+
+      const optedIn = adminUsers.filter((u) => u.emailUpdates && u.confirmed).length;
+      status.textContent = `نتائج البحث: ${filtered.length} من ${adminUsers.length} حساب • المعروض: ${visibleUsers.length} • الموافقون على التحديثات: ${optedIn}` + (usersTruncated ? ' • توجد حسابات بعد حد العرض الآمن' : '');
+      const moreButton = document.getElementById('users-next');
+      moreButton.disabled = visibleUsers.length >= filtered.length;
+      moreButton.textContent = visibleUsers.length >= filtered.length ? 'تم عرض كل النتائج' : 'تحميل 3 حسابات كمان ↓';
+      document.getElementById('users-page-label').textContent = `عرض ${visibleUsers.length} من ${filtered.length}`;
     }
 
-    document.getElementById('users-search').addEventListener('input', () => { usersPage = 0; renderAdminUsers(); });
-    ['users-filter', 'users-sort'].forEach((id) => document.getElementById(id).addEventListener('change', () => { usersPage = 0; renderAdminUsers(); }));
-    document.getElementById('users-prev').onclick = () => { usersPage = Math.max(0, usersPage - 1); renderAdminUsers(); };
-    document.getElementById('users-next').onclick = () => { usersPage += 1; renderAdminUsers(); };
+    document.getElementById('users-search').addEventListener('input', () => {
+      usersVisibleCount = USERS_BATCH_SIZE;
+      renderAdminUsers();
+    });
+    ['users-filter', 'users-sort'].forEach((id) => document.getElementById(id).addEventListener('change', () => {
+      usersVisibleCount = USERS_BATCH_SIZE;
+      renderAdminUsers();
+    }));
+    document.getElementById('users-next').onclick = () => {
+      usersVisibleCount += USERS_BATCH_SIZE;
+      renderAdminUsers();
+    };
 
     document.getElementById('load-users').onclick = async () => {
       const status = document.getElementById('users-status');
       const box = document.getElementById('users-list');
       const directSelect = document.getElementById('direct-user');
+      const refreshButton = document.getElementById('load-users');
       status.textContent = 'جاري تحميل الحسابات...';
+      refreshButton.disabled = true;
       box.replaceChildren();
       directSelect.replaceChildren(new Option('اختار مستخدم من القائمة', ''));
       try {
@@ -564,10 +580,12 @@
         for (const user of adminUsers) {
           if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email, user.id));
         }
-        usersPage = 0;
+        usersVisibleCount = USERS_BATCH_SIZE;
         renderAdminUsers();
       } catch (error) {
         status.textContent = error.message || 'تعذر تحميل الحسابات. تأكد من نشر Edge Function.';
+      } finally {
+        refreshButton.disabled = false;
       }
     };
 
