@@ -15,12 +15,14 @@ supabase functions deploy admin-communications
 
 Use the service-role key only as a Supabase Function secret. Never put it in HTML, JavaScript shipped to browsers, or GitHub. Verify a sending domain with Resend before setting RESEND_FROM_EMAIL.
 
-## 2. Email preference
+## 2. Email preference and message types
 
-Users must sign in and explicitly enable the email-updates checkbox in their account panel. It is off by default. The function sends announcements only to confirmed accounts whose user metadata contains `email_updates: true`.
+The account panel includes an explicit email-updates opt-in. It is off by default and is stored in the signed-in user's Supabase Auth metadata as `email_updates: true`. Users can turn it off from the same account panel. Bulk announcements are sent only to confirmed accounts with this explicit opt-in.
+
+Individual messages are intended for account-related or support communication, not promotional campaigns. The owner must select a confirmed account and confirm before sending.
 
 ## 3. Security
 
 The function verifies the caller's Supabase session and checks `admin_roles.role = owner` on the server before listing user emails or sending email. The browser publishable key is not an admin credential. Do not expose the service-role key.
 
-The current sender is limited to 100 recipients per request. The owner dashboard lists accounts but only displays email addresses to an authenticated owner.
+The sender processes bulk announcements in batches of at most 100 recipients. The owner dashboard advances a batch offset so continuing a campaign does not resend the first batch. The owner dashboard lists accounts and email addresses only after the Edge Function independently verifies the caller's owner role.
