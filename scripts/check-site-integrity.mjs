@@ -33,7 +33,10 @@ for (const file of htmlFiles) {
     const tag = match[0];
     const isScript = /^<script\b/i.test(tag);
     const attr = isScript ? "src" : "href";
-    const value = tag.match(new RegExp("\\b" + attr + "\\s*=\\s*([\\"'])(.*?)\\1", "i"))?.[2];
+    const valueMatch = isScript
+      ? tag.match(/\\bsrc\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)
+      : tag.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i);
+    const value = valueMatch?.[1] ?? valueMatch?.[2];
     if (!value || value.includes("${")) continue;
     if (/^(?:https?:)?\/\//i.test(value) || /^(?:data:|blob:|javascript:|#)/i.test(value)) {
       if (isScript && /^http:/i.test(value)) failures.push(relative + ": insecure external script URL " + value);
