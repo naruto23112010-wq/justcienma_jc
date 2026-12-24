@@ -286,10 +286,34 @@ async function hashProfilePin(pin) {
       render();
     }
 
-    function renderSaved(profileName) {
+    async function renderSaved(profileName) {
       const key = `adham_saved_${profileName || 'Adham'}`;
       let items = [];
       try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const activeProfile = getActive();
+      if (profilesUser && activeProfile?.id && profilesSupabase) {
+        try {
+          const { data, error } = await profilesSupabase.from('jc_profile_activity')
+            .select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at')
+            .eq('profile_id', activeProfile.id).order('updated_at', { ascending: false }).limit(300);
+          if (error) throw error;
+          const byMedia = new Map();
+          for (const row of data || []) {
+            const key = String(row.media_type) + ':' + String(row.media_id);
+            const item = byMedia.get(key) || { ...(row.media_snapshot || {}), id: row.media_id, media_type: row.media_type };
+            if (row.activity_type === 'history') item.updatedAt = new Date(row.updated_at).getTime();
+            if (row.activity_type === 'favorite') item.favorite = true;
+            if (row.activity_type === 'watched') item.watched = true;
+            item.progressSeconds = Math.max(item.progressSeconds || 0, row.progress_seconds || 0);
+            item.durationSeconds = Math.max(item.durationSeconds || 0, row.duration_seconds || 0);
+            byMedia.set(key, item);
+          }
+          items = [...byMedia.values()].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          localStorage.setItem(key, JSON.stringify(items));
+        } catch (error) {
+          console.warn('Cloud activity could not be loaded; showing this device cache:', error.message || error);
+        }
+      }
       const favs = items.filter((x) => x.favorite);
       const watched = items.filter((x) => x.watched);
       document.getElementById('cnt-history').textContent = items.length;
@@ -308,9 +332,14 @@ async function hashProfilePin(pin) {
         </a>
       `).join('');
 
-      document.getElementById('clear-history-btn').onclick = () => {
+      document.getElementById('clear-history-btn').onclick = async () => {
         if (!confirm('مسح سجل هذا البروفايل؟')) return;
         localStorage.removeItem(key);
+        const active = getActive();
+        if (profilesUser && active?.id && profilesSupabase) {
+          const { error } = await profilesSupabase.from('jc_profile_activity').delete().eq('profile_id', active.id).eq('activity_type', 'history');
+          if (error) { alert('تم مسح النسخة المحلية، لكن تعذر مسح السجل السحابي: ' + error.message); }
+        }
         renderSaved(profileName);
       };
     }
