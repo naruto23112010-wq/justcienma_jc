@@ -702,6 +702,11 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     function showAuthMessage(msg, isErr = false) { authMessage.textContent = msg; authMessage.style.color = isErr ? '#fda4af' : '#7dd3fc'; }
 
     async function refreshAccount(user) {
+      // A cached/local UI state is not proof of authentication: validate the session with Supabase.
+      if (user && supabaseClient) {
+        const { data, error } = await supabaseClient.auth.getUser();
+        user = error ? null : (data?.user || null);
+      }
       currentUser = user || null; applyOwnerVisibility(false);
       const btn = document.getElementById('account-btn');
       if (!currentUser) {
