@@ -216,8 +216,11 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
+  <link rel="stylesheet" href="jc-branding.css">
 
 <style id="jc-watch-mobile-fixes">
+#server-list [hidden] { display: none !important; }
+
 html,body{width:100%;max-width:100%;overflow-x:clip}
 img,video,iframe{max-width:100%}
 @media(max-width:700px){
@@ -245,6 +248,8 @@ img,video,iframe{max-width:100%}
  .player-tools{grid-template-columns:1fr 1fr}
 }
 </style>
+  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
 </head>
 
 <body>
@@ -279,19 +284,17 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
-    <p class="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: السيرفرات الخارجية قد تعرض إعلانات أو نوافذ من مزوّد الخدمة. علامة AD للتنبيه فقط، وليست إعلانًا من JustCinema.</p>
+    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة.</p>
 
     <div class="row server-buttons" id="server-list">
-      <button class="btn active jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
+      <button class="btn active jc-external-server" type="button" data-server="vidora" title="السيرفر الافتراضي للمشاهدة"><span>Vidora</span></button>
+
+      <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
-
       <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
 
-      <button class="btn jc-external-server" type="button" data-server="2embed" id="twoembed-server" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>2Embed</span><span class="jc-ad-tag">AD</span></button>
-      
     </div>
 
     <div class="player-box" style="margin-top:14px">
@@ -311,11 +314,6 @@ img,video,iframe{max-width:100%}
       </div>
     </div>
 
-    <div class="row player-tools playback-tools" id="native-playback-tools" style="justify-content:center;margin-top:10px" aria-label="أدوات التحكم في التشغيل" hidden>
-      <button class="btn" id="play-pause-player" type="button">⏸ إيقاف مؤقت</button>
-      <button class="btn" id="seek-back-player" type="button">⏪ 10 ثواني</button>
-      <button class="btn" id="seek-forward-player" type="button">10 ثواني ⏩</button>
-    </div>
     <div class="row player-tools" style="justify-content:center;margin-top:10px">
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
@@ -392,7 +390,7 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "vidapi";
+let currentServer = "vidora";
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -459,6 +457,20 @@ async function tmdbRequest(endpoint) {
 }
 
 /* البروفايل */
+
+function getActiveProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem("ac_active_profile_v1") || "{}");
+    return profile && typeof profile === "object" ? profile : {};
+  } catch {
+    return {};
+  }
+}
+
+function isKidsProfile() {
+  const profile = getActiveProfile();
+  return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
+}
 
 function getActiveProfileName() {
   try {
@@ -585,7 +597,7 @@ async function loadCustomMedia() {
     button.addEventListener("click", function() { playCustomSource(index); });
     serverList.append(button);
   });
-  document.getElementById("twoembed-server").hidden = true;
+
   recordHistory();
   playCustomSource(0);
 }
@@ -666,24 +678,6 @@ async function loadMedia() {
     vote_average: Number(data.vote_average || 0),
     imdb_id: ""
   };
-
-  // 2Embed's movie route requires an IMDb ID, while JustCinema stores TMDB IDs.
-  if (mediaType === "movie") {
-    try {
-      const externalIds = await tmdbRequest(`movie/${encodeURIComponent(mediaId)}/external_ids`);
-      mediaData.imdb_id = externalIds.imdb_id || "";
-    } catch (error) {
-      console.warn("IMDb ID lookup unavailable:", error);
-    }
-  }
-
-  const twoEmbedButton = document.getElementById("twoembed-server");
-  if (twoEmbedButton) {
-    twoEmbedButton.hidden = mediaType !== "movie" || !mediaData.imdb_id;
-    twoEmbedButton.title = mediaData.imdb_id
-      ? "تشغيل نسخة الفيلم عبر 2Embed"
-      : "معرف IMDb غير متاح لهذا الفيلم";
-  }
 
   document.title = `${mediaData.title} — JustCinema`;
 
@@ -863,7 +857,9 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
-  if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" && server !== "2embed") {
+  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
+  if (isKidsProfile()) server = "vidora";
+  if (server !== "vidapi" && server !== "vidfast" && server !== "vidora" && server !== "autoembed" ) {
     return;
   }
   const token = ++playerLoadToken;
@@ -877,6 +873,14 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
+  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
+  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
+  if (server === "vidora") {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
+  } else {
+    playerFrame.removeAttribute("sandbox");
+  }
+
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
       "active",
@@ -885,11 +889,10 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverLabel = server === "vidfast" ? "VidFast" : server === "vidora" ? "Vidora" : server === "autoembed" ? "AutoEmbed" : server === "2embed" ? "2Embed" : "VidAPI";
+  const serverLabel = server === "vidfast" ? "VidFast" : server === "vidora" ? "Vidora" : server === "autoembed" ? "AutoEmbed" : "VidAPI";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
   const playerParams = getPlayerParams();
-  if (server === "2embed") playerParams.imdbId = mediaData.imdb_id;
 
   const loaded = window.JCPlayers.loadPlayer(
     "justcinema-player",
@@ -911,23 +914,31 @@ function selectServer(server, showMessage = true) {
 
 const playerFrame = document.getElementById("justcinema-player");
 
+function configureServerUI() {
+  const kids = isKidsProfile();
+  const disclaimer = document.getElementById("jc-ad-disclaimer");
+  const serverButtons = document.querySelectorAll("#server-list [data-server]");
+
+  serverButtons.forEach(button => {
+    const hideButton = kids && button.dataset.server !== "vidora";
+    button.hidden = hideButton;
+    button.style.setProperty("display", hideButton ? "none" : "", "important");
+    button.setAttribute("aria-hidden", hideButton ? "true" : "false");
+    button.tabIndex = hideButton ? -1 : 0;
+  });
+
+  if (disclaimer && kids) {
+    disclaimer.textContent = "بروفايل الأطفال: متاح سيرفر Vidora فقط. المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    disclaimer.classList.remove("jc-ad-disclaimer");
+    disclaimer.classList.add("jc-kids-player-note");
+  }
+}
+
 function seekNativeVideo(offset) {
   if (!customVideo || customVideo.style.display !== "block" || !Number.isFinite(customVideo.duration)) return;
   const target = Math.max(0, Math.min(customVideo.duration, customVideo.currentTime + offset));
   customVideo.currentTime = target;
 }
-
-document.getElementById("play-pause-player").addEventListener("click", () => {
-  if (!customVideo || customVideo.style.display !== "block") return;
-  if (customVideo.paused) {
-    const result = customVideo.play();
-    if (result && typeof result.catch === "function") result.catch(() => showToast("اضغط تشغيل من مشغل الفيديو أولًا"));
-  } else {
-    customVideo.pause();
-  }
-});
-document.getElementById("seek-back-player").addEventListener("click", () => seekNativeVideo(-10));
-document.getElementById("seek-forward-player").addEventListener("click", () => seekNativeVideo(10));
 
 /* Vidora progress messages: accept only the documented provider origin. */
 window.addEventListener("message", event => {
@@ -982,7 +993,7 @@ document.getElementById("fullscreen-player").addEventListener("click", async () 
   }
 });
 document.getElementById("subtitle-help").addEventListener("click", () => {
-  showToast("افتح CC أو Subtitles من شريط التحكم داخل السيرفر واختر Arabic إن وُجدت");
+  showToast("السيرفر يوفّر الترجمة العربية تلقائيًا إذا كانت متاحة لهذا العمل. ويمكنك مراجعة CC داخل المشغّل.");
   try { playerFrame.focus(); } catch {}
 });
 document.getElementById("retry-player").addEventListener("click", () => {
@@ -1045,6 +1056,7 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 
 async function init() {
   syncActionButtons();
+  configureServerUI();
 
   try {
     if (customId) {

@@ -107,10 +107,13 @@
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
+  <link rel="stylesheet" href="jc-branding.css">
 <style id="jc-history-only">
 .profile-management-panel{display:none!important}.stats-row{align-items:center}.hero-inner{gap:14px}
 @media(max-width:560px){.hero-banner{min-height:180px;padding:18px 14px}.hero-inner{align-items:flex-start}.stats-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stat-pill{justify-content:center;padding:10px 8px;font-size:.78rem}.saved-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}}
 </style><style id="jc-profile-tabs-premium">.stats-row{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:18px 0 22px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:linear-gradient(120deg,rgba(24,25,31,.96),rgba(10,12,18,.96));box-shadow:0 14px 36px #0005}.stat-pill{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border:1px solid #ffffff15;border-radius:15px;background:#ffffff08;color:#e8e8ed;transition:transform .25s ease,background .25s,border-color .25s}.stat-pill:before{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;color:#fff;font-size:1.1rem;background:linear-gradient(145deg,#334155,#111827)}.stat-pill:nth-child(1):before{content:'▤';background:linear-gradient(145deg,#0e7490,#164e63)}.stat-pill:nth-child(2):before{content:'♥';background:linear-gradient(145deg,#be185d,#581c87)}.stat-pill:nth-child(3):before{content:'✓';background:linear-gradient(145deg,#15803d,#164e63)}.stat-pill:nth-child(4):before{content:'⌫';background:linear-gradient(145deg,#7f1d1d,#451a03)}.stat-pill:hover{transform:translateY(-3px);border-color:#e5091477}.stat-pill.active{color:#fff;background:linear-gradient(120deg,#e5091438,#ffffff0b);border-color:#e5091490}.stat-pill span{font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:8px;background:#ffffff12}@media(max-width:560px){.stats-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.stat-pill{justify-content:flex-start;min-width:0;padding:8px;font-size:.75rem}.stat-pill:before{flex-basis:33px;width:33px;height:33px}.stat-pill span{margin-inline-start:auto}}</style>
+  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
 </head>
 <body>
   <div class="hero-banner" id="hero-banner">
@@ -157,7 +160,7 @@
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
       <div class="profile-create-head">
-        <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اختار اسم وصورة، وخصص بروفايلك في 3 خطوات بسيطة.</p></div>
+        <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اكتب الاسم الأول، وبعدها اختار صورة شخصيتك من الأقسام.</p></div>
         <button class="btn sky" id="create-profile-open" type="button">＋ إنشاء بروفايل</button>
       </div>
       <div class="profile-wizard" id="profile-wizard" aria-hidden="true">
@@ -205,45 +208,72 @@
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    const KIDS_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#102044"/><circle cx="100" cy="100" r="82" fill="url(#k)"/><circle cx="70" cy="82" r="9" fill="#102044"/><circle cx="130" cy="82" r="9" fill="#102044"/><path d="M67 119q33 35 66 0" fill="none" stroke="#102044" stroke-width="9" stroke-linecap="round"/><path d="M45 42l-9-22m119 22 9-22" stroke="#fef08a" stroke-width="9" stroke-linecap="round"/></svg>');
+    const KIDS_AVATAR = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=AnyaForgerKids';
     const AVATAR_SOURCES = [
-      {name:'Iron Man',group:'Marvel',page:'Iron Man (character)'},
-      {name:'Captain America',group:'Marvel',page:'Captain America'},
-      {name:'Thor',group:'Marvel',page:'Thor (Marvel Comics)'},
-      {name:'Spider-Man',group:'Marvel',page:'Spider-Man'},
-      {name:'Black Widow',group:'Marvel',page:'Black Widow (Natasha Romanoff)'},
-      {name:'Doctor Strange',group:'Marvel',page:'Doctor Strange'},
-      {name:'Deadpool',group:'Marvel',page:'Deadpool'},
-      {name:'Loki',group:'Marvel',page:'Loki (Marvel Comics)'},
-      {name:'Batman',group:'DC',page:'Batman'},
-      {name:'Superman',group:'DC',page:'Superman'},
-      {name:'Wonder Woman',group:'DC',page:'Wonder Woman'},
-      {name:'The Flash',group:'DC',page:'Flash (comics)'},
-      {name:'Joker',group:'DC',page:'Joker (character)'},
-      {name:'Harley Quinn',group:'DC',page:'Harley Quinn'},
-      {name:'Aquaman',group:'DC',page:'Aquaman'},
-      {name:'Green Lantern',group:'DC',page:'Green Lantern'},
-      {name:'Dexter Morgan',group:'مسلسلات',page:'Dexter Morgan'},
-      {name:'Walter White',group:'مسلسلات',page:'Walter White (Breaking Bad)'},
-      {name:'Jesse Pinkman',group:'مسلسلات',page:'Jesse Pinkman'},
-      {name:'Saul Goodman',group:'مسلسلات',page:'Saul Goodman'},
-      {name:'Gus Fring',group:'مسلسلات',page:'Gustavo Fring'},
-      {name:'Goku',group:'أنمي',page:'Goku'},
-      {name:'Naruto',group:'أنمي',page:'Naruto Uzumaki'},
-      {name:'Luffy',group:'أنمي',page:'Monkey D. Luffy'},
-      {name:'Gojo',group:'أنمي',page:'Satoru Gojo'},
-      {name:'Tanjiro',group:'أنمي',page:'Tanjiro Kamado'},
-      {name:'Eren Yeager',group:'أنمي',page:'Eren Yeager'},
-      {name:'Light Yagami',group:'أنمي',page:'Light Yagami'},
-      {name:'Deku',group:'أنمي',page:'Izuku Midoriya'},
-      {name:'SpongeBob',group:'كرتون',page:'SpongeBob SquarePants'},
-      {name:'Ben 10',group:'كرتون',page:'Ben Tennyson'},
-      {name:'Tom',group:'كرتون',page:'Tom Cat (Tom and Jerry)'},
-      {name:'Jerry',group:'كرتون',page:'Jerry Mouse'},
-      {name:'Scooby-Doo',group:'كرتون',page:'Scooby-Doo'},
-      {name:'Gumball',group:'كرتون',page:'Gumball Watterson'},
-      {name:'Rick Sanchez',group:'كرتون',page:'Rick Sanchez'},
-      {name:'Bugs Bunny',group:'كرتون',page:'Bugs Bunny'}
+      // Anime characters from the supplied character collections
+      {name:'Mikasa Ackerman',group:'أنمي',gender:'female',page:'Mikasa Ackerman'},
+      {name:'Anya Forger',group:'أنمي',gender:'female',page:'Anya Forger'},
+      {name:'Violet Evergarden',group:'أنمي',gender:'female',page:'Violet Evergarden'},
+      {name:'Sakura Haruno',group:'أنمي',gender:'female',page:'Sakura Haruno'},
+      {name:'Tanjiro Kamado',group:'أنمي',gender:'male',page:'Tanjiro Kamado'},
+      {name:'Zenitsu Agatsuma',group:'أنمي',gender:'male',page:'Zenitsu Agatsuma'},
+      {name:'Luffy',group:'أنمي',gender:'male',page:'Monkey D. Luffy'},
+      {name:'Itachi Uchiha',group:'أنمي',gender:'male',page:'Itachi Uchiha'},
+      {name:'Kakashi Hatake',group:'أنمي',gender:'male',page:'Kakashi Hatake'},
+      {name:'Gojo Satoru',group:'أنمي',gender:'male',page:'Satoru Gojo'},
+      {name:'Yuji Itadori',group:'أنمي',gender:'male',page:'Yuji Itadori'},
+      {name:'Yor Forger',group:'أنمي',gender:'female',page:'Yor Forger'},
+      {name:'Mitsuri Kanroji',group:'أنمي',gender:'female',page:'Mitsuri Kanroji'},
+      {name:'Misa Amane',group:'أنمي',gender:'female',page:'Misa Amane'},
+      {name:'Rangiku Matsumoto',group:'أنمي',gender:'female',page:'Rangiku Matsumoto'},
+      {name:'Hinata Hyuga',group:'أنمي',gender:'female',page:'Hinata Hyuga'},
+      {name:'Tsunade',group:'أنمي',gender:'female',page:'Tsunade'},
+      {name:'Maki Zenin',group:'أنمي',gender:'female',page:'Maki Zenin'},
+      {name:'Reze',group:'أنمي',gender:'female',page:'Reze (Chainsaw Man)'},
+      {name:'Marin Kitagawa',group:'أنمي',gender:'female',page:'Marin Kitagawa'},
+      {name:'Light Yagami',group:'أنمي',gender:'male',page:'Light Yagami'},
+      {name:'Sukuna',group:'أنمي',gender:'male',page:'Ryomen Sukuna'},
+      // Cartoon characters
+      {name:'Ben 10',group:'كرتون',gender:'male',page:'Ben Tennyson'},
+      {name:'Raven',group:'كرتون',gender:'female',page:'Raven (Teen Titans)'},
+      {name:'Gumball',group:'كرتون',gender:'male',page:'Gumball Watterson'},
+      {name:'Popeye',group:'كرتون',gender:'male',page:'Popeye'},
+      {name:'Tom',group:'كرتون',gender:'male',page:'Tom Cat (Tom and Jerry)'},
+      {name:'Jerry',group:'كرتون',gender:'male',page:'Jerry Mouse'},
+      {name:'Mavis',group:'كرتون',gender:'female',page:'Mavis Dracula'},
+      {name:'Bloom',group:'كرتون',gender:'female',page:'Bloom (Winx Club)'},
+      {name:'Marinette',group:'كرتون',gender:'female',page:'Marinette Dupain-Cheng'},
+      {name:'Mulan',group:'كرتون',gender:'female',page:'Mulan (Disney character)'},
+      {name:'Elastigirl',group:'كرتون',gender:'female',page:'Helen Parr'},
+      {name:'Rapunzel',group:'كرتون',gender:'female',page:'Rapunzel (Tangled)'},
+      {name:'Princess Bubblegum',group:'كرتون',gender:'female',page:'Princess Bubblegum'},
+      {name:'Bugs Bunny',group:'كرتون',gender:'male',page:'Bugs Bunny'},
+      {name:'Scooby-Doo',group:'كرتون',gender:'male',page:'Scooby-Doo'},
+      // Marvel and superhero characters
+      {name:'Iron Man',group:'Marvel',gender:'male',page:'Iron Man'},
+      {name:'Spider-Man',group:'Marvel',gender:'male',page:'Spider-Man'},
+      {name:'Miles Morales',group:'Marvel',gender:'male',page:'Miles Morales'},
+      {name:'Thor',group:'Marvel',gender:'male',page:'Thor (Marvel Comics)'},
+      {name:'Hulk',group:'Marvel',gender:'male',page:'Hulk'},
+      {name:'Deadpool',group:'Marvel',gender:'male',page:'Deadpool'},
+      {name:'Captain America',group:'Marvel',gender:'male',page:'Captain America'},
+      {name:'Black Widow',group:'Marvel',gender:'female',page:'Black Widow (Natasha Romanoff)'},
+      {name:'Captain Marvel',group:'Marvel',gender:'female',page:'Carol Danvers'},
+      {name:'Vision',group:'Marvel',gender:'male',page:'Vision (Marvel Comics)'},
+      {name:'Doctor Strange',group:'Marvel',gender:'male',page:'Doctor Strange'},
+      {name:'Batman',group:'DC',gender:'male',page:'Batman'},
+      {name:'Wonder Woman',group:'DC',gender:'female',page:'Wonder Woman'},
+      {name:'Raven (DC)',group:'DC',gender:'female',page:'Raven (DC Comics)'},
+      {name:'Robin',group:'DC',gender:'male',page:'Robin (character)'},
+      // Movies and series
+      {name:'Dexter Morgan',group:'مسلسلات',gender:'male',page:'Dexter Morgan'},
+      {name:'Sherlock Holmes',group:'مسلسلات',gender:'male',page:'Sherlock Holmes'},
+      {name:'Walter White',group:'مسلسلات',gender:'male',page:'Walter White (Breaking Bad)'},
+      {name:'Jesse Pinkman',group:'مسلسلات',gender:'male',page:'Jesse Pinkman'},
+      {name:'Saul Goodman',group:'مسلسلات',gender:'male',page:'Saul Goodman'},
+      {name:'Gus Fring',group:'مسلسلات',gender:'male',page:'Gus Fring'},
+      {name:'Thomas Shelby',group:'مسلسلات',gender:'male',page:'Thomas Shelby'},
+      {name:'Benedict Cumberbatch',group:'مسلسلات',gender:'male',page:'Benedict Cumberbatch'}
     ];
     const AVATARS = AVATAR_SOURCES.map((item) => ({...item,url:''}));
     const DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" rx="100" fill="#111827"/><circle cx="100" cy="76" r="37" fill="url(#g)"/><path d="M28 190c8-44 34-66 72-66s64 22 72 66" fill="url(#g)"/></svg>');
@@ -258,8 +288,9 @@
     function renderAvatarPicker() {
       const picker = document.getElementById('avatar-picker');
       if (!picker) return;
-      const groups = ['الكل','Marvel','DC','مسلسلات','أنمي','كرتون'];
-      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || a.group === activeAvatarGroup));
+      const groups = ['الكل','أنمي','كرتون','مارفل وأبطال خارقين','مسلسلات وأفلام','شخصيات بنات','شخصيات ولاد'];
+      const girlNames = new Set(AVATARS.filter(a => a.gender === 'female').map(a => a.name));
+      const visible = AVATARS.filter(a => a.url && (activeAvatarGroup === 'الكل' || (activeAvatarGroup === 'أنمي' && a.group === 'أنمي') || (activeAvatarGroup === 'كرتون' && a.group === 'كرتون') || (activeAvatarGroup === 'مارفل وأبطال خارقين' && ['Marvel','DC'].includes(a.group)) || (activeAvatarGroup === 'مسلسلات وأفلام' && a.group === 'مسلسلات') || (activeAvatarGroup === 'شخصيات بنات' && (girlNames.has(a.name) || a.gender === 'female')) || (activeAvatarGroup === 'شخصيات ولاد' && (!girlNames.has(a.name) && a.gender !== 'female'))));
       picker.innerHTML = `
         <div class="avatar-groups" role="group" aria-label="تصنيفات الصور">
           ${groups.map(g => `<button class="avatar-filter ${activeAvatarGroup === g ? 'active' : ''}" type="button" data-avatar-group="${esc(g)}">${esc(g)}</button>`).join('')}
@@ -277,7 +308,7 @@
           `).join('')}
         </div>
         ${visible.length ? '' : '<div class="avatar-empty">مفيش صور مؤكدة في القسم ده حاليًا.</div>'}
-        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تجهيز الصور الأصلية والتحقق من صفحات الشخصيات…</div>' : ''}
+        ${!avatarLibraryReady ? '<div class="avatar-loading">جاري تحميل مكتبة الشخصيات…</div>' : ''}
       `;
       picker.querySelectorAll('[data-avatar-group]').forEach(button => button.addEventListener('click', () => { activeAvatarGroup = button.dataset.avatarGroup; renderAvatarPicker(); }));
       picker.querySelectorAll('[data-avatar-url]').forEach(button => button.addEventListener('click', () => {
