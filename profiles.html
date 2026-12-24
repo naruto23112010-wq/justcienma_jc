@@ -388,8 +388,31 @@
             .select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at')
             .eq('profile_id', activeProfile.id).order('updated_at', { ascending: false }).limit(300);
           if (error) throw error;
+          let activityRows = data || [];
+          const localOnly = items.filter(item => !['movie','tv'].includes(item.media_type || 'movie') || !Number.isSafeInteger(Number(item.id)));
+          if (!activityRows.length && items.length) {
+            const legacyRows = [];
+            for (const item of items) {
+              const type = item.media_type || 'movie', id = Number(item.id);
+              if (!['movie','tv'].includes(type) || !Number.isSafeInteger(id) || id <= 0) continue;
+              const base = { profile_id:activeProfile.id, user_id:profilesUser.id, media_id:id, media_type:type,
+                media_snapshot:{id,title:item.title||item.name||'',media_type:type,poster_path:item.poster_path||'',backdrop_path:item.backdrop_path||'',vote_average:Number(item.vote_average||0),overview:String(item.overview||'').slice(0,1200)},
+                progress_seconds:Math.max(0,Math.floor(Number(item.progressSeconds||0))),duration_seconds:Math.max(0,Math.floor(Number(item.durationSeconds||0))) };
+              legacyRows.push({...base,activity_type:'history'});
+              if(item.favorite)legacyRows.push({...base,activity_type:'favorite'});
+              if(item.watched)legacyRows.push({...base,activity_type:'watched'});
+              if(base.progress_seconds>0)legacyRows.push({...base,activity_type:'progress'});
+            }
+            if(legacyRows.length){
+              const migrated=await profilesSupabase.from('jc_profile_activity').upsert(legacyRows,{onConflict:'profile_id,media_id,media_type,activity_type'});
+              if(migrated.error)throw migrated.error;
+              const refreshed=await profilesSupabase.from('jc_profile_activity').select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at').eq('profile_id',activeProfile.id).order('updated_at',{ascending:false}).limit(300);
+              if(refreshed.error)throw refreshed.error;
+              activityRows=refreshed.data||[];
+            }
+          }
           const byMedia = new Map();
-          for (const row of data || []) {
+          for (const row of activityRows) {
             const key = String(row.media_type) + ':' + String(row.media_id);
             const item = byMedia.get(key) || { ...(row.media_snapshot || {}), id: row.media_id, media_type: row.media_type };
             if (row.activity_type === 'history') item.updatedAt = new Date(row.updated_at).getTime();
@@ -399,7 +422,7 @@
             item.durationSeconds = Math.max(item.durationSeconds || 0, row.duration_seconds || 0);
             byMedia.set(key, item);
           }
-          items = [...byMedia.values()].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          items = [...byMedia.values(), ...localOnly].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           localStorage.setItem(key, JSON.stringify(items));
         } catch (error) {
           console.warn('Cloud activity could not be loaded; showing this device cache:', error.message || error);
