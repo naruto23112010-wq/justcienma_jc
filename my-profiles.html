@@ -1216,7 +1216,7 @@ async function hashProfilePin(pin) {
     async function persistCloudProfile(profile) {
       if (!profilesUser || !profilesSupabase) throw new Error('سجّل الدخول أولًا.');
       const avatar_url = await uploadProfileAvatar(profile.avatar);
-      const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : null;
+      const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : (profile.pinHash || null);
       const payload = { user_id: profilesUser.id, name: profile.name, avatar_url, pin_hash };
       const result = profile.id
         ? await profilesSupabase.from('profiles').update(payload).eq('id', profile.id).eq('user_id', profilesUser.id).select('id').single()
