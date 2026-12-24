@@ -9,3 +9,4 @@ create index if not exists jc_live_presence_last_seen_idx on public.jc_live_pres
 create index if not exists jc_live_presence_user_id_idx on public.jc_live_presence(user_id);
 alter table public.jc_live_presence enable row level security;
 revoke all on table public.jc_live_presence from anon, authenticated;
+grant all on table public.jc_live_presence to service_role;
