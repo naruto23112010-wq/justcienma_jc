@@ -264,7 +264,933 @@
     ];
     let activeTab = 'history';
 
-function getProfiles() {
+async function hashProfilePin(pin) {
+      if (!pin) return null;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, key, 256);
+      const hex = bytes => Array.from(bytes).map(value => value.toString(16).padStart(2, '0')).join('');
+      return 'pbkdf2$120000
+    function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
+
+    async function setActive(profile) {
+      if (profile.pinHash) {
+        const entered = prompt(`أدخل رمز PIN لبروفايل ${profile.name}:`) || '';
+        if (!(await verifyProfilePin(entered, profile.pinHash))) return alert('رمز PIN غير صحيح.');
+      } else if (profile.pin) {
+        const entered = prompt(`أدخل رمز PIN لبروفايل ${profile.name}:`) || '';
+        if (entered !== profile.pin) return alert('رمز PIN غير صحيح.');
+      }
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
+      localStorage.setItem('jc_custom_avatar_v1', profile.avatar || DEFAULT_AVATAR);
+      render();
+    }
+
+    function renderSaved(profileName) {
+      const key = `adham_saved_${profileName || 'Adham'}`;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const favs = items.filter((x) => x.favorite);
+      const watched = items.filter((x) => x.watched);
+      document.getElementById('cnt-history').textContent = items.length;
+      document.getElementById('cnt-favorites').textContent = favs.length;
+      document.getElementById('cnt-watched').textContent = watched.length;
+
+      const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
+      document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      const box = document.getElementById('saved-grid');
+      if (!shown.length) { box.innerHTML = '<div class="muted">لا توجد أعمال في هذا التبويب بعد.</div>'; return; }
+      box.innerHTML = shown.map((it) => `
+        <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
+          <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
+          ${it.vote_average ? `<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>` : ''}
+          <div class="s-title">${esc(it.title || it.name || '')}</div>
+        </a>
+      `).join('');
+
+      document.getElementById('clear-history-btn').onclick = () => {
+        if (!confirm('مسح سجل هذا البروفايل؟')) return;
+        localStorage.removeItem(key);
+        renderSaved(profileName);
+      };
+    }
+
+    async function updateProfileAccess() {
+      const gate = document.getElementById('profile-auth-gate');
+      const status = document.getElementById('profile-auth-status');
+      const signedIn = Boolean(profilesUser);
+      let isOwner = false;
+      if (profilesUser && profilesSupabase) {
+        try { const { data } = await profilesSupabase.from('admin_roles').select('role').eq('user_id', profilesUser.id).maybeSingle(); isOwner = data?.role === 'owner'; } catch {}
+      }
+      document.querySelectorAll('.owner-only').forEach(el => { el.hidden = !isOwner; el.style.display = isOwner ? 'inline-flex' : 'none'; });
+      gate.classList.toggle('profile-guest-lock', !signedIn);
+      document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
+      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
+      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
+      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
+      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+      const topButton = document.getElementById('profile-auth-google-top');
+      const topStatus = document.getElementById('profile-auth-top-status');
+      const googleButton = document.getElementById('profile-auth-google');
+      [topButton, googleButton].forEach(button => {
+        if (!button) return;
+        button.disabled = signedIn;
+        button.setAttribute('aria-disabled', String(signedIn));
+      });
+      if (topButton) {
+        topButton.innerHTML = signedIn
+          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
+          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span>';
+      }
+      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
+      if (googleButton) googleButton.hidden = signedIn;
+      if (signedIn) {
+        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
+        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      }
+    }
+
+    function render() {
+      const list = getProfiles();
+      const storedActive = getActive();
+      let active = storedActive && list.some(p => p.name === storedActive.name) ? list.find(p => p.name === storedActive.name) : list[0];
+      if (active) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
+      }
+      document.getElementById('active-label').textContent = active?.name || 'Adham';
+
+      const grid = document.getElementById('profiles-grid');
+      grid.innerHTML = list.map((p, i) => `
+        <div class="p-card ${active?.name === p.name ? 'active' : ''}">
+          ${p.pin ? '<span class="p-lock">🔒 PIN</span>' : ''}
+          <div class="profile-monogram" aria-label="${esc(p.name)}">${esc(avatarInitial(p.name))}</div>
+          <strong>${esc(p.name)}</strong>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
+              <button class="btn" data-edit="${i}" type="button">تعديل</button>
+              ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
+      grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
+      grid.querySelectorAll('[data-del]').forEach((b) => {
+        b.disabled = !profilesUser;
+        b.onclick = () => {
+          if (!profilesUser) return;
+          const target = list[Number(b.dataset.del)];
+          if (!target || target.isKids) return;
+          b.disabled = true;
+          if (target.id) {
+            const { error } = await profilesSupabase.from('profiles').delete().eq('id', target.id).eq('user_id', profilesUser.id);
+            if (error) { alert('تعذر حذف البروفايل من الحساب: ' + error.message); b.disabled = false; return; }
+          }
+          const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
+          localStorage.setItem(LIST_KEY, JSON.stringify(next));
+          if (active?.name === target.name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(next[0]));
+          render();
+        };
+      });
+      renderSaved(active?.name);
+      updateProfileAccess();
+    }
+
+    document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.stat-pill[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        renderSaved((getActive() || getProfiles()[0])?.name);
+      };
+    });
+
+    let wizardStep = 1;
+    let wizardMode = 'create';
+    let editingProfileName = '';
+    let selectedAvatar = '';
+    let wizardUploadedAvatar = '';
+    const wizard = document.getElementById('profile-wizard');
+    // All uploaded image assets are available as selectable profile avatars.
+    const avatarAssets = ["07dec2ee926a78e6897b3e8cd8550105.jpg","0d00e4435b895ab207cf814128cd9770.jpg","105c49c8305176c11d71680698c0e0db.jpg","1100352fe1d505b6b3589a7d15eaf58c.jpg","1141afedbdcaf76ee2cfe33429fcfd34.jpg","17a353a12ebfa2e2d640c15718ec75d3.jpg","1855b88d78a49d2d9860deaf9145f3e8.jpg","1b875bef85d9b472f684da8f0fd30773.jpg","1bfe27066b33b3cf23ea572bf56b940c.jpg","1e8356adb7ad8f82d7f5bc1a02bb714d.jpg","202ed0e93d7d38a7ca3316bd3efa6cb3.jpg","20602570c58da930c4de34dfab18f162.jpg","2085d508390a103c99b8ee40b516dc0f.jpg","2595c7bab2929cde94172aceb98399b0.jpg","30c25944a681496c5a2a835fb3a2a970.jpg","362c00f49cf1a052d77f5b85cd7670b7.jpg","48a2ca51d80a1666c4113170f9db1391.jpg","494a9c87d5e663ab879dfa159b8d7413.jpg","4a9ff762b3794485ef3377466b9166bb.jpg","5885dbfb360aa50e1b3d1e955882a1fe.jpg","58f36288b6bf00c82fe7bd4e4c311008.jpg","5a2637f1c3e2f5594ff63ca1ea554988.jpg","5dd9bec20cb0657c89bb950c2576f830.jpg","6054142f0b729942536b9544b5394577.jpg","65e725cdfbff5c4faa067bd452a1e6cd.jpg","67a0fbb2bf6e1e9adcfaa74f35f0fa45.jpg","6a96492287f9af3de792d7eebe0e6ee7.jpg","6fc4a666fa2234936760a9e53db836f5.jpg","701958221f1a8fb436682836117c6e0d.jpg","72cc3964fe0063a5d252fbd0b6d9f601.jpg","752473837380f3c097e44773cf29b435.jpg","75457ae065ea2758b3ef1d24c64370f9.jpg","7907256486375d3e3cd746a90c44b056.jpg","7db5ab6a003021bbd121da2909b0bd89.jpg","7e5d699df4d239d16cd40173a47977dd.jpg","7efcf41a6b15b7c7ba1879493ea645a6.jpg","81bf129bdd0fbd15b9bb67cc2fdaa924.jpg","8c57710e514eee689b9073b34ddb9187.jpg","8fc354611b388a114bfa85751f643953.jpg","903acc90ab3c66dfe467ab878693f9aa.jpg","93036aaa3b538c2f67c93cb94c8034e7.jpg","95108ef01f401ca67b4723a473194885.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٣٢٣.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤١٦.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٤٠.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٥٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٣٨.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٧٠٢.jpg","a9b8316bf8adcf8c37a40c017a3dea76.jpg","abe28fb86fee9ae31a293303ae8600cb.jpg","b4556a552db9b820d3517e4ed2ec366e.jpg","ba483b62918389f83c196d00e8174c8e.jpg","c184ded9d336eaff47a6407cfc5ccc17.jpg","c3ac6e6f3037083c639a85fbb2779aa9.jpg","cb760620aab138ab34f4cc38b0d87df5.jpg","cdb9155c9313c6f450d39401b8d46102.jpg","d21ab15318fba882c2b2f16e7de2496a.jpg","da9211f048e4d38859c02241d03a2d94.jpg","dc48a378fb3a86b744a0229d9ba36127.jpg","deeb69635aa9f4d823b1f78f72c9674c.jpg","e42d393bf4ec481183d809a0b8cd1989.jpg","e4a41ed20d11fcd61243381fac07dfe7.jpg","ea15b90e00df4a86bd40cfb9ed22b8f0.jpg","ed3e1dac23bd738106af961a371b1ebf.jpg","ee243e3e468599e8e1e764b2596a2694.jpg","ef5eb8f81902d3b295dea989b6acc719.jpg","f13bc852f7e274ffa74c99f2d1df638d.jpg","f49a72ede856864efc9816e63b1efe3d.jpg","ff089ca90708f2111accfd02bcc663e4.jpg"];
+    function renderAvatarChoices() {
+      const grid=document.getElementById('avatar-library-grid');
+      const files=avatarAssets;
+      if(!files.length){grid.innerHTML='<div class="avatar-empty">مفيش صور متاحة حاليًا.</div>';return;}
+      grid.innerHTML=files.map((file,index)=>{
+        const url='/assets/'+encodeURIComponent(file);
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'" aria-label="اختيار الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="صورة بروفايل '+(index+1)+'"><span>صورة '+(index+1)+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
+        selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
+        document.getElementById('wizard-final-avatar').src=selectedAvatar;
+        document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+        grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
+        document.getElementById('wizard-avatar-upload').value='';
+      });
+    }
+    function showWizardStep(step) {
+      wizardStep=step;
+      document.querySelectorAll('[data-wizard-step]').forEach(el=>el.hidden=Number(el.dataset.wizardStep)!==step);
+      document.getElementById('wizard-progress-bar').style.width=(step/3*100)+'%';
+      document.getElementById('wizard-step-label').textContent=['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-back').hidden=step===1;
+      document.getElementById('wizard-next').hidden=step===3;
+      document.getElementById('wizard-save').hidden=step!==3;
+      document.getElementById('wizard-status').textContent='';
+    }
+    function openWizard(profile) {
+      if(!profilesUser){document.getElementById('profile-auth-status').textContent='سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.';document.getElementById('profile-auth-google').focus();return;}
+      wizardMode=profile?'edit':'create';editingProfileName=profile?.name||'';
+      selectedAvatar=profile?.avatar||'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema';
+      wizardUploadedAvatar=profile?.avatar?.startsWith('data:image/')?profile.avatar:'';
+      document.getElementById('wizard-name').value=profile?.name||'';
+      document.getElementById('wizard-pin').value=profile?.pin||'';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(profile?.name||'J');
+      document.getElementById('wizard-preview-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name-confirm').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-avatar').src=selectedAvatar;
+      document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+      document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
+      document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
+      renderAvatarChoices();showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      setTimeout(()=>document.getElementById('wizard-name').focus(),50);
+    }
+    function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    document.getElementById('create-profile-open').onclick=()=>openWizard(null);
+    wizard.querySelectorAll('[data-wizard-close]').forEach(el=>el.addEventListener('click',closeWizard));
+    document.getElementById('wizard-name').addEventListener('input',e=>{
+      const value=e.target.value.trim()||'اسم البروفايل';
+      document.getElementById('wizard-preview-name').textContent=value;
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value);
+      document.getElementById('wizard-final-name').textContent=value;
+      document.getElementById('wizard-final-name-confirm').textContent=value;
+    });
+    document.getElementById('wizard-avatar-upload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){document.getElementById('wizard-status').textContent='اختار ملف صورة صالح.';return;}
+      if(file.size>8*1024*1024){document.getElementById('wizard-status').textContent='الصورة كبيرة؛ اختار صورة أقل من 8 ميجابايت.';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=document.createElement('canvas'),size=320;canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+          wizardUploadedAvatar=canvas.toDataURL('image/webp',.78);selectedAvatar=wizardUploadedAvatar;
+          document.getElementById('wizard-final-avatar').src=selectedAvatar;document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+          document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+          document.getElementById('wizard-status').textContent='تم تجهيز الصورة. هتتحفظ مع البروفايل.';
+        };
+        img.onerror=()=>document.getElementById('wizard-status').textContent='مش قادر أقرأ الصورة دي.';
+        img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    document.getElementById('wizard-next').onclick=()=>{
+      if(wizardStep===1){
+        const name=document.getElementById('wizard-name').value.trim();
+        if(name.length<2){document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.';return;}
+        const duplicate=getProfiles().some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+        if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.';return;}
+        document.getElementById('wizard-final-name').textContent=name;document.getElementById('wizard-final-name-confirm').textContent=name;showWizardStep(2);
+      } else if(wizardStep===2){if(!selectedAvatar){document.getElementById('wizard-status').textContent='اختار صورة أو ارفع صورة من جهازك.';return;}showWizardStep(3);}
+    };
+    document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
+    document.getElementById('wizard-save').onclick=async()=>{
+      if(!profilesUser)return;
+      const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
+      const status=document.getElementById('wizard-status'),button=document.getElementById('wizard-save');
+      if(!name)return;
+      if(pin&&!/^\\d{4}$/.test(pin)){status.textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+      if(duplicate){status.textContent='الاسم ده مستخدم بالفعل.';return;}
+      let profile;
+      if(wizardMode==='edit'){
+        const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;
+        profile={...list[index],name,avatar:selectedAvatar,pin};
+      }else{profile={name,avatar:selectedAvatar,pin};}
+      button.disabled=true;status.textContent='جاري مزامنة البروفايل مع حسابك...';
+      try {
+        profile=await persistCloudProfile(profile);
+        const index=list.findIndex(p=>p.id===profile.id||p.name===editingProfileName);
+        if(index>=0)list[index]=profile;else list.push(profile);
+        localStorage.setItem(LIST_KEY,JSON.stringify(list));
+        localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));
+        localStorage.setItem('jc_custom_avatar_v1',profile.avatar||'');
+        closeWizard();render();
+      } catch(error) {
+        status.textContent='تعذر حفظ البروفايل في الحساب: '+(error.message||'خطأ غير معروف');
+      } finally {button.disabled=false;}
+    };
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
+    document.getElementById('profile-auth-google-top').onclick = () => {
+      if (profilesUser) return;
+      document.getElementById('profile-auth-google').click();
+    };
+    document.getElementById('profile-auth-google').onclick = async () => {
+      if (!profilesSupabase || profilesUser) return;
+      const button = document.getElementById('profile-auth-google');
+      const status = document.getElementById('profile-auth-status');
+      if (button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
+      status.textContent = 'جاري تحويلك إلى Google...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
+    };
+    if (profilesSupabase) {
+      profilesSupabase.auth.onAuthStateChange((event,session) => {
+        profilesUser = session?.user || null;
+        setTimeout(async () => {
+          updateProfileAccess(); render();
+          if (profilesUser) {
+            try { await loadCloudProfiles(); }
+            catch (error) { document.getElementById('profile-auth-status').textContent='تعذر تحميل البروفايلات السحابية: '+(error.message||''); }
+          } else {
+            localStorage.setItem(LIST_KEY, JSON.stringify(defaults));
+          }
+        }, 0);
+      });
+      profilesSupabase.auth.getSession().then(async ({data}) => {
+        profilesUser = data.session?.user || null;
+        updateProfileAccess();
+        render();
+        if (profilesUser) {
+          try { await loadCloudProfiles(); }
+          catch (error) { document.getElementById('profile-auth-status').textContent='تعذر تحميل البروفايلات السحابية: '+(error.message||''); }
+        }
+      });
+    } else {
+      updateProfileAccess();
+    }
+    renderAvatarChoices();
+    loadLatestHero();
+    render();
+  </script>
+<script src="cinema-experience.js" defer></script>
+</body>
+</html>
+ + hex(salt) + '
+    function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
+
+    function setActive(profile) {
+      if (profile.pin) {
+        const entered = prompt(`أدخل رمز PIN لبروفايل ${profile.name}:`);
+        if (entered !== profile.pin) return alert('رمز PIN غير صحيح.');
+      }
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
+      localStorage.setItem('jc_custom_avatar_v1', profile.avatar || DEFAULT_AVATAR);
+      render();
+    }
+
+    function renderSaved(profileName) {
+      const key = `adham_saved_${profileName || 'Adham'}`;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const favs = items.filter((x) => x.favorite);
+      const watched = items.filter((x) => x.watched);
+      document.getElementById('cnt-history').textContent = items.length;
+      document.getElementById('cnt-favorites').textContent = favs.length;
+      document.getElementById('cnt-watched').textContent = watched.length;
+
+      const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
+      document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      const box = document.getElementById('saved-grid');
+      if (!shown.length) { box.innerHTML = '<div class="muted">لا توجد أعمال في هذا التبويب بعد.</div>'; return; }
+      box.innerHTML = shown.map((it) => `
+        <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
+          <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
+          ${it.vote_average ? `<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>` : ''}
+          <div class="s-title">${esc(it.title || it.name || '')}</div>
+        </a>
+      `).join('');
+
+      document.getElementById('clear-history-btn').onclick = () => {
+        if (!confirm('مسح سجل هذا البروفايل؟')) return;
+        localStorage.removeItem(key);
+        renderSaved(profileName);
+      };
+    }
+
+    async function updateProfileAccess() {
+      const gate = document.getElementById('profile-auth-gate');
+      const status = document.getElementById('profile-auth-status');
+      const signedIn = Boolean(profilesUser);
+      let isOwner = false;
+      if (profilesUser && profilesSupabase) {
+        try { const { data } = await profilesSupabase.from('admin_roles').select('role').eq('user_id', profilesUser.id).maybeSingle(); isOwner = data?.role === 'owner'; } catch {}
+      }
+      document.querySelectorAll('.owner-only').forEach(el => { el.hidden = !isOwner; el.style.display = isOwner ? 'inline-flex' : 'none'; });
+      gate.classList.toggle('profile-guest-lock', !signedIn);
+      document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
+      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
+      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
+      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
+      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+      const topButton = document.getElementById('profile-auth-google-top');
+      const topStatus = document.getElementById('profile-auth-top-status');
+      const googleButton = document.getElementById('profile-auth-google');
+      [topButton, googleButton].forEach(button => {
+        if (!button) return;
+        button.disabled = signedIn;
+        button.setAttribute('aria-disabled', String(signedIn));
+      });
+      if (topButton) {
+        topButton.innerHTML = signedIn
+          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
+          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span>';
+      }
+      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
+      if (googleButton) googleButton.hidden = signedIn;
+      if (signedIn) {
+        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
+        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      }
+    }
+
+    function render() {
+      const list = getProfiles();
+      const storedActive = getActive();
+      let active = storedActive && list.some(p => p.name === storedActive.name) ? list.find(p => p.name === storedActive.name) : list[0];
+      if (active) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
+      }
+      document.getElementById('active-label').textContent = active?.name || 'Adham';
+
+      const grid = document.getElementById('profiles-grid');
+      grid.innerHTML = list.map((p, i) => `
+        <div class="p-card ${active?.name === p.name ? 'active' : ''}">
+          ${p.pin ? '<span class="p-lock">🔒 PIN</span>' : ''}
+          <div class="profile-monogram" aria-label="${esc(p.name)}">${esc(avatarInitial(p.name))}</div>
+          <strong>${esc(p.name)}</strong>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
+              <button class="btn" data-edit="${i}" type="button">تعديل</button>
+              ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
+      grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
+      grid.querySelectorAll('[data-del]').forEach((b) => {
+        b.disabled = !profilesUser;
+        b.onclick = () => {
+          if (!profilesUser) return;
+          const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
+          localStorage.setItem(LIST_KEY, JSON.stringify(next));
+          if (active?.name === list[Number(b.dataset.del)]?.name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(next[0]));
+          render();
+        };
+      });
+      renderSaved(active?.name);
+      updateProfileAccess();
+    }
+
+    document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.stat-pill[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        renderSaved((getActive() || getProfiles()[0])?.name);
+      };
+    });
+
+    let wizardStep = 1;
+    let wizardMode = 'create';
+    let editingProfileName = '';
+    let selectedAvatar = '';
+    let wizardUploadedAvatar = '';
+    const wizard = document.getElementById('profile-wizard');
+    // All uploaded image assets are available as selectable profile avatars.
+    const avatarAssets = ["07dec2ee926a78e6897b3e8cd8550105.jpg","0d00e4435b895ab207cf814128cd9770.jpg","105c49c8305176c11d71680698c0e0db.jpg","1100352fe1d505b6b3589a7d15eaf58c.jpg","1141afedbdcaf76ee2cfe33429fcfd34.jpg","17a353a12ebfa2e2d640c15718ec75d3.jpg","1855b88d78a49d2d9860deaf9145f3e8.jpg","1b875bef85d9b472f684da8f0fd30773.jpg","1bfe27066b33b3cf23ea572bf56b940c.jpg","1e8356adb7ad8f82d7f5bc1a02bb714d.jpg","202ed0e93d7d38a7ca3316bd3efa6cb3.jpg","20602570c58da930c4de34dfab18f162.jpg","2085d508390a103c99b8ee40b516dc0f.jpg","2595c7bab2929cde94172aceb98399b0.jpg","30c25944a681496c5a2a835fb3a2a970.jpg","362c00f49cf1a052d77f5b85cd7670b7.jpg","48a2ca51d80a1666c4113170f9db1391.jpg","494a9c87d5e663ab879dfa159b8d7413.jpg","4a9ff762b3794485ef3377466b9166bb.jpg","5885dbfb360aa50e1b3d1e955882a1fe.jpg","58f36288b6bf00c82fe7bd4e4c311008.jpg","5a2637f1c3e2f5594ff63ca1ea554988.jpg","5dd9bec20cb0657c89bb950c2576f830.jpg","6054142f0b729942536b9544b5394577.jpg","65e725cdfbff5c4faa067bd452a1e6cd.jpg","67a0fbb2bf6e1e9adcfaa74f35f0fa45.jpg","6a96492287f9af3de792d7eebe0e6ee7.jpg","6fc4a666fa2234936760a9e53db836f5.jpg","701958221f1a8fb436682836117c6e0d.jpg","72cc3964fe0063a5d252fbd0b6d9f601.jpg","752473837380f3c097e44773cf29b435.jpg","75457ae065ea2758b3ef1d24c64370f9.jpg","7907256486375d3e3cd746a90c44b056.jpg","7db5ab6a003021bbd121da2909b0bd89.jpg","7e5d699df4d239d16cd40173a47977dd.jpg","7efcf41a6b15b7c7ba1879493ea645a6.jpg","81bf129bdd0fbd15b9bb67cc2fdaa924.jpg","8c57710e514eee689b9073b34ddb9187.jpg","8fc354611b388a114bfa85751f643953.jpg","903acc90ab3c66dfe467ab878693f9aa.jpg","93036aaa3b538c2f67c93cb94c8034e7.jpg","95108ef01f401ca67b4723a473194885.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٣٢٣.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤١٦.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٤٠.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٥٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٣٨.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٧٠٢.jpg","a9b8316bf8adcf8c37a40c017a3dea76.jpg","abe28fb86fee9ae31a293303ae8600cb.jpg","b4556a552db9b820d3517e4ed2ec366e.jpg","ba483b62918389f83c196d00e8174c8e.jpg","c184ded9d336eaff47a6407cfc5ccc17.jpg","c3ac6e6f3037083c639a85fbb2779aa9.jpg","cb760620aab138ab34f4cc38b0d87df5.jpg","cdb9155c9313c6f450d39401b8d46102.jpg","d21ab15318fba882c2b2f16e7de2496a.jpg","da9211f048e4d38859c02241d03a2d94.jpg","dc48a378fb3a86b744a0229d9ba36127.jpg","deeb69635aa9f4d823b1f78f72c9674c.jpg","e42d393bf4ec481183d809a0b8cd1989.jpg","e4a41ed20d11fcd61243381fac07dfe7.jpg","ea15b90e00df4a86bd40cfb9ed22b8f0.jpg","ed3e1dac23bd738106af961a371b1ebf.jpg","ee243e3e468599e8e1e764b2596a2694.jpg","ef5eb8f81902d3b295dea989b6acc719.jpg","f13bc852f7e274ffa74c99f2d1df638d.jpg","f49a72ede856864efc9816e63b1efe3d.jpg","ff089ca90708f2111accfd02bcc663e4.jpg"];
+    function renderAvatarChoices() {
+      const grid=document.getElementById('avatar-library-grid');
+      const files=avatarAssets;
+      if(!files.length){grid.innerHTML='<div class="avatar-empty">مفيش صور متاحة حاليًا.</div>';return;}
+      grid.innerHTML=files.map((file,index)=>{
+        const url='/assets/'+encodeURIComponent(file);
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'" aria-label="اختيار الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="صورة بروفايل '+(index+1)+'"><span>صورة '+(index+1)+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
+        selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
+        document.getElementById('wizard-final-avatar').src=selectedAvatar;
+        document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+        grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
+        document.getElementById('wizard-avatar-upload').value='';
+      });
+    }
+    function showWizardStep(step) {
+      wizardStep=step;
+      document.querySelectorAll('[data-wizard-step]').forEach(el=>el.hidden=Number(el.dataset.wizardStep)!==step);
+      document.getElementById('wizard-progress-bar').style.width=(step/3*100)+'%';
+      document.getElementById('wizard-step-label').textContent=['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-back').hidden=step===1;
+      document.getElementById('wizard-next').hidden=step===3;
+      document.getElementById('wizard-save').hidden=step!==3;
+      document.getElementById('wizard-status').textContent='';
+    }
+    function openWizard(profile) {
+      if(!profilesUser){document.getElementById('profile-auth-status').textContent='سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.';document.getElementById('profile-auth-google').focus();return;}
+      wizardMode=profile?'edit':'create';editingProfileName=profile?.name||'';
+      selectedAvatar=profile?.avatar||'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema';
+      wizardUploadedAvatar=profile?.avatar?.startsWith('data:image/')?profile.avatar:'';
+      document.getElementById('wizard-name').value=profile?.name||'';
+      document.getElementById('wizard-pin').value=profile?.pin||'';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(profile?.name||'J');
+      document.getElementById('wizard-preview-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name-confirm').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-avatar').src=selectedAvatar;
+      document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+      document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
+      document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
+      renderAvatarChoices();showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      setTimeout(()=>document.getElementById('wizard-name').focus(),50);
+    }
+    function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    document.getElementById('create-profile-open').onclick=()=>openWizard(null);
+    wizard.querySelectorAll('[data-wizard-close]').forEach(el=>el.addEventListener('click',closeWizard));
+    document.getElementById('wizard-name').addEventListener('input',e=>{
+      const value=e.target.value.trim()||'اسم البروفايل';
+      document.getElementById('wizard-preview-name').textContent=value;
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value);
+      document.getElementById('wizard-final-name').textContent=value;
+      document.getElementById('wizard-final-name-confirm').textContent=value;
+    });
+    document.getElementById('wizard-avatar-upload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){document.getElementById('wizard-status').textContent='اختار ملف صورة صالح.';return;}
+      if(file.size>8*1024*1024){document.getElementById('wizard-status').textContent='الصورة كبيرة؛ اختار صورة أقل من 8 ميجابايت.';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=document.createElement('canvas'),size=320;canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+          wizardUploadedAvatar=canvas.toDataURL('image/webp',.78);selectedAvatar=wizardUploadedAvatar;
+          document.getElementById('wizard-final-avatar').src=selectedAvatar;document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+          document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+          document.getElementById('wizard-status').textContent='تم تجهيز الصورة. هتتحفظ مع البروفايل.';
+        };
+        img.onerror=()=>document.getElementById('wizard-status').textContent='مش قادر أقرأ الصورة دي.';
+        img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    document.getElementById('wizard-next').onclick=()=>{
+      if(wizardStep===1){
+        const name=document.getElementById('wizard-name').value.trim();
+        if(name.length<2){document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.';return;}
+        const duplicate=getProfiles().some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+        if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.';return;}
+        document.getElementById('wizard-final-name').textContent=name;document.getElementById('wizard-final-name-confirm').textContent=name;showWizardStep(2);
+      } else if(wizardStep===2){if(!selectedAvatar){document.getElementById('wizard-status').textContent='اختار صورة أو ارفع صورة من جهازك.';return;}showWizardStep(3);}
+    };
+    document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
+    document.getElementById('wizard-save').onclick=()=>{
+      if(!profilesUser)return;
+      const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
+      if(!name)return;
+      if(pin&&!/^\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+      if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.';return;}
+      let profile;
+      if(wizardMode==='edit'){
+        const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;
+        profile={...list[index],name,avatar:selectedAvatar,pin};list[index]=profile;
+      }else{profile={name,avatar:selectedAvatar,pin};list.push(profile);}
+      try{localStorage.setItem(LIST_KEY,JSON.stringify(list));localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));localStorage.setItem('jc_custom_avatar_v1',profile.avatar||'');}
+      catch(error){document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. جرّب صورة أصغر.';return;}
+      closeWizard();render();
+    };
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
+    document.getElementById('profile-auth-google-top').onclick = () => {
+      if (profilesUser) return;
+      document.getElementById('profile-auth-google').click();
+    };
+    document.getElementById('profile-auth-google').onclick = async () => {
+      if (!profilesSupabase || profilesUser) return;
+      const button = document.getElementById('profile-auth-google');
+      const status = document.getElementById('profile-auth-status');
+      if (button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
+      status.textContent = 'جاري تحويلك إلى Google...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
+    };
+    if (profilesSupabase) {
+      profilesSupabase.auth.onAuthStateChange((event,session) => {
+        profilesUser = session?.user || null;
+        // Defer Supabase queries until after the auth callback has completed.
+        setTimeout(() => { updateProfileAccess(); render(); }, 0);
+      });
+      profilesSupabase.auth.getSession().then(({data}) => {
+        profilesUser = data.session?.user || null;
+        updateProfileAccess();
+        render();
+      });
+    } else {
+      updateProfileAccess();
+    }
+    renderAvatarChoices();
+    loadLatestHero();
+    render();
+  </script>
+<script src="cinema-experience.js" defer></script>
+</body>
+</html>
+ + hex(new Uint8Array(bits));
+    }
+    async function verifyProfilePin(pin, stored) {
+      if (!stored) return !pin;
+      const parts = stored.split('
+    function getActive() { try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch { return null; } }
+
+    function setActive(profile) {
+      if (profile.pin) {
+        const entered = prompt(`أدخل رمز PIN لبروفايل ${profile.name}:`);
+        if (entered !== profile.pin) return alert('رمز PIN غير صحيح.');
+      }
+      localStorage.setItem(ACTIVE_KEY, JSON.stringify(profile));
+      localStorage.setItem('jc_custom_avatar_v1', profile.avatar || DEFAULT_AVATAR);
+      render();
+    }
+
+    function renderSaved(profileName) {
+      const key = `adham_saved_${profileName || 'Adham'}`;
+      let items = [];
+      try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const favs = items.filter((x) => x.favorite);
+      const watched = items.filter((x) => x.watched);
+      document.getElementById('cnt-history').textContent = items.length;
+      document.getElementById('cnt-favorites').textContent = favs.length;
+      document.getElementById('cnt-watched').textContent = watched.length;
+
+      const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
+      document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      const box = document.getElementById('saved-grid');
+      if (!shown.length) { box.innerHTML = '<div class="muted">لا توجد أعمال في هذا التبويب بعد.</div>'; return; }
+      box.innerHTML = shown.map((it) => `
+        <a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type || 'movie')}&id=${encodeURIComponent(it.id)}">
+          <img src="${it.poster_path ? IMG + it.poster_path : ''}" alt="${esc(it.title || it.name || '')}" loading="lazy" />
+          ${it.vote_average ? `<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>` : ''}
+          <div class="s-title">${esc(it.title || it.name || '')}</div>
+        </a>
+      `).join('');
+
+      document.getElementById('clear-history-btn').onclick = () => {
+        if (!confirm('مسح سجل هذا البروفايل؟')) return;
+        localStorage.removeItem(key);
+        renderSaved(profileName);
+      };
+    }
+
+    async function updateProfileAccess() {
+      const gate = document.getElementById('profile-auth-gate');
+      const status = document.getElementById('profile-auth-status');
+      const signedIn = Boolean(profilesUser);
+      let isOwner = false;
+      if (profilesUser && profilesSupabase) {
+        try { const { data } = await profilesSupabase.from('admin_roles').select('role').eq('user_id', profilesUser.id).maybeSingle(); isOwner = data?.role === 'owner'; } catch {}
+      }
+      document.querySelectorAll('.owner-only').forEach(el => { el.hidden = !isOwner; el.style.display = isOwner ? 'inline-flex' : 'none'; });
+      gate.classList.toggle('profile-guest-lock', !signedIn);
+      document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
+      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
+      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
+      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
+      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+      const topButton = document.getElementById('profile-auth-google-top');
+      const topStatus = document.getElementById('profile-auth-top-status');
+      const googleButton = document.getElementById('profile-auth-google');
+      [topButton, googleButton].forEach(button => {
+        if (!button) return;
+        button.disabled = signedIn;
+        button.setAttribute('aria-disabled', String(signedIn));
+      });
+      if (topButton) {
+        topButton.innerHTML = signedIn
+          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
+          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span>';
+      }
+      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
+      if (googleButton) googleButton.hidden = signedIn;
+      if (signedIn) {
+        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
+        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      }
+    }
+
+    function render() {
+      const list = getProfiles();
+      const storedActive = getActive();
+      let active = storedActive && list.some(p => p.name === storedActive.name) ? list.find(p => p.name === storedActive.name) : list[0];
+      if (active) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
+      }
+      document.getElementById('active-label').textContent = active?.name || 'Adham';
+
+      const grid = document.getElementById('profiles-grid');
+      grid.innerHTML = list.map((p, i) => `
+        <div class="p-card ${active?.name === p.name ? 'active' : ''}">
+          ${p.pin ? '<span class="p-lock">🔒 PIN</span>' : ''}
+          <div class="profile-monogram" aria-label="${esc(p.name)}">${esc(avatarInitial(p.name))}</div>
+          <strong>${esc(p.name)}</strong>
+          <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
+            ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
+              <button class="btn" data-edit="${i}" type="button">تعديل</button>
+              ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
+      grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
+      grid.querySelectorAll('[data-del]').forEach((b) => {
+        b.disabled = !profilesUser;
+        b.onclick = () => {
+          if (!profilesUser) return;
+          const next = list.filter((_, idx) => idx !== Number(b.dataset.del));
+          localStorage.setItem(LIST_KEY, JSON.stringify(next));
+          if (active?.name === list[Number(b.dataset.del)]?.name) localStorage.setItem(ACTIVE_KEY, JSON.stringify(next[0]));
+          render();
+        };
+      });
+      renderSaved(active?.name);
+      updateProfileAccess();
+    }
+
+    document.querySelectorAll('.stat-pill[data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.stat-pill[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        renderSaved((getActive() || getProfiles()[0])?.name);
+      };
+    });
+
+    let wizardStep = 1;
+    let wizardMode = 'create';
+    let editingProfileName = '';
+    let selectedAvatar = '';
+    let wizardUploadedAvatar = '';
+    const wizard = document.getElementById('profile-wizard');
+    // All uploaded image assets are available as selectable profile avatars.
+    const avatarAssets = ["07dec2ee926a78e6897b3e8cd8550105.jpg","0d00e4435b895ab207cf814128cd9770.jpg","105c49c8305176c11d71680698c0e0db.jpg","1100352fe1d505b6b3589a7d15eaf58c.jpg","1141afedbdcaf76ee2cfe33429fcfd34.jpg","17a353a12ebfa2e2d640c15718ec75d3.jpg","1855b88d78a49d2d9860deaf9145f3e8.jpg","1b875bef85d9b472f684da8f0fd30773.jpg","1bfe27066b33b3cf23ea572bf56b940c.jpg","1e8356adb7ad8f82d7f5bc1a02bb714d.jpg","202ed0e93d7d38a7ca3316bd3efa6cb3.jpg","20602570c58da930c4de34dfab18f162.jpg","2085d508390a103c99b8ee40b516dc0f.jpg","2595c7bab2929cde94172aceb98399b0.jpg","30c25944a681496c5a2a835fb3a2a970.jpg","362c00f49cf1a052d77f5b85cd7670b7.jpg","48a2ca51d80a1666c4113170f9db1391.jpg","494a9c87d5e663ab879dfa159b8d7413.jpg","4a9ff762b3794485ef3377466b9166bb.jpg","5885dbfb360aa50e1b3d1e955882a1fe.jpg","58f36288b6bf00c82fe7bd4e4c311008.jpg","5a2637f1c3e2f5594ff63ca1ea554988.jpg","5dd9bec20cb0657c89bb950c2576f830.jpg","6054142f0b729942536b9544b5394577.jpg","65e725cdfbff5c4faa067bd452a1e6cd.jpg","67a0fbb2bf6e1e9adcfaa74f35f0fa45.jpg","6a96492287f9af3de792d7eebe0e6ee7.jpg","6fc4a666fa2234936760a9e53db836f5.jpg","701958221f1a8fb436682836117c6e0d.jpg","72cc3964fe0063a5d252fbd0b6d9f601.jpg","752473837380f3c097e44773cf29b435.jpg","75457ae065ea2758b3ef1d24c64370f9.jpg","7907256486375d3e3cd746a90c44b056.jpg","7db5ab6a003021bbd121da2909b0bd89.jpg","7e5d699df4d239d16cd40173a47977dd.jpg","7efcf41a6b15b7c7ba1879493ea645a6.jpg","81bf129bdd0fbd15b9bb67cc2fdaa924.jpg","8c57710e514eee689b9073b34ddb9187.jpg","8fc354611b388a114bfa85751f643953.jpg","903acc90ab3c66dfe467ab878693f9aa.jpg","93036aaa3b538c2f67c93cb94c8034e7.jpg","95108ef01f401ca67b4723a473194885.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٣٢٣.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤١٦.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٤٠.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٤٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٥٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٢٤.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٣٨.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٦٥١.jpg","IMG_٢٠٢٦١٢٢٣_٢٣٠٧٠٢.jpg","a9b8316bf8adcf8c37a40c017a3dea76.jpg","abe28fb86fee9ae31a293303ae8600cb.jpg","b4556a552db9b820d3517e4ed2ec366e.jpg","ba483b62918389f83c196d00e8174c8e.jpg","c184ded9d336eaff47a6407cfc5ccc17.jpg","c3ac6e6f3037083c639a85fbb2779aa9.jpg","cb760620aab138ab34f4cc38b0d87df5.jpg","cdb9155c9313c6f450d39401b8d46102.jpg","d21ab15318fba882c2b2f16e7de2496a.jpg","da9211f048e4d38859c02241d03a2d94.jpg","dc48a378fb3a86b744a0229d9ba36127.jpg","deeb69635aa9f4d823b1f78f72c9674c.jpg","e42d393bf4ec481183d809a0b8cd1989.jpg","e4a41ed20d11fcd61243381fac07dfe7.jpg","ea15b90e00df4a86bd40cfb9ed22b8f0.jpg","ed3e1dac23bd738106af961a371b1ebf.jpg","ee243e3e468599e8e1e764b2596a2694.jpg","ef5eb8f81902d3b295dea989b6acc719.jpg","f13bc852f7e274ffa74c99f2d1df638d.jpg","f49a72ede856864efc9816e63b1efe3d.jpg","ff089ca90708f2111accfd02bcc663e4.jpg"];
+    function renderAvatarChoices() {
+      const grid=document.getElementById('avatar-library-grid');
+      const files=avatarAssets;
+      if(!files.length){grid.innerHTML='<div class="avatar-empty">مفيش صور متاحة حاليًا.</div>';return;}
+      grid.innerHTML=files.map((file,index)=>{
+        const url='/assets/'+encodeURIComponent(file);
+        return '<button type="button" class="avatar-choice'+(selectedAvatar===url?' selected':'')+'" data-avatar-url="'+url+'" aria-label="اختيار الصورة '+(index+1)+'"><img loading="lazy" decoding="async" src="'+url+'" alt="صورة بروفايل '+(index+1)+'"><span>صورة '+(index+1)+'</span></button>';
+      }).join('');
+      grid.querySelectorAll('[data-avatar-url]').forEach(button=>button.onclick=()=>{
+        selectedAvatar=button.dataset.avatarUrl;wizardUploadedAvatar='';
+        document.getElementById('wizard-final-avatar').src=selectedAvatar;
+        document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+        grid.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button));
+        document.getElementById('wizard-avatar-upload').value='';
+      });
+    }
+    function showWizardStep(step) {
+      wizardStep=step;
+      document.querySelectorAll('[data-wizard-step]').forEach(el=>el.hidden=Number(el.dataset.wizardStep)!==step);
+      document.getElementById('wizard-progress-bar').style.width=(step/3*100)+'%';
+      document.getElementById('wizard-step-label').textContent=['','الخطوة 1 من 3 • الاسم','الخطوة 2 من 3 • الصورة','الخطوة 3 من 3 • الحماية'][step];
+      document.getElementById('wizard-back').hidden=step===1;
+      document.getElementById('wizard-next').hidden=step===3;
+      document.getElementById('wizard-save').hidden=step!==3;
+      document.getElementById('wizard-status').textContent='';
+    }
+    function openWizard(profile) {
+      if(!profilesUser){document.getElementById('profile-auth-status').textContent='سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.';document.getElementById('profile-auth-google').focus();return;}
+      wizardMode=profile?'edit':'create';editingProfileName=profile?.name||'';
+      selectedAvatar=profile?.avatar||'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema';
+      wizardUploadedAvatar=profile?.avatar?.startsWith('data:image/')?profile.avatar:'';
+      document.getElementById('wizard-name').value=profile?.name||'';
+      document.getElementById('wizard-pin').value=profile?.pin||'';
+      document.getElementById('wizard-monogram').textContent=avatarInitial(profile?.name||'J');
+      document.getElementById('wizard-preview-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-name-confirm').textContent=profile?.name||'اسم البروفايل';
+      document.getElementById('wizard-final-avatar').src=selectedAvatar;
+      document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+      document.getElementById('wizard-title').textContent=profile?'تعديل البروفايل':'إنشاء بروفايل جديد';
+      document.getElementById('wizard-save').textContent=profile?'حفظ التعديلات':'إنشاء البروفايل';
+      renderAvatarChoices();showWizardStep(1);wizard.classList.add('open');wizard.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+      setTimeout(()=>document.getElementById('wizard-name').focus(),50);
+    }
+    function closeWizard(){wizard.classList.remove('open');wizard.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+    document.getElementById('create-profile-open').onclick=()=>openWizard(null);
+    wizard.querySelectorAll('[data-wizard-close]').forEach(el=>el.addEventListener('click',closeWizard));
+    document.getElementById('wizard-name').addEventListener('input',e=>{
+      const value=e.target.value.trim()||'اسم البروفايل';
+      document.getElementById('wizard-preview-name').textContent=value;
+      document.getElementById('wizard-monogram').textContent=avatarInitial(value);
+      document.getElementById('wizard-final-name').textContent=value;
+      document.getElementById('wizard-final-name-confirm').textContent=value;
+    });
+    document.getElementById('wizard-avatar-upload').addEventListener('change',event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      if(!file.type.startsWith('image/')){document.getElementById('wizard-status').textContent='اختار ملف صورة صالح.';return;}
+      if(file.size>8*1024*1024){document.getElementById('wizard-status').textContent='الصورة كبيرة؛ اختار صورة أقل من 8 ميجابايت.';return;}
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=document.createElement('canvas'),size=320;canvas.width=size;canvas.height=size;
+          const ctx=canvas.getContext('2d'),scale=Math.max(size/img.width,size/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+          wizardUploadedAvatar=canvas.toDataURL('image/webp',.78);selectedAvatar=wizardUploadedAvatar;
+          document.getElementById('wizard-final-avatar').src=selectedAvatar;document.getElementById('wizard-final-avatar-confirm').src=selectedAvatar;
+          document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.remove('selected'));
+          document.getElementById('wizard-status').textContent='تم تجهيز الصورة. هتتحفظ مع البروفايل.';
+        };
+        img.onerror=()=>document.getElementById('wizard-status').textContent='مش قادر أقرأ الصورة دي.';
+        img.src=reader.result;
+      };reader.readAsDataURL(file);
+    });
+    document.getElementById('wizard-next').onclick=()=>{
+      if(wizardStep===1){
+        const name=document.getElementById('wizard-name').value.trim();
+        if(name.length<2){document.getElementById('wizard-status').textContent='اكتب اسم من حرفين على الأقل.';return;}
+        const duplicate=getProfiles().some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+        if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل، اختار اسم تاني.';return;}
+        document.getElementById('wizard-final-name').textContent=name;document.getElementById('wizard-final-name-confirm').textContent=name;showWizardStep(2);
+      } else if(wizardStep===2){if(!selectedAvatar){document.getElementById('wizard-status').textContent='اختار صورة أو ارفع صورة من جهازك.';return;}showWizardStep(3);}
+    };
+    document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
+    document.getElementById('wizard-save').onclick=()=>{
+      if(!profilesUser)return;
+      const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim();
+      if(!name)return;
+      if(pin&&!/^\d{4}$/.test(pin)){document.getElementById('wizard-status').textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());
+      if(duplicate){document.getElementById('wizard-status').textContent='الاسم ده مستخدم بالفعل.';return;}
+      let profile;
+      if(wizardMode==='edit'){
+        const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;
+        profile={...list[index],name,avatar:selectedAvatar,pin};list[index]=profile;
+      }else{profile={name,avatar:selectedAvatar,pin};list.push(profile);}
+      try{localStorage.setItem(LIST_KEY,JSON.stringify(list));localStorage.setItem(ACTIVE_KEY,JSON.stringify(profile));localStorage.setItem('jc_custom_avatar_v1',profile.avatar||'');}
+      catch(error){document.getElementById('wizard-status').textContent='مساحة التخزين ممتلئة. جرّب صورة أصغر.';return;}
+      closeWizard();render();
+    };
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
+    document.getElementById('profile-auth-google-top').onclick = () => {
+      if (profilesUser) return;
+      document.getElementById('profile-auth-google').click();
+    };
+    document.getElementById('profile-auth-google').onclick = async () => {
+      if (!profilesSupabase || profilesUser) return;
+      const button = document.getElementById('profile-auth-google');
+      const status = document.getElementById('profile-auth-status');
+      if (button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
+      status.textContent = 'جاري تحويلك إلى Google...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/my-profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } } });
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
+    };
+    if (profilesSupabase) {
+      profilesSupabase.auth.onAuthStateChange((event,session) => {
+        profilesUser = session?.user || null;
+        // Defer Supabase queries until after the auth callback has completed.
+        setTimeout(() => { updateProfileAccess(); render(); }, 0);
+      });
+      profilesSupabase.auth.getSession().then(({data}) => {
+        profilesUser = data.session?.user || null;
+        updateProfileAccess();
+        render();
+      });
+    } else {
+      updateProfileAccess();
+    }
+    renderAvatarChoices();
+    loadLatestHero();
+    render();
+  </script>
+<script src="cinema-experience.js" defer></script>
+</body>
+</html>
+);
+      if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+      const salt = new Uint8Array(parts[2].match(/.{2}/g).map(byte => parseInt(byte, 16)));
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: Number(parts[1]), hash: 'SHA-256' }, key, 256);
+      const actual = Array.from(new Uint8Array(bits)).map(value => value.toString(16).padStart(2, '0')).join('');
+      return actual === parts[3];
+    }
+    async function uploadProfileAvatar(value) {
+      if (!value || !value.startsWith('data:image/')) return value || DEFAULT_AVATAR;
+      const blob = await (await fetch(value)).blob();
+      if (!['image/webp','image/jpeg','image/png'].includes(blob.type)) throw new Error('صيغة الصورة غير مدعومة.');
+      const path = profilesUser.id + '/' + crypto.randomUUID() + '.' + (blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp');
+      const { error } = await profilesSupabase.storage.from('jc-profile-avatars').upload(path, blob, { contentType: blob.type, upsert: false });
+      if (error) throw error;
+      return profilesSupabase.storage.from('jc-profile-avatars').getPublicUrl(path).data.publicUrl;
+    }
+    async function loadCloudProfiles() {
+      if (!profilesUser || !profilesSupabase) return;
+      const { data, error } = await profilesSupabase.from('profiles').select('id,name,avatar_url,pin_hash,created_at').eq('user_id', profilesUser.id).order('created_at', { ascending: true });
+      if (error) throw error;
+      let rows = data || [];
+      if (!rows.length) {
+        const legacy = (() => { try { return JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); } catch { return []; } })().filter(profile => profile && !profile.isKids && String(profile.name || '').trim().length >= 2);
+        for (const profile of legacy) {
+          const avatar_url = await uploadProfileAvatar(profile.avatar || DEFAULT_AVATAR);
+          const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : null;
+          const inserted = await profilesSupabase.from('profiles').insert({ user_id: profilesUser.id, name: profile.name.trim(), avatar_url, pin_hash }).select('id,name,avatar_url,pin_hash,created_at').single();
+          if (inserted.error) throw inserted.error;
+          rows.push(inserted.data);
+        }
+      }
+      const cloud = rows.map(row => ({ id: row.id, name: row.name, avatar: row.avatar_url || DEFAULT_AVATAR, pinHash: row.pin_hash || '', isKids: false }));
+      const next = [...defaults, ...cloud.filter(profile => profile.name.toLowerCase() !== 'kids')];
+      localStorage.setItem(LIST_KEY, JSON.stringify(next));
+      const previous = getActive();
+      const active = next.find(profile => profile.id && profile.id === previous?.id) || next.find(profile => profile.name === previous?.name) || next[0];
+      if (active) {
+        localStorage.setItem(ACTIVE_KEY, JSON.stringify(active));
+        localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
+      }
+      render();
+    }
+    async function persistCloudProfile(profile) {
+      if (!profilesUser || !profilesSupabase) throw new Error('سجّل الدخول أولًا.');
+      const avatar_url = await uploadProfileAvatar(profile.avatar);
+      const pin_hash = profile.pin ? await hashProfilePin(profile.pin) : null;
+      const payload = { user_id: profilesUser.id, name: profile.name, avatar_url, pin_hash };
+      const result = profile.id
+        ? await profilesSupabase.from('profiles').update(payload).eq('id', profile.id).eq('user_id', profilesUser.id).select('id').single()
+        : await profilesSupabase.from('profiles').insert(payload).select('id').single();
+      if (result.error) throw result.error;
+      return { ...profile, id: result.data.id, avatar: avatar_url, pinHash: pin_hash, pin: undefined };
+    }
+    function getProfiles() {
       try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:DEFAULT_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
       catch { return defaults; }
     }
