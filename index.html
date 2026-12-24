@@ -1417,11 +1417,51 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
           <strong>${esc(profile.name || 'Profile')}</strong>
           <small>${profile.isKids ? 'عالم الأطفال' : 'دخول البروفايل'}</small>
         </button>`).join('');
+      async function verifyJcProfilePin(pin, stored) {
+        try {
+          const parts = String(stored || '').split('
+          localStorage.setItem('jc_custom_avatar_v1',profile.avatar || '');
+          sessionStorage.setItem('jc_profile_selected_session','1');
+          gate.classList.remove('is-open');
+          document.body.style.overflow = '';
+          applyAvatar();
+          loadHome();
+        };
+      });
+      if (sessionStorage.getItem('jc_profile_selected_session') !== '1') {
+        gate.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      } else {
+        applyAvatar();
+        loadHome();
+      }
+    }
+
+    applyStaticTranslations();
+    renderBanners();
+    showProfileGate();
+  </script>
+<script src="cinema-experience.js" defer></script>
+<script src="assistant.js?v=20261223-mobilekids3" defer></script>
+</body>
+</html>
+);
+          if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+          const salt = new Uint8Array(parts[2].match(/.{2}/g).map(byte => parseInt(byte, 16)));
+          const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: Number(parts[1]), hash: 'SHA-256' }, key, 256);
+          const actual = Array.from(new Uint8Array(bits)).map(value => value.toString(16).padStart(2, '0')).join('');
+          return actual === parts[3];
+        } catch { return false; }
+      }
       grid.querySelectorAll('[data-gate-profile]').forEach(button => {
-        button.onclick = () => {
+        button.onclick = async () => {
           const profile = profiles[Number(button.dataset.gateProfile)];
           if (!profile) return;
-          if (profile.pin) {
+          if (profile.pinHash) {
+            const entered = prompt('أدخل رمز PIN لبروفايل ' + profile.name + ':') || '';
+            if (!(await verifyJcProfilePin(entered, profile.pinHash))) { alert('رمز PIN غير صحيح.'); return; }
+          } else if (profile.pin) {
             const entered = prompt('أدخل رمز PIN لبروفايل ' + profile.name + ':');
             if (entered !== profile.pin) { alert('رمز PIN غير صحيح.'); return; }
           }
