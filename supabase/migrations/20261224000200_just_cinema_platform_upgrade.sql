@@ -129,6 +129,12 @@ create index if not exists jc_events_source_created_idx
 create index if not exists jc_events_user_created_idx
   on public.jc_events (user_id, created_at desc);
 
+-- Prevent anonymous clients from attributing page views to another account.
+drop policy if exists "Public insert analytics events" on public.jc_events;
+create policy "Public insert analytics events"
+  on public.jc_events for insert to anon, authenticated
+  with check (user_id is null or user_id = (select auth.uid()));
+
 -- Shared profile avatars: public read, authenticated users may write only inside their own folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('jc-profile-avatars', 'jc-profile-avatars', true, 2097152, array['image/jpeg','image/png','image/webp'])
