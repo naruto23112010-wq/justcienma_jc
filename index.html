@@ -626,6 +626,14 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <div id="auth-account-area" style="display:none;">
         <div id="auth-user-email" style="margin:12px 0;"></div>
         <div id="auth-user-role" style="margin:8px 0;color:#7dd3fc;"></div>
+        <div style="margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035);">
+          <label style="display:flex;align-items:flex-start;gap:9px;line-height:1.7;cursor:pointer;">
+            <input id="email-updates-optin" type="checkbox" style="width:18px;height:18px;flex:0 0 auto;margin-top:4px;accent-color:#38bdf8;">
+            <span>أوافق على استقبال أخبار وتحديثات JustCinema عبر البريد الإلكتروني. يمكنني إيقافها في أي وقت من هنا.</span>
+          </label>
+          <button class="btn-sm" id="save-email-preference" type="button" style="margin-top:10px;">حفظ تفضيل البريد</button>
+          <div id="email-preference-status" class="muted" role="status" style="margin-top:6px;"></div>
+        </div>
         <button class="btn-sm sky" id="auth-logout" style="width:100%;" type="button">تسجيل الخروج</button>
       </div>
       <div class="auth-message" id="auth-message" role="status"></div>
@@ -719,6 +727,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       document.getElementById('auth-account-area').style.display = 'block';
       document.getElementById('auth-user-email').textContent = currentUser.email || '';
       document.getElementById('auth-user-role').textContent = 'نوع الحساب: مستخدم';
+      const emailOptIn = document.getElementById('email-updates-optin');
+      if (emailOptIn) emailOptIn.checked = currentUser.user_metadata?.email_updates === true;
+      const emailPreferenceStatus = document.getElementById('email-preference-status');
+      if (emailPreferenceStatus) emailPreferenceStatus.textContent = '';
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient.from('admin_roles')
@@ -757,6 +769,24 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         delete googleButton.dataset.loading;
         googleButton.disabled = false;
         showAuthMessage(error.message, true);
+      }
+    };
+    document.getElementById('save-email-preference').onclick = async () => {
+      if (!currentUser || !supabaseClient) return showAuthMessage('سجّل الدخول الأول.', true);
+      const button = document.getElementById('save-email-preference');
+      const status = document.getElementById('email-preference-status');
+      const enabled = document.getElementById('email-updates-optin').checked;
+      button.disabled = true;
+      status.textContent = 'جاري حفظ اختيارك...';
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ data: { email_updates: enabled } });
+        if (error) throw error;
+        currentUser = data.user || currentUser;
+        status.textContent = enabled ? 'تم تفعيل استقبال التحديثات.' : 'تم إيقاف استقبال التحديثات.';
+      } catch (error) {
+        status.textContent = error?.message || 'تعذر حفظ التفضيل.';
+      } finally {
+        button.disabled = false;
       }
     };
     document.getElementById('auth-logout').onclick = async () => {
