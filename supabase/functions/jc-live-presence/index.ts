@@ -20,7 +20,10 @@ Deno.serve(async (req) => {
   const auth = req.headers.get("Authorization") || "";
   const token = auth.match(/^Bearer\s+(.+)$/i)?.[1] || "";
   const publicClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-  const userClient = createClient(url, anon, {\n    global: { headers: { Authorization: `Bearer ${token}` } },\n    auth: { persistSession: false, autoRefreshToken: false },\n  });\n  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const userClient = createClient(url, anon, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });\n  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
   let userId: string | null = null;
   if (token && token !== anon) {
