@@ -155,7 +155,7 @@
         <div class="kpi"><div class="lbl">زيارات آخر 7 أيام</div><div class="val" id="week-views">—</div></div>
       </section>
 
-      <section class="kpis" id="account-kpis" aria-label="إحصائيات حسابات الإيميل"><div class="kpi"><div class="lbl">الحسابات المسجلة</div><div class="val" id="accounts-total">—</div></div><div class="kpi"><div class="lbl">حسابات سجلت دخولًا مرة على الأقل</div><div class="val" id="accounts-used">—</div></div><div class="kpi"><div class="lbl">إجمالي مرات تسجيل الدخول</div><div class="val accent" id="accounts-logins">—</div></div></section>
+      <section class="kpis" id="account-kpis" aria-label="إحصائيات حسابات الإيميل"><div class="kpi"><div class="lbl">الحسابات المسجلة</div><div class="val" id="accounts-total">—</div></div><div class="kpi"><div class="lbl">الحسابات المسجلة المتصلة الآن</div><div class="val" id="accounts-used">—</div></div><div class="kpi"><div class="lbl">إجمالي مرات تسجيل الدخول (غير متاح حاليًا)</div><div class="val accent" id="accounts-logins">—</div></div></section>
 
       <section class="grid">
         <div class="panel">
@@ -230,7 +230,7 @@
         const uniqueSessions = new Set([...events.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
 
         $('online').textContent = liveStats.onlineTotal ?? active.length;
-        $('accounts-total').textContent = liveStats.accountsTotal == null ? '—' : Number(liveStats.accountsTotal).toLocaleString('ar-EG');
+        $('accounts-total').textContent = '—';
         $('accounts-used').textContent = liveStats.onlineAccounts == null ? '—' : Number(liveStats.onlineAccounts).toLocaleString('ar-EG');
         $('accounts-logins').textContent = '—';
         $('views').textContent = events.length;
