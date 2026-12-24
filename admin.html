@@ -95,6 +95,9 @@
       flex-wrap: wrap;
     }
     .muted { color: var(--muted); font-size: .85rem; }
+    #users-list { max-height: 620px; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px; }
+    #users-list .row { align-items: flex-start; }
+    #users-list .row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
   </style>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
