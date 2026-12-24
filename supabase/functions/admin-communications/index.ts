@@ -39,16 +39,37 @@ Deno.serve(async (req) => {
   const { data: authData, error: authError } = await authClient.auth.getUser(token);
   if (authError || !authData.user) return json({ error: "Invalid session." }, 401);
 
-  const adminClient = createClient(supabaseUrl, serviceKey, {
+  // Check the caller's role with their own JWT. This uses the existing self-read RLS
+  // policy and avoids making owner authorization depend on service-role key configuration.
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: role, error: roleError } = await adminClient
+  const { data: role, error: roleError } = await userClient
     .from("admin_roles")
     .select("role")
     .eq("user_id", authData.user.id)
     .maybeSingle();
 
-  if (roleError || role?.role !== "owner") return json({ error: "Owner access required." }, 403);
+  if (roleError) {
+    console.error("owner role lookup failed", roleError);
+    return json({ error: "Could not verify owner permissions." }, 500);
+  }
+  if (role?.role !== "owner") return json({ error: "Owner access required." }, 403);
+
+  const adminClient = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  async function writeAudit(action: string, targetUserId: string | null = null, details: Record<string, unknown> = {}) {
+    const { error } = await adminClient.from("jc_admin_audit_log").insert({
+      actor_user_id: authData.user.id,
+      action,
+      target_user_id: targetUserId,
+      details,
+    });
+    if (error) console.error("admin audit write failed", error);
+  }
 
   let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number };
   try {
@@ -64,6 +85,7 @@ Deno.serve(async (req) => {
     email_confirmed_at?: string | null;
     created_at: string;
     last_sign_in_at?: string | null;
+    banned_until?: string | null;
     user_metadata?: Record<string, unknown>;
     app_metadata?: { provider?: string; providers?: string[] };
   }> = [];
@@ -88,9 +110,14 @@ Deno.serve(async (req) => {
       confirmed: Boolean(user.email_confirmed_at),
       createdAt: user.created_at,
       lastSignInAt: user.last_sign_in_at || null,
+      bannedUntil: user.banned_until || null,
+      status: user.banned_until && new Date(user.banned_until).getTime() > Date.now()
+        ? "banned"
+        : user.email_confirmed_at ? "active" : "pending",
       emailUpdates: user.user_metadata?.email_updates === true,
       provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
     }));
+    await writeAudit("users.list", null, { returned: publicUsers.length, truncated: usersTruncated });
     return json({
       users: publicUsers,
       optedInCount: publicUsers.filter((user) => user.emailUpdates && user.confirmed && user.email).length,
@@ -105,6 +132,18 @@ Deno.serve(async (req) => {
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) return json({ error: "Email log is not ready. Apply the admin-email-log.sql setup first." }, 503);
+    await writeAudit("email_log.list", null, { returned: (data || []).length });
+    return json({ logs: data || [] });
+  }
+
+  if (body.action === "list-audit") {
+    const { data, error } = await adminClient
+      .from("jc_admin_audit_log")
+      .select("id,actor_user_id,action,target_user_id,details,created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) return json({ error: "Audit log is not ready. Apply the platform upgrade migration first." }, 503);
+    await writeAudit("audit_log.list", null, { returned: (data || []).length });
     return json({ logs: data || [] });
   }
 
@@ -129,6 +168,7 @@ Deno.serve(async (req) => {
         sender_id: authData.user.id, recipient_id: body.userId,
         kind: "individual", subject, status: sent ? "sent" : "failed",
       });
+      await writeAudit("email.individual", body.userId, { status: sent ? "sent" : "failed" });
       if (!sent) return json({ error: "Email provider rejected the message." }, 502);
       return json({ sent: true });
     } catch {
@@ -188,6 +228,7 @@ Deno.serve(async (req) => {
     }
 
     const nextOffset = offset + recipients.length;
+    await writeAudit("email.announcement_batch", null, { sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset) });
     return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset });
   }
 
