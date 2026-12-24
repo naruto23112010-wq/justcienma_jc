@@ -1180,8 +1180,11 @@ async function hashProfilePin(pin) {
       if (error) throw error;
       return profilesSupabase.storage.from('jc-profile-avatars').getPublicUrl(path).data.publicUrl;
     }
+    let cloudProfilesLoading = false;
     async function loadCloudProfiles() {
-      if (!profilesUser || !profilesSupabase) return;
+      if (!profilesUser || !profilesSupabase || cloudProfilesLoading) return;
+      cloudProfilesLoading = true;
+      try {
       const { data, error } = await profilesSupabase.from('profiles').select('id,name,avatar_url,pin_hash,created_at').eq('user_id', profilesUser.id).order('created_at', { ascending: true });
       if (error) throw error;
       let rows = data || [];
@@ -1208,6 +1211,7 @@ async function hashProfilePin(pin) {
         localStorage.setItem('jc_custom_avatar_v1', active.avatar || DEFAULT_AVATAR);
       }
       render();
+      } finally { cloudProfilesLoading = false; }
     }
     async function persistCloudProfile(profile) {
       if (!profilesUser || !profilesSupabase) throw new Error('سجّل الدخول أولًا.');
