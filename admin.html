@@ -167,8 +167,27 @@
           <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الإرسال للمستخدمين الموافقين على التحديثات فقط.</p></div>
           <button class="btn red" id="load-users" type="button">تحديث القائمة</button>
         </div>
+        <div class="form-grid" style="margin-top:14px;">
+          <input id="users-search" type="search" placeholder="ابحث بالبريد الإلكتروني أو نوع الحساب..." autocomplete="off" />
+          <select id="users-filter" aria-label="تصفية حالة الحساب">
+            <option value="all">كل الحالات</option>
+            <option value="active">نشط ومؤكد</option>
+            <option value="pending">بانتظار تأكيد البريد</option>
+            <option value="banned">محظور مؤقتًا</option>
+          </select>
+          <select id="users-sort" aria-label="ترتيب الحسابات">
+            <option value="newest">الأحدث تسجيلًا</option>
+            <option value="oldest">الأقدم تسجيلًا</option>
+            <option value="last-login">آخر دخول</option>
+          </select>
+        </div>
         <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
         <div class="list" id="users-list"></div>
+        <div class="media-tools" style="justify-content:center;margin-top:12px;">
+          <button class="btn" id="users-prev" type="button" disabled>السابق</button>
+          <span class="muted" id="users-page-label">صفحة 1</span>
+          <button class="btn" id="users-next" type="button" disabled>التالي</button>
+        </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <h3 style="margin:0;">سجل الرسائل</h3>
@@ -176,6 +195,14 @@
           </div>
           <div class="list" id="email-log-list"></div>
           <div class="muted" id="email-log-status" role="status" style="margin-top:8px;"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;">🛡️ سجل عمليات الإدارة</h3>
+            <button class="btn" id="load-audit-log" type="button">تحديث سجل الأمان</button>
+          </div>
+          <div class="muted" id="audit-log-status" role="status" style="margin-top:8px;"></div>
+          <div class="list" id="audit-log-list"></div>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <h3 style="margin:0 0 10px;">رسالة مباشرة لمستخدم</h3>
@@ -475,6 +502,53 @@
       return data;
     }
 
+    let adminUsers = [];
+    let usersPage = 0;
+    const USERS_PAGE_SIZE = 40;
+
+    function renderAdminUsers() {
+      const box = document.getElementById('users-list');
+      const status = document.getElementById('users-status');
+      const search = document.getElementById('users-search').value.trim().toLowerCase();
+      const filter = document.getElementById('users-filter').value;
+      const sort = document.getElementById('users-sort').value;
+      const filtered = adminUsers.filter((user) => {
+        const matchesSearch = !search || (user.email || '').toLowerCase().includes(search) || (user.provider || '').toLowerCase().includes(search);
+        return matchesSearch && (filter === 'all' || user.status === filter);
+      });
+      filtered.sort((a, b) => {
+        if (sort === 'oldest') return new Date(a.createdAt) - new Date(b.createdAt);
+        if (sort === 'last-login') return new Date(b.lastSignInAt || 0) - new Date(a.lastSignInAt || 0);
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+      const pageCount = Math.max(1, Math.ceil(filtered.length / USERS_PAGE_SIZE));
+      usersPage = Math.min(usersPage, pageCount - 1);
+      const pageUsers = filtered.slice(usersPage * USERS_PAGE_SIZE, (usersPage + 1) * USERS_PAGE_SIZE);
+      box.replaceChildren();
+      status.textContent = `النتائج: ${filtered.length} من ${adminUsers.length} حساب • الموافقون على التحديثات: ${adminUsers.filter((u) => u.emailUpdates && u.confirmed).length}`;
+      for (const user of pageUsers) {
+        const row = document.createElement('div'); row.className = 'row';
+        const info = document.createElement('div');
+        const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
+        const meta = document.createElement('div'); meta.className = 'muted';
+        const created = user.createdAt ? new Date(user.createdAt).toLocaleString('ar-EG') : 'غير معروف';
+        const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString('ar-EG') : 'لم يسجل دخولًا بعد';
+        const state = user.status === 'banned' ? 'محظور مؤقتًا' : user.status === 'active' ? 'نشط • بريد مؤكد' : 'بانتظار تأكيد البريد';
+        meta.textContent = `${user.provider || 'حساب'} • ${state} • التسجيل: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'موافق على التحديثات' : 'غير مشترك'}`;
+        info.append(email, meta);
+        const badge = document.createElement('span'); badge.className = 'btn'; badge.textContent = user.status === 'banned' ? 'محظور' : user.status === 'active' ? 'نشط' : 'غير مؤكد';
+        row.append(info, badge); box.append(row);
+      }
+      document.getElementById('users-page-label').textContent = `صفحة ${usersPage + 1} من ${pageCount}`;
+      document.getElementById('users-prev').disabled = usersPage <= 0;
+      document.getElementById('users-next').disabled = usersPage >= pageCount - 1;
+    }
+
+    document.getElementById('users-search').addEventListener('input', () => { usersPage = 0; renderAdminUsers(); });
+    ['users-filter', 'users-sort'].forEach((id) => document.getElementById(id).addEventListener('change', () => { usersPage = 0; renderAdminUsers(); }));
+    document.getElementById('users-prev').onclick = () => { usersPage = Math.max(0, usersPage - 1); renderAdminUsers(); };
+    document.getElementById('users-next').onclick = () => { usersPage += 1; renderAdminUsers(); };
+
     document.getElementById('load-users').onclick = async () => {
       const status = document.getElementById('users-status');
       const box = document.getElementById('users-list');
@@ -484,20 +558,37 @@
       directSelect.replaceChildren(new Option('اختار مستخدم من القائمة', ''));
       try {
         const data = await callAdminCommunications({ action: 'list-users' });
-        status.textContent = `إجمالي الحسابات: ${data.users.length} | الموافقون على التحديثات: ${data.optedInCount}`;
-        for (const user of data.users) {
-          const row = document.createElement('div'); row.className = 'row';
-          const info = document.createElement('div');
-          const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
-          const meta = document.createElement('div'); meta.className = 'muted';
-          const created = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-EG') : 'غير معروف';
-          const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleString('ar-EG') : 'لم يسجل دخولًا بعد';
-          meta.textContent = `${user.provider || 'حساب'} • ${user.confirmed ? 'بريد مؤكد' : 'بريد غير مؤكد'} • إنشاء: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'وافق على الإعلانات' : 'غير مشترك بالإعلانات'}`;
-          info.append(email, meta); row.append(info); box.append(row);
-          if (user.confirmed && user.email) directSelect.add(new Option(user.email, user.id));
+        adminUsers = Array.isArray(data.users) ? data.users : [];
+        if (data.truncated) status.textContent = 'تنبيه: القائمة وصلت حد العرض الآمن. استخدم البحث لتصفية النتائج المعروضة.';
+        for (const user of adminUsers) {
+          if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email, user.id));
         }
+        usersPage = 0;
+        renderAdminUsers();
       } catch (error) {
         status.textContent = error.message || 'تعذر تحميل الحسابات. تأكد من نشر Edge Function.';
+      }
+    };
+
+    document.getElementById('load-audit-log').onclick = async () => {
+      const status = document.getElementById('audit-log-status');
+      const box = document.getElementById('audit-log-list');
+      status.textContent = 'جاري تحميل سجل الأمان...';
+      box.replaceChildren();
+      try {
+        const data = await callAdminCommunications({ action: 'list-audit' });
+        if (!data.logs?.length) { status.textContent = 'لا توجد عمليات مسجلة بعد.'; return; }
+        status.textContent = `آخر ${data.logs.length} عملية`;
+        for (const log of data.logs) {
+          const row = document.createElement('div'); row.className = 'row';
+          const info = document.createElement('div');
+          const title = document.createElement('strong'); title.textContent = log.action || 'عملية إدارية';
+          const meta = document.createElement('div'); meta.className = 'muted';
+          meta.textContent = new Date(log.created_at).toLocaleString('ar-EG') + (log.target_user_id ? ' • عملية مرتبطة بحساب' : '');
+          info.append(title, meta); row.append(info); box.append(row);
+        }
+      } catch (error) {
+        status.textContent = error.message || 'تعذر تحميل سجل الأمان. طبّق ترقية قاعدة البيانات أولًا.';
       }
     };
 
@@ -600,6 +691,7 @@
         loadCustomMedia();
         document.getElementById('load-users').click();
         document.getElementById('load-email-log').click();
+        document.getElementById('load-audit-log').click();
       }
     }
 
