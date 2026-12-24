@@ -31,6 +31,7 @@ create index if not exists jc_profile_activity_profile_type_idx
   on public.jc_profile_activity (profile_id, activity_type, updated_at desc);
 
 alter table public.jc_profile_activity enable row level security;
+grant select, insert, update, delete on public.jc_profile_activity to authenticated;
 
 drop policy if exists "Users read own profile activity" on public.jc_profile_activity;
 create policy "Users read own profile activity"
@@ -191,3 +192,7 @@ drop trigger if exists jc_profile_activity_touch_updated_at on public.jc_profile
 create trigger jc_profile_activity_touch_updated_at
 before update on public.jc_profile_activity
 for each row execute function public.jc_touch_profile_activity_updated_at();
+
+-- Trigger functions are not public RPC endpoints.
+revoke all on function public.jc_touch_profile_updated_at() from public, anon, authenticated;
+revoke all on function public.jc_touch_profile_activity_updated_at() from public, anon, authenticated;
