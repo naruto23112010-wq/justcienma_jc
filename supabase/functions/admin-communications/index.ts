@@ -295,7 +295,7 @@ Deno.serve(async (req) => {
       const batch = recipients.slice(i, i + 5);
       const results = await Promise.all(batch.map(async (user) => {
         try {
-          await sendGmailMessage(user.email || "", subject, message + "\\n\\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.");
+          await sendGmailMessage(user.email || "", subject, message + "\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.");
           return { user, ok: true };
         } catch (error) {
           console.error("announcement Gmail delivery failed", { status: "failed", reason: error instanceof Error ? error.message : "unknown" });
