@@ -39,10 +39,16 @@
       : `${SUPABASE_URL}/rest/v1/${table}`;
 
     try {
+      let bearer = SUPABASE_ANON_KEY;
+      try {
+        const { data } = authClient ? await authClient.auth.getSession() : { data: { session: null } };
+        bearer = data?.session?.access_token || SUPABASE_ANON_KEY;
+      } catch {}
       const response = await fetch(url, {
         method: 'POST',
         headers: {
           ...baseHeaders,
+          Authorization: `Bearer ${bearer}`,
           Prefer: upsert
             ? 'resolution=merge-duplicates,return=minimal'
             : 'return=minimal'
