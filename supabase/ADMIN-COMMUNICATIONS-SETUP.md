@@ -15,6 +15,11 @@ The owner dashboard sends individual and opted-in announcement emails through th
 
 **Important:** Gmail's `gmail.send` permission is a sensitive scope. If the Google OAuth app remains in Testing mode, Google refresh-token authorizations for Gmail scopes expire after 7 days. For ongoing use, review Google's publishing and verification requirements for the app's intended audience. Do not share OAuth secrets or tokens in chat, GitHub, or browser code.
 
+
+## 2.1 Selected sender mailbox
+
+The requested sender mailbox for this setup is `owner.of.jc@gmail.com`. Sign in to Google Cloud and complete the OAuth consent/grant while authenticated as this exact Google account. Set `GOOGLE_SENDER_EMAIL` to `owner.of.jc@gmail.com` in Supabase only after that same mailbox has granted the `gmail.send` permission. The address alone does not authorize sending, and no messages can be sent until the OAuth client and refresh token are configured.
+
 ## 2. Add Supabase Edge Function secrets
 
 In Supabase Dashboard → Edge Functions → Secrets, add these four secrets:
