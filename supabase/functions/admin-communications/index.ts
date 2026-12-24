@@ -91,6 +91,16 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (body.action === "list-email-log") {
+    const { data, error } = await adminClient
+      .from("jc_email_log")
+      .select("id,created_at,recipient_id,kind,subject,status")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) return json({ error: "Email log is not ready. Apply the admin-email-log.sql setup first." }, 503);
+    return json({ logs: data || [] });
+  }
+
   const subject = String(body.subject || "").trim().slice(0, 120);
   const message = String(body.message || "").trim().slice(0, 1500);
   const resendKey = Deno.env.get("RESEND_API_KEY");
@@ -107,7 +117,12 @@ Deno.serve(async (req) => {
         headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\n\n${message}` }),
       });
-      if (!response.ok) return json({ error: "Email provider rejected the message." }, 502);
+      const sent = response.ok;
+      await adminClient.from("jc_email_log").insert({
+        sender_id: authData.user.id, recipient_id: body.userId,
+        kind: "individual", subject, status: sent ? "sent" : "failed",
+      });
+      if (!sent) return json({ error: "Email provider rejected the message." }, 502);
       return json({ sent: true });
     } catch {
       return json({ error: "Email provider request failed." }, 502);
@@ -149,13 +164,17 @@ Deno.serve(async (req) => {
               text: `${subject}\n\n${message}\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.`,
             }),
           });
-          return response.ok;
+          return { user, ok: response.ok };
         } catch {
-          return false;
+          return { user, ok: false };
         }
       }));
-      sent += results.filter(Boolean).length;
-      failed += results.filter((ok) => !ok).length;
+      await adminClient.from("jc_email_log").insert(results.map(({ user, ok }) => ({
+        sender_id: authData.user.id, recipient_id: user.id,
+        kind: "announcement", subject, status: ok ? "sent" : "failed",
+      })));
+      sent += results.filter((result) => result.ok).length;
+      failed += results.filter((result) => !result.ok).length;
     }
 
     const nextOffset = offset + recipients.length;
