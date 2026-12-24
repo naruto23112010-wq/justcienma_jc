@@ -196,3 +196,12 @@ for each row execute function public.jc_touch_profile_activity_updated_at();
 -- Trigger functions are not public RPC endpoints.
 revoke all on function public.jc_touch_profile_updated_at() from public, anon, authenticated;
 revoke all on function public.jc_touch_profile_activity_updated_at() from public, anon, authenticated;
+
+-- Keep the project's existing RLS event trigger active, but remove client EXECUTE grants.
+do $
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    execute 'revoke all on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end
+$;
