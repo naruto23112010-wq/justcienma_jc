@@ -465,7 +465,7 @@ async function hashProfilePin(pin) {
       grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
       grid.querySelectorAll('[data-del]').forEach((b) => {
         b.disabled = !profilesUser;
-        b.onclick = () => {
+        b.onclick = async () => {
           if (!profilesUser) return;
           const target=list[Number(b.dataset.del)];if(!target||target.isKids)return;b.disabled=true;
           if(target.id){const {error}=await profilesSupabase.from('profiles').delete().eq('id',target.id).eq('user_id',profilesUser.id);if(error){alert('تعذر حذف البروفايل: '+error.message);b.disabled=false;return;}}
