@@ -133,6 +133,7 @@
           <input id="ch-fallback" type="url" placeholder="رابط بديل (اختياري)" />
           <button class="btn red" type="submit">+ إضافة القناة</button>
         </form>
+        <div class="muted" id="channels-status" role="status" style="margin-top:10px;"></div>
         <div class="list" id="channels-list"></div>
       </section>
 
@@ -215,31 +216,96 @@
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     function getChannels() {
-      try { return JSON.parse(localStorage.getItem(CH_KEY) || '[]'); }
-      catch { return []; }
+      try {
+        const value = JSON.parse(localStorage.getItem(CH_KEY) || '[]');
+        return Array.isArray(value) ? value.filter((item) => item && item.name && item.stream) : [];
+      } catch { return []; }
     }
 
-    function renderChannels() {
-      const list = getChannels();
+    function channelIdentity(channel) {
+      return [String(channel.name || '').trim().toLowerCase(), String(channel.stream || channel.stream_url || '').trim().toLowerCase()].join('|');
+    }
+
+    async function loadChannels() {
+      const localChannels = getChannels();
+      try {
+        const { data, error } = await supabaseClient.from('jc_custom_channels')
+          .select('id,name,stream_url,fallback_url,sort_order,is_active,created_at')
+          .eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+        if (error) throw error;
+
+        let remote = Array.isArray(data) ? data : [];
+        const known = new Set(remote.map((item) => channelIdentity({ name: item.name, stream_url: item.stream_url })));
+        const missing = localChannels.filter((item) => !known.has(channelIdentity(item)));
+        if (missing.length) {
+          const { error: importError } = await supabaseClient.from('jc_custom_channels').insert(missing.map((item, index) => ({
+            name: String(item.name).trim().slice(0, 80),
+            stream_url: item.stream,
+            fallback_url: item.fallback || item.stream,
+            sort_order: index
+          })));
+          if (!importError) {
+            const refreshed = await supabaseClient.from('jc_custom_channels')
+              .select('id,name,stream_url,fallback_url,sort_order,is_active,created_at')
+              .eq('is_active', true).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+            if (!refreshed.error) remote = refreshed.data || remote;
+          } else {
+            console.warn('JustCinema channel import deferred; local data remains available:', importError.message);
+          }
+        }
+
+        const remoteChannels = remote.map((item) => ({
+          id: item.id,
+          name: item.name,
+          stream: item.stream_url,
+          fallback: item.fallback_url || item.stream_url
+        }));
+        const remoteKeys = new Set(remoteChannels.map(channelIdentity));
+        const localOnly = localChannels.filter((item) => !remoteKeys.has(channelIdentity(item))).map((item) => ({ ...item, localOnly: true }));
+        return [...remoteChannels, ...localOnly];
+      } catch (error) {
+        console.info('Shared channels are not enabled yet; using this browser’s saved channels.', error.message || error);
+        return localChannels.map((item) => ({ ...item, localOnly: true }));
+      }
+    }
+
+    async function renderChannels() {
       const box = document.getElementById('channels-list');
+      const status = document.getElementById('channels-status');
+      const list = await loadChannels();
+      if (!box) return;
+      if (status) status.textContent = list.some((item) => item.id)
+        ? 'القنوات متزامنة عبر حسابات الموقع.'
+        : 'القنوات محفوظة محليًا على هذا المتصفح إلى أن يتم تفعيل التخزين المشترك.';
       if (!list.length) {
         box.innerHTML = '<div class="muted">لا توجد قنوات مخصصة مضافة بعد.</div>';
         return;
       }
-      box.innerHTML = list.map((c, i) => `
+      box.innerHTML = list.map((channel, index) => `
         <div class="row">
           <div>
-            <strong>${esc(c.name)}</strong>
-            <div class="muted">${esc(c.stream)}</div>
+            <strong>${esc(channel.name)}</strong>
+            <div class="muted">${esc(channel.stream)}</div>
           </div>
-          <button class="btn" data-del="${i}" type="button">حذف</button>
+          <button class="btn" data-del="${index}" type="button">حذف</button>
         </div>
       `).join('');
-      box.querySelectorAll('[data-del]').forEach((b) => {
-        b.onclick = () => {
-          const next = getChannels().filter((_, idx) => idx !== Number(b.dataset.del));
+      box.querySelectorAll('[data-del]').forEach((button) => {
+        button.onclick = async () => {
+          const channel = list[Number(button.dataset.del)];
+          if (!channel) return;
+          button.disabled = true;
+          if (channel.id) {
+            const { error } = await supabaseClient.from('jc_custom_channels').delete().eq('id', channel.id);
+            if (error) {
+              if (status) status.textContent = 'تعذر حذف القناة المشتركة: ' + error.message;
+              button.disabled = false;
+              return;
+            }
+          }
+          const next = getChannels().filter((item) => channelIdentity(item) !== channelIdentity(channel));
           localStorage.setItem(CH_KEY, JSON.stringify(next));
-          renderChannels();
+          await renderChannels();
         };
       });
     }
@@ -364,17 +430,36 @@
       } finally { button.disabled = false; }
     };
 
-    document.getElementById('channel-form').onsubmit = (e) => {
+    document.getElementById('channel-form').onsubmit = async (e) => {
       e.preventDefault();
       const name = document.getElementById('ch-name').value.trim();
-      const stream = document.getElementById('ch-stream').value.trim();
-      const fallback = document.getElementById('ch-fallback').value.trim() || stream;
-      if (!name || !stream) return;
-      const list = getChannels();
-      list.unshift({ name, stream, fallback });
-      localStorage.setItem(CH_KEY, JSON.stringify(list));
-      e.target.reset();
-      renderChannels();
+      const stream = safeHttpsUrl(document.getElementById('ch-stream').value, true);
+      const fallbackRaw = document.getElementById('ch-fallback').value.trim();
+      const fallback = fallbackRaw ? safeHttpsUrl(fallbackRaw, true) : stream;
+      const status = document.getElementById('channels-status');
+      if (!name || name.length > 80 || !stream || !fallback) {
+        if (status) status.textContent = 'اكتب اسمًا صحيحًا ورابطَي HTTPS صالحين.';
+        return;
+      }
+      const button = e.target.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        const { error } = await supabaseClient.from('jc_custom_channels').insert({
+          name, stream_url: stream, fallback_url: fallback, sort_order: 0, is_active: true
+        });
+        if (error) throw error;
+        if (status) status.textContent = 'تم حفظ القناة على الموقع لكل الزوار.';
+      } catch (error) {
+        const list = getChannels();
+        list.unshift({ name, stream, fallback });
+        localStorage.setItem(CH_KEY, JSON.stringify(list));
+        if (status) status.textContent = 'تم حفظ القناة على هذا المتصفح فقط. فعّل ترحيل جدول القنوات لمزامنتها بين الأجهزة.';
+        console.warn('Shared channel save unavailable; saved locally:', error.message || error);
+      } finally {
+        button.disabled = false;
+        e.target.reset();
+        await renderChannels();
+      }
     };
 
     document.getElementById('reset-scores').onclick = () => {
