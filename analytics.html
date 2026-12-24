@@ -198,13 +198,22 @@
     async function loadStats() {
       $('status').textContent = 'جاري تحميل الإحصائيات...';
       try {
-        const [events, presence] = await Promise.all([
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session?.access_token) throw new Error('انتهت الجلسة. سجّل الدخول مرة أخرى.');
+        const [events, liveResponse] = await Promise.all([
           getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc&limit=5000'),
-          getTable('jc_presence', 'select=session_id,section,last_seen&order=last_seen.desc&limit=1000')
+          fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
+            method: 'POST',
+            headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'stats' })
+          })
         ]);
+        if (!liveResponse.ok) throw new Error('تعذر تحميل الحضور المباشر: ' + await liveResponse.text());
+        const liveStats = await liveResponse.json();
+        const presence = liveStats.presence || [];
 
         const now = Date.now();
-        const cutoff = now - 45000;
+        const cutoff = now - 60000;
         const weekCutoff = now - 7 * 24 * 60 * 60 * 1000;
         const active = presence.filter((item) => new Date(item.last_seen).getTime() >= cutoff);
         const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
@@ -220,7 +229,10 @@
         const max = Math.max(1, ...sorted.map((item) => item[1]));
         const uniqueSessions = new Set([...events.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
 
-        $('online').textContent = active.length;
+        $('online').textContent = liveStats.onlineTotal ?? active.length;
+        $('accounts-total').textContent = liveStats.accountsTotal == null ? '—' : Number(liveStats.accountsTotal).toLocaleString('ar-EG');
+        $('accounts-used').textContent = liveStats.onlineAccounts == null ? '—' : Number(liveStats.onlineAccounts).toLocaleString('ar-EG');
+        $('accounts-logins').textContent = '—';
         $('views').textContent = events.length;
         $('visitors').textContent = uniqueSessions.size;
         $('top').textContent = sorted.length ? (SECTION_LABELS[sorted[0][0]] || sorted[0][0]) : '—';
@@ -254,7 +266,7 @@
       } catch (error) {
         console.error(error);
         $('status').textContent = 'فشل تحميل البيانات: ' + error.message;
-        $('note').textContent = 'راجع صلاحيات SELECT وسياسات RLS لجدولي jc_events وjc_presence.';
+        $('note').textContent = 'تأكد من تطبيق ملف supabase/jc-live-presence.sql ونشر دالة jc-live-presence. لم نغيّر صلاحيات الكتابة العامة.';
       }
     }
 
