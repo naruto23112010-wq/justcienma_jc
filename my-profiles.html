@@ -281,7 +281,24 @@ async function hashProfilePin(pin) {
         return Array.from(new Uint8Array(bits)).map(v=>v.toString(16).padStart(2,'0')).join('')===parts[3];
       } catch { return false; }
     }
+    function profileAvatarPathFromUrl(value) {
+      const marker='/storage/v1/object/sign/jc-profile-avatars/';
+      const index=String(value||'').indexOf(marker);
+      if(index<0)return null;
+      return decodeURIComponent(String(value).slice(index+marker.length).split('?')[0]);
+    }
+    async function resolveProfileAvatar(value) {
+      if(!value)return DEFAULT_AVATAR;
+      if(profilesUser&&value.startsWith(profilesUser.id+'/')){
+        const {data,error}=await profilesSupabase.storage.from('jc-profile-avatars').createSignedUrl(value,604800);
+        if(error)throw error;
+        return data.signedUrl;
+      }
+      return value;
+    }
     async function uploadProfileAvatar(value) {
+      const existingPath=profileAvatarPathFromUrl(value);
+      if(existingPath)return existingPath;
       if(!value||!value.startsWith('data:image/'))return value||DEFAULT_AVATAR;
       const blob=await(await fetch(value)).blob();
       if(!['image/webp','image/jpeg','image/png'].includes(blob.type))throw new Error('صيغة الصورة غير مدعومة.');
@@ -289,7 +306,7 @@ async function hashProfilePin(pin) {
       const path=profilesUser.id+'/'+crypto.randomUUID()+'.'+ext;
       const {error}=await profilesSupabase.storage.from('jc-profile-avatars').upload(path,blob,{contentType:blob.type,upsert:false});
       if(error)throw error;
-      return profilesSupabase.storage.from('jc-profile-avatars').getPublicUrl(path).data.publicUrl;
+      return path;
     }
     let cloudProfilesLoading=false;
     async function loadCloudProfiles() {
@@ -312,7 +329,7 @@ async function hashProfilePin(pin) {
             if(result.error)throw result.error;rows.push(result.data);
           }
         }
-        const cloud=rows.map(row=>({id:row.id,name:row.name,avatar:row.avatar_url||DEFAULT_AVATAR,pinHash:row.pin_hash||'',isKids:false}));
+        const cloud=await Promise.all(rows.map(async row=>({id:row.id,name:row.name,avatar:await resolveProfileAvatar(row.avatar_url||DEFAULT_AVATAR),pinHash:row.pin_hash||'',isKids:false})));
         const next=[...defaults,...cloud.filter(p=>p.name.toLowerCase()!=='kids')];
         localStorage.setItem(LIST_KEY,JSON.stringify(next));localStorage.setItem('jc_profiles_owner_v1',profilesUser.id);
         const previous=getActive(),active=next.find(p=>p.id&&p.id===previous?.id)||next.find(p=>p.name===previous?.name)||next[0];
@@ -323,11 +340,12 @@ async function hashProfilePin(pin) {
     async function persistCloudProfile(profile) {
       if(!profilesUser||!profilesSupabase)throw new Error('سجّل الدخول أولًا.');
       const avatar_url=await uploadProfileAvatar(profile.avatar);
+      const avatar=await resolveProfileAvatar(avatar_url);
       const pin_hash=profile.pin?await hashProfilePin(profile.pin):(profile.pinHash||null);
       const payload={user_id:profilesUser.id,name:profile.name,avatar_url,pin_hash};
       const result=profile.id?await profilesSupabase.from('profiles').update(payload).eq('id',profile.id).eq('user_id',profilesUser.id).select('id').single():await profilesSupabase.from('profiles').insert(payload).select('id').single();
       if(result.error)throw result.error;
-      return {...profile,id:result.data.id,avatar:avatar_url,pinHash:pin_hash,pin:undefined};
+      return {...profile,id:result.data.id,avatar, pinHash:pin_hash,pin:undefined};
     }
     function getProfiles() {
       try { const list = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); const clean = Array.isArray(list) ? list.filter(p => p && String(p.name || '').trim()).map(p => (p.isKids || String(p.name || '').trim().toLowerCase() === 'kids') ? {...p,name:'Kids',avatar:DEFAULT_AVATAR,pin:'',isKids:true} : p) : []; const result = clean.length ? clean : defaults; localStorage.setItem(LIST_KEY, JSON.stringify(result)); return result; }
