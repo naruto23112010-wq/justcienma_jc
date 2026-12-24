@@ -474,6 +474,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="btn-sm sky" type="submit" id="search-submit">بحث</button>
       </form>
       <div id="search-hint" class="search-hint" aria-live="polite">اكتب اسم العمل وهتظهر النتائج تلقائيًا.</div>
+      <div id="search-recent" class="search-hint" aria-label="عمليات البحث الأخيرة"></div>
       <div class="grid" id="search-grid" aria-live="polite" aria-busy="false"></div>
     </section>
 
@@ -1295,6 +1296,30 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       }
     }
 
+    function renderRecentSearches() {
+      const box = document.getElementById('search-recent');
+      let terms = [];
+      try { terms = JSON.parse(localStorage.getItem('jc_search_history_v1') || '[]'); } catch {}
+      if (!Array.isArray(terms) || !terms.length) { box.replaceChildren(); return; }
+      const label = document.createElement('span'); label.textContent = 'عمليات بحثك الأخيرة: '; box.replaceChildren(label);
+      terms.slice(0,8).forEach(term => {
+        const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'btn-sm';
+        chip.textContent = term; chip.addEventListener('click', () => { searchInput.value = term; runLiveSearch(); });
+        box.append(chip);
+      });
+      const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'btn-sm'; clear.textContent = 'مسح';
+      clear.addEventListener('click', () => { localStorage.removeItem('jc_search_history_v1'); renderRecentSearches(); });
+      box.append(clear);
+    }
+    function rememberSearchTerm(term) {
+      const value = String(term || '').trim().slice(0,80);
+      if (value.length < 2) return;
+      let terms = [];
+      try { terms = JSON.parse(localStorage.getItem('jc_search_history_v1') || '[]'); } catch {}
+      terms = [value, ...(Array.isArray(terms) ? terms.filter(item => String(item).toLowerCase() !== value.toLowerCase()) : [])].slice(0,8);
+      try { localStorage.setItem('jc_search_history_v1', JSON.stringify(terms)); } catch {}
+      renderRecentSearches();
+    }
     searchInput.addEventListener('input', () => {
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(runLiveSearch, 220);
@@ -1302,8 +1327,10 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     document.getElementById('search-form').onsubmit = (e) => {
       e.preventDefault();
       clearTimeout(searchDebounce);
+      rememberSearchTerm(searchInput.value);
       runLiveSearch();
     };
+    renderRecentSearches();
 
     const UI_EN = {
       'قد يعجبك':'Recommended for you',
