@@ -535,7 +535,7 @@ async function hashProfilePin(pin) {
     document.getElementById('wizard-back').onclick=()=>showWizardStep(Math.max(1,wizardStep-1));
     document.getElementById('wizard-save').onclick=async()=>{
       if(!profilesUser)return;const name=document.getElementById('wizard-name').value.trim(),pin=document.getElementById('wizard-pin').value.trim(),status=document.getElementById('wizard-status'),button=document.getElementById('wizard-save');
-      if(!name)return;if(pin&&!/^\\d{4}$/.test(pin)){status.textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
+      if(!name)return;if(pin&&!/^\d{4}$/.test(pin)){status.textContent='رمز PIN لازم يكون 4 أرقام بالضبط.';return;}
       const list=getProfiles(),duplicate=list.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.name.toLowerCase()!==editingProfileName.toLowerCase());if(duplicate){status.textContent='الاسم ده مستخدم بالفعل.';return;}
       let profile;if(wizardMode==='edit'){const index=list.findIndex(p=>p.name===editingProfileName);if(index<0||list[index].isKids)return;profile={...list[index],name,avatar:selectedAvatar,pin};}else profile={name,avatar:selectedAvatar,pin};
       button.disabled=true;status.textContent='جاري مزامنة البروفايل مع حسابك...';
