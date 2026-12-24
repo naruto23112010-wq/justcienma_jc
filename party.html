@@ -7,6 +7,7 @@
 <style>
 :root{color-scheme:dark;--bg:#070b16;--panel:#111b2e;--line:#263a59;--cyan:#38bdf8;--muted:#9aabc3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#102849,var(--bg) 55%);color:#f3f7ff;font-family:system-ui, sans-serif;min-height:100vh;padding:18px}.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:1.5rem}.panel{background:#101a2c;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}.muted{color:var(--muted);line-height:1.7;font-size:.9rem}input,button{font:inherit;border-radius:11px;padding:11px 13px}input{background:#081222;border:1px solid var(--line);color:white;min-width:0;flex:1}button{border:0;background:linear-gradient(135deg,#0284c7,var(--cyan));color:#04111f;font-weight:900;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 180px}.code{font-size:1.35rem;letter-spacing:.12em;font-weight:950;color:var(--cyan)}#messages{height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#080f1d;border:1px solid var(--line);border-radius:12px;margin:12px 0}.msg{padding:9px 12px;border-radius:12px;background:#17263d;overflow-wrap:anywhere}.msg b{color:var(--cyan)}.hidden{display:none!important}.warn{border-color:#8a6330;background:#211b11}.small{font-size:.78rem;color:var(--muted)}a{color:var(--cyan)}@media(max-width:520px){body{padding:12px}.panel{padding:13px}.top{align-items:flex-start}}
 </style>  <link rel="stylesheet" href="jc-branding.css">
+<link rel="stylesheet" href="jc-performance.css?v=1">
   <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
 </head>
@@ -37,4 +38,5 @@ $('copy').onclick=async()=>{const url=new URL(location.href);url.searchParams.se
 if(new URLSearchParams(location.search).has('room'))$('room-input').value=new URLSearchParams(location.search).get('room');
 window.addEventListener('pagehide',()=>{if(channel)client.removeChannel(channel)});
 })();
-</script></body></html>
+</script><script src="cinema-experience.js" defer></script>
+</body></html>
