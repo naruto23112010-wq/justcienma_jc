@@ -589,6 +589,13 @@ async function syncProfileActivity(item) {
         : await query.delete().eq('profile_id', active.id).eq('media_id', Number(mediaId)).eq('media_type', mediaType).eq('activity_type', activity);
       if (result.error) throw result.error;
     }
+    if (base.progress_seconds > 0) {
+      const progress = await customSupabase.from('jc_profile_activity').upsert(
+        { ...base, activity_type: 'progress' },
+        { onConflict: 'profile_id,media_id,media_type,activity_type' }
+      );
+      if (progress.error) throw progress.error;
+    }
   } catch (error) {
     console.warn('JustCinema cloud watch history sync deferred:', error.message || error);
   }
@@ -1005,6 +1012,15 @@ window.addEventListener("message", event => {
       const key = String(media.id || mediaId);
       progress[key] = media;
       safeWrite("vidoraProgress", progress);
+      const currentTime = Number(media.currentTime ?? media.current_time ?? media.position ?? media.progress ?? 0);
+      const duration = Number(media.duration ?? media.durationSeconds ?? media.totalDuration ?? 0);
+      if (Number.isFinite(currentTime) && currentTime > 0) {
+        void syncProfileActivity({
+          ...mediaData,
+          progressSeconds: Math.floor(currentTime),
+          durationSeconds: Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : 0
+        });
+      }
     } catch (error) {
       console.warn("Vidora progress could not be saved:", error);
     }
