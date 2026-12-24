@@ -164,6 +164,14 @@
         <div class="muted" id="users-status" role="status" style="margin-top:10px;">جاري التحميل...</div>
         <div class="list" id="users-list"></div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;">سجل الرسائل</h3>
+            <button class="btn" id="load-email-log" type="button">تحديث السجل</button>
+          </div>
+          <div class="list" id="email-log-list"></div>
+          <div class="muted" id="email-log-status" role="status" style="margin-top:8px;"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <h3 style="margin:0 0 10px;">رسالة مباشرة لمستخدم</h3>
           <div class="form-grid">
             <select id="direct-user" aria-label="اختيار المستخدم"><option value="">اختار مستخدم من القائمة</option></select>
@@ -403,12 +411,18 @@
 
     let announcementOffset = 0;
     let announcementBatchPending = false;
+    let activeAnnouncement = null;
     document.getElementById('send-announcement').onclick = async () => {
       const subject = document.getElementById('announcement-subject').value.trim();
       const message = document.getElementById('announcement-message').value.trim();
       const status = document.getElementById('announcement-status');
       if (!subject || !message) { status.textContent = 'اكتب العنوان والمحتوى الأول.'; return; }
       if (announcementBatchPending) return;
+      if (announcementOffset && activeAnnouncement && (subject !== activeAnnouncement.subject || message !== activeAnnouncement.message)) {
+        status.textContent = 'كمّل دفعات الإعلان الحالي بنفس العنوان والمحتوى، أو انتظر انتهاءه لبدء إعلان جديد.';
+        return;
+      }
+      if (!announcementOffset) activeAnnouncement = { subject, message };
       if (!confirm(announcementOffset ? 'إرسال الدفعة التالية للمشتركين فقط؟' : 'تأكيد بدء الإرسال للمستخدمين الذين وافقوا على الإعلانات فقط؟')) return;
       announcementBatchPending = true;
       const button = document.getElementById('send-announcement');
@@ -419,12 +433,34 @@
         announcementOffset = data.nextOffset || 0;
         status.textContent = `تم إرسال الدفعة: ${data.sent} | فشل: ${data.failed} | متبقٍ: ${data.remaining}`;
         button.textContent = data.remaining ? 'إرسال الدفعة التالية' : 'إرسال إعلان جديد';
-        if (!data.remaining) announcementOffset = 0;
+        if (!data.remaining) { announcementOffset = 0; activeAnnouncement = null; }
       } catch (error) {
         status.textContent = error.message || 'تعذر الإرسال. تأكد من إعداد خدمة البريد.';
       } finally {
         announcementBatchPending = false;
         button.disabled = false;
+      }
+    };
+
+    document.getElementById('load-email-log').onclick = async () => {
+      const status = document.getElementById('email-log-status');
+      const box = document.getElementById('email-log-list');
+      status.textContent = 'جاري تحميل السجل...';
+      box.replaceChildren();
+      try {
+        const data = await callAdminCommunications({ action: 'list-email-log' });
+        if (!data.logs?.length) { status.textContent = 'لا توجد رسائل مسجلة بعد.'; return; }
+        status.textContent = `آخر ${data.logs.length} رسالة`;
+        for (const log of data.logs) {
+          const row = document.createElement('div'); row.className = 'row';
+          const info = document.createElement('div');
+          const title = document.createElement('strong'); title.textContent = log.subject || 'بدون عنوان';
+          const meta = document.createElement('div'); meta.className = 'muted';
+          meta.textContent = `${log.kind === 'announcement' ? 'إعلان جماعي' : 'رسالة فردية'} • ${log.status === 'sent' ? 'تم الإرسال' : 'فشل'} • ${new Date(log.created_at).toLocaleString('ar-EG')}`;
+          info.append(title, meta); row.append(info); box.append(row);
+        }
+      } catch (error) {
+        status.textContent = error.message || 'تعذر تحميل سجل الرسائل. تأكد من تطبيق ملف SQL.';
       }
     };
 
@@ -471,6 +507,7 @@
         renderScores();
         loadCustomMedia();
         document.getElementById('load-users').click();
+        document.getElementById('load-email-log').click();
       }
     }
 
