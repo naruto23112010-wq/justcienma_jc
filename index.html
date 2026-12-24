@@ -771,6 +771,13 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
     if (supabaseClient) {
       supabaseClient.auth.onAuthStateChange((event, s) => {
+        if (event === 'SIGNED_IN' && s?.access_token && s?.user) {
+          fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'record_login', eventId: crypto.randomUUID() })
+          }).catch((error) => console.warn('Login analytics event was not recorded', error));
+        }
         setTimeout(() => refreshAccount(s?.user || null), 0);
       });
       supabaseClient.auth.getSession().then(({ data }) => refreshAccount(data.session?.user || null));
