@@ -148,6 +148,13 @@
       <div class="muted" id="list-date">قائمتي المحفوظة</div>
       <div class="saved-grid" id="saved-grid"></div>
     </section>
+    <section class="panel" id="recommendations-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div><h2 style="margin:0;">✨ اختيارات على ذوقك</h2><div class="muted">اقتراحات مبنية على سجل المشاهدة والمفضلة في البروفايل النشط.</div></div>
+        <button class="btn" id="refresh-recommendations" type="button">تحديث الاقتراحات</button>
+      </div>
+      <div class="saved-grid" id="recommendations-grid"><div class="muted">جاري تجهيز اقتراحاتك...</div></div>
+    </section>
 
     <section class="panel profile-management-panel">
       <h2 style="margin:0;">إدارة البروفايلات</h2>
@@ -370,15 +377,67 @@
       render();
     }
 
-    function renderSaved(profileName) {
+    async function renderSaved(profileName) {
       const key = `adham_saved_${profileName || 'Adham'}`;
       let items = [];
       try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      const activeProfile = getActive();
+      if (profilesUser && activeProfile?.id && profilesSupabase) {
+        try {
+          const { data, error } = await profilesSupabase.from('jc_profile_activity')
+            .select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at')
+            .eq('profile_id', activeProfile.id).order('updated_at', { ascending: false }).limit(300);
+          if (error) throw error;
+          let activityRows = data || [];
+          const localOnly = items.filter(item => !['movie','tv'].includes(item.media_type || 'movie') || !Number.isSafeInteger(Number(item.id)));
+          const migrationMarker = 'jc_activity_migrated_v1_' + activeProfile.id;
+          if (!localStorage.getItem(migrationMarker) && items.length) {
+            const present = new Set(activityRows.map(row => row.media_type + ':' + row.media_id + ':' + row.activity_type));
+            const legacyRows = [];
+            for (const item of items) {
+              const type = item.media_type || 'movie', id = Number(item.id), mediaKey = type + ':' + id;
+              if (!['movie','tv'].includes(type) || !Number.isSafeInteger(id) || id <= 0) continue;
+              const base = { profile_id:activeProfile.id, user_id:profilesUser.id, media_id:id, media_type:type,
+                media_snapshot:{id,title:item.title||item.name||'',media_type:type,poster_path:item.poster_path||'',backdrop_path:item.backdrop_path||'',vote_average:Number(item.vote_average||0),overview:String(item.overview||'').slice(0,1200)},
+                progress_seconds:Math.max(0,Math.floor(Number(item.progressSeconds||0))),duration_seconds:Math.max(0,Math.floor(Number(item.durationSeconds||0))) };
+              const activities = ['history', ...(item.favorite?['favorite']:[]), ...(item.watched?['watched']:[]), ...(base.progress_seconds>0?['progress']:[])];
+              for (const activity of activities) {
+                const rowKey = mediaKey + ':' + activity;
+                if (!present.has(rowKey)) { legacyRows.push({...base,activity_type:activity}); present.add(rowKey); }
+              }
+            }
+            if (legacyRows.length) {
+              const migrated = await profilesSupabase.from('jc_profile_activity').upsert(legacyRows,{onConflict:'profile_id,media_id,media_type,activity_type'});
+              if (migrated.error) throw migrated.error;
+              const refreshed = await profilesSupabase.from('jc_profile_activity').select('media_id,media_type,activity_type,media_snapshot,progress_seconds,duration_seconds,updated_at').eq('profile_id',activeProfile.id).order('updated_at',{ascending:false}).limit(300);
+              if (refreshed.error) throw refreshed.error;
+              activityRows = refreshed.data || [];
+            }
+            localStorage.setItem(migrationMarker,'1');
+          }
+          const byMedia = new Map();
+          for (const row of activityRows) {
+            const key = String(row.media_type) + ':' + String(row.media_id);
+            const item = byMedia.get(key) || { ...(row.media_snapshot || {}), id: row.media_id, media_type: row.media_type };
+            if (row.activity_type === 'history') item.updatedAt = new Date(row.updated_at).getTime();
+            if (row.activity_type === 'favorite') item.favorite = true;
+            if (row.activity_type === 'watched') item.watched = true;
+            item.progressSeconds = Math.max(item.progressSeconds || 0, row.progress_seconds || 0);
+            item.durationSeconds = Math.max(item.durationSeconds || 0, row.duration_seconds || 0);
+            byMedia.set(key, item);
+          }
+          items = [...byMedia.values(), ...localOnly].sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          localStorage.setItem(key, JSON.stringify(items));
+        } catch (error) {
+          console.warn('Cloud activity could not be loaded; showing this device cache:', error.message || error);
+        }
+      }
       const favs = items.filter((x) => x.favorite);
       const watched = items.filter((x) => x.watched);
       document.getElementById('cnt-history').textContent = items.length;
       document.getElementById('cnt-favorites').textContent = favs.length;
       document.getElementById('cnt-watched').textContent = watched.length;
+      void renderRecommendations(items);
 
       const shown = activeTab === 'favorites' ? favs : activeTab === 'watched' ? watched : items;
       document.getElementById('list-date').textContent = new Date().toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -392,12 +451,77 @@
         </a>
       `).join('');
 
-      document.getElementById('clear-history-btn').onclick = () => {
+      document.getElementById('clear-history-btn').onclick = async () => {
         if (!confirm('مسح سجل هذا البروفايل؟')) return;
         localStorage.removeItem(key);
+        const active = getActive();
+        if (profilesUser && active?.id && profilesSupabase) {
+          const { error } = await profilesSupabase.from('jc_profile_activity').delete().eq('profile_id', active.id).eq('activity_type', 'history');
+          if (error) { alert('تم مسح النسخة المحلية، لكن تعذر مسح السجل السحابي: ' + error.message); }
+        }
         renderSaved(profileName);
       };
     }
+
+    let recommendationsRequest = 0;
+    async function renderRecommendations(items) {
+      const requestId = ++recommendationsRequest;
+      const box = document.getElementById('recommendations-grid');
+      const sources = (items || []).filter(item => item && ['movie','tv'].includes(item.media_type || 'movie'))
+        .sort((a,b) => (Number(b.updatedAt)||0) - (Number(a.updatedAt)||0)).slice(0,3);
+      if (!sources.length) {
+        box.innerHTML = '<div class="muted">ضيف أعمال لسجل المشاهدة أو المفضلة عشان نقدر نقترح عليك حاجات مناسبة.</div>';
+        return;
+      }
+      const seen = new Set((items || []).map(item => (item.media_type || 'movie') + ':' + item.id));
+      const cacheKey = 'jc_recommendations_' + ((getActive() || {}).id || (getActive() || {}).name || 'guest');
+      let results = [];
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+        if (cached && cached.expiresAt > Date.now() && Array.isArray(cached.items)) results = cached.items;
+      } catch {}
+      if (!results.length) {
+        const batches = await Promise.all(sources.map(async source => {
+          const type = source.media_type || 'movie';
+          try {
+            const response = await fetch(`https://api.themoviedb.org/3/${type}/${encodeURIComponent(source.id)}/recommendations?api_key=${API_KEY}&language=ar-SA&page=1`);
+            if (!response.ok) return [];
+            const data = await response.json();
+            return (data.results || []).map(item => ({...item, media_type:type}));
+          } catch { return []; }
+        }));
+        const unique = new Map();
+        batches.flat().forEach(item => {
+          const key = item.media_type + ':' + item.id;
+          if (!seen.has(key) && !unique.has(key)) unique.set(key, item);
+        });
+        results = [...unique.values()].sort((a,b) => (Number(b.vote_average)||0) - (Number(a.vote_average)||0)).slice(0,12);
+        try { sessionStorage.setItem(cacheKey, JSON.stringify({ expiresAt: Date.now() + 30*60*1000, items: results })); } catch {}
+      }
+      if (requestId !== recommendationsRequest) return;
+      if (!results.length) {
+        box.innerHTML = '<div class="muted">لسه مفيش اقتراحات كفاية. جرّب تضيف أعمال أكتر لسجلك.</div>';
+        return;
+      }
+      box.replaceChildren();
+      for (const item of results) {
+        const link = document.createElement('a');
+        link.className = 's-card';
+        link.href = 'watch.html?' + new URLSearchParams({ type: item.media_type, id: String(item.id) });
+        const image = document.createElement('img');
+        image.loading = 'lazy'; image.alt = item.title || item.name || '';
+        image.src = item.poster_path ? IMG + item.poster_path : '';
+        const title = document.createElement('div');
+        title.className = 's-title'; title.textContent = item.title || item.name || 'بدون عنوان';
+        link.append(image, title); box.append(link);
+      }
+    }
+    document.getElementById('refresh-recommendations').onclick = () => {
+      try { sessionStorage.removeItem('jc_recommendations_' + ((getActive() || {}).id || (getActive() || {}).name || 'guest')); } catch {}
+      const key = `adham_saved_${(getActive() || {}).name || 'Adham'}`;
+      let items = []; try { items = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+      void renderRecommendations(items);
+    };
 
     function updateProfileAccess() {
       const gate = document.getElementById('profile-auth-gate');
