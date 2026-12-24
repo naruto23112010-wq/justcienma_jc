@@ -54,13 +54,13 @@ function base64Url(value: string) {
   for (let offset = 0; offset < bytes.length; offset += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
   }
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 async function sendGmailMessage(to: string, subject: string, message: string) {
   const from = Deno.env.get("GOOGLE_SENDER_EMAIL");
-  if (!from || /[\\r\\n]/.test(from)) throw new Error("عنوان Gmail المرسل غير مضبوط في إعدادات Supabase.");
-  if (/[\\r\\n]/.test(to) || /[\\r\\n]/.test(subject)) throw new Error("Invalid email header.");
+  if (!from || /[\r\n]/.test(from)) throw new Error("عنوان Gmail المرسل غير مضبوط في إعدادات Supabase.");
+  if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("Invalid email header.");
   const mime = [
     `From: ${from}`,
     `To: ${to}`,
@@ -251,8 +251,6 @@ Deno.serve(async (req) => {
 
   const subject = String(body.subject || "").trim().slice(0, 120);
   const message = String(body.message || "").trim().slice(0, 1500);
-  const resendKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL");
   if (body.action === "send-individual") {
     if (!body.userId || !subject || !message) return json({ error: "User, subject and message are required." }, 400);
     if (!Deno.env.get("GOOGLE_CLIENT_ID") || !Deno.env.get("GOOGLE_CLIENT_SECRET") || !Deno.env.get("GOOGLE_REFRESH_TOKEN") || !Deno.env.get("GOOGLE_SENDER_EMAIL")) {
