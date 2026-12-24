@@ -1,0 +1,28 @@
+/* JustCinema motion + performance layer. Additive and safe for existing page logic. */
+:root{--jc-motion-fast:150ms;--jc-motion-base:220ms;--jc-ease:cubic-bezier(.2,.75,.25,1)}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+:where(.card,.tv-card,.banner-card,.cartoon-entry,.jc-resume-card,.profile-card,.gate-profile,.s-card){transition:transform var(--jc-motion-base) var(--jc-ease),border-color var(--jc-motion-base) ease,background-color var(--jc-motion-base) ease}
+@media(hover:hover) and (pointer:fine){
+ :where(.card,.tv-card,.banner-card,.cartoon-entry,.jc-resume-card,.profile-card,.gate-profile,.s-card):hover{transform:translate3d(0,-4px,0)}
+ :where(button,.btn,.btn-sm){transition:transform var(--jc-motion-fast) ease,filter var(--jc-motion-fast) ease,background-color var(--jc-motion-fast) ease}
+ :where(button,.btn,.btn-sm):hover{filter:brightness(1.07)}
+ :where(button,.btn,.btn-sm):active{transform:translateY(1px) scale(.985)}
+}
+.jc-reveal{opacity:0;transform:translate3d(0,12px,0);transition:opacity 320ms ease,transform 380ms var(--jc-ease)}
+.jc-reveal.jc-in-view{opacity:1;transform:translate3d(0,0,0)}
+.jc-scroll-progress{position:fixed;inset:0 0 auto;height:3px;z-index:2147481000;pointer-events:none}
+.jc-scroll-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#8b5cf6)}
+.jc-back-top{position:fixed;inset:auto 18px calc(88px + env(safe-area-inset-bottom)) auto;z-index:9000;width:42px;height:42px;border:1px solid var(--jc-line,rgba(167,139,250,.22));border-radius:50%;background:rgba(17,24,39,.94);color:var(--jc-text,#fff);font-size:20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 180ms ease,transform 180ms ease,visibility 180ms ease}
+.jc-back-top.is-visible{opacity:1;visibility:visible;transform:none}
+@media(max-width:700px){
+ html{scroll-padding-top:68px}
+ .topbar,.top,.drawer,.panel,.auth-box,.search-panel,.tv-stage,.player-box,.cartoon-wrap,.section-panel{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+ .jc-back-top{right:12px;bottom:calc(82px + env(safe-area-inset-bottom))}
+ .jc-scroll-progress span{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+ .jc-reveal{opacity:1!important;transform:none!important}
+ .jc-back-top{transition:none!important}
+}
