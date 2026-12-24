@@ -55,16 +55,46 @@
     }
   }
 
+  let authClient = null;
+  try {
+    if (window.supabase?.createClient) {
+      authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch (error) {
+    console.warn('JCAnalytics auth client unavailable:', error);
+  }
+
   async function heartbeat(force = false) {
     const now = Date.now();
     if (!force && now - lastHeartbeatAt < 5000) return;
     lastHeartbeatAt = now;
 
-    await postRow('jc_presence', {
-      session_id: sessionId,
-      section: currentSection,
-      last_seen: new Date(now).toISOString()
-    }, true);
+    try {
+      const { data } = authClient
+        ? await authClient.auth.getSession()
+        : { data: { session: null } };
+      const token = data?.session?.access_token || SUPABASE_ANON_KEY;
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'heartbeat',
+          sessionId,
+          section: currentSection
+        }),
+        keepalive: true
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        console.warn('JCAnalytics live presence rejected:', response.status, detail);
+      }
+    } catch (err) {
+      console.warn('JCAnalytics live presence failed:', err);
+    }
   }
 
   async function trackView(section = currentSection) {
