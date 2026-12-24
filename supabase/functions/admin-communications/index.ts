@@ -62,6 +62,7 @@ Deno.serve(async (req) => {
     email?: string;
     email_confirmed_at?: string | null;
     created_at: string;
+    last_sign_in_at?: string | null;
     user_metadata?: Record<string, unknown>;
     app_metadata?: { provider?: string; providers?: string[] };
   }> = [];
@@ -79,6 +80,7 @@ Deno.serve(async (req) => {
     email: user.email || "",
     confirmed: Boolean(user.email_confirmed_at),
     createdAt: user.created_at,
+    lastSignInAt: user.last_sign_in_at || null,
     emailUpdates: user.user_metadata?.email_updates === true,
     provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
   }));
