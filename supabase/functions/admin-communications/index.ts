@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     confirmed: Boolean(user.email_confirmed_at),
     createdAt: user.created_at,
     emailUpdates: user.user_metadata?.email_updates === true,
-    provider: Array.isArray(user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
+    provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
   }));
 
   if (body.action === "list-users") {
