@@ -119,19 +119,6 @@
     return url.toString();
   }
 
-  // 2Embed movie route: requires IMDb ID (not a TMDB numeric ID).
-  const TWOEMBED_BASE_URL = 'https://www.2embed.ru';
-
-  function generate2EmbedUrl({ type, imdbId }) {
-    if (type !== 'movie') {
-      throw new Error('مسار 2Embed المتاح هنا مخصص للأفلام فقط');
-    }
-    if (!imdbId) {
-      throw new Error('معرف IMDb غير متاح لهذا الفيلم');
-    }
-    return `${TWOEMBED_BASE_URL}/embed/imdb/movie?id=${encodeURIComponent(imdbId)}`;
-  }
-
   // AutoEmbed
   const AUTOEMBED_BASE_URL = 'https://autoembed.sbs/embed';
 
@@ -176,9 +163,7 @@
           ? generateVidoraUrl(params)
           : provider === 'autoembed'
             ? generateAutoEmbedUrl(params)
-            : provider === '2embed'
-              ? generate2EmbedUrl(params)
-              : generateVidApiUrl(params);
+: generateVidApiUrl(params);
 
       iframe.src = url;
       iframe.setAttribute('allowfullscreen', 'true');
@@ -205,7 +190,7 @@
     generateVidFastUrl,
     generateVidoraUrl,
     generateAutoEmbedUrl,
-    generate2EmbedUrl,
+
     loadPlayer
   };
 
