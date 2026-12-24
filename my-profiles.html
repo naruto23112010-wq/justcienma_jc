@@ -50,6 +50,8 @@
     .profile-google-main{width:100%;min-height:60px;margin:14px 0 4px;padding:13px 18px!important;display:flex!important;align-items:center;justify-content:center;gap:13px;border:1px solid rgba(255,255,255,.8)!important;border-radius:14px!important;background:#fff!important;color:#303134!important;font-family:Arial,sans-serif!important;font-size:1rem!important;font-weight:700!important;letter-spacing:0!important;box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 #fff;transition:transform .18s,box-shadow .18s,background .18s}
     .profile-google-main:hover{transform:translateY(-2px);background:#f8faff!important;box-shadow:0 13px 30px rgba(0,0,0,.28)}
     .profile-google-main:active{transform:translateY(0)}
+    .profile-google-main.is-authenticated{background:linear-gradient(135deg,#166534,#14532d)!important;border-color:#22c55e!important;color:#fff!important;box-shadow:0 8px 24px rgba(34,197,94,.18)}
+    .profile-google-main .auth-check{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#16a34a;color:#fff;font-size:1.1rem;font-weight:900}
     .profile-google-main .google-arrow{margin-inline-start:auto;color:#5f6368;font-size:1.2rem;font-weight:400}
     .profile-auth-top{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;padding:10px 15px!important;border:1px solid rgba(255,255,255,.65)!important;background:#fff!important;color:#303134!important;font-family:Arial,sans-serif!important;font-weight:700!important;border-radius:12px!important;box-shadow:0 5px 16px rgba(0,0,0,.18)}
     .profile-auth-top .google-g-icon{width:19px;height:19px;flex-basis:19px}
@@ -174,10 +176,7 @@
         </div>
       </div>
       <div class="profile-top-actions">
-        <div class="profile-auth-top-wrap">
-          <button class="btn sky profile-auth-top" id="profile-auth-google-top" type="button"><svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span></button>
-          <span class="profile-auth-top-status" id="profile-auth-top-status" role="status" aria-live="polite">تسجيل الدخول اختياري للتصفح</span>
-        </div>
+
         <a class="btn" href="index.html">← الرئيسية</a>
         <a class="btn" href="profiles.html">سجل المشاهدة</a>
         <a class="btn owner-only" href="admin.html" hidden>الأدمن</a>
@@ -401,7 +400,6 @@ async function hashProfilePin(pin) {
 
     async function updateProfileAccess() {
       const gate = document.getElementById('profile-auth-gate');
-      const status = document.getElementById('profile-auth-status');
       const signedIn = Boolean(profilesUser);
       let isOwner = false;
       if (profilesUser && profilesSupabase) {
@@ -411,27 +409,21 @@ async function hashProfilePin(pin) {
       gate.classList.toggle('profile-guest-lock', !signedIn);
       document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
       document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
-      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل دخول بالإيميل.';
+      document.getElementById('profile-auth-copy').textContent = signedIn
+        ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.'
+        : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج تسجيل الدخول.';
       document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
-      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
-      const topButton = document.getElementById('profile-auth-google-top');
-      const topStatus = document.getElementById('profile-auth-top-status');
+      const status = document.getElementById('profile-auth-status');
       const googleButton = document.getElementById('profile-auth-google');
-      [topButton, googleButton].forEach(button => {
-        if (!button) return;
-        button.disabled = signedIn;
-        button.setAttribute('aria-disabled', String(signedIn));
-      });
-      if (topButton) {
-        topButton.innerHTML = signedIn
-          ? '<span aria-hidden="true">✓</span><span>تم تسجيل الدخول</span>'
-          : '<svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span>';
-      }
-      if (topStatus) topStatus.textContent = signedIn ? 'مسجل الدخول بحساب ' + (profilesUser.email || 'Google') : 'سجّل الدخول لإدارة بروفايلاتك';
-      if (googleButton) googleButton.hidden = signedIn;
-      if (signedIn) {
-        status.textContent = '✓ تم تسجيل الدخول: ' + (profilesUser.email || '');
-        document.getElementById('profile-auth-copy').textContent = 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.';
+      status.textContent = signedIn ? '✓ تم تسجيل الدخول: ' + (profilesUser.email || '') : 'سجّل الدخول باستخدام Google لإدارة بروفايلاتك.';
+      if (googleButton) {
+        if (!googleButton.dataset.defaultHtml) googleButton.dataset.defaultHtml = googleButton.innerHTML;
+        googleButton.disabled = signedIn;
+        googleButton.setAttribute('aria-disabled', String(signedIn));
+        googleButton.classList.toggle('is-authenticated', signedIn);
+        googleButton.innerHTML = signedIn
+          ? '<span class="auth-check" aria-hidden="true">✓</span><span>تم تسجيل الدخول بنجاح</span>'
+          : googleButton.dataset.defaultHtml;
       }
     }
 
@@ -587,10 +579,6 @@ async function hashProfilePin(pin) {
       catch(error){status.textContent='تعذر حفظ البروفايل: '+(error.message||'خطأ غير معروف');}finally{button.disabled=false;}
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
-    document.getElementById('profile-auth-google-top').onclick = () => {
-      if (profilesUser) return;
-      document.getElementById('profile-auth-google').click();
-    };
     document.getElementById('profile-auth-google').onclick = async () => {
       if (!profilesSupabase || profilesUser) return;
       const button = document.getElementById('profile-auth-google');

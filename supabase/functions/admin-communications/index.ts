@@ -17,6 +17,74 @@ const escapeHtml = (value: string) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char] || char);
 
+let gmailAccessToken = "";
+let gmailAccessTokenExpiresAt = 0;
+
+async function getGmailAccessToken() {
+  if (gmailAccessToken && Date.now() < gmailAccessTokenExpiresAt - 60_000) return gmailAccessToken;
+  const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
+  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
+  const refreshToken = Deno.env.get("GOOGLE_REFRESH_TOKEN");
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error("Gmail is not configured. Add the Google OAuth secrets in Supabase.");
+  }
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token",
+    }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.access_token) {
+    console.error("Google token refresh failed", { status: response.status, error: result.error || "unknown" });
+    throw new Error("تعذر الاتصال بحساب Gmail. راجع إعدادات Google OAuth في Supabase.");
+  }
+  gmailAccessToken = result.access_token;
+  gmailAccessTokenExpiresAt = Date.now() + Math.max(60, Number(result.expires_in) || 3600) * 1000;
+  return gmailAccessToken;
+}
+
+function base64Url(value: string) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+async function sendGmailMessage(to: string, subject: string, message: string) {
+  const from = Deno.env.get("GOOGLE_SENDER_EMAIL");
+  if (!from || /[\r\n]/.test(from)) throw new Error("عنوان Gmail المرسل غير مضبوط في إعدادات Supabase.");
+  if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("Invalid email header.");
+  const mime = [
+    `From: ${from}`,
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(subject)))}?=`,
+    "MIME-Version: 1.0",
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    btoa(String.fromCharCode(...new TextEncoder().encode(message))),
+  ].join("\r\n");
+  const accessToken = await getGmailAccessToken();
+  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ raw: base64Url(mime) }),
+  });
+  if (!response.ok) {
+    const providerError = await response.json().catch(() => ({}));
+    console.error("Gmail send failed", { status: response.status, reason: providerError.error?.status || "unknown" });
+    throw new Error(response.status === 401 ? "انتهت صلاحية ربط Gmail. جدّد الاتصال بحساب Google." : "رفض Gmail إرسال الرسالة. راجع صلاحيات الإرسال وحالة الحساب.");
+  }
+  return await response.json().catch(() => ({}));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -104,36 +172,78 @@ Deno.serve(async (req) => {
 
   if (body.action === "list-users") {
     if (!(await loadUsers())) return json({ error: "Could not load user accounts." }, 500);
-    const publicUsers = users.map((user) => ({
-      id: user.id,
-      email: user.email || "",
-      confirmed: Boolean(user.email_confirmed_at),
-      createdAt: user.created_at,
-      lastSignInAt: user.last_sign_in_at || null,
-      bannedUntil: user.banned_until || null,
-      status: user.banned_until && new Date(user.banned_until).getTime() > Date.now()
-        ? "banned"
-        : user.email_confirmed_at ? "active" : "pending",
-      emailUpdates: user.user_metadata?.email_updates === true,
-      provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
-    }));
-    await writeAudit("users.list", null, { returned: publicUsers.length, truncated: usersTruncated });
+    const groups = new Map<string, typeof users>();
+    for (const user of users) {
+      const email = String(user.email || "").trim();
+      const key = email ? email.toLowerCase() : `missing:${user.id}`;
+      const group = groups.get(key) || [];
+      group.push(user);
+      groups.set(key, group);
+    }
+    const publicUsers = Array.from(groups.values()).map((group) => {
+      const candidates = [...group].sort((a, b) => {
+        const aUsable = Boolean(a.email_confirmed_at) && !(a.banned_until && new Date(a.banned_until).getTime() > Date.now());
+        const bUsable = Boolean(b.email_confirmed_at) && !(b.banned_until && new Date(b.banned_until).getTime() > Date.now());
+        if (aUsable !== bUsable) return Number(bUsable) - Number(aUsable);
+        return new Date(b.last_sign_in_at || 0).getTime() - new Date(a.last_sign_in_at || 0).getTime();
+      });
+      const primary = candidates[0];
+      const providerNames = new Set<string>();
+      for (const user of group) {
+        const userProviders = Array.isArray(user.app_metadata?.providers)
+          ? user.app_metadata.providers
+          : [user.app_metadata?.provider].filter(Boolean);
+        for (const provider of userProviders) {
+          if (provider === "google") providerNames.add("Google");
+          else if (provider === "email") providerNames.add("بريد إلكتروني");
+        }
+      }
+      const providers = [...providerNames];
+      if (!providers.length) providers.push("حساب");
+      const confirmed = group.some((user) => Boolean(user.email_confirmed_at));
+      const active = group.some((user) => Boolean(user.email_confirmed_at) && !(user.banned_until && new Date(user.banned_until).getTime() > Date.now()));
+      const banned = group.every((user) => user.banned_until && new Date(user.banned_until).getTime() > Date.now());
+      return {
+        id: primary.id,
+        accountIds: group.map((user) => user.id),
+        email: primary.email || "",
+        confirmed,
+        createdAt: group.map((user) => user.created_at).sort()[0],
+        lastSignInAt: group.map((user) => user.last_sign_in_at).filter(Boolean).sort().at(-1) || null,
+        bannedUntil: primary.banned_until || null,
+        status: active ? "active" : banned ? "banned" : "pending",
+        emailUpdates: group.some((user) => user.email_confirmed_at && user.user_metadata?.email_updates === true),
+        provider: providers.join(" + "),
+        providers,
+        duplicateCount: group.length,
+      };
+    });
+    await writeAudit("users.list", null, { returned: publicUsers.length, groupedAccounts: users.length - publicUsers.length, truncated: usersTruncated });
     return json({
       users: publicUsers,
       optedInCount: publicUsers.filter((user) => user.emailUpdates && user.confirmed && user.email).length,
+      rawAccountCount: users.length,
       truncated: usersTruncated,
     });
   }
 
   if (body.action === "list-email-log") {
     const { data, error } = await adminClient
-      .from("jc_email_log")
-      .select("id,created_at,recipient_id,kind,subject,status")
+      .from("jc_admin_audit_log")
+      .select("id,created_at,target_user_id,action,details")
+      .in("action", ["email.individual", "email.announcement_batch"])
       .order("created_at", { ascending: false })
       .limit(100);
-    if (error) return json({ error: "Email log is not ready. Apply the admin-email-log.sql setup first." }, 503);
-    await writeAudit("email_log.list", null, { returned: (data || []).length });
-    return json({ logs: data || [] });
+    if (error) return json({ error: "تعذر تحميل سجل الرسائل من سجل الإدارة." }, 503);
+    const logs = (data || []).map((item) => ({
+      id: item.id,
+      created_at: item.created_at,
+      recipient_id: item.target_user_id,
+      kind: item.action === "email.announcement_batch" ? "announcement" : "individual",
+      subject: item.details?.subject || "رسالة من لوحة الإدارة",
+      status: item.details?.status || "sent",
+    }));
+    return json({ logs });
   }
 
   if (body.action === "list-audit") {
@@ -149,87 +259,66 @@ Deno.serve(async (req) => {
 
   const subject = String(body.subject || "").trim().slice(0, 120);
   const message = String(body.message || "").trim().slice(0, 1500);
-  const resendKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL");
   if (body.action === "send-individual") {
     if (!body.userId || !subject || !message) return json({ error: "User, subject and message are required." }, 400);
-    if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
+    if (!Deno.env.get("GOOGLE_CLIENT_ID") || !Deno.env.get("GOOGLE_CLIENT_SECRET") || !Deno.env.get("GOOGLE_REFRESH_TOKEN") || !Deno.env.get("GOOGLE_SENDER_EMAIL")) {
+      return json({ error: "إرسال Gmail غير مُعد بعد. أضف إعدادات Google OAuth في Supabase أولًا." }, 503);
+    }
     const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.userId);
     if (targetError || !target.user?.email || !target.user.email_confirmed_at) return json({ error: "Confirmed recipient not found." }, 404);
-    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right"><h2>${escapeHtml(subject)}</h2><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p></div>`;
     try {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [target.user.email], subject, html, text: `${subject}\n\n${message}` }),
-      });
-      const sent = response.ok;
-      await adminClient.from("jc_email_log").insert({
-        sender_id: authData.user.id, recipient_id: body.userId,
-        kind: "individual", subject, status: sent ? "sent" : "failed",
-      });
-      await writeAudit("email.individual", body.userId, { status: sent ? "sent" : "failed" });
-      if (!sent) return json({ error: "Email provider rejected the message." }, 502);
-      return json({ sent: true });
-    } catch {
-      return json({ error: "Email provider request failed." }, 502);
+      await sendGmailMessage(target.user.email, subject, message);
+      await writeAudit("email.individual", body.userId, { status: "sent", subject });
+      return json({ sent: true, provider: "gmail" });
+    } catch (error) {
+      console.error("individual Gmail delivery failed", error);
+      await writeAudit("email.individual", body.userId, { status: "failed", subject });
+      return json({ error: error instanceof Error ? error.message : "تعذر إرسال الرسالة عبر Gmail." }, 502);
     }
   }
 
   if (body.action === "send-announcement") {
     if (!(await loadUsers())) return json({ error: "Could not load user accounts." }, 500);
-    // Never silently send a partial announcement when the account list exceeds the safe pagination cap.
     if (usersTruncated) return json({ error: "Recipient list exceeds the safe 10,000-account limit. No announcement was sent." }, 503);
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
+    if (!Deno.env.get("GOOGLE_CLIENT_ID") || !Deno.env.get("GOOGLE_CLIENT_SECRET") || !Deno.env.get("GOOGLE_REFRESH_TOKEN") || !Deno.env.get("GOOGLE_SENDER_EMAIL")) {
+      return json({ error: "إرسال Gmail غير مُعد بعد. أضف إعدادات Google OAuth في Supabase أولًا." }, 503);
+    }
 
-    if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
-
-    const allRecipients = users.filter((user) => user.email && user.email_confirmed_at && user.user_metadata?.email_updates === true);
+    const recipientsByEmail = new Map<string, (typeof users)[number]>();
+    for (const user of users) {
+      if (!user.email || !user.email_confirmed_at || user.user_metadata?.email_updates !== true) continue;
+      const key = user.email.trim().toLowerCase();
+      const existing = recipientsByEmail.get(key);
+      if (!existing || new Date(user.last_sign_in_at || 0).getTime() > new Date(existing.last_sign_in_at || 0).getTime()) {
+        recipientsByEmail.set(key, user);
+      }
+    }
+    const allRecipients = Array.from(recipientsByEmail.values());
     const offset = Math.max(0, Math.min(allRecipients.length, Math.floor(Number(body.offset) || 0)));
     const recipients = allRecipients.slice(offset, offset + 100);
-
-    const html = `<div style="font-family:Arial,sans-serif;line-height:1.8;direction:rtl;text-align:right">
-      <h2>${escapeHtml(subject)}</h2>
-      <p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>
-      <hr><p style="color:#666;font-size:12px">يمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.</p>
-    </div>`;
-
     let sent = 0;
     let failed = 0;
     for (let i = 0; i < recipients.length; i += 5) {
       const batch = recipients.slice(i, i + 5);
       const results = await Promise.all(batch.map(async (user) => {
         try {
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${resendKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from,
-              to: [user.email],
-              subject,
-              html,
-              text: `${subject}\n\n${message}\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.`,
-            }),
-          });
-          return { user, ok: response.ok };
-        } catch {
+          await sendGmailMessage(user.email || "", subject, message + "\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.");
+          return { user, ok: true };
+        } catch (error) {
+          console.error("announcement Gmail delivery failed", { status: "failed", reason: error instanceof Error ? error.message : "unknown" });
           return { user, ok: false };
         }
       }));
-      await adminClient.from("jc_email_log").insert(results.map(({ user, ok }) => ({
-        sender_id: authData.user.id, recipient_id: user.id,
-        kind: "announcement", subject, status: ok ? "sent" : "failed",
-      })));
       sent += results.filter((result) => result.ok).length;
       failed += results.filter((result) => !result.ok).length;
     }
-
     const nextOffset = offset + recipients.length;
-    await writeAudit("email.announcement_batch", null, { sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset) });
-    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset });
+    await writeAudit("email.announcement_batch", null, {
+      sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), subject,
+      status: failed ? (sent ? "partial" : "failed") : "sent",
+    });
+    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset, provider: "gmail" });
   }
 
   return json({ error: "Unknown action." }, 400);
