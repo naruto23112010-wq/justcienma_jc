@@ -34,8 +34,8 @@ for (const file of htmlFiles) {
     const isScript = /^<script\b/i.test(tag);
     const attr = isScript ? "src" : "href";
     const valueMatch = isScript
-      ? tag.match(/\\bsrc\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)
-      : tag.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i);
+      ? tag.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+      : tag.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
     const value = valueMatch?.[1] ?? valueMatch?.[2];
     if (!value || value.includes("${")) continue;
     if (/^(?:https?:)?\/\//i.test(value) || /^(?:data:|blob:|javascript:|#)/i.test(value)) {
