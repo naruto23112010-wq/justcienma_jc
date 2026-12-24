@@ -23,7 +23,8 @@ Deno.serve(async (req) => {
   const userClient = createClient(url, anon, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
-  });\n  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  });
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
   let userId: string | null = null;
   if (token && token !== anon) {
