@@ -70,7 +70,7 @@ async function sendGmailMessage(to: string, subject: string, message: string) {
     "Content-Transfer-Encoding: base64",
     "",
     btoa(String.fromCharCode(...new TextEncoder().encode(message))),
-  ].join("\\r\\n");
+  ].join("\r\n");
   const accessToken = await getGmailAccessToken();
   const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
     method: "POST",
@@ -188,10 +188,18 @@ Deno.serve(async (req) => {
         return new Date(b.last_sign_in_at || 0).getTime() - new Date(a.last_sign_in_at || 0).getTime();
       });
       const primary = candidates[0];
-      const providers = [...new Set(group.map((user) =>
-        user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google"))
-          ? "Google" : "بريد إلكتروني"
-      ))];
+      const providerNames = new Set<string>();
+      for (const user of group) {
+        const userProviders = Array.isArray(user.app_metadata?.providers)
+          ? user.app_metadata.providers
+          : [user.app_metadata?.provider].filter(Boolean);
+        for (const provider of userProviders) {
+          if (provider === "google") providerNames.add("Google");
+          else if (provider === "email") providerNames.add("بريد إلكتروني");
+        }
+      }
+      const providers = [...providerNames];
+      if (!providers.length) providers.push("حساب");
       const confirmed = group.some((user) => Boolean(user.email_confirmed_at));
       const active = group.some((user) => Boolean(user.email_confirmed_at) && !(user.banned_until && new Date(user.banned_until).getTime() > Date.now()));
       const banned = group.every((user) => user.banned_until && new Date(user.banned_until).getTime() > Date.now());
