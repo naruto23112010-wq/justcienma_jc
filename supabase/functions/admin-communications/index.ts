@@ -63,6 +63,7 @@ Deno.serve(async (req) => {
     email_confirmed_at?: string | null;
     created_at: string;
     user_metadata?: Record<string, unknown>;
+    app_metadata?: { provider?: string; providers?: string[] };
   }> = [];
 
   for (let page = 1; page <= 10; page++) {
