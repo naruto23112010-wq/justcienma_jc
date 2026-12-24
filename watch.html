@@ -553,6 +553,45 @@ function recordHistory(extra = {}) {
 
   safeWrite(key, list.slice(0, 100));
   syncActionButtons();
+  void syncProfileActivity(merged);
+}
+
+async function syncProfileActivity(item) {
+  if (!customSupabase || !item || !['movie','tv'].includes(mediaType)) return;
+  try {
+    const active = JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null');
+    if (!active?.id) return;
+    const { data: { user }, error: authError } = await customSupabase.auth.getUser();
+    if (authError || !user) return;
+    const base = {
+      profile_id: active.id,
+      user_id: user.id,
+      media_id: Number(mediaId),
+      media_type: mediaType,
+      media_snapshot: {
+        id: item.id, media_type: item.media_type || mediaType,
+        title: item.title || item.name || '', poster_path: item.poster_path || '',
+        backdrop_path: item.backdrop_path || '', vote_average: Number(item.vote_average || 0),
+        overview: String(item.overview || '').slice(0, 1200)
+      },
+      progress_seconds: Math.max(0, Math.floor(Number(item.progressSeconds || 0))),
+      duration_seconds: Math.max(0, Math.floor(Number(item.durationSeconds || 0)))
+    };
+    const history = await customSupabase.from('jc_profile_activity').upsert(
+      { ...base, activity_type: 'history' },
+      { onConflict: 'profile_id,media_id,media_type,activity_type' }
+    );
+    if (history.error) throw history.error;
+    for (const [flag, activity] of [['favorite','favorite'],['watched','watched']]) {
+      const query = customSupabase.from('jc_profile_activity');
+      const result = item[flag]
+        ? await query.upsert({ ...base, activity_type: activity }, { onConflict: 'profile_id,media_id,media_type,activity_type' })
+        : await query.delete().eq('profile_id', active.id).eq('media_id', Number(mediaId)).eq('media_type', mediaType).eq('activity_type', activity);
+      if (result.error) throw result.error;
+    }
+  } catch (error) {
+    console.warn('JustCinema cloud watch history sync deferred:', error.message || error);
+  }
 }
 
 function toggleSavedFlag(flag) {
