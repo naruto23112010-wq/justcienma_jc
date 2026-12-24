@@ -496,7 +496,17 @@
 
     async function callAdminCommunications(payload) {
       const { data, error } = await supabaseClient.functions.invoke('admin-communications', { body: payload });
-      if (error) throw error;
+      if (error) {
+        let providerMessage = '';
+        try {
+          const response = error.context;
+          if (response && typeof response.clone === 'function') {
+            const body = await response.clone().json();
+            providerMessage = body?.error || '';
+          }
+        } catch {}
+        throw new Error(providerMessage || error.message || 'تعذر تنفيذ العملية.');
+      }
       if (data?.error) throw new Error(data.error);
       return data;
     }
