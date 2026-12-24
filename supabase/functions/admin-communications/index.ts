@@ -57,6 +57,7 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  let usersTruncated = false;
   const users: Array<{
     id: string;
     email?: string;
@@ -67,29 +68,33 @@ Deno.serve(async (req) => {
     app_metadata?: { provider?: string; providers?: string[] };
   }> = [];
 
-  for (let page = 1; page <= 10; page++) {
-    const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) return json({ error: "Could not load user accounts." }, 500);
-    const batch = data.users || [];
-    users.push(...batch);
-    if (batch.length < 1000) break;
+  async function loadUsers() {
+    for (let page = 1; page <= 10; page++) {
+      const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: 1000 });
+      if (error) return false;
+      const batch = data.users || [];
+      users.push(...batch);
+      if (batch.length < 1000) return true;
+      if (page === 10) usersTruncated = true;
+    }
+    return true;
   }
 
-  const publicUsers = users.map((user) => ({
-    id: user.id,
-    email: user.email || "",
-    confirmed: Boolean(user.email_confirmed_at),
-    createdAt: user.created_at,
-    lastSignInAt: user.last_sign_in_at || null,
-    emailUpdates: user.user_metadata?.email_updates === true,
-    provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
-  }));
-
   if (body.action === "list-users") {
+    if (!(await loadUsers())) return json({ error: "Could not load user accounts." }, 500);
+    const publicUsers = users.map((user) => ({
+      id: user.id,
+      email: user.email || "",
+      confirmed: Boolean(user.email_confirmed_at),
+      createdAt: user.created_at,
+      lastSignInAt: user.last_sign_in_at || null,
+      emailUpdates: user.user_metadata?.email_updates === true,
+      provider: user.app_metadata?.provider === "google" || (Array.isArray(user.app_metadata?.providers) && user.app_metadata.providers.includes("google")) ? "Google" : "بريد إلكتروني",
+    }));
     return json({
       users: publicUsers,
       optedInCount: publicUsers.filter((user) => user.emailUpdates && user.confirmed && user.email).length,
-      truncated: users.length >= 10000,
+      truncated: usersTruncated,
     });
   }
 
@@ -132,6 +137,9 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "send-announcement") {
+    if (!(await loadUsers())) return json({ error: "Could not load user accounts." }, 500);
+    // Never silently send a partial announcement when the account list exceeds the safe pagination cap.
+    if (usersTruncated) return json({ error: "Recipient list exceeds the safe 10,000-account limit. No announcement was sent." }, 503);
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
 
     if (!resendKey || !from) return json({ error: "Email provider is not configured yet." }, 503);
