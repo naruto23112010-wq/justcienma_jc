@@ -170,6 +170,17 @@
         </div>
       </section>
 
+      <section class="grid" style="margin-top:15px;">
+        <div class="panel">
+          <h2>🌐 مصادر الزيارات</h2>
+          <div id="traffic-sources" class="list"><div class="empty">في انتظار البيانات...</div></div>
+        </div>
+        <div class="panel">
+          <h2>📄 الصفحات الأكثر زيارة</h2>
+          <div id="popular-pages" class="list"><div class="empty">في انتظار البيانات...</div></div>
+        </div>
+      </section>
+
       <div class="note" id="note">
         المشاهدات هنا تعني مرات فتح الأقسام أو البحث، وليست مرات تشغيل الأفلام فعليًا. سجل الجلسات يعرض معرّفات مجهولة، وليس أسماء أو إيميلات؛ والجلسة لا تساوي بالضرورة شخصًا فريدًا.
       </div>
@@ -217,7 +228,7 @@
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session?.access_token) throw new Error('انتهت الجلسة. سجّل الدخول مرة أخرى.');
         const [events, liveResponse] = await Promise.all([
-          getTable('jc_events', 'select=session_id,section,created_at&order=created_at.desc'),
+          getTable('jc_events', 'select=session_id,section,created_at,path,source_domain,user_id,event_type&order=created_at.desc'),
           fetch(`${SUPABASE_URL}/functions/v1/jc-live-presence`, {
             method: 'POST',
             headers: { ...restHeaders, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
@@ -244,6 +255,20 @@
 
         const sorted = Object.entries(sections).sort((a, b) => b[1] - a[1]);
         const max = Math.max(1, ...sorted.map((item) => item[1]));
+        const sourceCounts = {};
+        const pageCounts = {};
+        validEvents.forEach(event => {
+          const source = event.source_domain || 'مباشر / غير معروف';
+          const page = event.path || '/';
+          sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+          pageCounts[page] = (pageCounts[page] || 0) + 1;
+        });
+        const renderRanked = (counts, emptyText) => {
+          const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,10);
+          return entries.length ? entries.map(([label,count]) => `<div class="row"><strong>${esc(label)}</strong><span>${count.toLocaleString('ar-EG')}</span></div>`).join('') : `<div class="empty">${emptyText}</div>`;
+        };
+        $('traffic-sources').innerHTML = renderRanked(sourceCounts, 'لا توجد بيانات مصادر كافية بعد.');
+        $('popular-pages').innerHTML = renderRanked(pageCounts, 'لا توجد صفحات مسجلة بعد.');
         const uniqueSessions = new Set([...validEvents.map((e) => e.session_id), ...active.map((p) => p.session_id)].filter(Boolean));
 
         $('online').textContent = liveStats.onlineTotal ?? active.length;
