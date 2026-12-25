@@ -1,0 +1,66 @@
+/* Just Cinema — phase 3: search, filters, navigation and accessibility polish.
+   CSS-only, additive changes. Existing search logic and event handlers remain untouched. */
+#search-panel {
+  border: 1px solid rgba(167,139,250,.28);
+  background: linear-gradient(150deg, rgba(19,16,37,.97), rgba(7,10,23,.98));
+  box-shadow: 0 24px 70px rgba(0,0,0,.38), 0 0 36px rgba(139,92,246,.08);
+  border-radius: 20px;
+}
+#search-form { align-items: stretch; }
+#search-input {
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid rgba(167,139,250,.28);
+  background: rgba(7,10,24,.82);
+  color: var(--jc-cinema-text);
+}
+#search-input::placeholder { color: rgba(196,190,216,.65); }
+#search-submit { min-width: 76px; border-radius: 12px; }
+#search-hint, #search-recent { line-height: 1.65; }
+#search-tabs { gap: 7px; }
+#search-tabs .search-tab {
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+#search-tabs .search-tab.active {
+  box-shadow: 0 5px 18px rgba(103,232,249,.13);
+}
+.filters-row { align-items: center; }
+.filters-row select {
+  min-width: 0;
+  min-height: 40px;
+  border-radius: 11px;
+  border: 1px solid rgba(167,139,250,.24);
+  background-color: rgba(12,12,29,.94);
+}
+#search-grid:empty { min-height: 0; }
+#search-grid[aria-busy="true"] { opacity: .72; }
+:where(.dock-item,.dock-btn,.top-actions button,.top-actions a) {
+  min-width: 0;
+}
+:where(.dock-item,.dock-btn):focus-visible {
+  outline: 2px solid var(--jc-cinema-cyan);
+  outline-offset: 3px;
+}
+:where(.search-tab,[data-stype], [data-jc-search]) { touch-action: manipulation; }
+@media (max-width: 700px) {
+  #search-panel { padding: 13px; border-radius: 16px; }
+  #search-form { gap: 7px; }
+  #search-input { min-height: 43px; padding-inline: 11px; font-size: 14px; }
+  #search-submit { min-width: 58px; min-height: 42px; padding-inline: 10px; }
+  #search-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; padding: 2px 1px 7px; }
+  #search-tabs::-webkit-scrollbar { display: none; }
+  #search-tabs .search-tab { flex: 0 0 auto; min-height: 34px; padding: 6px 11px; font-size: 12px; }
+  .filters-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .filters-row select { width: 100%; min-height: 39px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  #search-panel { padding: 10px; }
+  #search-input { font-size: 13px; }
+  #search-submit { min-width: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #search-panel, #search-grid { scroll-behavior: auto; }
+}
