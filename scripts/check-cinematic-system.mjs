@@ -19,6 +19,8 @@ const failures = [];
 await walk(root);
 const cssPath = join(root, "cinematic-system.css");
 const experienceCssPath = join(root, "cinematic-experience.css");
+const searchCssPath = join(root, "cinematic-search.css");
+let searchCss = "";
 let experienceCss = "";
 let css = "";
 try {
@@ -34,7 +36,7 @@ try {
   failures.push("cinematic-experience.css: phase 2 stylesheet is missing");
 }
 
-for (const file of htmlFiles) {
+try {\n  searchCss = await readFile(searchCssPath, "utf8");\n} catch {\n  failures.push("cinematic-search.css: search stylesheet is missing");\n}\n\nfor (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   const relative = file.slice(root.length + 1).replaceAll("\\", "/");
   if (!/href=["'](?:\.\/)?cinematic-system\.css(?:\?[^"']*)?["']/i.test(html)) {
@@ -53,7 +55,7 @@ for (const token of [".hero", ".player-box", ".profiles-grid", "@media (max-widt
   if (!experienceCss.includes(token)) failures.push("cinematic-experience.css: required refinement missing: " + token);
 }
 
-if (failures.length) {
+for (const token of ["#search-panel", "#search-input", "#search-tabs", ".filters-row", "@media (max-width: 700px)"]) {\n  if (!searchCss.includes(token)) failures.push("cinematic-search.css: required search refinement missing: " + token);\n}\n\nif (failures.length) {
   console.error("Cinematic system checks failed:");
   for (const failure of failures) console.error("- " + failure);
   process.exitCode = 1;
