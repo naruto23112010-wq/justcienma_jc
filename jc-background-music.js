@@ -5,7 +5,7 @@
 
   const MUTE_KEY = "jc_background_music_muted_v1";
   const PLAYING_KEY = "jc_background_music_was_playing_v1";
-  const isWatchPage = /(?:^|\\/)watch\\.html$/i.test(location.pathname);
+  const isWatchPage = /(?:^|\/)watch\.html$/i.test(location.pathname);
   const readMuted = () => {
     try { return localStorage.getItem(MUTE_KEY) === "1"; } catch { return false; }
   };
@@ -86,7 +86,10 @@
     render();
   });
 
-  const resumeAfterGesture = () => {
+  const resumeAfterGesture = event => {
+    // Let the music button handle its own click. Otherwise pointerdown can
+    // start playback immediately before the click handler toggles it back off.
+    if (event.target instanceof Element && event.target.closest("#jc-music-control")) return;
     if (!muted && !isWatchPage && audio.paused) start();
   };
   ["pointerdown", "keydown", "touchstart"].forEach(eventName => {
