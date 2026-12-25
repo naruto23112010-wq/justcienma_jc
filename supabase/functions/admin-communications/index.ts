@@ -62,7 +62,7 @@ async function sendGmailMessage(to: string, subject: string, message: string) {
   if (!from || /[\r\n]/.test(from)) throw new Error("عنوان Gmail المرسل غير مضبوط في إعدادات Supabase.");
   if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("Invalid email header.");
   const mime = [
-    `From: ${from}`,
+    `From: "Just Cinema" <${from}>`,
     `To: ${to}`,
     `Subject: =?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(subject)))}?=`,
     "MIME-Version: 1.0",

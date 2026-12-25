@@ -210,7 +210,10 @@
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <h3 style="margin:0 0 10px;">رسالة مباشرة لمستخدم</h3>
           <div class="form-grid">
-            <select id="direct-user" aria-label="اختيار المستخدم"><option value="">اختار مستخدم من القائمة</option></select>
+            <input id="direct-user-search" type="search" placeholder="ابحث عن مستخدم بالبريد الإلكتروني..." autocomplete="off" aria-label="ابحث عن مستخدم للإرسال المباشر" />
+            <input id="direct-user" type="hidden" value="" />
+            <div id="direct-user-results" class="list" role="listbox" aria-label="نتائج البحث عن المستخدمين"></div>
+            <div class="muted" id="direct-user-hint" role="status">اكتب جزءًا من البريد لعرض نتائج محدودة.</div>
             <input id="direct-subject" type="text" maxlength="120" placeholder="عنوان الرسالة" />
             <textarea id="direct-message" maxlength="1500" placeholder="اكتب الرسالة غير التسويقية هنا"></textarea>
             <button class="btn" id="send-direct-message" type="button">إرسال عبر Gmail</button>
@@ -537,6 +540,44 @@
       return filtered;
     }
 
+    function renderDirectUserMatches() {
+      const query = document.getElementById('direct-user-search').value.trim().toLowerCase();
+      const results = document.getElementById('direct-user-results');
+      const hint = document.getElementById('direct-user-hint');
+      const selected = document.getElementById('direct-user');
+      selected.value = '';
+      results.replaceChildren();
+      if (!query) {
+        hint.textContent = 'اكتب جزءًا من البريد لعرض نتائج محدودة.';
+        return;
+      }
+      const matches = adminUsers
+        .filter((user) => user.confirmed && user.email && user.status !== 'banned' && user.email.toLowerCase().includes(query))
+        .slice(0, 8);
+      if (!matches.length) {
+        hint.textContent = 'مفيش حساب مطابق للبحث ده.';
+        return;
+      }
+      hint.textContent = matches.length === 8 ? 'أول 8 نتائج مطابقة — زوّد دقة البحث لتحديد الحساب.' : `نتائج البحث: ${matches.length}`;
+      for (const user of matches) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'btn';
+        option.style.cssText = 'width:100%;text-align:start;justify-content:flex-start;margin-top:6px;';
+        option.setAttribute('role', 'option');
+        option.textContent = user.email + (user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مرتبطة` : '');
+        option.addEventListener('click', () => {
+          selected.value = user.id;
+          document.getElementById('direct-user-search').value = user.email;
+          results.replaceChildren();
+          hint.textContent = `تم اختيار: ${user.email}`;
+        });
+        results.append(option);
+      }
+    }
+
+    document.getElementById('direct-user-search').addEventListener('input', renderDirectUserMatches);
+
     function renderAdminUsers() {
       const box = document.getElementById('users-list');
       const status = document.getElementById('users-status');
@@ -587,20 +628,19 @@
     document.getElementById('load-users').onclick = async () => {
       const status = document.getElementById('users-status');
       const box = document.getElementById('users-list');
-      const directSelect = document.getElementById('direct-user');
       const refreshButton = document.getElementById('load-users');
       status.textContent = 'جاري تحميل الحسابات...';
       refreshButton.disabled = true;
       box.replaceChildren();
-      directSelect.replaceChildren(new Option('اختار مستخدم من القائمة', ''));
+      document.getElementById('direct-user').value = '';
+      document.getElementById('direct-user-search').value = '';
+      document.getElementById('direct-user-results').replaceChildren();
+      document.getElementById('direct-user-hint').textContent = 'اكتب جزءًا من البريد لعرض نتائج محدودة.';
       try {
         const data = await callAdminCommunications({ action: 'list-users' });
         adminUsers = Array.isArray(data.users) ? data.users : [];
         adminRawAccountCount = Number(data.rawAccountCount) || adminUsers.length;
         usersTruncated = Boolean(data.truncated);
-        for (const user of adminUsers) {
-          if (user.confirmed && user.email && user.status !== 'banned') directSelect.add(new Option(user.email + (user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''), user.id));
-        }
         usersPage = 1;
         renderAdminUsers();
       } catch (error) {
