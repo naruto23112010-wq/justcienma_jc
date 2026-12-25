@@ -23,11 +23,28 @@
       transition: transform .18s, filter .18s;
     }
     #jc-guide-launcher:hover,
-    #jc-guide-launcher:focus-visible {
+    #jc-guide-launcher:focus-visible,
+    #jc-guide-gate-launcher:hover,
+    #jc-guide-gate-launcher:focus-visible {
       transform: translateY(-2px);
       filter: brightness(1.12);
       outline: 2px solid rgba(103,232,249,.6);
       outline-offset: 3px;
+    }
+    #jc-guide-gate-launcher {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px auto 18px;
+      padding: 10px 16px;
+      border: 1px solid rgba(103,232,249,.48);
+      border-radius: 999px;
+      background: linear-gradient(125deg,#172554,#0e7490);
+      color: #ecfeff;
+      font: 800 .84rem system-ui,sans-serif;
+      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+      cursor: pointer;
     }
     #jc-guide-dialog {
       width: min(900px,calc(100% - 28px));
@@ -93,6 +110,15 @@
   launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-controls", "jc-guide-dialog");
 
+  // Keep a separate guide entry on the first profile-selection screen.
+  const gateLauncher = document.createElement("button");
+  gateLauncher.id = "jc-guide-gate-launcher";
+  gateLauncher.type = "button";
+  gateLauncher.className = "jc-guide-gate-launcher";
+  gateLauncher.textContent = "🎬 شرح الموقع";
+  gateLauncher.setAttribute("aria-haspopup", "dialog");
+  gateLauncher.setAttribute("aria-controls", "jc-guide-dialog");
+
   const dialog = document.createElement("dialog");
   dialog.id = "jc-guide-dialog";
   dialog.setAttribute("aria-labelledby", "jc-guide-dialog-title");
@@ -144,6 +170,12 @@
     launcher.style.zIndex = "2147483001";
     document.body.append(launcher);
   }
+  const profileGate = document.querySelector("#jc-profile-gate .gate-shell");
+  const profileGrid = profileGate?.querySelector(".gate-grid");
+  if (profileGate) {
+    if (profileGrid) profileGate.insertBefore(gateLauncher, profileGrid);
+    else profileGate.append(gateLauncher);
+  }
   document.body.append(dialog);
 
   const closeGuide = () => {
@@ -153,7 +185,20 @@
     try { video.currentTime = 0; } catch {}
   };
 
-  launcher.addEventListener("click", () => {
+  const openGuide = () => {
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    video.load();
+  };
+
+  launcher.addEventListener("click", openGuide);
+  gateLauncher.addEventListener("click", openGuide);
+
+  /* launcher click is shared by the header and profile gate */
+  const unusedLegacyClick = () => {
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
