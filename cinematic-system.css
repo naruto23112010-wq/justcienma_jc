@@ -1,0 +1,118 @@
+/* Just Cinema — shared cinematic design system.
+   Additive visual layer only: no selectors alter application state or hide existing features. */
+:root {
+  color-scheme: dark;
+  --jc-cinema-bg: #080711;
+  --jc-cinema-surface: rgba(18, 15, 34, .88);
+  --jc-cinema-surface-raised: rgba(27, 22, 48, .92);
+  --jc-cinema-line: rgba(167, 139, 250, .22);
+  --jc-cinema-line-strong: rgba(103, 232, 249, .48);
+  --jc-cinema-text: #f7f5ff;
+  --jc-cinema-muted: #aaa7c0;
+  --jc-cinema-violet: #8b5cf6;
+  --jc-cinema-violet-bright: #a78bfa;
+  --jc-cinema-cyan: #67e8f9;
+  --jc-cinema-radius: 18px;
+  --jc-cinema-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+}
+html {
+  color-scheme: dark;
+  background: var(--jc-cinema-bg);
+  scroll-padding-top: 88px;
+  scrollbar-color: rgba(167,139,250,.55) #090817;
+}
+body {
+  color: var(--jc-cinema-text);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(139,92,246,.38); color: #fff; }
+:where(a,button,input,select,textarea,[tabindex]) { -webkit-tap-highlight-color: transparent; }
+:where(button,input,select,textarea) { font: inherit; }
+:where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid var(--jc-cinema-cyan);
+  outline-offset: 3px;
+}
+:where(.topbar,.top,.panel,.auth-box,.search-panel,.tv-stage,.player-box,.cartoon-wrap,.section-panel,.jc-editorial,.jc-continue-section) {
+  border-color: var(--jc-cinema-line);
+}
+:where(.panel,.auth-box,.search-panel,.tv-stage,.player-box,.cartoon-wrap,.section-panel,.jc-editorial) {
+  box-shadow: var(--jc-cinema-shadow);
+}
+:where(.topbar,.top) {
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+:where(.btn,.btn-sm,.icon-btn,.arrow-btn,.search-tab,.dock-btn,.server-buttons button,.server-buttons a) {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+:where(.btn,.btn-sm,.icon-btn,.arrow-btn,.search-tab):active { transform: translateY(0); }
+:where(.btn,.btn-sm,.icon-btn,.arrow-btn,.search-tab):disabled,
+:where(button,input,select,textarea):disabled {
+  opacity: .58;
+  cursor: not-allowed;
+  transform: none;
+}
+:where(input,select,textarea) {
+  accent-color: var(--jc-cinema-violet-bright);
+  min-width: 0;
+}
+:where(input,select,textarea):focus {
+  border-color: var(--jc-cinema-line-strong);
+  box-shadow: 0 0 0 3px rgba(103,232,249,.1);
+}
+:where(img,video,iframe,canvas,svg) { max-width: 100%; }
+:where(main,.wrap,.container,.page,.content,.layout,.panel,.card,.item,.row) { min-width: 0; }
+:where(.sec-head,.jc-section-heading,.jc-editorial-head,.jc-subhead) { text-wrap: pretty; }
+:where(.title,.card .title,.jc-resume-info strong) { overflow-wrap: anywhere; }
+:where(.meta,.muted,.hint,.sec-sub) { color: var(--jc-cinema-muted); }
+:where(.card,.p-card,.s-card,.media-card,.tv-card,.banner-card) {
+  backface-visibility: hidden;
+}
+@media (hover:hover) and (pointer:fine) {
+  :where(.card,.p-card,.s-card,.media-card,.tv-card,.banner-card):hover {
+    border-color: var(--jc-cinema-line-strong);
+  }
+  :where(.btn,.btn-sm,.icon-btn,.arrow-btn,.search-tab):not(:disabled):hover {
+    border-color: var(--jc-cinema-line-strong);
+  }
+}
+@media (max-width: 700px) {
+  html { scroll-padding-top: 72px; }
+  body { min-width: 0; }
+  :where(main,.wrap,.container,.page,.content,.layout) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  :where(.sec-head,.jc-section-heading,.jc-editorial-head,.jc-subhead) {
+    min-width: 0;
+    gap: 9px;
+  }
+  :where(.search-row,.form-row,.form-grid,.auth-buttons) > * { min-width: 0; }
+  :where(.search-row input,.form-row input,.form-grid input,.form-row select,.form-grid select) {
+    max-width: 100%;
+  }
+  :where(.panel,.auth-box,.search-panel,.tv-stage,.player-box,.jc-editorial) {
+    border-radius: 15px;
+  }
+  :where(.dock,.bottom-nav,.mobile-dock) {
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  :where(.server-buttons button,.server-buttons a,.form-row button,.form-grid button,.auth-buttons button) {
+    min-height: 42px;
+  }
+}
+@media (max-width: 380px) {
+  :where(.panel,.auth-box,.search-panel,.tv-stage,.player-box,.jc-editorial) {
+    border-radius: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
