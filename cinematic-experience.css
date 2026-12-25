@@ -1,0 +1,112 @@
+/* Just Cinema — phase 2 cinematic page refinements.
+   Strictly presentational: no DOM, storage, API, authentication, or playback behavior changes. */
+:root {
+  --jc-experience-glass: rgba(17, 14, 32, .82);
+  --jc-experience-glass-strong: rgba(23, 18, 43, .94);
+  --jc-experience-stroke: rgba(167, 139, 250, .2);
+  --jc-experience-glow: 0 18px 44px rgba(0, 0, 0, .26);
+}
+
+/* Homepage discovery and content hierarchy */
+.hero {
+  min-height: clamp(330px, 42vw, 560px);
+  padding: clamp(24px, 4vw, 52px) clamp(16px, 4vw, 42px);
+  background-position: center 28%;
+}
+.hero-c { max-width: min(760px, 100%); }
+.hero h1 { font-size: clamp(1.65rem, 4.2vw, 3rem); }
+.hero p { max-width: 58ch; line-height: 1.8; }
+.sec-head { align-items: center; margin-top: 4px; }
+.sec-head h2 { line-height: 1.35; }
+.grid:not(.rail) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 15px; }
+.card {
+  border: 1px solid var(--jc-experience-stroke);
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgba(24, 20, 43, .94), rgba(10, 11, 24, .98));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
+}
+.poster { border-radius: 13px; }
+.card .title { padding-inline: 2px; font-weight: 750; }
+.banner-card { border: 1px solid var(--jc-experience-stroke); border-radius: 17px; }
+.cartoon-entry { border-radius: 20px; }
+.search-panel, .tv-stage, .auth-box {
+  background: linear-gradient(145deg, var(--jc-experience-glass-strong), rgba(8, 9, 22, .96));
+  border: 1px solid var(--jc-experience-stroke);
+  border-radius: 20px;
+}
+
+/* Profile selection and profile management */
+#jc-profile-gate .gate-profile {
+  min-width: 0;
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+#jc-profile-gate .gate-profile:focus-visible {
+  outline: 2px solid var(--jc-cinema-cyan);
+  outline-offset: 4px;
+}
+.profiles-grid { align-items: stretch; }
+.p-card {
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(25, 21, 46, .96), rgba(11, 13, 29, .98));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+.p-card.active { box-shadow: 0 0 0 1px rgba(103, 232, 249, .18), 0 14px 34px rgba(0, 0, 0, .22); }
+.stat-pill { transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+.stat-pill:focus-visible { outline: 2px solid var(--jc-cinema-cyan); outline-offset: 3px; }
+.saved-grid { align-items: start; }
+.s-card { border-radius: 15px; background: linear-gradient(155deg, rgba(24, 20, 43, .94), rgba(10, 11, 24, .98)); }
+
+/* Watch page: cinematic stage and clearer metadata grouping */
+.player-box {
+  border-radius: 18px;
+  border-color: rgba(167, 139, 250, .28);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, .32), 0 0 0 1px rgba(103, 232, 249, .04);
+}
+.panel {
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(19, 16, 36, .94), rgba(9, 12, 25, .97));
+}
+.server-buttons { gap: 10px; }
+.server-buttons .btn { border-radius: 12px; }
+.resume-card { border-color: rgba(167, 139, 250, .36); }
+
+/* Responsive refinements: desktop retains its larger layout. */
+@media (min-width: 1100px) {
+  .grid:not(.rail) { gap: 17px; }
+  .hero { min-height: clamp(440px, 42vw, 590px); }
+}
+@media (max-width: 700px) {
+  .hero {
+    min-height: 330px;
+    padding: 22px 15px 28px;
+    background-position: center 20%;
+  }
+  .hero h1 { font-size: clamp(1.45rem, 6vw, 2rem); }
+  .hero p { font-size: .88rem; line-height: 1.7; }
+  .grid:not(.rail) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .grid.rail { gap: 9px; }
+  .grid.rail .card { flex-basis: clamp(112px, 34vw, 138px); }
+  .card { border-radius: 12px; }
+  .poster { border-radius: 11px; }
+  .sec-head { gap: 8px; margin-bottom: 10px; }
+  .sec-head h2 { font-size: 1rem; }
+  .sec-sub { font-size: .72rem; }
+  #jc-profile-gate .gate-profile { border-radius: 17px; padding: 13px 9px; }
+  .profiles-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: 10px; }
+  .p-card { border-radius: 15px; padding: 12px; }
+  .stats-row { gap: 7px; }
+  .stat-pill { padding: 8px 10px; font-size: .78rem; }
+  .player-box { border-radius: 13px; }
+  .panel { border-radius: 15px; }
+  .server-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .server-buttons .btn { min-width: 0; padding-inline: 8px; font-size: .78rem; }
+}
+@media (max-width: 380px) {
+  .grid:not(.rail) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.rail .card { flex-basis: 116px; }
+  .sec-head h2 { font-size: .94rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-pill { transition: none; }
+}
