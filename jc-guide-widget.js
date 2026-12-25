@@ -76,7 +76,41 @@
       font-weight: 650;
     }
     @media (max-width: 620px) {
-      #jc-guide-gate-card { min-height: 150px; margin: 16px auto 20px; border-radius: 20px; padding: 20px; }
+      #jc-guide-gate-card {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 0;
+        margin: 10px auto 14px;
+        padding: 13px 15px;
+        gap: 0;
+        border-radius: 16px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 22px rgba(0,0,0,.18);
+      }
+      #jc-guide-gate-card .jc-guide-kicker {
+        margin-bottom: 5px;
+        font-size: .72rem;
+        letter-spacing: .02em;
+      }
+      #jc-guide-gate-card .jc-guide-card-title {
+        margin-bottom: 4px;
+        font-size: clamp(1.05rem, 4.8vw, 1.3rem);
+        line-height: 1.3;
+      }
+      #jc-guide-gate-card .jc-guide-card-copy {
+        font-size: .78rem;
+        line-height: 1.55;
+        font-weight: 600;
+      }
+    }
+    @media (max-width: 380px) {
+      #jc-guide-gate-card {
+        margin: 8px auto 12px;
+        padding: 11px 12px;
+        border-radius: 14px;
+      }
+      #jc-guide-gate-card .jc-guide-kicker { font-size: .68rem; }
+      #jc-guide-gate-card .jc-guide-card-title { font-size: 1.02rem; }
+      #jc-guide-gate-card .jc-guide-card-copy { font-size: .73rem; line-height: 1.5; }
     }
     #jc-guide-dialog {
       width: min(900px,calc(100% - 28px));
