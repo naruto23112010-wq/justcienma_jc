@@ -86,7 +86,10 @@
     render();
   });
 
-  const resumeAfterGesture = () => {
+  const resumeAfterGesture = event => {
+    // Let the music button handle its own click. Otherwise pointerdown can
+    // start playback immediately before the click handler toggles it back off.
+    if (event.target instanceof Element && event.target.closest("#jc-music-control")) return;
     if (!muted && !isWatchPage && audio.paused) start();
   };
   ["pointerdown", "keydown", "touchstart"].forEach(eventName => {
