@@ -5,7 +5,7 @@
 
   const MUTE_KEY = "jc_background_music_muted_v1";
   const PLAYING_KEY = "jc_background_music_was_playing_v1";
-  const isWatchPage = /(?:^|\\/)watch\\.html$/i.test(location.pathname);
+  const isWatchPage = /(?:^|\/)watch\.html$/i.test(location.pathname);
   const readMuted = () => {
     try { return localStorage.getItem(MUTE_KEY) === "1"; } catch { return false; }
   };
