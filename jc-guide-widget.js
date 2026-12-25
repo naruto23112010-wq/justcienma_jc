@@ -83,7 +83,7 @@
     @media (max-width: 620px) {
       #jc-guide-launcher {
         left: 12px !important;
-        bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+        bottom: calc(112px + env(safe-area-inset-bottom)) !important;
         padding: 9px 12px;
         font-size: .78rem;
       }
