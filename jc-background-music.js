@@ -22,7 +22,7 @@
   const audio = new Audio("/assets/site-background.mp3");
   audio.loop = true;
   audio.preload = "auto";
-  audio.volume = 0.18;
+  audio.volume = 0.30;
   audio.setAttribute("aria-hidden", "true");
 
   let muted = readMuted();
