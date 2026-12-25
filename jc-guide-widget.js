@@ -197,16 +197,6 @@
   launcher.addEventListener("click", openGuide);
   gateLauncher.addEventListener("click", openGuide);
 
-  /* launcher click is shared by the header and profile gate */
-  const unusedLegacyClick = () => {
-    if (typeof dialog.showModal === "function") {
-      if (!dialog.open) dialog.showModal();
-    } else {
-      dialog.setAttribute("open", "");
-    }
-    video.load();
-  });
-
   close.addEventListener("click", closeGuide);
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) closeGuide();
