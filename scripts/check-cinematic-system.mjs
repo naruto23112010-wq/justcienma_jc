@@ -18,12 +18,20 @@ async function walk(directory) {
 const failures = [];
 await walk(root);
 const cssPath = join(root, "cinematic-system.css");
+const experienceCssPath = join(root, "cinematic-experience.css");
+let experienceCss = "";
 let css = "";
 try {
   await stat(cssPath);
   css = await readFile(cssPath, "utf8");
 } catch {
   failures.push("cinematic-system.css: shared stylesheet is missing");
+}
+
+try {
+  experienceCss = await readFile(experienceCssPath, "utf8");
+} catch {
+  failures.push("cinematic-experience.css: phase 2 stylesheet is missing");
 }
 
 for (const file of htmlFiles) {
@@ -39,6 +47,10 @@ for (const file of htmlFiles) {
 
 for (const token of ["--jc-cinema-bg", "--jc-cinema-violet", "--jc-cinema-cyan", "prefers-reduced-motion", ":focus-visible"]) {
   if (!css.includes(token)) failures.push("cinematic-system.css: required design-system rule missing: " + token);
+}
+
+for (const token of [".hero", ".player-box", ".profiles-grid", "@media (max-width: 700px)"]) {
+  if (!experienceCss.includes(token)) failures.push("cinematic-experience.css: required refinement missing: " + token);
 }
 
 if (failures.length) {
