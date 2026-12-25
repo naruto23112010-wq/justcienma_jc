@@ -7,20 +7,18 @@
   style.id = "jc-guide-widget-styles";
   style.textContent = `
     #jc-guide-launcher {
-      position: fixed !important;
-      left: 18px !important;
-      bottom: max(18px, env(safe-area-inset-bottom)) !important;
-      z-index: 2147483001 !important;
+      position: static !important;
+      z-index: auto !important;
       display: inline-flex !important;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 8px 11px;
       border: 1px solid rgba(103,232,249,.48);
       border-radius: 999px;
       background: linear-gradient(125deg,#172554,#0e7490);
       color: #ecfeff;
       font: 800 .84rem system-ui,sans-serif;
-      box-shadow: 0 10px 30px rgba(0,0,0,.38);
+      box-shadow: none;
       cursor: pointer;
       transition: transform .18s, filter .18s;
     }
@@ -81,12 +79,6 @@
       font-size: .9rem;
     }
     @media (max-width: 620px) {
-      #jc-guide-launcher {
-        left: 12px !important;
-        bottom: calc(112px + env(safe-area-inset-bottom)) !important;
-        padding: 9px 12px;
-        font-size: .78rem;
-      }
       #jc-guide-dialog { border-radius: 14px; }
       #jc-guide-dialog .jc-guide-head { padding: 11px 12px; }
       #jc-guide-dialog video { max-height: 68vh; }
@@ -136,7 +128,23 @@
 
   header.append(title, close);
   dialog.append(header, video, error);
-  document.body.append(launcher, dialog);
+  const accountButton = document.querySelector("#account-btn, [data-account-btn]");
+  const actions = accountButton?.parentElement || document.querySelector(".top-actions");
+  if (actions) {
+    if (accountButton && accountButton.parentElement === actions) {
+      actions.insertBefore(accountButton, actions.firstChild);
+      actions.insertBefore(launcher, accountButton.nextSibling);
+    } else {
+      actions.prepend(launcher);
+    }
+  } else {
+    launcher.style.position = "fixed";
+    launcher.style.left = "18px";
+    launcher.style.bottom = "18px";
+    launcher.style.zIndex = "2147483001";
+    document.body.append(launcher);
+  }
+  document.body.append(dialog);
 
   const closeGuide = () => {
     if (dialog.open) dialog.close();
