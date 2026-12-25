@@ -317,13 +317,6 @@
 #jc-profile-gate .gate-add{margin-top:26px;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border:1px solid rgba(103,232,249,.35);border-radius:14px;color:#e0f2fe;text-decoration:none;background:linear-gradient(120deg,rgba(124,58,237,.35),rgba(8,145,178,.24));font-weight:900;transition:transform .2s,filter .2s}
 #jc-profile-gate .gate-add:hover{transform:translateY(-3px);filter:brightness(1.18)}
 
-#jc-profile-gate .gate-guide{width:min(760px,100%);margin:28px auto 4px;padding:18px;border:1px solid rgba(103,232,249,.2);border-radius:22px;background:linear-gradient(145deg,rgba(19,27,52,.88),rgba(17,13,38,.92));box-shadow:0 18px 48px rgba(0,0,0,.24);display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.28fr);align-items:center;gap:18px;text-align:right}
-#jc-profile-gate .gate-guide-kicker{display:inline-block;color:#67e8f9;font-size:.72rem;font-weight:900;letter-spacing:.08em}
-#jc-profile-gate .gate-guide-copy h2{margin:8px 0;color:#fff;font-size:clamp(1.05rem,2vw,1.35rem);font-weight:950}
-#jc-profile-gate .gate-guide-copy p{margin:0;color:#aaa7c0;font-size:.84rem;line-height:1.8}
-#jc-profile-gate .gate-guide-player{overflow:hidden;border:1px solid rgba(167,139,250,.28);border-radius:15px;background:#050611;aspect-ratio:16/9}
-#jc-profile-gate .gate-guide-player video{display:block;width:100%;height:100%;object-fit:contain;background:#050611}
-@media(max-width:640px){#jc-profile-gate .gate-guide{grid-template-columns:1fr;gap:12px;margin-top:22px;padding:14px;text-align:center}#jc-profile-gate .gate-guide-copy p{font-size:.8rem}#jc-profile-gate .gate-guide-player{width:100%}}
 
 #jc-profile-gate .gate-actions{display:grid;gap:9px;justify-items:center;margin-top:18px}
 #jc-profile-gate .gate-manage{color:#c4b5fd;text-decoration:none;font-size:.84rem;font-weight:800;padding:8px 14px;border:1px solid rgba(167,139,250,.25);border-radius:12px;background:rgba(139,92,246,.08)}
@@ -401,20 +394,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
 </style>
 <style id="jc-premium-floating-nav">.jc-floating-nav{position:fixed!important;left:50%!important;right:auto!important;bottom:max(14px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:120!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 22px)!important;padding:9px 11px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:24px!important;background:linear-gradient(145deg,rgba(24,25,31,.92),rgba(8,9,14,.96))!important;box-shadow:0 18px 55px #0009,0 0 28px #e5091412!important;backdrop-filter:blur(24px) saturate(1.35);animation:jcDockArrive .7s cubic-bezier(.2,.8,.2,1) both,jcDockFloat 6s ease-in-out 1s infinite}.jc-floating-nav .dock-item{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:4px;min-width:58px;padding:5px 6px;border:1px solid transparent;border-radius:15px;background:transparent;color:#d4d4d8;text-decoration:none;font-size:.66rem;font-weight:850;cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,color .25s}.jc-floating-nav .dock-thumb{display:grid;place-items:center;width:39px;height:35px;overflow:hidden;border:1px solid #ffffff1c;border-radius:11px;background:linear-gradient(145deg,#30333d,#14161c);color:#fff;font-size:1.15rem;font-weight:950;box-shadow:inset 0 1px 0 #ffffff20,0 5px 13px #0006}.jc-floating-nav .thumb-home{background:linear-gradient(145deg,#e50914,#7f1d1d)}.jc-floating-nav .thumb-search{background:linear-gradient(145deg,#475569,#111827)}.jc-floating-nav .thumb-saved{background:linear-gradient(145deg,#0f766e,#164e63)}.jc-floating-nav .thumb-fav{background:linear-gradient(145deg,#be185d,#581c87)}.jc-floating-nav .thumb-watched{background:linear-gradient(145deg,#15803d,#164e63)}.jc-floating-nav .thumb-space{background:linear-gradient(145deg,#e50914,#581c87)}.jc-floating-nav .thumb-reports{background:linear-gradient(145deg,#b45309,#7f1d1d)}.jc-floating-nav .thumb-space img{width:100%;height:100%;object-fit:cover;border-radius:9px}.jc-floating-nav .dock-label{white-space:nowrap;line-height:1.1}.jc-floating-nav .dock-item:hover,.jc-floating-nav .dock-item:focus-visible{transform:translateY(-5px) scale(1.04);color:#fff;background:#e509141c;border-color:#e5091466;box-shadow:0 8px 24px #0006}.jc-floating-nav .dock-item:active{transform:translateY(-1px) scale(.97)}@keyframes jcDockArrive{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes jcDockFloat{0%,100%{margin-bottom:0}50%{margin-bottom:4px}}@media(max-width:620px){.jc-floating-nav{gap:2px!important;padding:7px 6px!important;border-radius:19px!important}.jc-floating-nav .dock-item{min-width:43px;padding:4px 3px;font-size:.58rem}.jc-floating-nav .dock-thumb{width:32px;height:30px;font-size:1rem}.jc-floating-nav .dock-label{max-width:52px;overflow:hidden;text-overflow:ellipsis}}@media(max-width:380px){.jc-floating-nav{max-width:calc(100vw - 12px)!important;gap:0!important}.jc-floating-nav .dock-item{min-width:39px;padding-inline:2px}.jc-floating-nav .dock-thumb{width:29px;height:27px}}@media(prefers-reduced-motion:reduce){.jc-floating-nav{animation:none!important}.jc-floating-nav .dock-item{transition:none!important}}</style>
   <link rel="stylesheet" href="justcinema-next.css?v=1" />
-<link rel="stylesheet" href="jc-performance.css?v=1">
-<style>
-  /* Persistent site-wide tutorial launcher */
-  #jc-guide-launcher{position:fixed;left:18px;bottom:18px;z-index:1200;display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid rgba(103,232,249,.42);border-radius:999px;background:linear-gradient(125deg,#172554,#0e7490);color:#ecfeff;font:800 .86rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.38);cursor:pointer;transition:transform .18s,filter .18s}
-  #jc-guide-launcher:hover{transform:translateY(-2px);filter:brightness(1.12)}
-  #jc-guide-dialog{width:min(900px,calc(100% - 28px));max-width:900px;padding:0;border:1px solid rgba(103,232,249,.28);border-radius:20px;background:#080d1b;color:#f0f9ff;box-shadow:0 24px 80px rgba(0,0,0,.65)}
-  #jc-guide-dialog::backdrop{background:rgba(2,6,23,.78);backdrop-filter:blur(5px)}
-  #jc-guide-dialog .jc-guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(148,163,184,.18)}
-  #jc-guide-dialog .jc-guide-head strong{font-size:1rem}
-  #jc-guide-dialog .jc-guide-close{border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:7px 11px;background:#172033;color:#fff;cursor:pointer}
-  #jc-guide-dialog video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;object-fit:contain;background:#000}
-  @media(max-width:600px){#jc-guide-launcher{left:12px;bottom:12px;padding:10px 13px;font-size:.8rem}#jc-guide-dialog{border-radius:14px}}
-</style>
-</head>
+<link rel="stylesheet" href="jc-performance.css?v=1">\n</head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
     <div class="gate-shell">
@@ -422,20 +402,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <h1 id="jc-gate-title">مين بيتفرج؟</h1>
       <p class="gate-sub">اختار بروفايلك عشان نجهزلك عالمك السينمائي</p>
       <div class="gate-grid" id="jc-gate-grid"></div>
-      <section class="gate-guide" aria-labelledby="jc-guide-title">
-        <div class="gate-guide-copy">
-          <span class="gate-guide-kicker">دليل JUST CINEMA</span>
-          <h2 id="jc-guide-title">جولة سريعة في الموقع</h2>
-          <p>اتفرج على الشرح عشان تعرف تستخدم الموقع وتوصل لكل المميزات بسهولة.</p>
-        </div>
-        <div class="gate-guide-player">
-          <video controls playsinline preload="metadata" aria-label="فيديو شرح موقع Just Cinema">
-            <source src="/assets/just-cinema-guide-full.mp4" type="video/mp4">
-            متصفحك لا يدعم تشغيل الفيديو.
-          </video>
-        </div>
-      </section>
-      <div class="gate-actions"><a class="gate-add" href="my-profiles.html#create-profile-open"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a><a class="gate-manage" href="my-profiles.html">إدارة وتبديل البروفايلات</a></div>
+<div class="gate-actions"><a class="gate-add" href="my-profiles.html#create-profile-open"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a><a class="gate-manage" href="my-profiles.html">إدارة وتبديل البروفايلات</a></div>
       <div class="gate-note">اختيار البروفايل بيتجدد مع كل زيارة جديدة للموقع</div>
     </div>
   </section>
@@ -1495,45 +1462,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     renderBanners();
     showProfileGate();
   </script>
-
-  <button id="jc-guide-launcher" type="button" aria-haspopup="dialog" aria-controls="jc-guide-dialog">🎬 شرح الموقع</button>
-  <dialog id="jc-guide-dialog" aria-labelledby="jc-guide-dialog-title">
-    <div class="jc-guide-head">
-      <strong id="jc-guide-dialog-title">دليل Just Cinema — شرح الموقع</strong>
-      <button class="jc-guide-close" id="jc-guide-close" type="button" aria-label="إغلاق الفيديو">✕ إغلاق</button>
-    </div>
-    <video id="jc-guide-video" controls playsinline preload="none">
-      <source src="/assets/just-cinema-guide-full.mp4" type="video/mp4">
-      متصفحك لا يدعم تشغيل الفيديو.
-    </video>
-  </dialog>
-  <script>
-    (() => {
-      const launcher = document.getElementById('jc-guide-launcher');
-      const dialog = document.getElementById('jc-guide-dialog');
-      const close = document.getElementById('jc-guide-close');
-      const video = document.getElementById('jc-guide-video');
-      if (!launcher || !dialog || !close || !video) return;
-      const closeGuide = () => {
-        if (dialog.open) dialog.close();
-        video.pause();
-        video.currentTime = 0;
-      };
-      launcher.addEventListener('click', () => {
-        if (!dialog.open) dialog.showModal();
-      });
-      close.addEventListener('click', closeGuide);
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) closeGuide();
-      });
-      dialog.addEventListener('close', () => {
-        video.pause();
-        video.currentTime = 0;
-      });
-    })();
-  </script>
-
 <script src="cinema-experience.js" defer></script>
 <script src="assistant.js?v=20261223-mobilekids3" defer></script>
+  <script src="jc-guide-widget.js?v=20261225" defer></script>
 </body>
 </html>
