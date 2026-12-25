@@ -24,27 +24,59 @@
     }
     #jc-guide-launcher:hover,
     #jc-guide-launcher:focus-visible,
-    #jc-guide-gate-launcher:hover,
-    #jc-guide-gate-launcher:focus-visible {
+    #jc-guide-gate-card:hover,
+    #jc-guide-gate-card:focus-visible {
       transform: translateY(-2px);
       filter: brightness(1.12);
       outline: 2px solid rgba(103,232,249,.6);
       outline-offset: 3px;
     }
-    #jc-guide-gate-launcher {
-      display: inline-flex;
-      align-items: center;
+    #jc-guide-gate-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       justify-content: center;
-      gap: 8px;
-      margin: 14px auto 18px;
-      padding: 10px 16px;
-      border: 1px solid rgba(103,232,249,.48);
-      border-radius: 999px;
-      background: linear-gradient(125deg,#172554,#0e7490);
-      color: #ecfeff;
-      font: 800 .84rem system-ui,sans-serif;
-      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+      width: min(760px, 100%);
+      min-height: 190px;
+      margin: 24px auto 26px;
+      padding: clamp(22px, 4vw, 42px);
+      text-align: right;
+      border: 1px solid rgba(125,211,252,.58);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(59,130,246,.22), transparent 58%),
+        linear-gradient(135deg, rgba(37,54,105,.94), rgba(19,31,70,.98));
+      color: #f8fbff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 55px rgba(0,0,0,.24);
       cursor: pointer;
+      font-family: inherit;
+      transition: transform .2s, border-color .2s, filter .2s;
+    }
+    #jc-guide-gate-card .jc-guide-kicker {
+      display: block;
+      margin-bottom: 12px;
+      color: #c7f3ff;
+      font-size: .95rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+    #jc-guide-gate-card .jc-guide-card-title {
+      display: block;
+      margin-bottom: 10px;
+      color: #fff;
+      font-size: clamp(1.45rem, 4vw, 2.35rem);
+      line-height: 1.35;
+      font-weight: 950;
+    }
+    #jc-guide-gate-card .jc-guide-card-copy {
+      display: block;
+      color: rgba(239,246,255,.86);
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      line-height: 1.9;
+      font-weight: 650;
+    }
+    @media (max-width: 620px) {
+      #jc-guide-gate-card { min-height: 150px; margin: 16px auto 20px; border-radius: 20px; padding: 20px; }
     }
     #jc-guide-dialog {
       width: min(900px,calc(100% - 28px));
@@ -110,14 +142,13 @@
   launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-controls", "jc-guide-dialog");
 
-  // Keep a separate guide entry on the first profile-selection screen.
+  // Restore the original large guide card on the profile-selection screen.
   const gateLauncher = document.createElement("button");
-  gateLauncher.id = "jc-guide-gate-launcher";
+  gateLauncher.id = "jc-guide-gate-card";
   gateLauncher.type = "button";
-  gateLauncher.className = "jc-guide-gate-launcher";
-  gateLauncher.textContent = "🎬 شرح الموقع";
   gateLauncher.setAttribute("aria-haspopup", "dialog");
   gateLauncher.setAttribute("aria-controls", "jc-guide-dialog");
+  gateLauncher.innerHTML = '<span class="jc-guide-kicker">دليل JUST CINEMA</span><span class="jc-guide-card-title">جولة سريعة في الموقع</span><span class="jc-guide-card-copy">انقر على الشرح عشان تعرف تستخدم الموقع وتوصل لكل المميزات بسهولة</span>';
 
   const dialog = document.createElement("dialog");
   dialog.id = "jc-guide-dialog";
