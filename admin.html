@@ -200,14 +200,6 @@
           <div class="muted" id="email-log-status" role="status" style="margin-top:8px;"></div>
         </div>
         <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h3 style="margin:0;">🛡️ سجل عمليات الإدارة</h3>
-            <button class="btn" id="load-audit-log" type="button">تحديث سجل الأمان</button>
-          </div>
-          <div class="muted" id="audit-log-status" role="status" style="margin-top:8px;"></div>
-          <div class="list" id="audit-log-list"></div>
-        </div>
-        <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
           <h3 style="margin:0 0 10px;">رسالة مباشرة لمستخدم</h3>
           <div class="form-grid">
             <input id="direct-user-search" type="search" placeholder="ابحث عن مستخدم بالبريد الإلكتروني..." autocomplete="off" aria-label="ابحث عن مستخدم للإرسال المباشر" />
@@ -650,28 +642,6 @@
       }
     };
 
-    document.getElementById('load-audit-log').onclick = async () => {
-      const status = document.getElementById('audit-log-status');
-      const box = document.getElementById('audit-log-list');
-      status.textContent = 'جاري تحميل سجل الأمان...';
-      box.replaceChildren();
-      try {
-        const data = await callAdminCommunications({ action: 'list-audit' });
-        if (!data.logs?.length) { status.textContent = 'لا توجد عمليات مسجلة بعد.'; return; }
-        status.textContent = `آخر ${data.logs.length} عملية`;
-        for (const log of data.logs) {
-          const row = document.createElement('div'); row.className = 'row';
-          const info = document.createElement('div');
-          const title = document.createElement('strong'); title.textContent = log.action || 'عملية إدارية';
-          const meta = document.createElement('div'); meta.className = 'muted';
-          meta.textContent = new Date(log.created_at).toLocaleString('ar-EG') + (log.target_user_id ? ' • عملية مرتبطة بحساب' : '');
-          info.append(title, meta); row.append(info); box.append(row);
-        }
-      } catch (error) {
-        status.textContent = error.message || 'تعذر تحميل سجل الأمان. طبّق ترقية قاعدة البيانات أولًا.';
-      }
-    };
-
     let announcementOffset = 0;
     let announcementBatchPending = false;
     let activeAnnouncement = null;
@@ -771,7 +741,6 @@
         loadCustomMedia();
         document.getElementById('load-users').click();
         document.getElementById('load-email-log').click();
-        document.getElementById('load-audit-log').click();
       }
     }
 
