@@ -128,3 +128,45 @@ input,select,textarea,button{max-width:100%;min-width:0}
   .grid.rail .card{flex-basis:116px}
   .top-actions{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
 }
+
+
+/* 2026-12 mobile density + safe floating guide placement */
+@media (max-width: 560px) {
+  main { padding: 12px 8px calc(112px + env(safe-area-inset-bottom)) !important; }
+  section { margin-bottom: 18px !important; }
+  .hero { min-height: 255px !important; padding: 20px 12px 58px !important; }
+  .hero h1 { font-size: clamp(1.25rem, 5.8vw, 1.75rem) !important; margin: 7px 0 5px !important; }
+  .hero p { font-size: .76rem !important; line-height: 1.5 !important; margin-bottom: 10px !important; }
+  .cta { padding: 9px 14px !important; font-size: .82rem !important; }
+  .cartoon-entry { margin: 9px 8px 0 !important; padding: 9px 10px !important; min-height: 0 !important; }
+  .cartoon-entry-icon { font-size: 1.35rem !important; }
+  .cartoon-entry h2 { font-size: .82rem !important; }
+  .cartoon-entry p { font-size: .65rem !important; line-height: 1.35 !important; }
+  .cartoon-entry-btn { padding: 7px 9px !important; font-size: .68rem !important; }
+  .banner-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 7px !important; }
+  .banner-card { min-height: 66px !important; padding: 8px !important; border-radius: 10px !important; }
+  .banner-logo { font-size: .82rem !important; }
+  .banner-sub { font-size: .62rem !important; }
+  .grid:not(.rail), #search-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 7px !important; }
+  .grid.rail { gap: 8px !important; }
+  .grid.rail .card { flex: 0 0 clamp(100px,29vw,116px) !important; }
+  .card { border-radius: 10px !important; }
+  .poster { border-radius: 9px !important; }
+  .body { padding: 5px 2px 2px !important; }
+  .title { font-size: .72rem !important; }
+  .meta { font-size: .64rem !important; }
+  .tag-type,.tag-rate,.tag-foot { font-size: .57rem !important; padding: 2px 5px !important; }
+  .sec-head { margin-bottom: 8px !important; }
+  .sec-head h2 { font-size: .92rem !important; }
+  .sec-sub { font-size: .66rem !important; }
+  #jc-profile-gate .gate-grid { gap: 8px !important; }
+  #jc-profile-gate .gate-profile { padding: 11px 8px !important; border-radius: 16px !important; gap: 7px !important; }
+  #jc-profile-gate .gate-profile img { width: 76px !important; height: 76px !important; }
+  #jc-profile-gate .gate-profile strong { font-size: .88rem !important; }
+  #jc-profile-gate .gate-profile small { font-size: .66rem !important; }
+}
+@media (max-width: 380px) {
+  .grid:not(.rail), #search-grid { gap: 6px !important; }
+  .grid.rail .card { flex-basis: 100px !important; }
+  .title { font-size: .68rem !important; }
+}
