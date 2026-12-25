@@ -7,29 +7,76 @@
   style.id = "jc-guide-widget-styles";
   style.textContent = `
     #jc-guide-launcher {
-      position: fixed !important;
-      left: 18px !important;
-      bottom: max(18px, env(safe-area-inset-bottom)) !important;
-      z-index: 2147483001 !important;
+      position: static !important;
+      z-index: auto !important;
       display: inline-flex !important;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 8px 11px;
       border: 1px solid rgba(103,232,249,.48);
       border-radius: 999px;
       background: linear-gradient(125deg,#172554,#0e7490);
       color: #ecfeff;
       font: 800 .84rem system-ui,sans-serif;
-      box-shadow: 0 10px 30px rgba(0,0,0,.38);
+      box-shadow: none;
       cursor: pointer;
       transition: transform .18s, filter .18s;
     }
     #jc-guide-launcher:hover,
-    #jc-guide-launcher:focus-visible {
+    #jc-guide-launcher:focus-visible,
+    #jc-guide-gate-card:hover,
+    #jc-guide-gate-card:focus-visible {
       transform: translateY(-2px);
       filter: brightness(1.12);
       outline: 2px solid rgba(103,232,249,.6);
       outline-offset: 3px;
+    }
+    #jc-guide-gate-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      width: min(760px, 100%);
+      min-height: 190px;
+      margin: 24px auto 26px;
+      padding: clamp(22px, 4vw, 42px);
+      text-align: right;
+      border: 1px solid rgba(125,211,252,.58);
+      border-radius: 28px;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(59,130,246,.22), transparent 58%),
+        linear-gradient(135deg, rgba(37,54,105,.94), rgba(19,31,70,.98));
+      color: #f8fbff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 55px rgba(0,0,0,.24);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform .2s, border-color .2s, filter .2s;
+    }
+    #jc-guide-gate-card .jc-guide-kicker {
+      display: block;
+      margin-bottom: 12px;
+      color: #c7f3ff;
+      font-size: .95rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+    #jc-guide-gate-card .jc-guide-card-title {
+      display: block;
+      margin-bottom: 10px;
+      color: #fff;
+      font-size: clamp(1.45rem, 4vw, 2.35rem);
+      line-height: 1.35;
+      font-weight: 950;
+    }
+    #jc-guide-gate-card .jc-guide-card-copy {
+      display: block;
+      color: rgba(239,246,255,.86);
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      line-height: 1.9;
+      font-weight: 650;
+    }
+    @media (max-width: 620px) {
+      #jc-guide-gate-card { min-height: 150px; margin: 16px auto 20px; border-radius: 20px; padding: 20px; }
     }
     #jc-guide-dialog {
       width: min(900px,calc(100% - 28px));
@@ -81,12 +128,6 @@
       font-size: .9rem;
     }
     @media (max-width: 620px) {
-      #jc-guide-launcher {
-        left: 12px !important;
-        bottom: calc(112px + env(safe-area-inset-bottom)) !important;
-        padding: 9px 12px;
-        font-size: .78rem;
-      }
       #jc-guide-dialog { border-radius: 14px; }
       #jc-guide-dialog .jc-guide-head { padding: 11px 12px; }
       #jc-guide-dialog video { max-height: 68vh; }
@@ -100,6 +141,14 @@
   launcher.textContent = "🎬 شرح الموقع";
   launcher.setAttribute("aria-haspopup", "dialog");
   launcher.setAttribute("aria-controls", "jc-guide-dialog");
+
+  // Restore the original large guide card on the profile-selection screen.
+  const gateLauncher = document.createElement("button");
+  gateLauncher.id = "jc-guide-gate-card";
+  gateLauncher.type = "button";
+  gateLauncher.setAttribute("aria-haspopup", "dialog");
+  gateLauncher.setAttribute("aria-controls", "jc-guide-dialog");
+  gateLauncher.innerHTML = '<span class="jc-guide-kicker">دليل JUST CINEMA</span><span class="jc-guide-card-title">جولة سريعة في الموقع</span><span class="jc-guide-card-copy">انقر على الشرح عشان تعرف تستخدم الموقع وتوصل لكل المميزات بسهولة</span>';
 
   const dialog = document.createElement("dialog");
   dialog.id = "jc-guide-dialog";
@@ -136,7 +185,29 @@
 
   header.append(title, close);
   dialog.append(header, video, error);
-  document.body.append(launcher, dialog);
+  const accountButton = document.querySelector("#account-btn, [data-account-btn]");
+  const actions = accountButton?.parentElement || document.querySelector(".top-actions");
+  if (actions) {
+    if (accountButton && accountButton.parentElement === actions) {
+      actions.insertBefore(accountButton, actions.firstChild);
+      actions.insertBefore(launcher, accountButton.nextSibling);
+    } else {
+      actions.prepend(launcher);
+    }
+  } else {
+    launcher.style.position = "fixed";
+    launcher.style.left = "18px";
+    launcher.style.bottom = "18px";
+    launcher.style.zIndex = "2147483001";
+    document.body.append(launcher);
+  }
+  const profileGate = document.querySelector("#jc-profile-gate .gate-shell");
+  const profileGrid = profileGate?.querySelector(".gate-grid");
+  if (profileGate) {
+    if (profileGrid) profileGate.insertBefore(gateLauncher, profileGrid);
+    else profileGate.append(gateLauncher);
+  }
+  document.body.append(dialog);
 
   const closeGuide = () => {
     if (dialog.open) dialog.close();
@@ -145,14 +216,17 @@
     try { video.currentTime = 0; } catch {}
   };
 
-  launcher.addEventListener("click", () => {
+  const openGuide = () => {
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
     video.load();
-  });
+  };
+
+  launcher.addEventListener("click", openGuide);
+  gateLauncher.addEventListener("click", openGuide);
 
   close.addEventListener("click", closeGuide);
   dialog.addEventListener("click", (event) => {
