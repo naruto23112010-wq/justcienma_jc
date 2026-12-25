@@ -17,48 +17,40 @@ async function walk(directory) {
 
 const failures = [];
 await walk(root);
-const cssPath = join(root, "cinematic-system.css");
-const experienceCssPath = join(root, "cinematic-experience.css");
-const searchCssPath = join(root, "cinematic-search.css");
-let searchCss = "";
-let experienceCss = "";
-let css = "";
-try {
-  await stat(cssPath);
-  css = await readFile(cssPath, "utf8");
-} catch {
-  failures.push("cinematic-system.css: shared stylesheet is missing");
+const cssFiles = [
+  ["cinematic-system.css", ["--jc-cinema-bg", "--jc-cinema-violet", "--jc-cinema-cyan", "prefers-reduced-motion", ":focus-visible"]],
+  ["cinematic-experience.css", [".hero", ".player-box", ".profiles-grid", "@media (max-width: 700px)"]],
+  ["cinematic-search.css", ["#search-panel", "#search-input", "#search-tabs", ".filters-row", "@media (max-width: 700px)"]]
+];
+
+for (const [name, tokens] of cssFiles) {
+  let content = "";
+  try {
+    await stat(join(root, name));
+    content = await readFile(join(root, name), "utf8");
+  } catch {
+    failures.push(name + ": stylesheet is missing");
+  }
+  for (const token of tokens) {
+    if (!content.includes(token)) failures.push(name + ": required rule missing: " + token);
+  }
 }
 
-try {
-  experienceCss = await readFile(experienceCssPath, "utf8");
-} catch {
-  failures.push("cinematic-experience.css: phase 2 stylesheet is missing");
-}
-
-try {\n  searchCss = await readFile(searchCssPath, "utf8");\n} catch {\n  failures.push("cinematic-search.css: search stylesheet is missing");\n}\n\nfor (const file of htmlFiles) {
+for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   const relative = file.slice(root.length + 1).replaceAll("\\", "/");
-  if (!/href=["'](?:\.\/)?cinematic-system\.css(?:\?[^"']*)?["']/i.test(html)) {
-    failures.push(relative + ": shared cinematic stylesheet is not linked");
+  for (const name of cssFiles.map(([name]) => name)) {
+    if (!html.includes(name)) failures.push(relative + ": " + name + " is not linked");
   }
   if (!/<meta\s+name=["']description["']\s+content=["'][^"']+["']/i.test(html)) {
     failures.push(relative + ": page description metadata is missing");
   }
 }
 
-for (const token of ["--jc-cinema-bg", "--jc-cinema-violet", "--jc-cinema-cyan", "prefers-reduced-motion", ":focus-visible"]) {
-  if (!css.includes(token)) failures.push("cinematic-system.css: required design-system rule missing: " + token);
-}
-
-for (const token of [".hero", ".player-box", ".profiles-grid", "@media (max-width: 700px)"]) {
-  if (!experienceCss.includes(token)) failures.push("cinematic-experience.css: required refinement missing: " + token);
-}
-
-for (const token of ["#search-panel", "#search-input", "#search-tabs", ".filters-row", "@media (max-width: 700px)"]) {\n  if (!searchCss.includes(token)) failures.push("cinematic-search.css: required search refinement missing: " + token);\n}\n\nif (failures.length) {
+if (failures.length) {
   console.error("Cinematic system checks failed:");
   for (const failure of failures) console.error("- " + failure);
   process.exitCode = 1;
 } else {
-  console.log("Cinematic system checks passed (" + htmlFiles.length + " HTML pages use shared styles and metadata).");
+  console.log("Cinematic system checks passed (" + htmlFiles.length + " HTML pages use all shared styles and metadata).");
 }
