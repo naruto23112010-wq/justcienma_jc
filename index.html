@@ -944,6 +944,23 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
 
+    function personCardHTML(person) {
+      const name = esc(person.name || 'بدون اسم');
+      const department = esc(person.known_for_department || 'ممثل');
+      const knownFor = (Array.isArray(person.known_for) ? person.known_for : [])
+        .slice(0, 2)
+        .map(item => esc(item.title || item.name || ''))
+        .filter(Boolean)
+        .join(' • ');
+      const portrait = person.profile_path
+        ? `<img src="https://image.tmdb.org/t/p/w500${encodeURIComponent(person.profile_path)}" alt="${name}" loading="lazy" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${name}</div>';" />`
+        : `<div class="poster-fallback">${name}</div>`;
+      return `<article class="card jc-person-result" aria-label="نتيجة شخص: ${name}">
+        <div class="poster">${portrait}<span class="tag-type">${department}</span></div>
+        <div class="body"><div class="title">${name}</div><div class="meta">${knownFor || 'ملف شخصي من قاعدة بيانات TMDB'}</div></div>
+      </article>`;
+    }
+
     let jcHeroItems = [];
     let jcHeroIndex = 0;
     let jcHeroTimer = null;
@@ -1377,7 +1394,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
           if (x.adult) return false;
           return kind === 'tv' ? (genres.includes(16) && genres.includes(10762)) : (genres.includes(16) && genres.includes(10751));
         });
-        searchGrid.innerHTML = items.length ? items.map((it) => cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        searchGrid.innerHTML = items.length ? items.map((it) => searchType === 'person' ? personCardHTML(it) : cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
         searchHint.textContent = items.length ? `لقيتلك ${items.length} نتيجة. النتائج بتتحدث مع كل حرف.` : 'ملقتش نتائج مطابقة، جرّب اسم تاني.';
       } catch {
         if (requestId !== searchRequestId) return;
