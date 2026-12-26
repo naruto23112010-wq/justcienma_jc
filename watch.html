@@ -295,6 +295,8 @@ img,video,iframe{max-width:100%}
 
       <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي"><span>AnyEmbed</span></button>
 
+      <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
+
       <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
@@ -932,7 +934,7 @@ let playerLoadToken = 0;
 function selectServer(server, showMessage = true) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile()) server = "vidora";
-  if (!["cinezo", "anyembed", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
+  if (!["cinezo", "anyembed", "vidnest", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
     return;
   }
   const token = ++playerLoadToken;
@@ -950,7 +952,7 @@ function selectServer(server, showMessage = true) {
   // no popups and no top navigation so it cannot open a tab or redirect this
   // page. The other providers play without the sandbox, so it is cleared here.
   // loadPlayer() sets the same attributes on the frame before it loads a src.
-  if (currentServer === "cinezo" || currentServer === "vidrift" || currentServer === "anyembed") {
+  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
     playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
   } else {
     playerFrame.removeAttribute("sandbox");
@@ -964,7 +966,7 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
   const serverLabel = serverNames[server] || "السيرفر";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
