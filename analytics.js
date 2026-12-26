@@ -243,17 +243,29 @@
     return new URL(path, CINEZO_BASE_URL).toString();
   }
 
-  // Cinezo and VidRift run in a sandbox. Scripts, same-origin, presentation and
+  // AnyEmbed: TMDB ids only, the same route shape as Cinezo.
+  const ANYEMBED_BASE_URL = 'https://anyembed.xyz/embed';
+
+  function generateAnyEmbedUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/tmdb-tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/tmdb-movie/${encodeURIComponent(id)}`;
+    return new URL(path, ANYEMBED_BASE_URL).toString();
+  }
+
+  // Cinezo, VidRift and AnyEmbed run in a sandbox. Scripts, same-origin, presentation and
   // forms stay allowed so the player can play; popups and top-window navigation
   // are left out on purpose, so a provider cannot open a tab or redirect the
   // page. The frames are cross-origin, so they cannot drop the attribute.
   // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
   // stopped them from playing.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
+    anyembed: 'autoplay; fullscreen; picture-in-picture',
     vidy: 'encrypted-media; autoplay *; fullscreen *',
     vidrift: 'autoplay; fullscreen; picture-in-picture',
     vidora: 'autoplay; fullscreen; picture-in-picture',
@@ -270,6 +282,7 @@
 
   const PLAYER_BUILDERS = {
     cinezo: generateCinezoUrl,
+    anyembed: generateAnyEmbedUrl,
     vidrift: generateVidRiftUrl,
     vidy: generateVidyUrl,
     vidfast: generateVidFastUrl,
@@ -319,6 +332,7 @@
     generateVidoraUrl,
     generateAutoEmbedUrl,
     generateCinezoUrl,
+    generateAnyEmbedUrl,
 
     PLAYER_SANDBOX,
     SANDBOXED_PROVIDERS,
