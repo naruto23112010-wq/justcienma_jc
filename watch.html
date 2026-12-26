@@ -954,9 +954,13 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Use the provider's documented iframe behavior. A restrictive sandbox can
-  // interfere with third-party player features and security checks.
-  playerFrame.removeAttribute("sandbox");
+  // Preserve the existing Vidora sandbox: it is intentional protection
+  // against third-party popups/ads and is part of the Kids-profile safeguards.
+  if (server === "vidora") {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
+  } else {
+    playerFrame.removeAttribute("sandbox");
+  }
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
