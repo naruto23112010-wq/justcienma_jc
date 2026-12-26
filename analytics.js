@@ -253,8 +253,15 @@
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute(
         'allow',
-        'autoplay; fullscreen; picture-in-picture'
+        provider === 'vidy'
+          ? 'encrypted-media; autoplay *; fullscreen *'
+          : 'autoplay; fullscreen; picture-in-picture'
       );
+      if (provider === 'vidrift' || provider === 'vidy') {
+        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      } else {
+        iframe.setAttribute('referrerpolicy', 'no-referrer');
+      }
 
       return true;
     } catch (error) {
