@@ -232,37 +232,64 @@
     return url.toString();
   }
 
+  // Cinezo: documented TMDB routes under /embed.
+  const CINEZO_BASE_URL = 'https://player.cinezo.live';
+
+  function generateCinezoUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/embed/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/embed/movie/${encodeURIComponent(id)}`;
+    return new URL(path, CINEZO_BASE_URL).toString();
+  }
+
+  // Every provider runs in a sandbox. Scripts, same-origin, presentation and
+  // forms stay allowed so the player can play; popups and top-window navigation
+  // are left out on purpose, so a provider cannot open a tab or redirect the
+  // page. The frames are cross-origin, so they cannot drop the attribute.
+  const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
+
+  const PLAYER_ALLOW = {
+    cinezo: 'fullscreen; autoplay',
+    vidy: 'encrypted-media; autoplay *; fullscreen *',
+    vidrift: 'autoplay; fullscreen; picture-in-picture',
+    vidora: 'autoplay; fullscreen; picture-in-picture',
+    autoembed: 'autoplay; fullscreen; picture-in-picture',
+    vidfast: 'autoplay; fullscreen; picture-in-picture',
+    vidapi: 'autoplay; fullscreen; picture-in-picture'
+  };
+
+  const PLAYER_REFERRER = {
+    cinezo: 'strict-origin-when-cross-origin',
+    vidrift: 'strict-origin-when-cross-origin',
+    vidy: 'strict-origin-when-cross-origin'
+  };
+
+  const PLAYER_BUILDERS = {
+    cinezo: generateCinezoUrl,
+    vidrift: generateVidRiftUrl,
+    vidy: generateVidyUrl,
+    vidfast: generateVidFastUrl,
+    vidora: generateVidoraUrl,
+    autoembed: generateAutoEmbedUrl,
+    vidapi: generateVidApiUrl
+  };
+
   function loadPlayer(iframeId, provider, params) {
     const iframe = document.getElementById(iframeId);
-    if (!iframe) return;
+    if (!iframe) return false;
 
     try {
-      const url = provider === 'vidrift'
-        ? generateVidRiftUrl(params)
-        : provider === 'vidy'
-          ? generateVidyUrl(params)
-          : provider === 'vidfast'
-            ? generateVidFastUrl(params)
-        : provider === 'vidora'
-          ? generateVidoraUrl(params)
-          : provider === 'autoembed'
-            ? generateAutoEmbedUrl(params)
-: generateVidApiUrl(params);
+      const build = PLAYER_BUILDERS[provider] || generateVidApiUrl;
+      const url = build(params);
+
+      // Attributes go on before src, so the very first load is already sandboxed.
+      iframe.setAttribute('sandbox', PLAYER_SANDBOX);
+      iframe.setAttribute('allowfullscreen', 'true');
+      iframe.setAttribute('allow', PLAYER_ALLOW[provider] || PLAYER_ALLOW.vidapi);
+      iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'no-referrer');
 
       iframe.src = url;
-      iframe.setAttribute('allowfullscreen', 'true');
-      iframe.setAttribute(
-        'allow',
-        provider === 'vidy'
-          ? 'encrypted-media; autoplay *; fullscreen *'
-          : 'autoplay; fullscreen; picture-in-picture'
-      );
-      if (provider === 'vidrift' || provider === 'vidy') {
-        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      } else {
-        iframe.setAttribute('referrerpolicy', 'no-referrer');
-      }
-
       return true;
     } catch (error) {
       console.error('Player error:', error);
@@ -283,7 +310,9 @@
     generateVidFastUrl,
     generateVidoraUrl,
     generateAutoEmbedUrl,
+    generateCinezoUrl,
 
+    PLAYER_SANDBOX,
     loadPlayer
   };
 

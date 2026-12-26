@@ -289,14 +289,17 @@ img,video,iframe{max-width:100%}
 
     <div class="jc-server-toolbar">
     <div class="row server-buttons" id="server-list">
-      <button class="btn active jc-external-server" type="button" data-server="vidora" title="السيرفر الافتراضي للمشاهدة"><span>Vidora</span></button>
+      <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
+
+      <button class="btn jc-external-server" type="button" data-server="vidrift" title="مشغل خارجي؛ يتضمن إعلانًا واحدًا حسب توثيق المزوّد"><span>VidRift</span><span class="jc-ad-tag">AD</span></button>
+
+      <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
 
       <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
-      <button class="btn jc-external-server" type="button" data-server="vidrift" title="مشغل خارجي؛ يتضمن إعلانًا واحدًا حسب توثيق المزوّد"><span>VidRift</span><span class="jc-ad-tag">AD</span></button>
       <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
 
     </div>
@@ -319,6 +322,7 @@ img,video,iframe{max-width:100%}
     <div class="player-box" style="margin-top:14px">
       <iframe
         id="justcinema-player"
+        sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
         allowfullscreen
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
@@ -409,7 +413,7 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "vidora";
+let currentServer = "cinezo";
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -926,7 +930,7 @@ let playerLoadToken = 0;
 function selectServer(server, showMessage = true) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile()) server = "vidora";
-  if (!["vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
+  if (!["cinezo", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
     return;
   }
   const token = ++playerLoadToken;
@@ -940,13 +944,10 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
-  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
-  if (server === "vidora") {
-    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
-  } else {
-    playerFrame.removeAttribute("sandbox");
-  }
+  // Every provider runs sandboxed: scripts and presentation so it can play, no
+  // popups and no top navigation so it cannot open a tab or redirect this page.
+  // loadPlayer() sets the same attributes on the frame before it loads a src.
+  playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
@@ -956,7 +957,7 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverNames = { vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+  const serverNames = { cinezo: "Cinezo", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
   const serverLabel = serverNames[server] || "السيرفر";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
