@@ -193,6 +193,12 @@
       justify-content:center;
     }
 
+    .jc-player-fallback{margin-top:12px;padding:12px;border:1px solid rgba(245,158,11,.28);border-radius:12px;background:rgba(120,75,10,.10)}
+    .jc-player-fallback p{margin:0 0 9px;color:var(--muted);font-size:.82rem;line-height:1.65}
+    .jc-player-fallback .row{gap:8px}
+    .jc-player-fallback .btn{flex:1 1 110px;justify-content:center}
+    @media(max-width:600px){.jc-player-fallback .btn{min-height:42px}}
+
     .player-loading {
       text-align:center;
       color:var(--muted);
@@ -320,7 +326,7 @@ img,video,iframe{max-width:100%}
       <iframe
         id="justcinema-player"
         allowfullscreen
-        allow="autoplay; fullscreen; picture-in-picture"
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         referrerpolicy="no-referrer"
         title="مشغل الفيديو"
       ></iframe>
@@ -341,6 +347,14 @@ img,video,iframe{max-width:100%}
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
     </div>
+    <section class="jc-player-fallback" id="jc-player-fallback" aria-label="حلول مشاكل تشغيل الفيديو">
+      <p><strong>الفيديو مش شغال؟</strong> تحميل صفحة السيرفر مش معناه إن الفيديو اشتغل. لو ظهر خطأ من مزوّد المشغل، جرّب مصدرًا بديلًا من هنا بدل ما تعيد تحميل نفس المصدر.</p>
+      <div class="row">
+        <button class="btn" type="button" data-quick-server="vidy">جرّب Vidy</button>
+        <button class="btn" type="button" data-quick-server="vidrift">جرّب VidRift</button>
+        <button class="btn" type="button" data-quick-server="vidfast">جرّب VidFast</button>
+      </div>
+    </section>
 
     <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
       <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>تفاصيل العمل</h2></div></div>
@@ -940,8 +954,8 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
-  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
+  // Preserve the existing Vidora sandbox: it is intentional protection
+  // against third-party popups/ads and is part of the Kids-profile safeguards.
   if (server === "vidora") {
     playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
   } else {
@@ -986,6 +1000,8 @@ function configureServerUI() {
   const kids = isKidsProfile();
   const disclaimer = document.getElementById("jc-ad-disclaimer");
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
+  const quickFallback = document.getElementById("jc-player-fallback");
+  if (quickFallback) quickFallback.hidden = kids;
 
   serverButtons.forEach(button => {
     const hideButton = kids && button.dataset.server !== "vidora";
@@ -1048,7 +1064,9 @@ playerFrame.addEventListener("load", () => {
   clearTimeout(playerLoadTimer);
   if (customId) return;
   document.getElementById("player-status").textContent =
-    "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
+    currentServer === "vidora"
+      ? "صفحة Vidora اتحملت، لكن ده مش تأكيد إن مصدر الفيديو اشتغل. لو ظهر خطأ atlantic.st اختار سيرفر بديل بالأسفل."
+      : "صفحة السيرفر اتحملت. لو الفيديو نفسه مش بيشتغل، جرّب مصدرًا بديلًا.";
 });
 playerFrame.addEventListener("error", () => {
   clearTimeout(playerLoadTimer);
@@ -1080,6 +1098,13 @@ document.getElementById("retry-player").addEventListener("click", () => {
 document.querySelectorAll("[data-server]").forEach(button => {
   button.addEventListener("click", () => {
     selectServer(button.dataset.server);
+  });
+});
+
+document.querySelectorAll("[data-quick-server]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectServer(button.dataset.quickServer);
+    document.querySelector(".player-box").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 });
 
