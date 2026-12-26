@@ -257,7 +257,7 @@
           ? 'encrypted-media; autoplay *; fullscreen *'
           : 'autoplay; fullscreen; picture-in-picture'
       );
-      if (provider === 'vidrift' || provider === 'vidy') {
+      if (provider === 'vidora' || provider === 'vidrift' || provider === 'vidy') {
         iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       } else {
         iframe.setAttribute('referrerpolicy', 'no-referrer');
