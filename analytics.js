@@ -206,13 +206,43 @@
     return url.toString();
   }
 
+
+  // VidRift: documented TMDB iframe routes.
+  function generateVidRiftUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/embed/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/embed/movie/${encodeURIComponent(id)}`;
+    const url = new URL(path, 'https://embed.vidrift.net');
+    url.searchParams.set('brandColor', '#0ea5e9');
+    url.searchParams.set('title', 'Just Cinema');
+    url.searchParams.set('autoplay', '0');
+    return url.toString();
+  }
+
+  // Vidy: documented TMDB iframe routes.
+  function generateVidyUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/movie/${encodeURIComponent(id)}`;
+    const url = new URL(path, 'https://vidy.st');
+    url.searchParams.set('color', '0EA5E9');
+    url.searchParams.set('autoplay', 'false');
+    return url.toString();
+  }
+
   function loadPlayer(iframeId, provider, params) {
     const iframe = document.getElementById(iframeId);
     if (!iframe) return;
 
     try {
-      const url = provider === 'vidfast'
-        ? generateVidFastUrl(params)
+      const url = provider === 'vidrift'
+        ? generateVidRiftUrl(params)
+        : provider === 'vidy'
+          ? generateVidyUrl(params)
+          : provider === 'vidfast'
+            ? generateVidFastUrl(params)
         : provider === 'vidora'
           ? generateVidoraUrl(params)
           : provider === 'autoembed'
@@ -241,6 +271,8 @@
 
   window.JCPlayers = {
     generateVidApiUrl,
+    generateVidRiftUrl,
+    generateVidyUrl,
     generateVidFastUrl,
     generateVidoraUrl,
     generateAutoEmbedUrl,
