@@ -940,9 +940,9 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
-  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
-  if (server === "vidora") {
+  // Test the same restricted iframe sandbox on Vidora and VidRift.
+  // Kids profiles remain locked to Vidora by the guard above.
+  if (server === "vidora" || server === "vidrift") {
     playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
   } else {
     playerFrame.removeAttribute("sandbox");
