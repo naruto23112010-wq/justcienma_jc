@@ -923,9 +923,14 @@ function getPlayerParams() {
 let playerLoadTimer = null;
 let playerLoadToken = 0;
 
+function isVidRiftKidsPreview() {
+  // Temporary test gate: Vercel preview hostnames only, never the production domain.
+  return location.hostname.endsWith("-adhamabdallah11112-5086.vercel.app");
+}
+
 function selectServer(server, showMessage = true) {
-  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
-  if (isKidsProfile()) server = "vidora";
+  // Kids may test VidRift only on this Vercel Preview; all other providers stay blocked.
+  if (isKidsProfile() && !(server === "vidrift" && isVidRiftKidsPreview())) server = "vidora";
   if (!["vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
     return;
   }
@@ -940,8 +945,7 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Test the same restricted iframe sandbox on Vidora and VidRift.
-  // Kids profiles remain locked to Vidora by the guard above.
+  // Keep the same restricted iframe sandbox on Vidora and VidRift, including Kids Preview tests.
   if (server === "vidora" || server === "vidrift") {
     playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
   } else {
@@ -988,7 +992,8 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    const hideButton = kids && button.dataset.server !== "vidora";
+    const kidsPreviewServer = isVidRiftKidsPreview() && button.dataset.server === "vidrift";
+    const hideButton = kids && button.dataset.server !== "vidora" && !kidsPreviewServer;
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
@@ -996,7 +1001,9 @@ function configureServerUI() {
   });
 
   if (disclaimer && kids) {
-    disclaimer.textContent = "بروفايل الأطفال: متاح سيرفر Vidora فقط. المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    disclaimer.textContent = isVidRiftKidsPreview()
+      ? "اختبار Preview مؤقت: Vidora وVidRift فقط. VidRift مشغّل خارجي وقد يعرض إعلانًا أو محتوى لا يتحكم فيه JustCinema؛ أوقف الاختبار إذا ظهر محتوى غير مناسب."
+      : "بروفايل الأطفال: متاح سيرفر Vidora فقط. المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
     disclaimer.classList.remove("jc-ad-disclaimer");
     disclaimer.classList.add("jc-kids-player-note");
   }
