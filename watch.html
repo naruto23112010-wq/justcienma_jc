@@ -326,7 +326,7 @@ img,video,iframe{max-width:100%}
       <iframe
         id="justcinema-player"
         allowfullscreen
-        allow="autoplay; fullscreen; picture-in-picture"
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         referrerpolicy="no-referrer"
         title="مشغل الفيديو"
       ></iframe>
@@ -954,13 +954,9 @@ function selectServer(server, showMessage = true) {
 
   currentServer = server;
 
-  // Vidora was verified as the preferred embed. Keep its sandbox; other providers
-  // remain unsandboxed for compatibility and are clearly marked AD in the UI.
-  if (server === "vidora") {
-    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock");
-  } else {
-    playerFrame.removeAttribute("sandbox");
-  }
+  // Use the provider's documented iframe behavior. A restrictive sandbox can
+  // interfere with third-party player features and security checks.
+  playerFrame.removeAttribute("sandbox");
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
