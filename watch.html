@@ -477,6 +477,7 @@ let mediaData = {
 };
 
 let currentServer = "cinezo";
+const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidora"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -992,7 +993,7 @@ let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
-  if (isKidsProfile()) server = "vidora";
+  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
   if (!["cinezo", "anyembed", "vidnest", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
     return;
   }
@@ -1057,7 +1058,7 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    const hideButton = kids && button.dataset.server !== "vidora";
+    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
@@ -1065,7 +1066,7 @@ function configureServerUI() {
   });
 
   if (disclaimer && kids) {
-    disclaimer.textContent = "بروفايل الأطفال: متاح سيرفر Vidora فقط. المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    disclaimer.textContent = "بروفايل الأطفال: متاحة السيرفرات النظيفة فقط (Cinezo، VidRift، AnyEmbed، VidNest، Vidora). المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
     disclaimer.classList.remove("jc-ad-disclaimer");
     disclaimer.classList.add("jc-kids-player-note");
   }
