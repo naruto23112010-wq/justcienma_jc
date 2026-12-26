@@ -251,7 +251,7 @@
     const path = type === 'tv'
       ? `/tmdb-tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
       : `/tmdb-movie/${encodeURIComponent(id)}`;
-    return new URL(path, ANYEMBED_BASE_URL).toString();
+    return `${ANYEMBED_BASE_URL}${path}`;
   }
 
   // Cinezo, VidRift and AnyEmbed run in a sandbox. Scripts, same-origin, presentation and
