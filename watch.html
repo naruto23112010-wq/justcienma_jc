@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema</title>
+  <meta name="jc-build" content="2026-12-27-playback-4" />
+<title>JustCinema</title>
 
     <meta name="description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
     <meta property="og:site_name" content="JustCinema" />
@@ -272,7 +273,8 @@ img,video,iframe{max-width:100%}
 .jc-server-group-ads .jc-server-group-head .jc-dot{background:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.16)}
 .jc-server-group .server-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .jc-server-group .server-buttons .btn{min-width:0}
-.jc-server-group:not(:has(.btn:not([hidden]))){display:none}
+.jc-server-group-ads:not(:has(.btn:not([hidden]))){display:none}
+/* the clean panel is never hidden, even if it ever ends up with no buttons */
 /* a server that failed keeps its place: greyed with a فشل tag, still clickable */
 .jc-server-group .btn.jc-server-failed{opacity:.55;filter:grayscale(.5)}
 .jc-fail-tag{font-size:.58rem;padding:1px 5px;border-radius:6px;background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-weight:800}
@@ -388,13 +390,13 @@ img,video,iframe{max-width:100%}
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
           <button class="btn jc-external-server" type="button" data-server="cinezo" title="سيرفر خارجي؛ بيعرض تحقق بشري قبل التشغيل أحيانًا"><span>Cinezo</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
+          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>VidRift</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>Vidora</span></button>
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
@@ -523,7 +525,7 @@ let mediaData = {
 };
 
 let currentServer = "vidnest";
-const KIDS_SERVERS = ["vidnest", "vidnext", "vidzee", "cinezo", "vidrift"];
+const KIDS_SERVERS = ["vidnest", "vidnext", "vidzee", "cinezo"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -1180,8 +1182,8 @@ let currentServerState = "idle";
    explicit and does not depend on the network.
    The order below is that measurement, best pass rate first. */
 const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.33, anyembed: 1, vidfast: 0, autoembed: 0, vidapi: 0, vidora: 0 };
-const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora"];
-const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "vidrift", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidora"];
+const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora", "vidrift"];
+const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidrift", "vidora"];
 const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
 // How long each provider may take to hand back a loaded frame. Slow providers
 // get their documented start time; anything past it counts as a dead server.
@@ -1219,7 +1221,7 @@ function serverTimeout(server) {
    localStorage so it survives a reload, and window.JCServers can inspect or
    reset it.
 --------------------------------------------------------------------------- */
-const JC_HEALTH_KEY = "jc_server_health_v1";
+const JC_HEALTH_KEY = "jc_server_health_v2";
 const deadThisSession = new Set();
 let retryMode = false;
 
@@ -1279,7 +1281,7 @@ function applyServerHealth() {
 
 /* Per-title memory: once a server is known to play a title, open that one first
    next time, and never retry the ones that already failed on it. */
-const JC_TITLE_KEY = "jc_title_server_v1";
+const JC_TITLE_KEY = "jc_title_server_v2";
 
 function readTitleMemory() {
   try {
