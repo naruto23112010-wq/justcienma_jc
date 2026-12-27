@@ -338,6 +338,7 @@
 @keyframes jcCardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:520px){#jc-profile-gate{align-items:flex-start;padding-top:48px}#jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#jc-profile-gate .gate-profile{padding:13px 8px}#jc-profile-gate .gate-profile img{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){#jc-profile-gate.is-open,#jc-profile-gate .gate-profile{animation:none;transition:none}}
+
 </style>
 <style id="jc-mobile-overhaul">
 html,body{max-width:100%;overflow-x:hidden}
@@ -671,14 +672,14 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
     </div>
 
     <div class="top-actions">
-      <a class="btn-sm" href="party.html" id="party-link">🍿 مشاهدة جماعية</a>
+      <a class="btn-sm" href="party.html" id="party-link" title="مشاهدة جماعية" aria-label="مشاهدة جماعية">🍿 مشاهدة جماعية</a>
       <button class="btn-sm" id="lang-btn" type="button">EN</button>
       <a class="icon-btn" id="top-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener" title="قناة التليجرام" style="color:#2AABEE;">
         <svg style="width:19px;height:19px;" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68-1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/>
         </svg>
       </a>
-      <button class="btn-sm sky" id="account-btn" type="button">تسجيل الدخول</button>
+      <button class="btn-sm sky" id="account-btn" type="button" title="تسجيل الدخول" aria-label="تسجيل الدخول">تسجيل الدخول</button>
     </div>
   </header>
 
@@ -946,7 +947,76 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
   </div>
 
   <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد JustCinema">✦ مساعد JustCinema</button>
-  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}</style>
+  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}/* --- phone header: menu, logo, then four compact icon controls on ONE row --- */
+@media (max-width: 480px) {
+  header.topbar, .topbar {
+    height: 56px !important; min-height: 56px !important;
+    padding: 0 8px !important; gap: 6px !important;
+    flex-wrap: nowrap !important; overflow: hidden !important;
+  }
+  body { padding-top: 60px !important; }
+  .top-right-brand { flex: 0 1 auto !important; min-width: 0 !important; gap: 6px !important; }
+  .top-right-brand #menu-btn {
+    flex: 0 0 36px !important; width: 36px !important; height: 36px !important;
+    min-height: 36px !important; padding: 0 !important; border-radius: 11px !important;
+  }
+  .top-right-brand .brand-stack { min-width: 0 !important; }
+  .top-right-brand .brand-row { gap: 5px !important; }
+  .top-right-brand .jc-brand-mark { width: 24px !important; height: 24px !important; }
+  .top-right-brand .brand { font-size: .78rem !important; line-height: 1.05 !important; }
+  .top-right-brand .watch-sub { font-size: .56rem !important; line-height: 1.05 !important; }
+  .top-actions {
+    display: flex !important; flex: 0 0 auto !important; flex-wrap: nowrap !important;
+    gap: 5px !important; overflow: visible !important; justify-content: flex-end !important;
+    margin-inline-start: auto !important; padding: 0 !important;
+  }
+  .top-actions #account-btn,
+  .top-actions #jc-guide-launcher,
+  .top-actions #lang-btn,
+  .top-actions #party-link {
+    flex: 0 0 34px !important; width: 34px !important; min-width: 34px !important; max-width: 34px !important;
+    height: 34px !important; min-height: 34px !important; padding: 0 !important; margin: 0 !important;
+    border-radius: 10px !important; box-sizing: border-box !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    text-align: center !important; line-height: 1 !important; overflow: hidden !important;
+    white-space: nowrap !important; font-size: 0 !important; box-shadow: none !important;
+  }
+  .top-actions #top-tg { display: none !important; }
+  .top-actions #account-btn { order: 1; }
+  .top-actions #jc-guide-launcher { order: 2; }
+  .top-actions #lang-btn { order: 3; }
+  .top-actions #party-link { order: 4; }
+  /* crisp icons instead of the long labels */
+  .top-actions #account-btn::before,
+  .top-actions #jc-guide-launcher::before,
+  .top-actions #party-link::before {
+    content: "" !important; display: block !important;
+    width: 18px !important; height: 18px !important; flex: 0 0 18px !important;
+    background: currentColor !important; font-size: 0 !important;
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-size: contain; mask-size: contain;
+  }
+  .top-actions #account-btn::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.2 0-8 2.1-8 4.7V21h16v-2.3c0-2.6-3.8-4.7-8-4.7z'/></svg>");
+    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.2 0-8 2.1-8 4.7V21h16v-2.3c0-2.6-3.8-4.7-8-4.7z'/></svg>");
+  }
+  .top-actions #account-btn.is-logged-in::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2 5.5 12.7 4 14.2 9 19 20 8l-1.5-1.5z'/></svg>");
+    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2 5.5 12.7 4 14.2 9 19 20 8l-1.5-1.5z'/></svg>");
+  }
+  .top-actions #jc-guide-launcher::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 6 6 4-6 4z'/></svg>");
+    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 6 6 4-6 4z'/></svg>");
+  }
+  .top-actions #party-link::before {
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-6 1.3-6 4v3h12v-3c0-2.7-3.3-4-6-4zm8 0c-.9 0-1.9.1-2.8.4 1.7 1 2.8 2.3 2.8 3.6v3h6v-3c0-2.7-3.3-4-6-4z'/></svg>");
+    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-6 1.3-6 4v3h12v-3c0-2.7-3.3-4-6-4zm8 0c-.9 0-1.9.1-2.8.4 1.7 1 2.8 2.3 2.8 3.6v3h6v-3c0-2.7-3.3-4-6-4z'/></svg>");
+  }
+  .top-actions #lang-btn { font-size: .72rem !important; font-weight: 900 !important; }
+}
+
+</style>
   <script src="analytics.js" defer></script>
   <script>
     const TELEGRAM_URL = 'https://t.me/avengersdoomsday_byadham';
@@ -1045,6 +1115,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       }
       currentUser = user || null; applyOwnerVisibility(false);
       const btn = document.getElementById('account-btn');
+      if (btn) btn.classList.toggle('is-logged-in', Boolean(currentUser));
       if (!currentUser) {
         btn.textContent = 'تسجيل الدخول';
         const googleButton = document.getElementById('auth-google');
@@ -1688,32 +1759,25 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
     const drawerOverlay = document.getElementById('drawer-overlay');
     const drawerHost = document.getElementById('drawer-mobile-actions');
     const topActions = document.querySelector('.top-actions');
-    // On phones the header holds only the menu and the logo; these four move
-    // into the drawer as full-width rows and come back on wider screens.
-    const MOBILE_CONTROLS = ['lang-btn', 'jc-guide-launcher', 'account-btn', 'party-link'];
-
-    function isPhone() { return window.innerWidth <= 480; }
+    // The four controls stay in the phone header as compact icon buttons; the
+    // drawer is navigation only.
+    const MOBILE_CONTROLS = ['account-btn', 'jc-guide-launcher', 'lang-btn', 'party-link'];
 
     function updateLangLabel() {
       const button = document.getElementById('lang-btn');
       if (!button) return;
-      const inDrawer = Boolean(drawerHost && drawerHost.contains(button));
-      button.textContent = inDrawer
-        ? (lang === 'ar' ? 'English' : 'العربية')
-        : (lang === 'ar' ? 'EN' : 'AR');
+      button.textContent = lang === 'ar' ? 'EN' : 'ع';
       button.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
     }
 
     function placeHeaderControls() {
-      if (!drawerHost || !topActions) return;
-      const phone = isPhone();
-      MOBILE_CONTROLS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (phone && el.parentElement !== drawerHost) drawerHost.appendChild(el);
-        if (!phone && el.parentElement !== topActions) topActions.appendChild(el);
-      });
-      drawerHost.hidden = !phone;
+      if (drawerHost) drawerHost.hidden = true;
+      if (topActions) {
+        MOBILE_CONTROLS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && el.parentElement !== topActions) topActions.appendChild(el);
+        });
+      }
       updateLangLabel();
     }
 
