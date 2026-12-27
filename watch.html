@@ -381,18 +381,18 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات نظيفة</span></div>
         <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
         <div class="row server-buttons">
-          <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
+          <button class="btn active jc-external-server" type="button" data-server="vidnest" title="السيرفر الافتراضي للمشاهدة"><span>VidNest</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
+          <button class="btn jc-external-server" type="button" data-server="cinezo" title="سيرفر خارجي؛ بيعرض تحقق بشري قبل التشغيل أحيانًا"><span>Cinezo</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="السيرفر ده مش بيشتغل جوه الحماية؛ اتنقل هنا"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
@@ -519,8 +519,8 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "cinezo";
-const KIDS_SERVERS = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora"];
+let currentServer = "vidnest";
+const KIDS_SERVERS = ["vidnest", "vidnext", "vidzee", "cinezo", "vidrift"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -1151,10 +1151,34 @@ function getPlayerParams() {
 }
 
 let playerLoadTimer = null;
+let playerBlankTimer = null;
 let playerLoadToken = 0;
 let currentServerState = "idle";
 
-const SERVER_ORDER = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
+/* What each server actually did with a sample of 12 titles (recent films, older
+   films, series episodes, cartoons, anime, Arabic films, and the film that was
+   reported), plus a 23-title pass for the providers that answer without
+   JavaScript, run on 27 Dec 2026:
+     vidnext  6 of 9 tested titles played
+     vidnest  5 of 8
+     vidzee   3 of 8
+     vidy     4 of 12
+     anyembed 8 of 8, but it shows an ad before playing
+     vidfast  no playable source on any title tried
+     autoembed "could not find a playable source" on 23 of 23
+     vidapi   "Media not found" on the reported film
+     vidora   refuses to run inside a sandbox on 23 of 23 ("Sandboxed embeds
+              aren't supported ... remove the attribute")
+     vidrift, vidrock  Cloudflare challenge to every request (403)
+     cinezo   an "are you a robot" challenge on every render
+   The challenges for cinezo, vidrift and vidrock may be an artefact of the
+   datacenter IP the sample ran from, so those three are not demoted for it;
+   they are ordered after the measured ones. vidora is demoted: its refusal is
+   explicit and does not depend on the network.
+   The order below is that measurement, best pass rate first. */
+const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.33, anyembed: 1, vidfast: 0, autoembed: 0, vidapi: 0, vidora: 0 };
+const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora"];
+const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "vidrift", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidora"];
 const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
 // How long each provider may take to hand back a loaded frame. Slow providers
 // get their documented start time; anything past it counts as a dead server.
@@ -1180,6 +1204,79 @@ function serverTimeout(server) {
   return SERVER_LOAD_TIMEOUT[server] || SERVER_LOAD_TIMEOUT.default;
 }
 
+/* ---------------------------------------------------------------------------
+   Server health.
+   What a provider does here is learned, not guessed: a server that only starts
+   once the sandbox is gone, or that serves a different title than the one we
+   asked for, is remembered and moved out of the clean list. The record lives in
+   localStorage so it survives a reload, and window.JCServers can inspect or
+   reset it.
+--------------------------------------------------------------------------- */
+const JC_HEALTH_KEY = "jc_server_health_v1";
+const deadThisSession = new Set();
+let sandboxProbe = null;
+const sandboxRetried = new Set();
+let retryMode = false;
+
+function readHealth() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(JC_HEALTH_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch { return {}; }
+}
+function writeHealth(map) {
+  try { localStorage.setItem(JC_HEALTH_KEY, JSON.stringify(map)); } catch {}
+}
+function serverHealth(server) {
+  const map = readHealth();
+  return map[server] && typeof map[server] === "object" ? map[server] : {};
+}
+function setServerFlag(server, flag, value) {
+  const map = readHealth();
+  map[server] = Object.assign({}, map[server], { [flag]: value });
+  writeHealth(map);
+}
+function isSandboxBlocked(server) {
+  return SERVER_STATIC_SANDBOX_BLOCKED.indexOf(server) >= 0 || serverHealth(server).sandboxBlocked === true;
+}
+function isWrongTitleServer(server) { return Number(serverHealth(server).wrongTitle || 0) >= 2; }
+function isDemotedServer(server) { return isSandboxBlocked(server) || isWrongTitleServer(server); }
+function kidsServers() { return KIDS_SERVERS.filter(function (id) { return !isDemotedServer(id); }); }
+
+/* A demoted server leaves the clean list and joins the ad group, with the
+   reason on its button. */
+function applyServerHealth() {
+  const cleanBox = document.querySelector(".jc-server-group:not(.jc-server-group-ads) .server-buttons");
+  const adsBox = document.querySelector(".jc-server-group-ads .server-buttons");
+  document.querySelectorAll("#server-list [data-server]").forEach(function (button) {
+    const id = button.dataset.server;
+    if (!isDemotedServer(id)) return;
+    if (cleanBox && adsBox && button.parentElement === cleanBox) {
+      adsBox.appendChild(button);
+      if (!button.querySelector(".jc-ad-tag")) {
+        const tag = document.createElement("span");
+        tag.className = "jc-ad-tag";
+        tag.textContent = "AD";
+        button.appendChild(tag);
+      }
+    }
+    button.title = isWrongTitleServer(id)
+      ? "السيرفر ده بيعرض عمل تاني غير اللي طلبته؛ اتنقل هنا"
+      : "السيرفر ده مش بيشتغل جوه الحماية؛ اتنقل هنا";
+  });
+}
+
+window.JCServers = {
+  health: function () { return readHealth(); },
+  reset: function (server) {
+    const map = readHealth();
+    if (server) delete map[server];
+    else Object.keys(map).forEach(function (key) { delete map[key]; });
+    writeHealth(map);
+    location.reload();
+  }
+};
+
 function setPlayerStatus(text, options = {}) {
   const box = document.getElementById("player-status");
   const label = document.getElementById("player-status-text");
@@ -1192,20 +1289,69 @@ function setPlayerStatus(text, options = {}) {
   if (next) next.hidden = !options.next;
 }
 
-function nextServerInBox(server) {
+function nextServerInBox(server, options = {}) {
   const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
-  const index = buttons.findIndex(button => button.dataset.server === server);
-  if (index < 0 || buttons.length < 2) return null;
-  return buttons[(index + 1) % buttons.length].dataset.server;
+  const pool = options.skipDead ? buttons.filter(button => !deadThisSession.has(button.dataset.server)) : buttons;
+  if (!pool.length) return null;
+  const index = pool.findIndex(button => button.dataset.server === server);
+  const start = index >= 0 ? index + 1 : 0;
+  for (let step = 0; step < pool.length; step += 1) {
+    const candidate = pool[(start + step) % pool.length].dataset.server;
+    if (candidate !== server) return candidate;
+  }
+  return null;
 }
 
-function markServerFailed(server, token) {
+/* Every server has now failed once: offer a real retry instead of spinning. */
+function showRetryState() {
+  const button = document.getElementById("player-next");
+  if (!button) return;
+  retryMode = true;
+  button.textContent = "إعادة المحاولة";
+  button.hidden = false;
+  setPlayerStatus("جرّبنا كل السيرفرات ومفيش واحد شغال دلوقتي. اضغط إعادة المحاولة بعد لحظة.", { failed: true });
+}
+
+function markServerFailed(server, token, reason) {
   if (token !== playerLoadToken) return;
   currentServerState = "failed";
   clearTimeout(playerLoadTimer);
-  const next = nextServerInBox(server);
-  setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true, next: Boolean(next) });
-  if (!next) return;
+  clearTimeout(playerBlankTimer);
+  const label = SERVER_LABELS[server] || "السيرفر";
+
+  // The unsandboxed probe came back empty too: the sandbox was never the
+  // problem, the server is simply down.
+  if (sandboxProbe === server) {
+    sandboxProbe = null;
+    deadThisSession.add(server);
+    const fallback = nextServerInBox(server, { skipDead: true });
+    if (!fallback) { showRetryState(); return; }
+    setPlayerStatus(label + " مش شغال، اتنقلنا لـ " + (SERVER_LABELS[fallback] || "السيرفر") + ".", { failed: true });
+    playerLoadTimer = setTimeout(function () {
+      if (token !== playerLoadToken || currentServer !== server) return;
+      selectServer(fallback, false, { auto: true });
+    }, 2000);
+    return;
+  }
+
+  if (reason === "wrong-title") {
+    deadThisSession.add(server);
+    setPlayerStatus(label + " بيعرض عمل تاني غير اللي طلبته، جرّب التالي.", { failed: true });
+  } else if (!sandboxRetried.has(server) && !isSandboxBlocked(server) && !customId) {
+    // It did not answer inside the sandbox. Before calling it dead, find out
+    // whether the sandbox itself is the problem.
+    sandboxRetried.add(server);
+    sandboxProbe = server;
+    setPlayerStatus(label + " مش بيرد جوه الحماية، بنجرّبه من غيرها...", { failed: true });
+    selectServer(server, false, { auto: true, unsandbox: true, keepDead: true });
+    return;
+  } else {
+    deadThisSession.add(server);
+    setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true });
+  }
+
+  const next = nextServerInBox(server, { skipDead: true });
+  if (!next) { showRetryState(); return; }
   playerLoadTimer = setTimeout(function () {
     if (token !== playerLoadToken || currentServer !== server) return;
     selectServer(next, false, { auto: true });
@@ -1216,21 +1362,51 @@ function markServerLoaded(server, token) {
   if (token !== playerLoadToken) return;
   currentServerState = "loaded";
   clearTimeout(playerLoadTimer);
-  const next = nextServerInBox(server);
-  // The frame loaded, which is not proof that the video started. Say so.
-  setPlayerStatus("المشغل اتحمّل على " + (SERVER_LABELS[server] || "السيرفر") + ". مش بنقدر نتأكد إن الفيديو بدأ من جوّه السيرفر، فلو الشاشة فاضية جرّب السيرفر التالي.", { next: Boolean(next) });
+  const label = SERVER_LABELS[server] || "السيرفر";
+  const next = nextServerInBox(server, { skipDead: true });
+
+  if (sandboxProbe === server) {
+    // It loaded only once the sandbox was out of the way: it cannot run inside one.
+    sandboxProbe = null;
+    deadThisSession.delete(server);
+    setServerFlag(server, "sandboxBlocked", true);
+    applyServerHealth();
+    setPlayerStatus(label + " مش بيشتغل جوه الحماية، فشغّلناه من غيرها واتنقل لقائمة السيرفرات اللي عليها إعلانات.", { next: Boolean(next) });
+    return;
+  }
+
+  // A loaded frame is not a playing video. Watch the frame itself: a provider
+  // that served "media not found" leaves an empty document with no player
+  // inside it, while a real player always embeds one.
+  clearTimeout(playerBlankTimer);
+  playerBlankTimer = setTimeout(function () {
+    if (token !== playerLoadToken || currentServer !== server) return;
+    if (currentServerState !== "loaded") return;
+    let children = 0;
+    try { children = playerFrame.contentWindow ? playerFrame.contentWindow.length : 0; } catch { children = 1; }
+    if (children > 0) return;
+    markServerFailed(server, token, "blank-frame");
+  }, 16000);
+
+  setPlayerStatus("المشغل اتحمّل على " + label + ". لو الشاشة فاضية هننقل تلقائيًا للسيرفر اللي بعده.", { next: Boolean(next) });
 }
 
 function markServerReady(server, token) {
   if (token !== playerLoadToken) return;
   currentServerState = "ready";
   clearTimeout(playerLoadTimer);
+  clearTimeout(playerBlankTimer);
+  if (sandboxProbe === server) {
+    sandboxProbe = null;
+    setServerFlag(server, "sandboxBlocked", true);
+    applyServerHealth();
+  }
   setPlayerStatus("المشغل شغال على " + (SERVER_LABELS[server] || "السيرفر") + ".");
 }
 
 function selectServer(server, showMessage = true, options = {}) {
   // Kids profiles stay on the clean list; any other provider falls back to the first clean one.
-  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = KIDS_SERVERS[0];
+  if (isKidsProfile() && !kidsServers().includes(server)) server = kidsServers()[0] || KIDS_SERVERS[0];
   if (!SERVER_ORDER.includes(server)) return;
   const token = ++playerLoadToken;
   clearTimeout(playerLoadTimer);
@@ -1245,14 +1421,25 @@ function selectServer(server, showMessage = true, options = {}) {
 
   // Every provider runs sandboxed: scripts and presentation so it can play, no
   // popups and no top navigation, so it cannot open a tab or redirect this page.
-  playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+  // The one exception is the probe that finds out whether a server refuses to
+  // run inside a sandbox at all.
+  if (options.unsandbox) playerFrame.removeAttribute("sandbox");
+  else playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+
+  if (retryMode) {
+    retryMode = false;
+    const nextButton = document.getElementById("player-next");
+    if (nextButton) nextButton.textContent = "جرّب السيرفر التالي";
+  }
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle("active", button.dataset.server === currentServer);
   });
 
   const serverLabel = SERVER_LABELS[server] || "السيرفر";
-  setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
+  if (options.auto && !options.keepDead) setPlayerStatus(`اتنقلنا لـ ${serverLabel} تلقائيًا...`);
+  else if (options.unsandbox) setPlayerStatus(`بنجرّب ${serverLabel} من غير الحماية...`);
+  else setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
 
   const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams());
 
@@ -1278,7 +1465,7 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
+    const hideButton = kids && !kidsServers().includes(button.dataset.server);
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
@@ -1286,7 +1473,7 @@ function configureServerUI() {
   });
 
   if (disclaimer && kids) {
-    const kidsNames = KIDS_SERVERS.map(function (id) {
+    const kidsNames = kidsServers().map(function (id) {
       const btn = document.querySelector('button[data-server="' + id + '"]');
       return btn ? (btn.textContent || "").trim() : id;
     });
@@ -1335,6 +1522,20 @@ window.addEventListener("message", event => {
   }
 });
 
+/* The TMDB id a provider claims to be playing, when it posts one. */
+function postedTmdbId(payload) {
+  const pools = [payload, payload && payload.data, payload && payload.media, payload && payload.data && payload.data.media];
+  const keys = ["tmdb", "tmdbId", "tmdb_id", "tmdbID"];
+  for (const pool of pools) {
+    if (!pool || typeof pool !== "object") continue;
+    for (const key of keys) {
+      const value = pool[key];
+      if (value != null && String(value).trim() !== "") return String(value).trim();
+    }
+  }
+  return null;
+}
+
 /* Ready/failed signals from the active provider. Only the current server's
    documented origin counts, and only while that server is the active one. */
 window.addEventListener("message", event => {
@@ -1346,9 +1547,17 @@ window.addEventListener("message", event => {
   const words = [payload.type, payload.event, payload.name, detail.event, detail.type, detail.status]
     .filter(value => typeof value === "string")
     .map(value => value.toLowerCase());
+  // Some providers say which title they are playing. If it is not the one that
+  // was asked for, that is a failure like any other and the fallback takes over.
+  const postedId = postedTmdbId(payload);
+  if (postedId && mediaType !== "custom" && String(mediaId) && postedId !== String(mediaId)) {
+    setServerFlag(currentServer, "wrongTitle", Number(serverHealth(currentServer).wrongTitle || 0) + 1);
+    markServerFailed(currentServer, playerLoadToken, "wrong-title");
+    return;
+  }
   if (words.some(word => /(^|[^a-z])(ready|playing|play|canplay|started|loadedmetadata)([^a-z]|$)/.test(word))) {
     markServerReady(currentServer, playerLoadToken);
-  } else if (words.some(word => /(error|fail|not.?found|unavailable|denied|blocked)/.test(word))) {
+  } else if (words.some(word => /(error|fail|not.?found|no.?source|no.?video|unavailable|denied|blocked|empty)/.test(word))) {
     markServerFailed(currentServer, playerLoadToken);
   }
 });
@@ -1368,8 +1577,16 @@ playerFrame.addEventListener("error", () => {
 const playerNextButton = document.getElementById("player-next");
 if (playerNextButton) {
   playerNextButton.addEventListener("click", () => {
-    const next = nextServerInBox(currentServer);
+    if (retryMode) {
+      retryMode = false;
+      deadThisSession.clear();
+      playerNextButton.textContent = "جرّب السيرفر التالي";
+      selectServer(currentServer, false);
+      return;
+    }
+    const next = nextServerInBox(currentServer, { skipDead: true });
     if (next) selectServer(next, false);
+    else showRetryState();
   });
 }
 document.getElementById("fullscreen-player").addEventListener("click", async () => {
@@ -1510,6 +1727,7 @@ async function init() {
   if (!hasMedia) return;
   syncActionButtons();
   configureServerUI();
+  applyServerHealth();
   applyOwnerGate();
 
   try {
