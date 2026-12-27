@@ -485,7 +485,41 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
-  <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
+  <link rel="stylesheet" href="jc-background-music.css?v=1">\n<style id="jc-home-row-fixes">
+.card .body .meta{min-height:17px}
+.card .title{unicode-bidi:plaintext}
+.jc-discovery-strip{max-width:none}
+@media(max-width:650px){
+ .jc-hero-dot{height:7px!important;min-height:7px!important;width:7px!important;min-width:7px!important;border-radius:50%!important;align-self:center!important}
+ .jc-hero-dot.active{width:20px!important;border-radius:10px!important}
+}
+</style>
+<script id="jc-row-align">
+(function(){
+  function alignBoxes(){
+    var rail=document.getElementById("top10-grid");
+    if(!rail) return;
+    var rr=rail.getBoundingClientRect();
+    if(!rr.width) return;
+    [".cartoon-entry",".jc-discovery-strip",".jc-continue-section"].forEach(function(sel){
+      var el=document.querySelector(sel);
+      if(!el||!el.parentElement) return;
+      var pe=el.parentElement, cs=getComputedStyle(pe);
+      var pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0;
+      var pb=pe.getBoundingClientRect();
+      var left=Math.max(0,Math.round(rr.left-(pb.left+pl)));
+      var right=Math.max(0,Math.round((pb.right-pr)-rr.right));
+      el.style.marginLeft=left+"px";
+      el.style.marginRight=right+"px";
+      el.style.maxWidth="none";
+    });
+  }
+  window.addEventListener("load",alignBoxes);
+  window.addEventListener("resize",alignBoxes);
+  [300,900,1800,3000].forEach(function(t){setTimeout(alignBoxes,t);});
+})();
+</script>
+</head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
     <div class="gate-shell">
@@ -573,10 +607,20 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     <section id="view-home">
       <div class="sec-head" data-kids-hide>
         <div><h2>مكتبة JustCinema</h2><div class="sec-sub">أعمال أضافها الأونر للموقع</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="custom-media-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="custom-media-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="custom-media-grid" data-kids-hide><div class="err-box">جاري تحميل المكتبة...</div></div>
       <div class="sec-head">
         <div><h2>قد يعجبك</h2><div class="sec-sub">ترشيحات مبنية على آخر مشاهداتك ومحفوظاتك</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="foryou-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="foryou-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="foryou-grid"></div>
 
@@ -591,43 +635,83 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
 
       <div class="sec-head" style="margin-top:24px;">
         <div><h2>أحدث الأفلام</h2><div class="sec-sub">إصدارات حديثة</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="nowplaying-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="nowplaying-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="nowplaying-grid"></div>
 
       <div class="sec-head" style="margin-top:24px;">
         <div><h2>تريند مصر</h2><div class="sec-sub">الأكثر رواجًا هذا الأسبوع في مصر</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="egypt-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="egypt-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="egypt-grid"></div>
 
       <div class="sec-head" data-kids-studio-head style="margin-top:24px;">
         <div><h2>حسب الاستوديو</h2><div class="sec-sub">اضغط على الاستوديو لعرض أعماله</div></div>
       </div>
-      <div class="banner-grid" id="studio-banners"></div>
+      <div class="banner-grid" id="studio-banners">
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="studio-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="studio-grid" data-dir="1" type="button">›</button>
+        </div>
+      </div>
       <div class="grid rail" id="studio-grid" style="margin-bottom:22px;"></div>
 
       <div class="sec-head" data-kids-provider-head>
         <div><h2>حسب المنصة</h2><div class="sec-sub">اختار المنصة لعرض مكتبتها</div></div>
       </div>
-      <div class="banner-grid" id="provider-banners"></div>
+      <div class="banner-grid" id="provider-banners">
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="provider-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="provider-grid" data-dir="1" type="button">›</button>
+        </div>
+      </div>
       <div class="grid rail" id="provider-grid" style="margin-bottom:24px;"></div>
 
       <div class="sec-head" data-kids-hide>
         <div><h2>أفلام شائعة</h2><div class="sec-sub">أحدث وأشهر الأفلام</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="popular-movies-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="popular-movies-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="popular-movies-grid" data-kids-hide></div>
 
       <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>الأعلى تقييمًا</h2><div class="sec-sub">أعمال مختارة بتقييم مرتفع</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="toprated-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="toprated-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="toprated-grid" data-kids-hide></div>
 
       <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>مسلسلات شائعة</h2><div class="sec-sub">أحدث المسلسلات والحلقات</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="ongoing-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="ongoing-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="ongoing-grid" data-kids-hide></div>
 
       <div class="sec-head" data-kids-hide style="margin-top:24px;">
         <div><h2>أفلام عربية</h2><div class="sec-sub">أفلام مصر والعالم العربي</div></div>
+      
+        <div class="sec-arrows">
+          <button class="arrow-btn" data-rail="arabic-grid" data-dir="-1" type="button">‹</button>
+          <button class="arrow-btn" data-rail="arabic-grid" data-dir="1" type="button">›</button>
+        </div>
       </div>
       <div class="grid rail" id="arabic-grid" data-kids-hide></div>
     </section>
