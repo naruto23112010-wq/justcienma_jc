@@ -1,9 +1,10 @@
 /* ==========================================================================
-   JustCinema — one-time "follow us" prompt
+   JustCinema — "follow us" prompt
    --------------------------------------------------------------------------
-   Shows once per visitor (Telegram groups + TikTok), then never again once
-   they act on it or close it. The saved value in localStorage is the only
-   source of truth: if it exists, the prompt is not rendered at all.
+   Asks the visitor for three things: the two Telegram groups and TikTok.
+   Each one is tracked on its own in localStorage, and the card keeps coming
+   back on later visits until all three are done. Closing it only hides it for
+   the current visit (sessionStorage).
 
    EDIT THE THREE LINKS BELOW. Nothing else in this file needs to change.
    ========================================================================== */
@@ -12,7 +13,8 @@ const JC_SOCIAL_PROMPT_CONFIG = {
   TELEGRAM_GROUP_URL: "https://t.me/avengersdoomsday_byadham", // جروب أفنجرز دوومزداي
   TELEGRAM_CHAT_URL: "https://t.me/jc_chat_byadham", // جروب شات JustCinema
   TIKTOK_URL: "https://www.tiktok.com/@just_adham_11", // تيك توك
-  STORAGE_KEY: "jc_social_follow_prompt_v1",
+  STORAGE_PREFIX: "jc_social_follow_v2_", // one key per item, see ITEMS below
+  SESSION_KEY: "jc_social_follow_snooze_v2", // closed for this visit only
   DELAY_MS: 1400
 };
 
@@ -27,25 +29,47 @@ const JC_SOCIAL_PROMPT_CONFIG = {
 
   if (typeof document === "undefined" || !CONFIG) return;
 
-  /* --- persistence: localStorage is the only source of truth -------------- */
+  /* --- persistence -------------------------------------------------------
+     localStorage, one key per item, is the only source of truth for "done".
+     sessionStorage holds "closed for this visit" and nothing else.        */
 
-  function isDone() {
+  const ITEMS = ["telegram_group", "telegram_chat", "tiktok"];
+
+  function readStore(store, key) {
     try {
-      return !!window.localStorage.getItem(CONFIG.STORAGE_KEY);
+      return window[store].getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeStore(store, key, value) {
+    try {
+      window[store].setItem(key, value);
+      return true;
     } catch (_) {
       return false;
     }
   }
 
-  function markDone(how) {
-    try {
-      window.localStorage.setItem(
-        CONFIG.STORAGE_KEY,
-        JSON.stringify({ done: true, how: how, at: new Date().toISOString() })
-      );
-    } catch (_) {
-      /* storage blocked (private mode): the prompt still hides for this visit */
-    }
+  function itemDone(id) {
+    return !!readStore("localStorage", CONFIG.STORAGE_PREFIX + id);
+  }
+
+  function markItemDone(id) {
+    writeStore("localStorage", CONFIG.STORAGE_PREFIX + id, new Date().toISOString());
+  }
+
+  function allDone() {
+    return ITEMS.every(itemDone);
+  }
+
+  function snoozed() {
+    return !!readStore("sessionStorage", CONFIG.SESSION_KEY);
+  }
+
+  function snooze() {
+    writeStore("sessionStorage", CONFIG.SESSION_KEY, new Date().toISOString());
   }
 
   /* --- styles ------------------------------------------------------------ */
@@ -173,6 +197,16 @@ const JC_SOCIAL_PROMPT_CONFIG = {
       background: linear-gradient(135deg, #1f2937, #111827);
     }
     #${ROOT_ID} .jc-sp-tt svg { color: #fe2c55; }
+    #${ROOT_ID} .jc-sp-btn.is-done {
+      opacity: .5;
+      filter: saturate(.45);
+    }
+    #${ROOT_ID} .jc-sp-btn.is-done::after {
+      content: "✓";
+      color: #4ade80;
+      font-weight: 900;
+      font-size: .95em;
+    }
     #${ROOT_ID} .jc-sp-later {
       display: block;
       width: 100%;
@@ -269,6 +303,12 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     document.head.appendChild(style);
   }
 
+  function markLink(link) {
+    link.classList.add("is-done");
+    const label = (link.querySelector("span") || link).textContent.trim();
+    link.setAttribute("aria-label", label + " — تم");
+  }
+
   function build() {
     const el = document.createElement("div");
     el.id = ROOT_ID;
@@ -281,25 +321,33 @@ const JC_SOCIAL_PROMPT_CONFIG = {
       <button type="button" class="jc-sp-close" aria-label="إغلاق">&times;</button>
       <p class="jc-sp-kicker">JustCinema</p>
       <h2 class="jc-sp-title" id="${ROOT_ID}-title">خليك متابع معانا</h2>
-      <p class="jc-sp-copy">اختار أي واحدة وهتلاقي كل جديد أول بأول.</p>
+      <p class="jc-sp-copy">اعمل التلاتة عشان يوصلك كل جديد أول بأول.</p>
       <div class="jc-sp-actions">
-        <a class="jc-sp-btn jc-sp-tg" href="${CONFIG.TELEGRAM_GROUP_URL}" target="_blank" rel="noopener noreferrer" data-jc-social="telegram-group">${ICON_TELEGRAM}<span>جروب أفنجرز دوومزداي</span></a>
-        <a class="jc-sp-btn jc-sp-tg" href="${CONFIG.TELEGRAM_CHAT_URL}" target="_blank" rel="noopener noreferrer" data-jc-social="telegram-chat">${ICON_TELEGRAM}<span>جروب شات JustCinema</span></a>
+        <a class="jc-sp-btn jc-sp-tg" href="${CONFIG.TELEGRAM_GROUP_URL}" target="_blank" rel="noopener noreferrer" data-jc-social="telegram_group">${ICON_TELEGRAM}<span>جروب أفنجرز دوومزداي</span></a>
+        <a class="jc-sp-btn jc-sp-tg" href="${CONFIG.TELEGRAM_CHAT_URL}" target="_blank" rel="noopener noreferrer" data-jc-social="telegram_chat">${ICON_TELEGRAM}<span>جروب شات JustCinema</span></a>
         <a class="jc-sp-btn jc-sp-tt" href="${CONFIG.TIKTOK_URL}" target="_blank" rel="noopener noreferrer" data-jc-social="tiktok">${ICON_TIKTOK}<span>تابعنا على تيك توك</span></a>
       </div>
       <button type="button" class="jc-sp-later">مش دلوقتي</button>
     `;
 
+    // Items finished on an earlier visit stay marked.
+    ITEMS.forEach((id) => {
+      const link = el.querySelector('[data-jc-social="' + id + '"]');
+      if (link && itemDone(id)) markLink(link);
+    });
+
     el.addEventListener("click", (event) => {
       const action = event.target.closest("[data-jc-social]");
       if (action) {
-        // Any of the three counts as done; the link opens in its own tab.
-        markDone(action.dataset.jcSocial);
-        hide();
+        // Each button counts on its own; the link opens in its own tab and
+        // the card stays until all three are done.
+        markItemDone(action.dataset.jcSocial);
+        markLink(action);
+        if (allDone()) hide();
         return;
       }
       if (event.target.closest(".jc-sp-close, .jc-sp-later")) {
-        markDone("closed");
+        snooze();
         hide();
       }
     });
@@ -311,6 +359,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     if (!root) return;
     const el = root;
     root = null;
+    if (el.jcSyncTimer) window.clearInterval(el.jcSyncTimer);
     el.dataset.state = "hidden";
     window.setTimeout(() => {
       if (el.parentNode) el.parentNode.removeChild(el);
@@ -338,6 +387,15 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     // Other deferred scripts (dock, assistant launcher) can land after this one.
     window.setTimeout(() => { if (root === el) syncOffset(el); }, 900);
     window.setTimeout(() => { if (root === el) syncOffset(el); }, 2400);
+    // Media can appear or vanish without a scroll event; keep the card honest.
+    el.jcSyncTimer = window.setInterval(() => {
+      if (root !== el) {
+        window.clearInterval(el.jcSyncTimer);
+        return;
+      }
+      syncOffset(el);
+      el.dataset.state = overlapsMedia(el) ? "hidden" : "shown";
+    }, 2500);
   }
 
   // Re-check on the events that can change the layout under the card.
@@ -350,7 +408,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
       queued = true;
       window.requestAnimationFrame(() => {
         queued = false;
-        if (isDone()) return;
+        if (allDone() || snoozed()) return;
         if (!root) { tryShow(); return; }
         // Already on screen: step aside while a player or a playing video is under it.
         root.dataset.state = overlapsMedia(root) ? "hidden" : "shown";
@@ -365,7 +423,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
   }
 
   function tryShow() {
-    if (root || isDone()) return;
+    if (root || allDone() || snoozed()) return;
     if (profileGateOpen()) return;
     if (playingVideo()) {
       bindRetry();
@@ -382,7 +440,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     const gate = document.getElementById("jc-profile-gate");
     if (!gate || typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(() => {
-      if (!isDone() && !root && !profileGateOpen()) {
+      if (!allDone() && !snoozed() && !root && !profileGateOpen()) {
         observer.disconnect();
         window.setTimeout(tryShow, 600);
       }
@@ -391,7 +449,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
   }
 
   function start() {
-    if (isDone()) return; // already acted on: nothing is ever rendered
+    if (allDone() || snoozed()) return; // nothing is rendered at all
     watchProfileGate();
     bindRetry();
     window.setTimeout(tryShow, CONFIG.DELAY_MS);
