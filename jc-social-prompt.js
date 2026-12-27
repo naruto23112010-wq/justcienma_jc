@@ -241,7 +241,13 @@ const JC_SOCIAL_PROMPT_CONFIG = {
   // Sit above the site's floating dock and the assistant button.
   function bottomOffset() {
     let offset = 16;
-    [".jc-floating-nav", "#jc-ai-launch", ".jc-ai-launch-fallback"].forEach((selector) => {
+    [
+      ".jc-floating-nav",
+      "#jc-ai-launch",
+      ".jc-ai-launch-fallback",
+      "#jc-music-control",
+      ".jc-back-top"
+    ].forEach((selector) => {
       const el = document.querySelector(selector);
       if (!isVisible(el)) return;
       const rect = el.getBoundingClientRect();
@@ -346,8 +352,7 @@ const JC_SOCIAL_PROMPT_CONFIG = {
         queued = false;
         if (isDone()) return;
         if (!root) { tryShow(); return; }
-        // Already on screen: keep clear of the dock and step aside for media.
-        syncOffset(root);
+        // Already on screen: step aside while a player or a playing video is under it.
         root.dataset.state = overlapsMedia(root) ? "hidden" : "shown";
       });
     };
