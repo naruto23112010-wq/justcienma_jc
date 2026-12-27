@@ -1224,6 +1224,7 @@ function serverTimeout(server) {
 const JC_HEALTH_KEY = "jc_server_health_v2";
 const deadThisSession = new Set();
 let retryMode = false;
+let adJumpMode = false;
 
 function readHealth() {
   try {
@@ -1368,16 +1369,34 @@ function nextServerInBox(server, options = {}) {
 }
 
 /* Every server has now failed once: offer a real retry instead of spinning. */
+/* Every server in the group has failed. On the clean list that usually means
+   the title is not there at all, so say so and let him decide whether to take
+   it on an ad server. Nothing moves him there on its own. */
 function showRetryState() {
   const button = document.getElementById("player-next");
   if (!button) return;
-  retryMode = true;
-  button.textContent = "إعادة المحاولة";
+
+  if (!isAdGroupButton(currentServer)) {
+    adJumpMode = true;
+    retryMode = false;
+    setPlayerStatus("العمل ده مش متاح على السيرفرات النظيفة دلوقتي. لو عايز تتفرج عليه، تقدر تشغله على سيرفر من اللي عليها إعلانات.", { failed: true });
+    button.textContent = "شغّله على سيرفر بإعلانات";
+  } else {
+    adJumpMode = false;
+    retryMode = true;
+    setPlayerStatus("جرّبنا كل السيرفرات اللي في القائمة دي ومفيش واحد شغال. اضغط إعادة المحاولة بعد لحظة.", { failed: true });
+    button.textContent = "إعادة المحاولة";
+  }
   button.hidden = false;
-  const onAds = isAdGroupButton(currentServer);
-  setPlayerStatus(onAds
-    ? "جرّبنا كل السيرفرات اللي في القائمة دي ومفيش واحد شغال. اضغط إعادة المحاولة بعد لحظة."
-    : "كل السيرفرات النظيفة جربناها ومفيش واحد شغال للعمل ده دلوقتي. اضغط إعادة المحاولة، أو اختار سيرفر من القائمة التانية بنفسك.", { failed: true });
+}
+
+/* First ad server that has not already failed for this title. */
+function firstAdServer() {
+  const buttons = Array.from(document.querySelectorAll("#server-list [data-server]"))
+    .filter(button => !button.hidden && isAdGroupButton(button.dataset.server));
+  const titleDead = titleDeadServers();
+  const fresh = buttons.find(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server));
+  return fresh ? fresh.dataset.server : (buttons[0] ? buttons[0].dataset.server : null);
 }
 
 function markServerFailed(server, token, reason) {
@@ -1462,8 +1481,9 @@ function selectServer(server, showMessage = true, options = {}) {
   if (options.unsandbox) playerFrame.removeAttribute("sandbox");
   else playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
 
-  if (retryMode) {
+  if (retryMode || adJumpMode) {
     retryMode = false;
+    adJumpMode = false;
     const nextButton = document.getElementById("player-next");
     if (nextButton) nextButton.textContent = "جرّب السيرفر التالي";
   }
@@ -1619,6 +1639,13 @@ playerFrame.addEventListener("error", () => {
 const playerNextButton = document.getElementById("player-next");
 if (playerNextButton) {
   playerNextButton.addEventListener("click", () => {
+    if (adJumpMode) {
+      adJumpMode = false;
+      const target = firstAdServer();
+      playerNextButton.textContent = "جرّب السيرفر التالي";
+      if (target) selectServer(target, false);
+      return;
+    }
     if (retryMode) {
       retryMode = false;
       deadThisSession.clear();
