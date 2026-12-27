@@ -277,6 +277,28 @@
   }
 
 
+  // VidZee: TMDB ids only, sandboxed, clean. Slow to start (9-33s) and sometimes needs a retry.
+  const VIDZEE_BASE_URL = 'https://player.vidzee.wtf/embed';
+
+  function generateVidZeeUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/movie/${encodeURIComponent(id)}`;
+    return `${VIDZEE_BASE_URL}${path}`;
+  }
+
+  // VidRock: TMDB ids only, no sandbox (it refuses to run sandboxed), ads-box server.
+  const VIDROCK_BASE_URL = 'https://vidrock.net';
+
+  function generateVidRockUrl({ type, id, season, episode }) {
+    if (!id) throw new Error('معرف العمل مطلوب');
+    const path = type === 'tv'
+      ? `/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
+      : `/movie/${encodeURIComponent(id)}`;
+    return `${VIDROCK_BASE_URL}${path}`;
+  }
+
   // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
   // forms stay allowed so the player can play; popups and top-window navigation
   // are left out on purpose, so a provider cannot open a tab or redirect the
@@ -284,13 +306,15 @@
   // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
   // stopped them from playing.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
     anyembed: 'autoplay; fullscreen; picture-in-picture',
     vidnest: 'autoplay; fullscreen; picture-in-picture',
     vidnext: 'autoplay; fullscreen; picture-in-picture',
+    vidzee: 'autoplay; fullscreen; picture-in-picture',
+    vidrock: 'autoplay; fullscreen; picture-in-picture',
     vidy: 'encrypted-media; autoplay *; fullscreen *',
     vidrift: 'autoplay; fullscreen; picture-in-picture',
     vidora: 'autoplay; fullscreen; picture-in-picture',
@@ -310,6 +334,8 @@
     anyembed: generateAnyEmbedUrl,
     vidnest: generateVidNestUrl,
     vidnext: generateVidNextUrl,
+    vidzee: generateVidZeeUrl,
+    vidrock: generateVidRockUrl,
     vidrift: generateVidRiftUrl,
     vidy: generateVidyUrl,
     vidfast: generateVidFastUrl,
@@ -362,6 +388,8 @@
     generateAnyEmbedUrl,
     generateVidNestUrl,
     generateVidNextUrl,
+    generateVidZeeUrl,
+    generateVidRockUrl,
 
     PLAYER_SANDBOX,
     SANDBOXED_PROVIDERS,
