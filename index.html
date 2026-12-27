@@ -173,6 +173,11 @@
     }
     .banner-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .banner-logo { font-weight: 900; font-size: .98rem; color: #fff; }
+    .banner-brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .banner-brand .banner-logo { display: none; }
+    .banner-brand.no-logo .banner-logo { display: inline; }
+    .banner-brand.no-logo .banner-logo-img { display: none; }
+    .banner-logo-img { max-height: 26px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; }
     .banner-arrow { color: var(--cyan); font-weight: 900; font-size: .95rem; }
     .banner-sub { color: #bae6fd; font-size: .72rem; font-weight: 700; }
 
@@ -840,17 +845,34 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     const IMG = 'https://image.tmdb.org/t/p/w500';
     const BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
+    const LOGO_BASE = 'https://image.tmdb.org/t/p/w154';
     const STUDIOS = [
-      { id: '41077', name: 'A24', sub: 'أعمال A24', img: 'https://image.tmdb.org/t/p/w780/7zS9E96vytTEMo8by94rkJeEsIA.jpg' },
-      { id: '420', name: 'MARVEL', sub: 'مارفل', img: 'https://image.tmdb.org/t/p/w780/9BBToGAhC3l8cLI40q4YtKPoTJZ.jpg' },
-      { id: '9993', name: 'DC', sub: 'DC', img: 'https://image.tmdb.org/t/p/w780/26xQ8zUCbb8Z6CqH6O56C1PzM3q.jpg' },
-      { id: '3', name: 'PIXAR', sub: 'بيكسار', img: 'https://image.tmdb.org/t/p/w780/1XDDXPXGiI8id7MrUxK36ke7gkX.jpg' }
+      { id: '420', name: 'MARVEL', sub: 'مارفل' },
+      { id: '9993', name: 'DC', sub: 'دي سي' },
+      { id: '41077', name: 'A24', sub: 'A24' },
+      { id: '3', name: 'PIXAR', sub: 'بيكسار' },
+      { id: '174', name: 'WARNER BROS', sub: 'وارنر براذرز' },
+      { id: '33', name: 'UNIVERSAL', sub: 'يونيفرسال' },
+      { id: '4', name: 'PARAMOUNT', sub: 'باراماونت' },
+      { id: '5', name: 'SONY', sub: 'سوني بيكتشرز' },
+      { id: '521', name: 'DREAMWORKS', sub: 'دريم ووركس' },
+      { id: '1632', name: 'LIONSGATE', sub: 'لايونزجيت' },
+      { id: '10342', name: 'STUDIO GHIBLI', sub: 'استوديو جيبلي' },
+      { id: '2', name: 'DISNEY', sub: 'ديزني' },
+      { id: '25', name: '20TH CENTURY', sub: 'توينث سينشري' },
+      { id: '8411', name: 'MGM', sub: 'إم جي إم' }
     ];
     const PROVIDERS = [
-      { id: '8', name: 'NETFLIX', sub: 'نتفليكس', img: 'https://image.tmdb.org/t/p/w780/9rtrRGeRnL0oAIC9ZHOBHfAV.jpg' },
-      { id: '337', name: 'DISNEY+', sub: 'ديزني+', img: 'https://image.tmdb.org/t/p/w780/x2SO0a372gW47o3s97e7G7X.jpg' },
-      { id: '119', name: 'PRIME', sub: 'برايم', img: 'https://image.tmdb.org/t/p/w780/8YFL5QQVPy3AgrEQxNYVSgiPEbe.jpg' },
-      { id: '350', name: 'APPLE TV+', sub: 'أبل تي في', img: 'https://image.tmdb.org/t/p/w780/61s3rO9a2Mg1w4r8p3z5p2s6.jpg' }
+      { id: '8', name: 'NETFLIX', sub: 'نتفليكس', logo: '/rK1KljqmbvO9HQa1PBFLILWah72.png' },
+      { id: '1715', name: 'SHAHID VIP', sub: 'شاهد VIP', logo: '/vmBE15FtFOa5RDcH5LEy5TftBLI.png' },
+      { id: '629', name: 'OSN+', sub: 'أو إس إن+', logo: '/3Gfphgh5Uvcvb3IgbwUn79CT8Un.png' },
+      { id: '630', name: 'STARZPLAY', sub: 'ستارزبلاي', logo: '/vnpp3n6DAIh2sKXfMbehKZAWJMC.png' },
+      { id: '119', name: 'PRIME VIDEO', sub: 'برايم فيديو', logo: '/gMZdpavHmxFNnLpMHwVxfqeux2g.png' },
+      { id: '350', name: 'APPLE TV', sub: 'أبل تي في', logo: '/v9SnyvYt0U3KGgBH3Sbh3z4yODe.png' },
+      { id: '1750', name: 'TOD', sub: 'TOD', logo: '/a97LDSIw6uH6e9f3q27pzjvqAJS.png' },
+      { id: '532', name: 'AHA', sub: 'آها', logo: '/i8cMQ9Hw8oDcOO4rV6GYlO7VBDH.png' },
+      { id: '283', name: 'CRUNCHYROLL', sub: 'كرانشي رول', logo: '/uFL3c4Cq8M6WoLymlC5Y8bmGytV.png' },
+      { id: '337', name: 'DISNEY+', sub: 'ديزني+', logo: '/5eZ872CghnHFLB1j8grszbrx0dx.png' }
     ];
     const PRESET_AVATARS = [
       { label: 'Adham', url: 'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Adham' },
@@ -1112,16 +1134,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     // The hero keeps rotating even when the pointer is over it; controls remain usable.
 
     function renderBanners() {
+      const brandHTML = (name, logo) => logo
+        ? `<span class="banner-brand"><img class="banner-logo-img" src="${LOGO_BASE}${logo}" alt="${esc(name)}" loading="lazy" onerror="this.parentElement.classList.add('no-logo')" /><span class="banner-logo">${esc(name)}</span></span>`
+        : `<span class="banner-brand no-logo"><span class="banner-logo">${esc(name)}</span></span>`;
       document.getElementById('studio-banners').innerHTML = STUDIOS.map((s, i) => `
-        <div class="banner-card ${i === 0 ? 'active' : ''}" data-company="${s.id}" style="background-image:url('${s.img}')">
-          <div class="banner-top"><span class="banner-logo">${s.name}</span><span class="banner-arrow">↗</span></div>
-          <span class="banner-sub">${s.sub}</span>
+        <div class="banner-card ${i === 0 ? 'active' : ''}" data-company="${s.id}">
+          <div class="banner-top">${brandHTML(s.name, s.logo)}<span class="banner-arrow">↗</span></div>
+          <span class="banner-sub">${esc(s.sub)}</span>
         </div>
       `).join('');
       document.getElementById('provider-banners').innerHTML = PROVIDERS.map((p, i) => `
-        <div class="banner-card ${i === 0 ? 'active' : ''}" data-provider="${p.id}" style="background-image:url('${p.img}')">
-          <div class="banner-top"><span class="banner-logo">${p.name}</span><span class="banner-arrow">↗</span></div>
-          <span class="banner-sub">${p.sub}</span>
+        <div class="banner-card ${i === 0 ? 'active' : ''}" data-provider="${p.id}">
+          <div class="banner-top">${brandHTML(p.name, p.logo)}<span class="banner-arrow">↗</span></div>
+          <span class="banner-sub">${esc(p.sub)}</span>
         </div>
       `).join('');
 
