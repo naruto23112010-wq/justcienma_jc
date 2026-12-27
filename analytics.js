@@ -67,10 +67,16 @@
     }
   }
 
+  // One Supabase client for the whole page. A second createClient() on the same
+  // project makes GoTrue log "Multiple GoTrueClient instances" and splits the
+  // session, so pages share this one through window.__jcSupabaseClient.
   let authClient = null;
   try {
-    if (window.supabase?.createClient) {
+    if (window.__jcSupabaseClient) {
+      authClient = window.__jcSupabaseClient;
+    } else if (window.supabase?.createClient) {
       authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      window.__jcSupabaseClient = authClient;
     }
   } catch (error) {
     console.warn('JCAnalytics auth client unavailable:', error);
@@ -299,14 +305,13 @@
     return `${VIDROCK_BASE_URL}${path}`;
   }
 
-  // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
-  // forms stay allowed so the player can play; popups and top-window navigation
-  // are left out on purpose, so a provider cannot open a tab or redirect the
-  // page. The frames are cross-origin, so they cannot drop the attribute.
-  // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
-  // stopped them from playing.
+  // Every provider runs inside the same sandbox. Scripts, same-origin, presentation
+  // and forms stay allowed so the player can play; popups and top-window
+  // navigation are left out on purpose, so a provider cannot open a tab or
+  // redirect this page (that is how AutoEmbed used to open a gambling tab).
+  // The frames are cross-origin, so they cannot drop the attribute themselves.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
@@ -352,13 +357,8 @@
       const build = PLAYER_BUILDERS[provider] || generateVidApiUrl;
       const url = build(params);
 
-      // Attributes go on before src, so the very first load is already sandboxed
-      // on the providers that use one, and carries no sandbox on the rest.
-      if (SANDBOXED_PROVIDERS.includes(provider)) {
-        iframe.setAttribute('sandbox', PLAYER_SANDBOX);
-      } else {
-        iframe.removeAttribute('sandbox');
-      }
+      // Attributes go on before src, so the very first load is already sandboxed.
+      iframe.setAttribute('sandbox', PLAYER_SANDBOX);
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('allow', PLAYER_ALLOW[provider] || PLAYER_ALLOW.vidapi);
       iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'no-referrer');

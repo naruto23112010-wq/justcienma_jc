@@ -4,9 +4,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سينما</title>
+  <title>JustCinema</title>
 
-    <meta name="description" content="شاهد تفاصيل العمل ومشغل Just Cinema مع خيارات السيرفرات والحلقات وتجربة مشاهدة متكاملة." />
+    <meta name="description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta property="og:site_name" content="JustCinema" />
+    <meta property="og:type" content="video.movie" />
+    <meta property="og:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
+    <meta property="og:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta property="og:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
+    <meta name="twitter:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta name="twitter:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
+    <link rel="canonical" id="jc-canonical" href="https://justcienmajc.vercel.app/watch.html" />
 <style>
     :root {
       --bg:#040914;
@@ -310,6 +322,13 @@ img,video,iframe{max-width:100%}
  .player-loading{margin-top:5px;font-size:.78rem}
  .jc-cinema-badge{padding:7px 8px;gap:8px}
 }
+.jc-kids-block{border:1px solid rgba(250,204,21,.45);background:linear-gradient(180deg,rgba(250,204,21,.09),rgba(10,21,40,.6));border-radius:14px;padding:18px;margin:14px 0}
+.jc-kids-block[hidden]{display:none!important}
+.jc-kids-block h2{margin:0 0 8px;font-size:1.05rem;color:#fde68a}
+.jc-kids-block p{margin:0 0 14px;color:var(--muted);font-size:.88rem;line-height:1.7}
+.player-loading.is-failed{color:#fecaca;font-weight:700}
+#player-next{margin-inline-start:8px;min-height:34px;padding:6px 12px;font-size:.78rem}
+#player-next[hidden]{display:none!important}
 </style>
   <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
 
@@ -318,10 +337,10 @@ img,video,iframe{max-width:100%}
 
   <header class="top jc-watch-topbar">
     <div class="row">
-      <span class="brand-tag" id="watch-brand">سينما</span>
+      <span class="brand-tag" id="watch-brand">JustCinema</span>
       <a class="btn jc-home-link" href="index.html"><span aria-hidden="true">←</span><strong>الرئيسية</strong></a>
       <a class="btn" href="profiles.html">مساحتي</a>
-      <a class="btn" href="reports.html">البلاغات</a>
+      <a class="btn owner-only" id="watch-reports-link" href="reports.html" hidden>البلاغات</a>
     </div>
 
   </header>
@@ -340,6 +359,18 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
+    <section class="jc-kids-block" id="jc-kids-block" hidden>
+      <h2>🚸 العمل ده مش متاح في بروفايل الأطفال</h2>
+      <p id="jc-kids-block-text">بروفايل الأطفال بيعرض أعمال الكرتون والعائلة بس. العمل اللي فتحته مش من ضمنها، عشان كده المشغل اتقفل.</p>
+      <a class="btn" href="index.html">← رجوع للرئيسية</a>
+    </section>
+
+    <section class="jc-kids-block" id="jc-media-error" hidden>
+      <h2>مش لاقيين العمل ده</h2>
+      <p>الرابط مش صح أو العمل مش موجود على TMDB. ارجع للرئيسية واختار العمل من هناك.</p>
+      <a class="btn" href="index.html">← رجوع للرئيسية</a>
+    </section>
+
     <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة.</p>
 
     <div class="jc-server-toolbar">
@@ -350,7 +381,6 @@ img,video,iframe{max-width:100%}
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
-          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي"><span>AnyEmbed</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
@@ -361,6 +391,7 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
+          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
@@ -409,7 +440,8 @@ img,video,iframe{max-width:100%}
       <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
     </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
-      جاري تجهيز المشغل...
+      <span id="player-status-text">جاري تجهيز المشغل...</span>
+      <button class="btn" id="player-next" type="button" hidden>جرّب السيرفر التالي</button>
     </div>
 
     <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
@@ -436,8 +468,8 @@ img,video,iframe{max-width:100%}
     <h2 style="font-size:1rem;margin:0 0 8px">الإبلاغ عن مشكلة</h2>
 
     <p class="muted">
-      يمكنك تسجيل بلاغ محلي عن مشكلة في بيانات العمل أو رابط المنصة.
-      البلاغات في هذه النسخة تُحفظ على هذا الجهاز فقط، وليست مرسلة إلى لوحة الأونر.
+      لو حصلت مشكلة في بيانات العمل أو في سيرفر مش شغال، ابعت بلاغ. البلاغ بيتبعت للأونر وبيتحفظ كمان على الجهاز ده كنسخة.
+      لو الإرسال مش متاح (مفيش اتصال بقاعدة البيانات)، البلاغ هيفضل على الجهاز بس وهنقولك كده.
     </p>
 
     <div class="row" style="margin-top:12px">
@@ -445,10 +477,11 @@ img,video,iframe{max-width:100%}
         ⚑ تسجيل بلاغ
       </button>
     </div>
+    <p class="muted" id="report-status-note" role="status" aria-live="polite"></p>
   </section>
 
   <footer class="site-credit">
-    © 2026 Just Cinema
+    © 2026 JustCinema
   </footer>
 
 </div>
@@ -468,7 +501,12 @@ const params = new URLSearchParams(location.search);
 const customId = params.get("custom");
 
 const mediaType = customId ? "custom" : (params.get("type") === "tv" ? "tv" : "movie");
-const mediaId = customId || params.get("id") || "550";
+const rawId = params.get("id");
+const hasMedia = Boolean(customId || (rawId && String(rawId).trim()));
+const mediaId = hasMedia ? String(customId || rawId).trim() : "";
+// A watch URL with no title id used to fall back to a hardcoded title. Send the
+// visitor home instead of silently playing something they did not ask for.
+if (!hasMedia) location.replace("index.html");
 
 const season = params.get("season");
 const episode = params.get("episode");
@@ -486,9 +524,17 @@ let customHls = null;
 let customVideo = null;
 const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
-const customSupabase = window.supabase && window.supabase.createClient
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
+const customSupabase = (function () {
+  try {
+    if (window.__jcSupabaseClient) return window.__jcSupabaseClient;
+    if (!(window.supabase && window.supabase.createClient)) return null;
+    window.__jcSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return window.__jcSupabaseClient;
+  } catch (error) {
+    console.warn("Supabase client unavailable:", error);
+    return null;
+  }
+})();
 
 /* أدوات عامة */
 
@@ -560,6 +606,97 @@ function getActiveProfile() {
 function isKidsProfile() {
   const profile = getActiveProfile();
   return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
+}
+
+/* حماية بروفايل الأطفال: العمل لازم يكون كرتون/عائلة ومش للكبار. */
+const KIDS_ALLOWED_CERTS = ["G", "PG", "TV-Y", "TV-Y7", "TV-G", "U"];
+
+function kidsCertifications(data) {
+  const out = [];
+  const wanted = ["US", "EG", "GB"];
+  if (mediaType === "tv") {
+    const ratings = data && data.content_ratings && Array.isArray(data.content_ratings.results) ? data.content_ratings.results : [];
+    ratings.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
+      if (item.rating) out.push(String(item.rating).toUpperCase());
+    });
+  } else {
+    const releases = data && data.release_dates && Array.isArray(data.release_dates.results) ? data.release_dates.results : [];
+    releases.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
+      (Array.isArray(item.release_dates) ? item.release_dates : []).forEach(function (row) {
+        if (row && row.certification) out.push(String(row.certification).toUpperCase());
+      });
+    });
+  }
+  return out;
+}
+
+function kidsAllowsTitle(data) {
+  if (!data || data.adult === true) return false;
+  const genres = Array.isArray(data.genres) ? data.genres.map(function (g) { return Number(g.id); }) : [];
+  const animation = genres.includes(16);
+  const family = genres.includes(10751) || genres.includes(10762);
+  if (!animation || !family) return false;
+  const blocked = kidsCertifications(data).find(function (cert) { return !KIDS_ALLOWED_CERTS.includes(cert); });
+  return !blocked;
+}
+
+function hidePlayerArea() {
+  const toolbar = document.querySelector(".jc-server-toolbar");
+  const box = document.querySelector(".player-box");
+  const tools = document.querySelector(".player-tools");
+  const status = document.getElementById("player-status");
+  [toolbar, box, tools, status].forEach(function (node) { if (node) node.hidden = true; });
+}
+
+function showKidsBlock(title) {
+  hidePlayerArea();
+  ["jc-summary", "jc-editorial", "jc-related-block"].forEach(function (id) {
+    const node = document.getElementById(id);
+    if (node) node.hidden = true;
+  });
+  const text = document.getElementById("jc-kids-block-text");
+  if (text && title) {
+    text.textContent = "«" + title + "» مش من أعمال الكرتون والعائلة، فمش متاح في بروفايل الأطفال. المشغل اتقفل بدل ما يفتح.";
+  }
+  const panel = document.getElementById("jc-kids-block");
+  if (panel) panel.hidden = false;
+  document.getElementById("media-meta").textContent = "";
+  document.getElementById("media-rating").textContent = "";
+  document.getElementById("episode-meta").textContent = "";
+  const status = document.getElementById("player-status");
+  if (status) status.textContent = "";
+}
+
+function showMediaError() {
+  hidePlayerArea();
+  const panel = document.getElementById("jc-media-error");
+  if (panel) panel.hidden = false;
+  document.getElementById("media-title").textContent = "مش لاقيين العمل ده";
+  document.getElementById("media-meta").textContent = "";
+}
+
+function updateShareMeta(title, overview, posterPath) {
+  const origin = location.origin;
+  let shareUrl = origin + "/watch.html?type=" + encodeURIComponent(mediaType) + "&id=" + encodeURIComponent(mediaId);
+  if (mediaType === "tv" && season != null && episode != null) {
+    shareUrl += "&season=" + encodeURIComponent(season) + "&episode=" + encodeURIComponent(episode);
+  }
+  const image = posterPath ? "https://image.tmdb.org/t/p/w500" + posterPath : origin + "/assets/og-default.jpg";
+  const description = String(overview || "شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات.").slice(0, 200);
+  const heading = title ? title + " — JustCinema" : "JustCinema — مشاهدة أفلام ومسلسلات";
+  function setMeta(selector, value) {
+    const node = document.querySelector(selector);
+    if (node) node.setAttribute("content", value);
+  }
+  setMeta('meta[property="og:title"]', heading);
+  setMeta('meta[property="og:description"]', description);
+  setMeta('meta[property="og:image"]', image);
+  setMeta('meta[property="og:type"]', mediaType === "tv" ? "video.tv_show" : "video.movie");
+  setMeta('meta[name="twitter:title"]', heading);
+  setMeta('meta[name="twitter:description"]', description);
+  setMeta('meta[name="twitter:image"]', image);
+  const canonical = document.getElementById("jc-canonical");
+  if (canonical) canonical.setAttribute("href", shareUrl);
 }
 
 function getActiveProfileName() {
@@ -788,7 +925,7 @@ function playCustomSource(index) {
       customHls.loadSource(source.url);
       customHls.attachMedia(customVideo);
       customHls.on(Hls.Events.ERROR, function(_event, detail) {
-        if (detail.fatal) document.getElementById("player-status").textContent = "تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.";
+        if (detail.fatal) setPlayerStatus("تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.", { failed: true });
       });
     } else {
       customVideo.src = source.url;
@@ -797,16 +934,27 @@ function playCustomSource(index) {
   document.querySelectorAll("#server-list button").forEach(function(button, i) {
     button.classList.toggle("active", i === index);
   });
-  document.getElementById("player-status").textContent =
-    source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
+  setPlayerStatus(source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.");
   updatePlaybackTools();
   if (source.type !== "embed") customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
 }
 
 async function loadMedia() {
-  const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}`;
+  const append = mediaType === "tv" ? "?append_to_response=content_ratings" : "?append_to_response=release_dates";
+  const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}${append}`;
 
   const data = await tmdbRequest(endpoint);
+
+  // Kids profiles only get animation/family titles that are not adult and not
+  // rated above a kids certificate. The check runs before anything is played.
+  if (isKidsProfile() && !kidsAllowsTitle(data)) {
+    mediaData = { id: mediaId, media_type: mediaType, title: data.title || data.name || "العمل", poster_path: data.poster_path || "", vote_average: 0 };
+    document.title = `${mediaData.title} — JustCinema`;
+    document.getElementById("media-title").textContent = mediaData.title;
+    showKidsBlock(mediaData.title);
+    updateShareMeta(mediaData.title, data.overview, data.poster_path);
+    return;
+  }
 
   mediaData = {
     id: mediaId,
@@ -822,6 +970,8 @@ async function loadMedia() {
   document.getElementById("media-title").textContent =
     mediaData.title;
 
+  updateShareMeta(mediaData.title, data.overview, data.poster_path);
+
   document.getElementById("media-meta").textContent =
     `${mediaType === "tv" ? "مسلسل" : "فيلم"} • ${
       data.release_date || data.first_air_date || "التاريخ غير متاح"
@@ -829,7 +979,7 @@ async function loadMedia() {
 
   if (mediaType === "tv" && season !== null && episode !== null) {
     document.getElementById("episode-meta").textContent =
-      `الموسم ${season} • الحلقة ${episode}`;
+      `${seasonLabel(season)} • الحلقة ${episode}`;
   }
 
   document.getElementById("media-rating").textContent =
@@ -886,6 +1036,7 @@ async function loadEditorialDetails(data) {
     }).join("");
   }
   if(mediaType==="tv")await loadEpisodeNavigation(data);
+  if(isKidsProfile()){document.getElementById("jc-related-block").hidden=true;return;}
   let related=recommendations&&Array.isArray(recommendations.results)?recommendations.results:[];
   let relatedTitle="أعمال مشابهة";
   if(mediaType==="movie"&&data.belongs_to_collection&&data.belongs_to_collection.id){
@@ -904,6 +1055,7 @@ async function loadEditorialDetails(data) {
     }).join("");
   }
 }
+function seasonLabel(value){return Number(value)===0?"حلقات خاصة":"الموسم "+Number(value);}
 async function loadEpisodeNavigation(data) {
   const block=document.getElementById("jc-episodes-block");
   block.hidden=false;
@@ -914,11 +1066,15 @@ async function loadEpisodeNavigation(data) {
 
   const seasonSelect=document.getElementById("jc-season-select");
   const episodeSelect=document.getElementById("jc-episode-select");
-  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0);
+  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0)
+    .sort((a,b)=>Number(a.season_number)-Number(b.season_number));
   if(!seasons.length){seasonSelect.innerHTML='<option value="">لا توجد مواسم متاحة</option>';episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
-  const requestedSeason=season==null?Number(seasons[0].season_number):Number(season);
-  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:Number(seasons[0].season_number);
-  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">الموسم '+Number(item.season_number)+'</option>').join("");
+  // Season 0 is TMDB's specials bucket. Open on the first real season instead.
+  const realSeasons=seasons.filter(item=>Number(item.season_number)>0);
+  const defaultSeason=Number((realSeasons[0]||seasons[0]).season_number);
+  const requestedSeason=season==null?defaultSeason:Number(season);
+  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:defaultSeason;
+  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">'+jcEscape(seasonLabel(item.season_number))+'</option>').join("");
   seasonSelect.value=String(selectedSeason);
 
   let seasonData;
@@ -939,7 +1095,8 @@ async function loadEpisodeNavigation(data) {
   let prev=idx>0?{s:selectedSeason,e:Number(eps[idx-1].episode_number)}:null;
   let next=idx>=0&&idx<eps.length-1?{s:selectedSeason,e:Number(eps[idx+1].episode_number)}:null;
   if(!prev){
-    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
+    // Never link "السابق" back into the specials bucket from a real season.
+    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason&&!(Number(selectedSeason)>0&&Number(item.season_number)===0)).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
     if(earlier){try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(earlier.season_number));if(ps.episodes&&ps.episodes.length)prev={s:Number(earlier.season_number),e:Number(ps.episodes[ps.episodes.length-1].episode_number)};}catch(_){}}
   }
   if(!next){
@@ -947,9 +1104,9 @@ async function loadEpisodeNavigation(data) {
     if(later){try{const ns=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(later.season_number));if(ns.episodes&&ns.episodes.length)next={s:Number(later.season_number),e:Number(ns.episodes[0].episode_number)};}catch(_){}}
   }
   const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+selectedEpisode;
-  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← الموسم '+prev.s+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled"><small>السابق</small><strong>لا توجد حلقة</strong></span>';
-  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>الموسم '+next.s+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
-  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>الموسم '+selectedSeason+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
+  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← '+jcEscape(seasonLabel(prev.s))+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>السابق</small><strong>دي أول حلقة</strong></span>';
+  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>'+jcEscape(seasonLabel(next.s))+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
+  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>'+jcEscape(seasonLabel(selectedSeason))+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
 }
 
 /* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
@@ -993,64 +1150,122 @@ function getPlayerParams() {
 
 let playerLoadTimer = null;
 let playerLoadToken = 0;
+let currentServerState = "idle";
 
-function selectServer(server, showMessage = true) {
-  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
-  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
-  if (!["cinezo", "anyembed", "vidnest", "vidnext", "vidzee", "vidrock", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
-    return;
+const SERVER_ORDER = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
+const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+// How long each provider may take to hand back a loaded frame. Slow providers
+// get their documented start time; anything past it counts as a dead server.
+const SERVER_LOAD_TIMEOUT = { vidnext: 50000, vidzee: 35000, vidnest: 28000, vidora: 22000, default: 20000 };
+const PLAYER_SANDBOX_ATTR = "allow-scripts allow-same-origin allow-presentation allow-forms";
+// Origins whose player posts ready/error events. Only these can confirm playback.
+const SERVER_ORIGINS = {
+  cinezo: "https://player.cinezo.live",
+  anyembed: "https://anyembed.xyz",
+  vidnest: "https://vidnest.pro",
+  vidnext: "https://vidnext.pro",
+  vidzee: "https://player.vidzee.wtf",
+  vidrock: "https://vidrock.net",
+  vidrift: "https://embed.vidrift.net",
+  vidy: "https://vidy.st",
+  vidfast: "https://player.vidfast.vc",
+  vidora: "https://vidora.ac",
+  autoembed: "https://autoembed.sbs",
+  vidapi: "https://vidapi.ru"
+};
+
+function serverTimeout(server) {
+  return SERVER_LOAD_TIMEOUT[server] || SERVER_LOAD_TIMEOUT.default;
+}
+
+function setPlayerStatus(text, options = {}) {
+  const box = document.getElementById("player-status");
+  const label = document.getElementById("player-status-text");
+  const next = document.getElementById("player-next");
+  if (label) label.textContent = text;
+  if (box) {
+    box.classList.toggle("is-failed", Boolean(options.failed));
+    if (!label) box.textContent = text;
   }
+  if (next) next.hidden = !options.next;
+}
+
+function nextServerInBox(server) {
+  const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
+  const index = buttons.findIndex(button => button.dataset.server === server);
+  if (index < 0 || buttons.length < 2) return null;
+  return buttons[(index + 1) % buttons.length].dataset.server;
+}
+
+function markServerFailed(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "failed";
+  clearTimeout(playerLoadTimer);
+  const next = nextServerInBox(server);
+  setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true, next: Boolean(next) });
+  if (!next) return;
+  playerLoadTimer = setTimeout(function () {
+    if (token !== playerLoadToken || currentServer !== server) return;
+    selectServer(next, false, { auto: true });
+  }, 2400);
+}
+
+function markServerLoaded(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "loaded";
+  clearTimeout(playerLoadTimer);
+  const next = nextServerInBox(server);
+  // The frame loaded, which is not proof that the video started. Say so.
+  setPlayerStatus("المشغل اتحمّل على " + (SERVER_LABELS[server] || "السيرفر") + ". مش بنقدر نتأكد إن الفيديو بدأ من جوّه السيرفر، فلو الشاشة فاضية جرّب السيرفر التالي.", { next: Boolean(next) });
+}
+
+function markServerReady(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "ready";
+  clearTimeout(playerLoadTimer);
+  setPlayerStatus("المشغل شغال على " + (SERVER_LABELS[server] || "السيرفر") + ".");
+}
+
+function selectServer(server, showMessage = true, options = {}) {
+  // Kids profiles stay on the clean list; any other provider falls back to the first clean one.
+  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = KIDS_SERVERS[0];
+  if (!SERVER_ORDER.includes(server)) return;
   const token = ++playerLoadToken;
   clearTimeout(playerLoadTimer);
 
   if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
-    document.getElementById("player-status").textContent =
-      "تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.";
+    setPlayerStatus("تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.", { failed: true });
     return;
   }
 
   currentServer = server;
+  currentServerState = "loading";
 
-  // Cinezo and VidRift run sandboxed: scripts and presentation so it can play,
-  // no popups and no top navigation so it cannot open a tab or redirect this
-  // page. The other providers play without the sandbox, so it is cleared here.
-  // loadPlayer() sets the same attributes on the frame before it loads a src.
-  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
-    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
-  } else {
-    playerFrame.removeAttribute("sandbox");
-  }
+  // Every provider runs sandboxed: scripts and presentation so it can play, no
+  // popups and no top navigation, so it cannot open a tab or redirect this page.
+  playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
 
   document.querySelectorAll("[data-server]").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.server === currentServer
-    );
+    button.classList.toggle("active", button.dataset.server === currentServer);
   });
 
-  const status = document.getElementById("player-status");
-  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
-  const serverLabel = serverNames[server] || "السيرفر";
-  status.textContent = `جاري تشغيل ${serverLabel}...`;
+  const serverLabel = SERVER_LABELS[server] || "السيرفر";
+  setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
 
-  const playerParams = getPlayerParams();
+  const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams());
 
-  const loaded = window.JCPlayers.loadPlayer(
-    "justcinema-player",
-    currentServer,
-    playerParams
-  );
-
-  if (loaded) {
-    status.textContent = "تم إرسال طلب التشغيل. بنستنى استجابة المشغل...";
-    playerLoadTimer = setTimeout(() => {
-      if (token !== playerLoadToken) return;
-      status.textContent = "السيرفر اتأخر في الاستجابة. جرّب إعادة التحميل أو السيرفر الآخر.";
-    }, 15000);
-    if (showMessage) showToast(`تم اختيار ${serverLabel}`);
-  } else {
-    status.textContent = "تعذر تجهيز رابط المشغل.";
+  if (!loaded) {
+    setPlayerStatus("تعذر تجهيز رابط المشغل على " + serverLabel + ".", { failed: true, next: Boolean(nextServerInBox(server)) });
+    return;
   }
+
+  // No load event inside the provider's window means the server is not answering.
+  playerLoadTimer = setTimeout(function () {
+    if (token !== playerLoadToken || currentServerState !== "loading") return;
+    markServerFailed(server, token);
+  }, serverTimeout(server));
+
+  if (showMessage && !options.auto) showToast(`تم اختيار ${serverLabel}`);
 }
 
 const playerFrame = document.getElementById("justcinema-player");
@@ -1112,26 +1327,49 @@ window.addEventListener("message", event => {
 
   if (event.data.type === "PLAYER_EVENT" && event.data.data && typeof event.data.data === "object") {
     const detail = event.data.data;
-    if (["play", "pause", "ended"].includes(detail.event)) {
-      document.getElementById("player-status").textContent =
-        detail.event === "play" ? "Vidora: الفيديو يعمل" :
-        detail.event === "pause" ? "Vidora: الفيديو متوقف مؤقتًا" :
-        "Vidora: انتهت المشاهدة";
-    }
+    if (detail.event === "play") markServerReady("vidora", playerLoadToken);
+    else if (detail.event === "pause") setPlayerStatus("Vidora: الفيديو متوقف مؤقتًا.");
+    else if (detail.event === "ended") setPlayerStatus("Vidora: انتهت المشاهدة.");
+  }
+});
+
+/* Ready/failed signals from the active provider. Only the current server's
+   documented origin counts, and only while that server is the active one. */
+window.addEventListener("message", event => {
+  const origin = SERVER_ORIGINS[currentServer];
+  if (!origin || event.origin !== origin) return;
+  const payload = event.data;
+  if (!payload || typeof payload !== "object") return;
+  const detail = payload.data && typeof payload.data === "object" ? payload.data : payload;
+  const words = [payload.type, payload.event, payload.name, detail.event, detail.type, detail.status]
+    .filter(value => typeof value === "string")
+    .map(value => value.toLowerCase());
+  if (words.some(word => /(^|[^a-z])(ready|playing|play|canplay|started|loadedmetadata)([^a-z]|$)/.test(word))) {
+    markServerReady(currentServer, playerLoadToken);
+  } else if (words.some(word => /(error|fail|not.?found|unavailable|denied|blocked)/.test(word))) {
+    markServerFailed(currentServer, playerLoadToken);
   }
 });
 
 playerFrame.addEventListener("load", () => {
-  clearTimeout(playerLoadTimer);
+  // A reset to about:blank is not a loaded player.
+  const src = playerFrame.getAttribute("src") || "";
+  if (!src || src === "about:blank") return;
   if (customId) return;
-  document.getElementById("player-status").textContent =
-    "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
+  if (currentServerState !== "loading") return;
+  markServerLoaded(currentServer, playerLoadToken);
 });
 playerFrame.addEventListener("error", () => {
-  clearTimeout(playerLoadTimer);
-  document.getElementById("player-status").textContent =
-    "حصل خطأ في تحميل المشغل. جرّب إعادة التحميل أو السيرفر الآخر.";
+  if (customId) return;
+  markServerFailed(currentServer, playerLoadToken);
 });
+const playerNextButton = document.getElementById("player-next");
+if (playerNextButton) {
+  playerNextButton.addEventListener("click", () => {
+    const next = nextServerInBox(currentServer);
+    if (next) selectServer(next, false);
+  });
+}
 document.getElementById("fullscreen-player").addEventListener("click", async () => {
   const playerBox = document.querySelector(".player-box");
   try {
@@ -1166,23 +1404,64 @@ function initPlayer() {
 
 /* البلاغات المحلية */
 
-document.getElementById("report-btn").onclick = () => {
+async function sendReportToOwner(report) {
+  // The site already writes anonymous rows to jc_events, so reports ride the same
+  // table. No new schema, no personal data: title id, issue and server only.
+  if (!customSupabase) return false;
+  try {
+    const session = await customSupabase.auth.getSession();
+    const token = session && session.data && session.data.session ? session.data.session.access_token : null;
+    const result = await customSupabase.from("jc_events").insert({
+      session_id: "s_report_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      section: "watch",
+      path: (location.pathname || "/watch.html").slice(0, 500),
+      event_type: "report",
+      metadata: {
+        media_id: String(report.media_id || "").slice(0, 40),
+        media_type: report.media_type || "movie",
+        title: String(report.title || "").slice(0, 180),
+        issue: String(report.issue || "").slice(0, 180),
+        server: String(report.server || "").slice(0, 40),
+        season: report.season,
+        episode: report.episode
+      },
+      created_at: new Date().toISOString()
+    }, token ? { headers: { Authorization: "Bearer " + token } } : undefined);
+    if (result.error) throw result.error;
+    return true;
+  } catch (error) {
+    console.warn("Report could not be sent to the owner:", error && (error.message || error));
+    return false;
+  }
+}
+
+document.getElementById("report-btn").onclick = async () => {
   const reports = safeRead(REPORT_KEY, []);
 
-  reports.unshift({
+  const report = {
     id: mediaId,
     media_id: mediaId,
     type: mediaType,
     media_type: mediaType,
     title: mediaData.title,
     issue: "مشكلة في بيانات أو روابط المشاهدة",
+    server: currentServer,
     season: season ? Number(season) : null,
     episode: episode ? Number(episode) : null,
     time: new Date().toISOString()
-  });
+  };
+  reports.unshift(report);
 
-  if (safeWrite(REPORT_KEY, reports.slice(0, 100))) {
-    showToast("تم حفظ البلاغ على هذا الجهاز");
+  const savedLocally = safeWrite(REPORT_KEY, reports.slice(0, 100));
+  if (!savedLocally) return;
+  showToast("جاري إرسال البلاغ...");
+  const sent = await sendReportToOwner(report);
+  showToast(sent ? "تم إرسال البلاغ للأونر وحفظه على الجهاز" : "البلاغ اتحفظ على الجهاز ده بس — الإرسال للأونر مش متاح دلوقتي");
+  const note = document.getElementById("report-status-note");
+  if (note) {
+    note.textContent = sent
+      ? "آخر بلاغ اتبعت للأونر واتحفظ على الجهاز كنسخة."
+      : "آخر بلاغ اتحفظ على الجهاز ده بس، ومش اتبعت للأونر.";
   }
 };
 
@@ -1208,9 +1487,30 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 
 /* التشغيل */
 
+async function applyOwnerGate() {
+  const links = document.querySelectorAll(".owner-only");
+  if (!links.length) return;
+  let isOwner = false;
+  try {
+    if (customSupabase) {
+      const session = await customSupabase.auth.getSession();
+      const user = session && session.data && session.data.session ? session.data.session.user : null;
+      if (user) {
+        const role = await customSupabase.from("admin_roles").select("role").eq("user_id", user.id).maybeSingle();
+        isOwner = Boolean(role && role.data && role.data.role === "owner");
+      }
+    }
+  } catch (error) {
+    console.warn("Owner check unavailable:", error);
+  }
+  links.forEach(link => { link.hidden = !isOwner; link.style.display = isOwner ? "" : "none"; });
+}
+
 async function init() {
+  if (!hasMedia) return;
   syncActionButtons();
   configureServerUI();
+  applyOwnerGate();
 
   try {
     if (customId) {
@@ -1220,21 +1520,16 @@ async function init() {
     await loadMedia();
   } catch (error) {
     console.error("Media loading error:", error);
-
-    document.getElementById("media-title").textContent =
-      "تعذر تحميل بيانات العمل";
-
-    document.getElementById("media-meta").textContent =
-      error && error.message ? error.message : "تأكد من رقم العمل واتصال الإنترنت.";
-    document.getElementById("player-status").textContent =
-      error && error.message ? error.message : "تعذر تجهيز المشغل.";
-    if (customId) return;
+    showMediaError();
+    return;
   }
 
+  // A kids profile that was blocked, or a title that failed, has no player.
+  if (document.getElementById("jc-kids-block") && !document.getElementById("jc-kids-block").hidden) return;
   initPlayer();
 }
 
-init();
+if (hasMedia) init();
 </script>
 <script src="cinema-experience.js" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
