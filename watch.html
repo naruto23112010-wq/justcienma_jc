@@ -273,6 +273,9 @@ img,video,iframe{max-width:100%}
 .jc-server-group .server-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .jc-server-group .server-buttons .btn{min-width:0}
 .jc-server-group:not(:has(.btn:not([hidden]))){display:none}
+/* a server that failed keeps its place: greyed with a فشل tag, still clickable */
+.jc-server-group .btn.jc-server-failed{opacity:.55;filter:grayscale(.5)}
+.jc-fail-tag{font-size:.58rem;padding:1px 5px;border-radius:6px;background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-weight:800}
 @media(max-width:700px){
  .jc-server-toolbar #server-list.jc-server-groups{grid-template-columns:1fr;gap:8px}
  .jc-server-toolbar #server-list .jc-server-group{padding:10px 10px 11px;border-radius:12px}
@@ -392,7 +395,7 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="السيرفر ده مش بيشتغل جوه الحماية؛ اتنقل هنا"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>Vidora</span></button>
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
@@ -1214,8 +1217,6 @@ function serverTimeout(server) {
 --------------------------------------------------------------------------- */
 const JC_HEALTH_KEY = "jc_server_health_v1";
 const deadThisSession = new Set();
-let sandboxProbe = null;
-const sandboxRetried = new Set();
 let retryMode = false;
 
 function readHealth() {
@@ -1243,26 +1244,32 @@ function isWrongTitleServer(server) { return Number(serverHealth(server).wrongTi
 function isDemotedServer(server) { return isSandboxBlocked(server) || isWrongTitleServer(server); }
 function kidsServers() { return KIDS_SERVERS.filter(function (id) { return !isDemotedServer(id); }); }
 
-/* A demoted server leaves the clean list and joins the ad group, with the
-   reason on its button. */
+/* A server that is known to be bad keeps its place in the list: it is greyed
+   with a فشل tag, never removed, so it is always there to pick. */
+function markServerButtonFailed(server, note) {
+  const button = document.querySelector('#server-list [data-server="' + server + '"]');
+  if (!button) return;
+  button.classList.add("jc-server-failed");
+  if (!button.querySelector(".jc-fail-tag")) {
+    const tag = document.createElement("span");
+    tag.className = "jc-fail-tag";
+    tag.textContent = "فشل";
+    button.appendChild(tag);
+  }
+  if (note) button.title = note;
+}
+function clearServerButtonFailed(server) {
+  const button = document.querySelector('#server-list [data-server="' + server + '"]');
+  if (!button) return;
+  button.classList.remove("jc-server-failed");
+  const tag = button.querySelector(".jc-fail-tag");
+  if (tag) tag.remove();
+}
 function applyServerHealth() {
-  const cleanBox = document.querySelector(".jc-server-group:not(.jc-server-group-ads) .server-buttons");
-  const adsBox = document.querySelector(".jc-server-group-ads .server-buttons");
   document.querySelectorAll("#server-list [data-server]").forEach(function (button) {
     const id = button.dataset.server;
-    if (!isDemotedServer(id)) return;
-    if (cleanBox && adsBox && button.parentElement === cleanBox) {
-      adsBox.appendChild(button);
-      if (!button.querySelector(".jc-ad-tag")) {
-        const tag = document.createElement("span");
-        tag.className = "jc-ad-tag";
-        tag.textContent = "AD";
-        button.appendChild(tag);
-      }
-    }
-    button.title = isWrongTitleServer(id)
-      ? "السيرفر ده بيعرض عمل تاني غير اللي طلبته؛ اتنقل هنا"
-      : "السيرفر ده مش بيشتغل جوه الحماية؛ اتنقل هنا";
+    if (isWrongTitleServer(id)) markServerButtonFailed(id, "السيرفر ده بيعرض عمل تاني غير اللي طلبته");
+    else if (isSandboxBlocked(id)) markServerButtonFailed(id, "السيرفر ده مش بيشتغل جوه الحماية");
   });
 }
 
@@ -1330,12 +1337,20 @@ function setPlayerStatus(text, options = {}) {
   if (next) next.hidden = !options.next;
 }
 
+function isAdGroupButton(server) {
+  const button = document.querySelector('#server-list [data-server="' + server + '"]');
+  return Boolean(button && button.closest(".jc-server-group-ads"));
+}
+
 function nextServerInBox(server, options = {}) {
   const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
   const titleDead = titleDeadServers();
-  const pool = options.skipDead
-    ? buttons.filter(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server))
+  const inGroup = options.sameGroup
+    ? buttons.filter(button => isAdGroupButton(button.dataset.server) === isAdGroupButton(server))
     : buttons;
+  const pool = options.skipDead
+    ? inGroup.filter(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server))
+    : inGroup;
   if (!pool.length) return null;
   const index = pool.findIndex(button => button.dataset.server === server);
   const start = index >= 0 ? index + 1 : 0;
@@ -1353,7 +1368,10 @@ function showRetryState() {
   retryMode = true;
   button.textContent = "إعادة المحاولة";
   button.hidden = false;
-  setPlayerStatus("جرّبنا كل السيرفرات ومفيش واحد شغال دلوقتي. اضغط إعادة المحاولة بعد لحظة.", { failed: true });
+  const onAds = isAdGroupButton(currentServer);
+  setPlayerStatus(onAds
+    ? "جرّبنا كل السيرفرات اللي في القائمة دي ومفيش واحد شغال. اضغط إعادة المحاولة بعد لحظة."
+    : "كل السيرفرات النظيفة جربناها ومفيش واحد شغال للعمل ده دلوقتي. اضغط إعادة المحاولة، أو اختار سيرفر من القائمة التانية بنفسك.", { failed: true });
 }
 
 function markServerFailed(server, token, reason) {
@@ -1363,44 +1381,23 @@ function markServerFailed(server, token, reason) {
   clearTimeout(playerBlankTimer);
   const label = SERVER_LABELS[server] || "السيرفر";
 
-  // The unsandboxed probe came back empty too: the sandbox was never the
-  // problem, the server is simply down.
-  if (sandboxProbe === server) {
-    sandboxProbe = null;
-    deadThisSession.add(server);
-    const fallback = nextServerInBox(server, { skipDead: true });
-    if (!fallback) { showRetryState(); return; }
-    setPlayerStatus(label + " مش شغال، اتنقلنا لـ " + (SERVER_LABELS[fallback] || "السيرفر") + ".", { failed: true });
-    playerLoadTimer = setTimeout(function () {
-      if (token !== playerLoadToken || currentServer !== server) return;
-      selectServer(fallback, false, { auto: true });
-    }, 2000);
-    return;
-  }
-
+  deadThisSession.add(server);
+  markServerButtonFailed(server);
   if (reason === "wrong-title" || reason === "blank-frame") rememberDeadTitleServer(server);
-  if (reason === "wrong-title") {
-    deadThisSession.add(server);
-    setPlayerStatus(label + " بيعرض عمل تاني غير اللي طلبته، جرّب التالي.", { failed: true });
-  } else if (!sandboxRetried.has(server) && !isSandboxBlocked(server) && !customId) {
-    // It did not answer inside the sandbox. Before calling it dead, find out
-    // whether the sandbox itself is the problem.
-    sandboxRetried.add(server);
-    sandboxProbe = server;
-    setPlayerStatus(label + " مش بيرد جوه الحماية، بنجرّبه من غيرها...", { failed: true });
-    selectServer(server, false, { auto: true, unsandbox: true, keepDead: true });
-    return;
-  } else {
-    deadThisSession.add(server);
-    setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true });
-  }
 
-  const next = nextServerInBox(server, { skipDead: true });
+  if (reason === "wrong-title") setPlayerStatus(label + " بيعرض عمل تاني غير اللي طلبته، جرّب التالي.", { failed: true });
+  else if (reason === "blank-frame") setPlayerStatus(label + " فتح صفحة فاضية من غير مشغل، جرّب التالي.", { failed: true });
+  else setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true });
+
+  // Stay inside the group the visitor is on: a clean-list failure never drops
+  // him into the ad servers on its own.
+  const next = nextServerInBox(server, { skipDead: true, sameGroup: true });
   if (!next) { showRetryState(); return; }
+  setPlayerStatus("السيرفر ده مش شغال، اتنقلنا لـ " + (SERVER_LABELS[next] || "السيرفر") + ".", { failed: true });
   playerLoadTimer = setTimeout(function () {
     if (token !== playerLoadToken || currentServer !== server) return;
     selectServer(next, false, { auto: true });
-  }, 2400);
+  }, 1800);
 }
 
 function markServerLoaded(server, token) {
@@ -1409,17 +1406,6 @@ function markServerLoaded(server, token) {
   clearTimeout(playerLoadTimer);
   const label = SERVER_LABELS[server] || "السيرفر";
   const next = nextServerInBox(server, { skipDead: true });
-
-  if (sandboxProbe === server) {
-    // It loaded only once the sandbox was out of the way: it cannot run inside one.
-    sandboxProbe = null;
-    deadThisSession.delete(server);
-    rememberWorkingServer(server);
-    setServerFlag(server, "sandboxBlocked", true);
-    applyServerHealth();
-    setPlayerStatus(label + " مش بيشتغل جوه الحماية، فشغّلناه من غيرها واتنقل لقائمة السيرفرات اللي عليها إعلانات.", { next: Boolean(next) });
-    return;
-  }
 
   // A loaded frame is not a playing video. Watch the frame itself: a provider
   // that served "media not found" leaves an empty document with no player
@@ -1432,7 +1418,7 @@ function markServerLoaded(server, token) {
     try { children = playerFrame.contentWindow ? playerFrame.contentWindow.length : 0; } catch { children = 1; }
     if (children > 0) return;
     markServerFailed(server, token, "blank-frame");
-  }, 16000);
+  }, 12000);
 
   setPlayerStatus("المشغل اتحمّل على " + label + ". لو الشاشة فاضية هننقل تلقائيًا للسيرفر اللي بعده.", { next: Boolean(next) });
 }
@@ -1443,11 +1429,8 @@ function markServerReady(server, token) {
   clearTimeout(playerLoadTimer);
   clearTimeout(playerBlankTimer);
   rememberWorkingServer(server);
-  if (sandboxProbe === server) {
-    sandboxProbe = null;
-    setServerFlag(server, "sandboxBlocked", true);
-    applyServerHealth();
-  }
+  clearServerButtonFailed(server);
+  deadThisSession.delete(server);
   setPlayerStatus("المشغل شغال على " + (SERVER_LABELS[server] || "السيرفر") + ".");
 }
 
@@ -1600,6 +1583,12 @@ window.addEventListener("message", event => {
   if (postedId && mediaType !== "custom" && String(mediaId) && postedId !== String(mediaId)) {
     setServerFlag(currentServer, "wrongTitle", Number(serverHealth(currentServer).wrongTitle || 0) + 1);
     markServerFailed(currentServer, playerLoadToken, "wrong-title");
+    return;
+  }
+  if (words.some(word => /sandbox/.test(word)) && words.some(word => /(not.?support|remove|unsupported)/.test(word))) {
+    setServerFlag(currentServer, "sandboxBlocked", true);
+    markServerButtonFailed(currentServer, "السيرفر ده مش بيشتغل جوه الحماية");
+    markServerFailed(currentServer, playerLoadToken);
     return;
   }
   if (words.some(word => /(^|[^a-z])(ready|playing|play|canplay|started|loadedmetadata)([^a-z]|$)/.test(word))) {
