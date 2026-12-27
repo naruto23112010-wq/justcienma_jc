@@ -1325,6 +1325,18 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       document.getElementById('ongoing-grid').innerHTML = ongoing.length ? ongoing.map((it) => cardHTML(it, 'tv', freshEpisode(it))).join('') : emptyRow;
       document.getElementById('arabic-grid').innerHTML = arabicMovies.length ? arabicMovies.map((it) => cardHTML(it, 'movie')).join('') : emptyRow;
 
+      // Studio and platform rows load on their own; prune any title that already appears higher on the page.
+      const pruneDuplicateCards = () => {
+        const seenCards = new Set();
+        document.querySelectorAll('#view-home .grid.rail .card').forEach((card) => {
+          const key = card.getAttribute('data-media-key');
+          if (!key) return;
+          if (seenCards.has(key)) card.remove();
+          else seenCards.add(key);
+        });
+      };
+      [1200, 2600, 5000].forEach((t) => setTimeout(pruneDuplicateCards, t));
+
       loadStudio(STUDIOS[0].id);
       loadProvider(PROVIDERS[0].id);
     }
