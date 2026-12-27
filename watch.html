@@ -200,6 +200,32 @@
       margin-top:9px;
     }
 
+    .player-unavailable {
+      margin-top:10px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(10,21,40,.55);
+      text-align:center;
+    }
+    .player-unavailable p {
+      margin:0 0 10px;
+      font-size:.82rem;
+      line-height:1.65;
+      color:var(--muted);
+    }
+    .player-unavailable .row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:center;
+    }
+    .player-unavailable .btn { min-height:40px; }
+    @media (max-width:520px) {
+      .player-unavailable { padding:10px 11px; }
+      .player-unavailable .btn { font-size:.78rem; }
+    }
+
     .site-credit {
       text-align:center;
       color:var(--muted);
@@ -411,6 +437,14 @@ img,video,iframe{max-width:100%}
     </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
+    </div>
+
+    <div class="player-unavailable" id="player-unavailable" hidden>
+      <p id="player-unavailable-text">مفيش سيرفر شغال للعمل ده دلوقتي.</p>
+      <div class="row">
+        <button class="btn active" id="player-retry-now" type="button">🔄 جرّب باقي السيرفرات</button>
+        <button class="btn" id="player-retry-watch" type="button" aria-pressed="false">🔔 قولّي لما يشتغل</button>
+      </div>
     </div>
 
     <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
@@ -1049,7 +1083,7 @@ function getPlayerParams() {
 let playerLoadTimer = null;
 let playerLoadToken = 0;
 
-function selectServer(server, showMessage = true) {
+function selectServer(server, showMessage = true, options = {}) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
   if (!["cinezo", "anyembed", "vidnest", "vidnext", "vidzee", "vidrock", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
@@ -1057,6 +1091,14 @@ function selectServer(server, showMessage = true) {
   }
   const token = ++playerLoadToken;
   clearTimeout(playerLoadTimer);
+
+  // A fresh pick by the viewer starts a new fallback chain and stops any
+  // automatic retry that was running. A step of the chain itself keeps both.
+  if (!options.chain) {
+    playerChainTried = [];
+    playerAutoCap = PLAYER_AUTO_MAX_TRIES;
+    stopRetryWatch(false);
+  }
 
   if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
     document.getElementById("player-status").textContent =
@@ -1097,14 +1139,16 @@ function selectServer(server, showMessage = true) {
   );
 
   if (loaded) {
-    status.textContent = "تم إرسال طلب التشغيل. بنستنى استجابة المشغل...";
-    playerLoadTimer = setTimeout(() => {
-      if (token !== playerLoadToken) return;
-      status.textContent = "السيرفر اتأخر في الاستجابة. جرّب إعادة التحميل أو السيرفر الآخر.";
-    }, 15000);
+    playerProofSeen = false;
+    playerEngaged = false;
+    playerAliveSeen = false;
+    playerAliveExtended = false;
+    status.textContent = `بنشغّل ${serverLabel}...`;
+    startPlayerWatch(token, server);
     if (showMessage) showToast(`تم اختيار ${serverLabel}`);
   } else {
     status.textContent = "تعذر تجهيز رابط المشغل.";
+    scheduleServerSwitch(token, server);
   }
 }
 
@@ -1176,16 +1220,15 @@ window.addEventListener("message", event => {
   }
 });
 
+// A load event only means the provider's page answered. A dead provider answers
+// too, with an empty frame, so the load is not treated as proof of playback and
+// the wait for a real signal keeps running.
 playerFrame.addEventListener("load", () => {
-  clearTimeout(playerLoadTimer);
   if (customId) return;
-  document.getElementById("player-status").textContent =
-    "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
 });
 playerFrame.addEventListener("error", () => {
-  clearTimeout(playerLoadTimer);
-  document.getElementById("player-status").textContent =
-    "حصل خطأ في تحميل المشغل. جرّب إعادة التحميل أو السيرفر الآخر.";
+  if (playerProofSeen || customId) return;
+  scheduleServerSwitch(playerLoadToken, currentServer);
 });
 document.getElementById("fullscreen-player").addEventListener("click", async () => {
   const playerBox = document.querySelector(".player-box");
@@ -1228,6 +1271,251 @@ if (nextServerButton) {
     selectServer(next);
   });
 }
+
+/* ---- مشغل: بديل تلقائي لما السيرفر ميشتغلش ----
+   المشغلات في iframe من دومين تاني، فمفيش طريقة نتأكد إن الفيديو شغال من جوه.
+   الطريقة اللي بتشتغل فعلًا: بنستنى مدة معقولة على إشارة تشغيل (رسالة من
+   المشغل، أو إن المستخدم دخل جوّه المشغل)، ولو مجتش بنغيّر السيرفر لوحده مع
+   عدّاد ظاهر يقدر يوقفه. */
+
+const PLAYER_WAITS = {
+  vidnext: 45000,   // بياخد من 30 لـ 50 ثانية قبل أول فريم
+  vidzee: 35000,
+  vidrift: 16000,   // autoplay مقفول: بيستنى دوسة
+  vidy: 16000,
+  vidora: 15000,
+  cinezo: 12000,
+  anyembed: 12000,
+  vidnest: 12000,
+  vidapi: 12000,
+  vidfast: 12000,
+  autoembed: 12000,
+  vidrock: 12000
+};
+const PLAYER_DEFAULT_WAIT = 12000;
+// بطيئة بشكل طبيعي، فمش بنسحب منها تلقائيًا؛ لكنها على القائمة وبضغطة واحدة.
+const PLAYER_SLOW_SERVERS = ["vidnext", "vidzee"];
+const PLAYER_AUTO_MAX_TRIES = 3;
+const PLAYER_ALIVE_EXTRA = 10000;   // المشغل بعت رسالة، فبنديه وقت زيادة قبل السحب
+const PLAYER_SWITCH_COUNTDOWN_MS = 3000;
+const PLAYER_RETRY_EVERY_MS = 25000;
+const PLAYER_RETRY_ROUNDS = 6;
+
+const SERVER_LABELS = {
+  cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext",
+  vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora",
+  autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI"
+};
+
+let playerProofSeen = false;
+let playerEngaged = false;
+let playerAliveSeen = false;
+let playerAliveExtended = false;
+let playerChainTried = [];
+let playerSwitchTimer = null;
+let playerEngageWatch = null;
+let playerRetryTimer = null;
+let playerRetryRounds = 0;
+let playerAutoCap = 0;
+
+function playerLabel(server) {
+  return SERVER_LABELS[server] || "السيرفر";
+}
+
+function playerStatusLine() {
+  return document.getElementById("player-status");
+}
+
+/* إشارة إن الفيديو شغال فعلًا: رسالة من المشغل نفسه. */
+function markPlayerPlaying() {
+  if (playerProofSeen) return;
+  playerProofSeen = true;
+  clearTimeout(playerLoadTimer);
+  clearInterval(playerSwitchTimer);
+  playerSwitchTimer = null;
+  stopRetryWatch(true);
+  rememberServer(currentServer);
+  playerStatusLine().textContent = `${playerLabel(currentServer)} شغال.`;
+}
+
+window.addEventListener("message", event => {
+  if (playerProofSeen) return;
+  // أي رسالة من دومين المشغل معناها إن صفحته شغالة، حتى لو لسه ما قالش إنه بيلعب.
+  if (event.origin && event.origin !== location.origin) playerAliveSeen = true;
+  const data = event.data;
+  let kind = "";
+  if (typeof data === "string") {
+    kind = data;
+  } else if (data && typeof data === "object") {
+    kind = String(data.type || data.event || data.eventName || data.name || data.state || "");
+  }
+  if (!kind) return;
+  if (/play|playing|timeupdate|progress|MEDIA_DATA|ready|canplay/i.test(kind)) {
+    markPlayerPlaying();
+  }
+});
+
+/* لو المستخدم دخل جوّه المشغل أو كبّر الشاشة، الفيديو غالبًا شغال ومش بنسحبه. */
+function startPlayerEngageWatch() {
+  if (playerEngageWatch) return;
+  playerEngageWatch = setInterval(() => {
+    if (playerProofSeen || playerEngaged) return;
+    if (document.activeElement === playerFrame || document.fullscreenElement) {
+      playerEngaged = true;
+      clearTimeout(playerLoadTimer);
+      clearInterval(playerSwitchTimer);
+      playerSwitchTimer = null;
+      playerStatusLine().textContent = "لو الفيديو مش شغال، دوس «← السيرفر التالي» تحت.";
+    }
+  }, 1200);
+}
+
+function armPlayerWatch(token, server, wait) {
+  playerLoadTimer = setTimeout(() => {
+    if (token !== playerLoadToken || playerProofSeen || playerEngaged) return;
+    // المشغل بعت رسالة، يعني صفحته عايشة وبيجهّز. بنديه فرصة زيادة قبل ما نسحبه.
+    if (playerAliveSeen && !playerAliveExtended) {
+      playerAliveExtended = true;
+      playerStatusLine().textContent = `${playerLabel(server)} بيجهّز الفيديو...`;
+      armPlayerWatch(token, server, PLAYER_ALIVE_EXTRA);
+      return;
+    }
+    scheduleServerSwitch(token, server);
+  }, wait);
+}
+
+function startPlayerWatch(token, server) {
+  clearTimeout(playerLoadTimer);
+  if (customId) return;
+  armPlayerWatch(token, server, PLAYER_WAITS[server] || PLAYER_DEFAULT_WAIT);
+  startPlayerEngageWatch();
+}
+
+function playerNextCandidate(server) {
+  const tried = playerChainTried.concat(server);
+  if (tried.length >= playerAutoCap) return "";
+  return nextServerAfter(server, tried.concat(PLAYER_SLOW_SERVERS));
+}
+
+/* عدّاد ظاهر قبل التبديل: بيتحرك لوحده، وأي دوسة جوّه المشغل بتوقفه. */
+function scheduleServerSwitch(token, server) {
+  clearTimeout(playerLoadTimer);
+  if (customId) return;
+  const next = playerNextCandidate(server);
+  if (!next) {
+    showPlayerUnavailable(server);
+    return;
+  }
+  const label = playerLabel(next);
+  const status = playerStatusLine();
+  let left = Math.round(PLAYER_SWITCH_COUNTDOWN_MS / 1000);
+  status.textContent = `${playerLabel(server)} مش جاب صورة. بنجرب ${label} خلال ${left}...`;
+  clearInterval(playerSwitchTimer);
+  playerSwitchTimer = setInterval(() => {
+    if (token !== playerLoadToken || playerProofSeen || playerEngaged) {
+      clearInterval(playerSwitchTimer);
+      playerSwitchTimer = null;
+      return;
+    }
+    left -= 1;
+    if (left > 0) {
+      status.textContent = `${playerLabel(server)} مش جاب صورة. بنجرب ${label} خلال ${left}...`;
+      return;
+    }
+    clearInterval(playerSwitchTimer);
+    playerSwitchTimer = null;
+    playerChainTried.push(server);
+    rememberServerFailed(server);
+    showToast(`${playerLabel(server)} مش شغال — بنجرب ${label}`);
+    selectServer(next, false, { chain: true });
+  }, 1000);
+}
+
+function showPlayerUnavailable(server) {
+  clearTimeout(playerLoadTimer);
+  clearInterval(playerSwitchTimer);
+  playerSwitchTimer = null;
+  const triedLabels = playerChainTried.concat(server).filter(Boolean).map(playerLabel);
+  const text = document.getElementById("player-unavailable-text");
+  if (text) {
+    text.textContent = "مفيش سيرفر شغال للعمل ده دلوقتي. جربنا: " + triedLabels.join("، ") +
+      ". تقدر تدوس على أي سيرفر تاني فوق، أو تسيب الصفحة مفتوحة وأنا هجرب لوحدي.";
+  }
+  playerStatusLine().textContent = "المشاهدة مش متاحة دلوقتي.";
+  const panel = document.getElementById("player-unavailable");
+  if (panel) panel.hidden = false;
+  showToast("مفيش سيرفر شغال للعمل ده دلوقتي");
+}
+
+function stopRetryWatch(found) {
+  if (playerRetryTimer) {
+    clearInterval(playerRetryTimer);
+    playerRetryTimer = null;
+  }
+  playerRetryRounds = 0;
+  const btn = document.getElementById("player-retry-watch");
+  if (btn) {
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = "🔔 قولّي لما يشتغل";
+  }
+  if (found) {
+    const panel = document.getElementById("player-unavailable");
+    if (panel) panel.hidden = true;
+  }
+}
+
+function toggleRetryWatch() {
+  if (playerRetryTimer) {
+    stopRetryWatch(false);
+    showToast("وقفنا المحاولة التلقائية");
+    return;
+  }
+  const panel = document.getElementById("player-unavailable");
+  const btn = document.getElementById("player-retry-watch");
+  if (btn) {
+    btn.setAttribute("aria-pressed", "true");
+    btn.textContent = "⏸ وقّف المحاولة التلقائية";
+  }
+  playerRetryRounds = 0;
+  showToast("هنحاول تاني كل 25 ثانية، وهنقولك أول ما يشتغل");
+  playerRetryTimer = setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (panel && panel.hidden) return;   // محاولة شغالة بالفعل
+    playerRetryRounds += 1;
+    if (playerRetryRounds > PLAYER_RETRY_ROUNDS) {
+      stopRetryWatch(false);
+      showToast("لسه مفيش حاجة شغالة. جرّب تاني بعد شوية.");
+      return;
+    }
+    playerChainTried = [];
+    if (panel) panel.hidden = true;
+    selectServer(currentServer, false, { chain: true });
+  }, PLAYER_RETRY_EVERY_MS);
+}
+
+(function wirePlayerFallback() {
+  const retryNow = document.getElementById("player-retry-now");
+  const retryWatch = document.getElementById("player-retry-watch");
+  if (retryNow) {
+    retryNow.addEventListener("click", () => {
+      const panel = document.getElementById("player-unavailable");
+      if (panel) panel.hidden = true;
+      // كمّل على السيرفرات اللي لسه ما جربناهاش. لو خلصوا، ابدأ من الأول.
+      const next = nextServerAfter(currentServer, playerChainTried.concat(currentServer));
+      if (next) {
+        playerAutoCap = 99;
+        selectServer(next, false, { chain: true });
+        return;
+      }
+      playerChainTried = [];
+      playerAutoCap = PLAYER_AUTO_MAX_TRIES;
+      selectServer(currentServer, false);
+    });
+  }
+  if (retryWatch) {
+    retryWatch.addEventListener("click", toggleRetryWatch);
+  }
+})();
 
 function initPlayer() {
   const memory = serverMemoryEntry();
