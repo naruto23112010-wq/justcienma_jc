@@ -387,6 +387,8 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="vidnest" title="السيرفر الافتراضي للمشاهدة"><span>VidNest</span></button>
+          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه أي حماية، فممكن يعرض رسالة رفض"><span>Vidora</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
           <button class="btn jc-external-server" type="button" data-server="cinezo" title="سيرفر خارجي؛ بيعرض تحقق بشري قبل التشغيل أحيانًا"><span>Cinezo</span></button>
@@ -397,8 +399,6 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>VidRift</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>Vidora</span></button>
-          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
@@ -1195,8 +1195,10 @@ const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.3
    So no clean server is useful for Arabic catalogue: the page says so plainly
    and points at the ad list instead of pretending. */
 const SERVER_ARABIC_RATE = { vidy: 0.9, vidnext: 0.2, vidzee: 0.2, anyembed: 0.1, vidnest: 0.1, cinezo: 0 };
+/* Kept only as a label, not as a reason to hide a button: Vidora refuses any
+   sandbox, VidRift refuses one too. Both stay where the visitor can see them. */
 const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora", "vidrift"];
-const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidrift", "vidora"];
+const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "anyembed", "vidora", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidrift"];
 const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
 // How long each provider may take to hand back a loaded frame. Slow providers
 // get their documented start time; anything past it counts as a dead server.
@@ -1524,8 +1526,12 @@ function selectServer(server, showMessage = true, options = {}) {
   // popups and no top navigation, so it cannot open a tab or redirect this page.
   // The one exception is the probe that finds out whether a server refuses to
   // run inside a sandbox at all.
-  if (options.unsandbox) playerFrame.removeAttribute("sandbox");
-  else playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+  // The ad list is the one that runs without a sandbox: those providers refuse
+  // a sandbox outright and the whole point of that list is that it is the
+  // unguarded option. The clean list keeps the sandbox.
+  const sandboxThis = !isAdGroupButton(server);
+  if (sandboxThis) playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+  else playerFrame.removeAttribute("sandbox");
 
   if (retryMode || adJumpMode) {
     retryMode = false;
@@ -1543,7 +1549,7 @@ function selectServer(server, showMessage = true, options = {}) {
   else if (options.unsandbox) setPlayerStatus(`بنجرّب ${serverLabel} من غير الحماية...`);
   else setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
 
-  const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams());
+  const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams(), { sandbox: sandboxThis });
 
   if (!loaded) {
     setPlayerStatus("تعذر تجهيز رابط المشغل على " + serverLabel + ".", { failed: true, next: Boolean(nextServerInBox(server)) });

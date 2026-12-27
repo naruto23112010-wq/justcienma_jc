@@ -364,7 +364,7 @@
     vidapi: generateVidApiUrl
   };
 
-  function loadPlayer(iframeId, provider, params) {
+  function loadPlayer(iframeId, provider, params, options) {
     const iframe = document.getElementById(iframeId);
     if (!iframe) return false;
 
@@ -372,8 +372,10 @@
       const build = PLAYER_BUILDERS[provider] || generateVidApiUrl;
       const url = build(params);
 
-      // Attributes go on before src, so the very first load is already sandboxed.
-      iframe.setAttribute('sandbox', PLAYER_SANDBOX);
+      // Attributes go on before src, so the very first load already has the right
+      // guard. The ad list is the unguarded one: those providers refuse a sandbox.
+      if (options && options.sandbox === false) iframe.removeAttribute('sandbox');
+      else iframe.setAttribute('sandbox', PLAYER_SANDBOX);
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('allow', PLAYER_ALLOW[provider] || PLAYER_ALLOW.vidapi);
       iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'strict-origin-when-cross-origin');
