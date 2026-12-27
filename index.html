@@ -848,19 +848,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     const LOGO_BASE = 'https://image.tmdb.org/t/p/w154';
     const STUDIOS = [
       { id: '420', name: 'MARVEL', sub: 'مارفل' },
-      { id: '9993', name: 'DC', sub: 'دي سي' },
-      { id: '41077', name: 'A24', sub: 'A24' },
-      { id: '3', name: 'PIXAR', sub: 'بيكسار' },
-      { id: '174', name: 'WARNER BROS', sub: 'وارنر براذرز' },
-      { id: '33', name: 'UNIVERSAL', sub: 'يونيفرسال' },
-      { id: '4', name: 'PARAMOUNT', sub: 'باراماونت' },
-      { id: '5', name: 'SONY', sub: 'سوني بيكتشرز' },
-      { id: '521', name: 'DREAMWORKS', sub: 'دريم ووركس' },
-      { id: '1632', name: 'LIONSGATE', sub: 'لايونزجيت' },
-      { id: '10342', name: 'STUDIO GHIBLI', sub: 'استوديو جيبلي' },
-      { id: '2', name: 'DISNEY', sub: 'ديزني' },
-      { id: '25', name: '20TH CENTURY', sub: 'توينث سينشري' },
-      { id: '8411', name: 'MGM', sub: 'إم جي إم' }
+      { id: '9993', name: 'DC', sub: 'دي سي', logo: 'assets/studios/dc.png' },
+      { id: '41077', name: 'A24', sub: 'A24', logo: 'assets/studios/a24.png' },
+      { id: '3', name: 'PIXAR', sub: 'بيكسار', logo: 'assets/studios/pixar.png' },
+      { id: '174', name: 'WARNER BROS', sub: 'وارنر براذرز', logo: 'assets/studios/warner.png' },
+      { id: '33', name: 'UNIVERSAL', sub: 'يونيفرسال', logo: 'assets/studios/universal.png' },
+      { id: '4', name: 'PARAMOUNT', sub: 'باراماونت', logo: 'assets/studios/paramount.png' },
+      { id: '5', name: 'SONY', sub: 'سوني بيكتشرز', logo: 'assets/studios/sony.png' },
+      { id: '521', name: 'DREAMWORKS', sub: 'دريم ووركس', logo: 'assets/studios/dreamworks.png' },
+      { id: '1632', name: 'LIONSGATE', sub: 'لايونزجيت', logo: 'assets/studios/lionsgate.png' },
+      { id: '10342', name: 'STUDIO GHIBLI', sub: 'استوديو جيبلي', logo: 'assets/studios/ghibli.png' },
+      { id: '2', name: 'DISNEY', sub: 'ديزني', logo: 'assets/studios/disney.png' },
+      { id: '25', name: '20TH CENTURY', sub: 'توينث سينشري', logo: 'assets/studios/fox.png' },
+      { id: '8411', name: 'MGM', sub: 'إم جي إم', logo: 'assets/studios/mgm.png' }
     ];
     const PROVIDERS = [
       { id: '8', name: 'NETFLIX', sub: 'نتفليكس', logo: '/rK1KljqmbvO9HQa1PBFLILWah72.png' },
@@ -1134,8 +1134,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     // The hero keeps rotating even when the pointer is over it; controls remain usable.
 
     function renderBanners() {
+      const logoSrc = (logo) => (/^(assets\/|https?:)/.test(logo) ? logo : `${LOGO_BASE}${logo}`);
       const brandHTML = (name, logo) => logo
-        ? `<span class="banner-brand"><img class="banner-logo-img" src="${LOGO_BASE}${logo}" alt="${esc(name)}" loading="lazy" onerror="this.parentElement.classList.add('no-logo')" /><span class="banner-logo">${esc(name)}</span></span>`
+        ? `<span class="banner-brand"><img class="banner-logo-img" src="${logoSrc(logo)}" alt="${esc(name)}" loading="lazy" onerror="this.parentElement.classList.add('no-logo')" /><span class="banner-logo">${esc(name)}</span></span>`
         : `<span class="banner-brand no-logo"><span class="banner-logo">${esc(name)}</span></span>`;
       document.getElementById('studio-banners').innerHTML = STUDIOS.map((s, i) => `
         <div class="banner-card ${i === 0 ? 'active' : ''}" data-company="${s.id}">
