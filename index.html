@@ -508,58 +508,41 @@ html { scroll-padding-bottom: 128px; }
 @media (max-width: 700px) {
   body { padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
 }
-/* --- 4) phone header: two clean rows, nothing split mid-word --- */
+/* --- 4) the drawer carries the controls on phones, styled as drawer rows --- */
+.drawer-mobile-actions { display: grid; gap: 8px; margin: 4px 0 12px; }
+.drawer-mobile-actions[hidden] { display: none !important; }
+.drawer-mobile-actions > * {
+  width: 100% !important; min-height: 46px !important; display: flex !important; align-items: center;
+  gap: 9px; padding: 11px 13px !important; border-radius: 12px !important; text-align: start;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  font-size: .92rem !important; font-weight: 800 !important; white-space: nowrap !important;
+}
+.drawer-mobile-actions > *:hover { border-color: var(--cyan); background: rgba(56,189,248,.12); }
+/* the close button is a drawer button too, so it must not stretch full width */
+.drawer #drawer-close { width: auto !important; flex: 0 0 auto; min-height: 38px; padding: 6px 14px !important; }
+/* the account modal has to sit above the drawer */
+.auth-overlay { z-index: 1200 !important; }
+/* --- 5) phone header: menu + logo, one row, nothing else --- */
 @media (max-width: 480px) {
   header.topbar, .topbar {
     position: sticky !important; top: 0 !important;
     height: auto !important; min-height: 0 !important; max-height: none !important;
-    display: flex !important; flex-wrap: wrap !important; align-items: center !important;
-    gap: 6px !important; padding: 6px 8px !important; z-index: 1100 !important;
+    display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
+    gap: 8px !important; padding: 6px 8px !important; z-index: 900 !important;
   }
-  .top-right-brand { flex: 1 1 auto !important; min-width: 0 !important; gap: 6px !important; }
-  .top-right-brand #menu-btn { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; }
-  .top-right-brand .jc-brand-mark { width: 26px !important; height: 26px !important; flex: 0 0 26px !important; }
+  .top-right-brand { flex: 1 1 auto !important; min-width: 0 !important; gap: 7px !important; }
+  .top-right-brand #menu-btn { flex: 0 0 36px !important; width: 36px !important; height: 36px !important; }
+  .top-right-brand .jc-brand-mark { width: 28px !important; height: 28px !important; flex: 0 0 28px !important; }
   .top-right-brand .brand-stack { min-width: 0 !important; flex: 1 1 auto !important; }
   .top-right-brand .brand {
-    font-size: .98rem !important; line-height: 1.1 !important;
+    font-size: 1rem !important; line-height: 1.1 !important;
     white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
   }
-  .top-right-brand .watch-sub { font-size: .64rem !important; white-space: nowrap !important; }
-  /* Let the chips flow as if they were direct children of the bar, so the two
-     small ones sit next to the brand and the two wide ones get their own row. */
-  .top-actions { display: contents !important; }
-  .top-actions > * { margin: 0 !important; }
-  .top-right-brand { order: 1 !important; }
-  .top-actions #lang-btn { order: 2 !important; }
-  .top-actions #jc-guide-launcher { order: 3 !important; }
-  .top-actions #account-btn { order: 4 !important; }
-  .top-actions #party-link { order: 5 !important; }
-  .top-actions::-webkit-scrollbar { display: none; }
-  body .topbar .top-actions > * {
-    flex: 0 0 auto !important; width: auto !important; max-width: none !important;
-    min-width: max-content !important; white-space: nowrap !important;
-    overflow: visible !important; text-overflow: clip !important;
-    word-break: normal !important; overflow-wrap: normal !important;
-    flex-wrap: nowrap !important;
-  }
-  /* The old phone rules pinned these chips to 40-60px with wrapping text. */
-  .top-actions #account-btn, .top-actions #jc-guide-launcher, .top-actions #party-link,
-  .top-actions #top-tg, .top-actions #lang-btn {
-    flex: 0 0 auto !important; width: auto !important; min-width: max-content !important; max-width: none !important;
-    height: 32px !important; min-height: 32px !important; padding: 5px 10px !important;
-    font-size: .72rem !important; line-height: 1 !important; border-radius: 9px !important;
-    white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
-    word-break: normal !important; overflow-wrap: normal !important; text-align: center !important;
-  }
-  .top-actions #top-tg svg { width: 18px !important; height: 18px !important; }
-  /* The Telegram channel is still one tap away in the drawer menu. */
-  .top-actions #top-tg { display: none !important; }
+  .top-right-brand .watch-sub { font-size: .66rem !important; white-space: nowrap !important; }
+  /* every control now lives in the drawer */
+  .top-actions { display: none !important; }
   body { padding-top: 0 !important; }
   .jc-ai-launch-fallback { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
-}
-@media (max-width: 360px) {
-  .top-right-brand .brand { font-size: .9rem !important; }
-  .top-actions .btn-sm, .top-actions .icon-btn, #account-btn { font-size: .68rem !important; padding: 5px 8px !important; }
 }
 </style>
 
@@ -634,7 +617,7 @@ html { scroll-padding-bottom: 128px; }
 
   <header class="topbar">
     <div class="top-right-brand">
-      <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
+      <button class="icon-btn" id="menu-btn" type="button" title="القائمة" aria-label="فتح القائمة" aria-controls="drawer-overlay" aria-expanded="false">☰</button>
       <div class="brand-stack">
         <div class="brand-row">
           <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="JustCinema JC" width="46" height="46" />
@@ -862,6 +845,7 @@ html { scroll-padding-bottom: 128px; }
         <strong>أقسام JustCinema</strong>
         <button class="btn-sm" id="drawer-close" type="button">✕</button>
       </div>
+      <div class="drawer-mobile-actions" id="drawer-mobile-actions" hidden></div>
       <button type="button" data-go="home" class="active">🏠 الرئيسية</button>
       <button type="button" data-go="movies">🎬 الأفلام</button>
       <button type="button" data-go="series">🎞️ المسلسلات</button>
@@ -1656,10 +1640,63 @@ html { scroll-padding-bottom: 128px; }
     }
 
     const drawerOverlay = document.getElementById('drawer-overlay');
-    document.getElementById('menu-btn').onclick = () => drawerOverlay.classList.add('open');
-    document.getElementById('drawer-close').onclick = () => drawerOverlay.classList.remove('open');
-    drawerOverlay.onclick = (e) => { if (e.target === drawerOverlay) drawerOverlay.classList.remove('open'); };
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')drawerOverlay.classList.remove('open');});
+    const drawerHost = document.getElementById('drawer-mobile-actions');
+    const topActions = document.querySelector('.top-actions');
+    // On phones the header holds only the menu and the logo; these four move
+    // into the drawer as full-width rows and come back on wider screens.
+    const MOBILE_CONTROLS = ['lang-btn', 'jc-guide-launcher', 'account-btn', 'party-link'];
+
+    function isPhone() { return window.innerWidth <= 480; }
+
+    function updateLangLabel() {
+      const button = document.getElementById('lang-btn');
+      if (!button) return;
+      const inDrawer = Boolean(drawerHost && drawerHost.contains(button));
+      button.textContent = inDrawer
+        ? (lang === 'ar' ? 'English' : 'العربية')
+        : (lang === 'ar' ? 'EN' : 'AR');
+      button.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+    }
+
+    function placeHeaderControls() {
+      if (!drawerHost || !topActions) return;
+      const phone = isPhone();
+      MOBILE_CONTROLS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (phone && el.parentElement !== drawerHost) drawerHost.appendChild(el);
+        if (!phone && el.parentElement !== topActions) topActions.appendChild(el);
+      });
+      drawerHost.hidden = !phone;
+      updateLangLabel();
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.remove('open');
+      const menu = document.getElementById('menu-btn');
+      if (menu) menu.setAttribute('aria-expanded', 'false');
+    }
+
+    function openDrawer() {
+      placeHeaderControls();
+      drawerOverlay.classList.add('open');
+      const menu = document.getElementById('menu-btn');
+      if (menu) menu.setAttribute('aria-expanded', 'true');
+    }
+
+    // The same button opens and closes the drawer.
+    document.getElementById('menu-btn').onclick = () => {
+      if (drawerOverlay.classList.contains('open')) closeDrawer();
+      else openDrawer();
+    };
+    document.getElementById('drawer-close').onclick = closeDrawer;
+    drawerOverlay.onclick = (e) => { if (e.target === drawerOverlay) closeDrawer(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    if (drawerHost) drawerHost.addEventListener('click', () => setTimeout(closeDrawer, 0));
+    window.addEventListener('resize', placeHeaderControls);
+    window.addEventListener('load', placeHeaderControls);
+    setTimeout(placeHeaderControls, 900);
+    placeHeaderControls();
     document.querySelectorAll('.drawer [data-go]').forEach((b) => { b.onclick = () => { setCategory(b.dataset.go); drawerOverlay.classList.remove('open'); }; });
     document.querySelectorAll('.dock-item[data-dock]').forEach((b) => { b.onclick = () => setCategory(b.dataset.dock); });
 
@@ -1786,7 +1823,7 @@ html { scroll-padding-bottom: 128px; }
       'كمّل من حيث وقفت':'Continue watching',
       'آخر الأعمال اللي فتحتها على البروفايل ده':'Recently opened on this profile',
       'الرئيسية':'Home','مساحتي':'My space','حفظ':'Saved','مفضلة':'Favorites',
-      'شاهدته':'Watched','بروفايلاتي':'My profiles','مشاهدة جماعية':'Watch party',
+      'شاهدته':'Watched','مشاهدة جماعية':'Watch party',
       'مساحتك السينمائية':'Your cinema space','اختار مزاجك وابدأ اكتشاف':'Pick a mood and start exploring',
       'بحث ذكي':'Smart search','عيش ذكرياتك مع أجمل أفلام ومسلسلات الكرتون':'Relive the best dubbed cartoons and series',
       'كل التصنيفات':'All genres','أكشن':'Action','كوميدي':'Comedy','دراما':'Drama',
@@ -1822,8 +1859,7 @@ html { scroll-padding-bottom: 128px; }
       });
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-btn').textContent = lang === 'ar' ? 'EN' : 'AR';
-      document.getElementById('lang-btn').setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+      updateLangLabel();
     }
 
     document.getElementById('lang-btn').onclick = () => {
