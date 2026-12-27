@@ -276,16 +276,6 @@
     return `${VIDNEXT_BASE_URL}${path}`;
   }
 
-  // MoviePire: TMDB ids only, sandboxed, and it watermarks the video with fzmovies.net.
-  const MOVIEPIRE_BASE_URL = 'https://video.moviepire.co/embed';
-
-  function generateMoviePireUrl({ type, id, season, episode }) {
-    if (!id) throw new Error('معرف العمل مطلوب');
-    const path = type === 'tv'
-      ? `/tv/${encodeURIComponent(id)}/${Number(season || 1)}/${Number(episode || 1)}`
-      : `/movie/${encodeURIComponent(id)}`;
-    return `${MOVIEPIRE_BASE_URL}${path}`;
-  }
 
   // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
   // forms stay allowed so the player can play; popups and top-window navigation
@@ -294,14 +284,13 @@
   // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
   // stopped them from playing.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'moviepire'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
     anyembed: 'autoplay; fullscreen; picture-in-picture',
     vidnest: 'autoplay; fullscreen; picture-in-picture',
     vidnext: 'autoplay; fullscreen; picture-in-picture',
-    moviepire: 'autoplay; fullscreen; picture-in-picture',
     vidy: 'encrypted-media; autoplay *; fullscreen *',
     vidrift: 'autoplay; fullscreen; picture-in-picture',
     vidora: 'autoplay; fullscreen; picture-in-picture',
@@ -321,7 +310,6 @@
     anyembed: generateAnyEmbedUrl,
     vidnest: generateVidNestUrl,
     vidnext: generateVidNextUrl,
-    moviepire: generateMoviePireUrl,
     vidrift: generateVidRiftUrl,
     vidy: generateVidyUrl,
     vidfast: generateVidFastUrl,
@@ -374,7 +362,6 @@
     generateAnyEmbedUrl,
     generateVidNestUrl,
     generateVidNextUrl,
-    generateMoviePireUrl,
 
     PLAYER_SANDBOX,
     SANDBOXED_PROVIDERS,

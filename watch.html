@@ -364,7 +364,6 @@ img,video,iframe{max-width:100%}
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="moviepire" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة، وبعلامة مائية"><span>MoviePire</span><span class="jc-ad-tag">AD</span></button>
         </div>
       </div>
     </div>
@@ -996,7 +995,7 @@ let playerLoadToken = 0;
 function selectServer(server, showMessage = true) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
-  if (!["cinezo", "anyembed", "vidnest", "vidnext", "moviepire", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
+  if (!["cinezo", "anyembed", "vidnest", "vidnext", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
     return;
   }
   const token = ++playerLoadToken;
@@ -1028,7 +1027,7 @@ function selectServer(server, showMessage = true) {
   });
 
   const status = document.getElementById("player-status");
-  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", moviepire: "MoviePire", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
   const serverLabel = serverNames[server] || "السيرفر";
   status.textContent = `جاري تشغيل ${serverLabel}...`;
 
