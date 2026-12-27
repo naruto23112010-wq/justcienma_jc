@@ -353,7 +353,6 @@ img,video,iframe{max-width:100%}
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي"><span>AnyEmbed</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
         </div>
       </div>
@@ -361,6 +360,7 @@ img,video,iframe{max-width:100%}
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات ممكن تفتح نوافذ</span></div>
         <div class="jc-server-group-note">المشغّل مش مقفول، فممكن يفتح تاب إعلان أو يحوّلك لصفحة تانية.</div>
         <div class="row server-buttons">
+          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بيشغّل السيريز اللي السيرفرات التانية مش لاقياها"><span>VidZee</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
@@ -534,7 +534,7 @@ function nextServerAfter(server, skip) {
   }
   return list.length > 1 ? list[(start + 1) % list.length] : "";
 }
-const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidzee", "vidora"];
+const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;

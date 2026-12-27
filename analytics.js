@@ -303,10 +303,10 @@
   // forms stay allowed so the player can play; popups and top-window navigation
   // are left out on purpose, so a provider cannot open a tab or redirect the
   // page. The frames are cross-origin, so they cannot drop the attribute.
-  // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
-  // stopped them from playing.
+  // VidAPI, AutoEmbed, Vidy, VidFast and VidZee run without it, because the
+  // sandbox stopped them from playing at all.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
