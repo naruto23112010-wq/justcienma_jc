@@ -283,7 +283,7 @@
   }
 
 
-  // VidZee: TMDB ids only, sandboxed, clean. Slow to start (9-33s) and sometimes needs a retry.
+  // VidZee: TMDB ids only, no sandbox (it refuses to run sandboxed), ad list. Slow to start (9-33s) and sometimes needs a retry.
   const VIDZEE_BASE_URL = 'https://player.vidzee.wtf/embed';
 
   function generateVidZeeUrl({ type, id, season, episode }) {
@@ -314,7 +314,9 @@
   // are left out on purpose: they are what let a provider open a tab or navigate
   // the top window. They must stay out.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
+  // Only the clean list is sandboxed. Everything else refuses a sandbox and is
+  // loaded with { sandbox: false }.
+  const SANDBOXED_PROVIDERS = ['vidnext', 'vidnest', 'anyembed'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',

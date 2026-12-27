@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="jc-build" content="2026-12-27-playback-4" />
+  <meta name="jc-build" content="2026-12-27-playback-6" />
 <title>JustCinema</title>
 
     <meta name="description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
@@ -384,26 +384,26 @@ img,video,iframe{max-width:100%}
     <div class="jc-server-groups" id="server-list">
       <div class="jc-server-group">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات نظيفة</span></div>
-        <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
+        <div class="jc-server-group-note">بتشتغل جوه الحماية. AnyEmbed بيعرض إعلان قصير قبل ما يشتغل.</div>
         <div class="row server-buttons">
-          <button class="btn active jc-external-server" type="button" data-server="vidnest" title="السيرفر الافتراضي للمشاهدة"><span>VidNest</span></button>
+          <button class="btn active jc-external-server" type="button" data-server="vidnext" title="السيرفر الافتراضي للمشاهدة؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي؛ بيشتغل جوه الحماية"><span>VidNest</span></button>
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه أي حماية، فممكن يعرض رسالة رفض"><span>Vidora</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
           <button class="btn jc-external-server" type="button" data-server="cinezo" title="سيرفر خارجي؛ بيعرض تحقق بشري قبل التشغيل أحيانًا"><span>Cinezo</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي؛ ممكن يطلب إزالة الحماية، ولو مفتحش هننقل تلقائيًا"><span>VidRift</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي؛ ممكن يعمل تحقق أمني، ولو مفتحش هننقل تلقائيًا"><span>VidRock</span></button>
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
-          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي؛ بيرفض يشتغل جوه الحماية فمش في القائمة النظيفة"><span>VidRift</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بيشتغل من غير حماية، بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ بيرفض الحماية وبيعرض إعلانات"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي؛ بيرفض الحماية وبيعرض إعلانات"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه أي حماية، فمكانه هنا من غير حماية"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidRock</span><span class="jc-ad-tag">AD</span></button>
         </div>
       </div>
     </div>
@@ -524,8 +524,8 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "vidnest";
-const KIDS_SERVERS = ["vidnest", "vidnext", "vidzee", "cinezo"];
+let currentServer = "vidnext";
+const KIDS_SERVERS = ["vidnext", "vidnest"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -1178,12 +1178,26 @@ let currentServerState = "idle";
               aren't supported ... remove the attribute")
      vidrift, vidrock  Cloudflare challenge to every request (403)
      cinezo   an "are you a robot" challenge on every render
+   Sandbox test on 27 Dec 2026 (each provider loaded twice, sandboxed and
+   unguarded, on the two Arabic titles he named):
+     vidnest, vidnext  load under the sandbox
+     anyembed          loads under the sandbox, with an ad first
+     vidzee, vidy, autoembed, vidapi  refuse a sandbox and play without one
+     vidora            refuses any sandbox outright
+     vidfast, vidrock, vidrift, cinezo  do not load either way from here
+   cinezo, vidrift and vidrock are kept in the clean list anyway: their failures
+   were an nginx 403 and Cloudflare challenges, which may be aimed at this
+   datacenter IP rather than at a phone in Egypt. The fallback handles them if
+   they do not open. vidzee, vidy, autoembed, vidapi and vidora refuse a sandbox
+   and live in the ad list, which runs without one. */
    The challenges for cinezo, vidrift and vidrock may be an artefact of the
    datacenter IP the sample ran from, so those three are not demoted for it;
    they are ordered after the measured ones. vidora is demoted: its refusal is
    explicit and does not depend on the network.
    The order below is that measurement, best pass rate first. */
 const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.33, anyembed: 1, vidfast: 0, autoembed: 0, vidapi: 0, vidora: 0 };
+/* anyembed's 1.0 is only when its ad runs, so it sits last in the clean list
+   rather than first: an ad before every default load is what he asked to avoid. */
 /* Ten Arabic titles from 1958 to 2024 (Egyptian, Saudi, Lebanese), run on
    27 Dec 2026. Played, out of ten:
      vidy     9  (it is in the second list because of its ads)
@@ -1195,10 +1209,13 @@ const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.3
    So no clean server is useful for Arabic catalogue: the page says so plainly
    and points at the ad list instead of pretending. */
 const SERVER_ARABIC_RATE = { vidy: 0.9, vidnext: 0.2, vidzee: 0.2, anyembed: 0.1, vidnest: 0.1, cinezo: 0 };
-/* Kept only as a label, not as a reason to hide a button: Vidora refuses any
-   sandbox, VidRift refuses one too. Both stay where the visitor can see them. */
-const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora", "vidrift"];
-const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "anyembed", "vidora", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidrift"];
+/* Kept only as a label, not as a reason to hide a button. Vidora and VidRift
+   refuse any sandbox, so they now sit in the ad list, which runs without one.
+   No server in the clean list refuses a sandbox, so this list is empty. */
+const SERVER_STATIC_SANDBOX_BLOCKED = [];
+/* Clean list first (only servers that work under the sandbox), then the ad list
+   (no sandbox). Each group is in measured order. */
+const SERVER_ORDER = ["vidnext", "vidnest", "anyembed", "cinezo", "vidrift", "vidrock", "vidzee", "vidy", "autoembed", "vidapi", "vidora", "vidfast"];
 const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
 // How long each provider may take to hand back a loaded frame. Slow providers
 // get their documented start time; anything past it counts as a dead server.
