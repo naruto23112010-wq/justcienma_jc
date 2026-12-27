@@ -1186,6 +1186,10 @@ const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNes
 // How long each provider may take to hand back a loaded frame. Slow providers
 // get their documented start time; anything past it counts as a dead server.
 const SERVER_LOAD_TIMEOUT = { vidnext: 50000, vidzee: 35000, vidnest: 28000, vidora: 22000, default: 20000 };
+/* The exact sandbox: scripts, same-origin, presentation and forms so a player can
+   work; no allow-popups and no allow-top-navigation, which are the two that let a
+   provider open a tab or redirect this page (the gambling-tab behaviour). Those
+   two are deliberately absent and must stay absent. */
 const PLAYER_SANDBOX_ATTR = "allow-scripts allow-same-origin allow-presentation allow-forms";
 // Origins whose player posts ready/error events. Only these can confirm playback.
 const SERVER_ORIGINS = {
@@ -1405,7 +1409,7 @@ function markServerLoaded(server, token) {
   currentServerState = "loaded";
   clearTimeout(playerLoadTimer);
   const label = SERVER_LABELS[server] || "السيرفر";
-  const next = nextServerInBox(server, { skipDead: true });
+  const next = nextServerInBox(server, { skipDead: true, sameGroup: true });
 
   // A loaded frame is not a playing video. Watch the frame itself: a provider
   // that served "media not found" leaves an empty document with no player
@@ -1418,7 +1422,7 @@ function markServerLoaded(server, token) {
     try { children = playerFrame.contentWindow ? playerFrame.contentWindow.length : 0; } catch { children = 1; }
     if (children > 0) return;
     markServerFailed(server, token, "blank-frame");
-  }, 12000);
+  }, 8000);
 
   setPlayerStatus("المشغل اتحمّل على " + label + ". لو الشاشة فاضية هننقل تلقائيًا للسيرفر اللي بعده.", { next: Boolean(next) });
 }

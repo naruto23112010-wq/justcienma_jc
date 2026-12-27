@@ -310,6 +310,9 @@
   // navigation are left out on purpose, so a provider cannot open a tab or
   // redirect this page (that is how AutoEmbed used to open a gambling tab).
   // The frames are cross-origin, so they cannot drop the attribute themselves.
+  // Exactly the four flags a player needs. allow-popups and allow-top-navigation
+  // are left out on purpose: they are what let a provider open a tab or navigate
+  // the top window. They must stay out.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
   const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
 
@@ -328,10 +331,22 @@
     vidapi: 'autoplay; fullscreen; picture-in-picture'
   };
 
+  // Every provider gets a normal origin referrer. Sending no referrer at all
+  // made some providers' stream requests look like hotlink attempts and come
+  // back as "media not found".
   const PLAYER_REFERRER = {
     cinezo: 'strict-origin-when-cross-origin',
     vidrift: 'strict-origin-when-cross-origin',
-    vidy: 'strict-origin-when-cross-origin'
+    vidy: 'strict-origin-when-cross-origin',
+    vidnest: 'strict-origin-when-cross-origin',
+    vidnext: 'strict-origin-when-cross-origin',
+    vidzee: 'strict-origin-when-cross-origin',
+    vidora: 'strict-origin-when-cross-origin',
+    anyembed: 'strict-origin-when-cross-origin',
+    vidapi: 'strict-origin-when-cross-origin',
+    vidfast: 'strict-origin-when-cross-origin',
+    autoembed: 'strict-origin-when-cross-origin',
+    vidrock: 'strict-origin-when-cross-origin'
   };
 
   const PLAYER_BUILDERS = {
@@ -361,7 +376,7 @@
       iframe.setAttribute('sandbox', PLAYER_SANDBOX);
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('allow', PLAYER_ALLOW[provider] || PLAYER_ALLOW.vidapi);
-      iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'no-referrer');
+      iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'strict-origin-when-cross-origin');
 
       iframe.src = url;
       return true;
