@@ -1266,8 +1266,49 @@ function applyServerHealth() {
   });
 }
 
+/* Per-title memory: once a server is known to play a title, open that one first
+   next time, and never retry the ones that already failed on it. */
+const JC_TITLE_KEY = "jc_title_server_v1";
+
+function readTitleMemory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(JC_TITLE_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch { return {}; }
+}
+function writeTitleMemory(map) {
+  const keys = Object.keys(map);
+  if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(function (key) { delete map[key]; });
+  try { localStorage.setItem(JC_TITLE_KEY, JSON.stringify(map)); } catch {}
+}
+function titleKey() { return String(mediaType || "movie") + ":" + String(mediaId || ""); }
+function rememberedServer() {
+  const entry = readTitleMemory()[titleKey()];
+  return entry && entry.working ? entry.working : null;
+}
+function rememberWorkingServer(server) {
+  if (!mediaId) return;
+  const map = readTitleMemory();
+  map[titleKey()] = Object.assign({}, map[titleKey()], { working: server, at: Date.now() });
+  writeTitleMemory(map);
+}
+function rememberDeadTitleServer(server) {
+  if (!mediaId) return;
+  const map = readTitleMemory();
+  const entry = Object.assign({ working: null, dead: [] }, map[titleKey()]);
+  entry.dead = Array.from(new Set([].concat(entry.dead || [], [server]))).slice(-8);
+  if (entry.working === server) entry.working = null;
+  map[titleKey()] = entry;
+  writeTitleMemory(map);
+}
+function titleDeadServers() {
+  const entry = readTitleMemory()[titleKey()];
+  return new Set(entry && Array.isArray(entry.dead) ? entry.dead : []);
+}
+
 window.JCServers = {
   health: function () { return readHealth(); },
+  titles: function () { return readTitleMemory(); },
   reset: function (server) {
     const map = readHealth();
     if (server) delete map[server];
@@ -1291,7 +1332,10 @@ function setPlayerStatus(text, options = {}) {
 
 function nextServerInBox(server, options = {}) {
   const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
-  const pool = options.skipDead ? buttons.filter(button => !deadThisSession.has(button.dataset.server)) : buttons;
+  const titleDead = titleDeadServers();
+  const pool = options.skipDead
+    ? buttons.filter(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server))
+    : buttons;
   if (!pool.length) return null;
   const index = pool.findIndex(button => button.dataset.server === server);
   const start = index >= 0 ? index + 1 : 0;
@@ -1334,6 +1378,7 @@ function markServerFailed(server, token, reason) {
     return;
   }
 
+  if (reason === "wrong-title" || reason === "blank-frame") rememberDeadTitleServer(server);
   if (reason === "wrong-title") {
     deadThisSession.add(server);
     setPlayerStatus(label + " بيعرض عمل تاني غير اللي طلبته، جرّب التالي.", { failed: true });
@@ -1369,6 +1414,7 @@ function markServerLoaded(server, token) {
     // It loaded only once the sandbox was out of the way: it cannot run inside one.
     sandboxProbe = null;
     deadThisSession.delete(server);
+    rememberWorkingServer(server);
     setServerFlag(server, "sandboxBlocked", true);
     applyServerHealth();
     setPlayerStatus(label + " مش بيشتغل جوه الحماية، فشغّلناه من غيرها واتنقل لقائمة السيرفرات اللي عليها إعلانات.", { next: Boolean(next) });
@@ -1396,6 +1442,7 @@ function markServerReady(server, token) {
   currentServerState = "ready";
   clearTimeout(playerLoadTimer);
   clearTimeout(playerBlankTimer);
+  rememberWorkingServer(server);
   if (sandboxProbe === server) {
     sandboxProbe = null;
     setServerFlag(server, "sandboxBlocked", true);
@@ -1618,6 +1665,13 @@ document.querySelectorAll("[data-server]").forEach(button => {
 });
 
 function initPlayer() {
+  const known = rememberedServer();
+  if (known && SERVER_ORDER.indexOf(known) >= 0 && !isDemotedServer(known) && !titleDeadServers().has(known)) {
+    currentServer = known;
+    document.querySelectorAll("[data-server]").forEach(function (button) {
+      button.classList.toggle("active", button.dataset.server === known);
+    });
+  }
   selectServer(currentServer, false);
 }
 
