@@ -1069,7 +1069,11 @@ function configureServerUI() {
   });
 
   if (disclaimer && kids) {
-    disclaimer.textContent = "بروفايل الأطفال: متاحة السيرفرات النظيفة فقط (Cinezo، VidRift، AnyEmbed، VidNest، Vidora). المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    const kidsNames = KIDS_SERVERS.map(function (id) {
+      const btn = document.querySelector('button[data-server="' + id + '"]');
+      return btn ? (btn.textContent || "").trim() : id;
+    });
+    disclaimer.textContent = "بروفايل الأطفال: متاحة السيرفرات النظيفة فقط (" + kidsNames.join("، ") + "). المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
     disclaimer.classList.remove("jc-ad-disclaimer");
     disclaimer.classList.add("jc-kids-player-note");
   }
