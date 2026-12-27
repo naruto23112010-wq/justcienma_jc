@@ -329,6 +329,8 @@ img,video,iframe{max-width:100%}
 .player-loading.is-failed{color:#fecaca;font-weight:700}
 #player-next{margin-inline-start:8px;min-height:34px;padding:6px 12px;font-size:.78rem}
 #player-next[hidden]{display:none!important}
+/* Panels we hide from JS must really disappear, even where a class sets display. */
+.jc-server-toolbar[hidden], .player-box[hidden], .player-tools[hidden], #player-status[hidden], #jc-summary[hidden], #jc-editorial[hidden], #jc-related-block[hidden], .jc-kids-block[hidden]{display:none!important}
 </style>
   <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
 
@@ -518,7 +520,7 @@ let mediaData = {
 };
 
 let currentServer = "cinezo";
-const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidzee", "vidora"];
+const KIDS_SERVERS = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -1409,8 +1411,6 @@ async function sendReportToOwner(report) {
   // table. No new schema, no personal data: title id, issue and server only.
   if (!customSupabase) return false;
   try {
-    const session = await customSupabase.auth.getSession();
-    const token = session && session.data && session.data.session ? session.data.session.access_token : null;
     const result = await customSupabase.from("jc_events").insert({
       session_id: "s_report_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       section: "watch",
@@ -1426,7 +1426,7 @@ async function sendReportToOwner(report) {
         episode: report.episode
       },
       created_at: new Date().toISOString()
-    }, token ? { headers: { Authorization: "Bearer " + token } } : undefined);
+    });
     if (result.error) throw result.error;
     return true;
   } catch (error) {

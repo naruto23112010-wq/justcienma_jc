@@ -1,0 +1,1540 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>try{localStorage.setItem('ac_active_profile_v1',JSON.stringify({name:'Kids',isKids:true}));}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JustCinema</title>
+
+    <meta name="description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta property="og:site_name" content="JustCinema" />
+    <meta property="og:type" content="video.movie" />
+    <meta property="og:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
+    <meta property="og:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta property="og:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
+    <meta name="twitter:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
+    <meta name="twitter:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
+    <link rel="canonical" id="jc-canonical" href="https://justcienmajc.vercel.app/watch.html" />
+<style>
+    :root {
+      --bg:#040914;
+      --surface:#0a1528;
+      --card:#0e1d36;
+      --accent:#0ea5e9;
+      --cyan:#38bdf8;
+      --gold:#facc15;
+      --text:#f0f9ff;
+      --muted:#94a3b8;
+      --border:rgba(56,189,248,.22);
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      padding:16px 16px 48px;
+      font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+      background:radial-gradient(circle at 50% 0%,#0b2244 0%,var(--bg) 58%);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .wrap { max-width:1120px; margin:auto; }
+
+    .top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .brand-tag {
+      background:linear-gradient(135deg,#0284c7,var(--cyan));
+      color:#041022;
+      font-weight:900;
+      font-size:.82rem;
+      padding:5px 9px;
+      border-radius:8px;
+    }
+
+    .btn {
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--border);
+      padding:8px 13px;
+      border-radius:10px;
+      cursor:pointer;
+      text-decoration:none;
+      font-weight:700;
+      font-size:.85rem;
+      transition:.2s;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .btn:hover {
+      border-color:var(--cyan);
+      background:var(--card);
+      transform:translateY(-1px);
+    }
+
+    .btn.active {
+      border-color:var(--cyan);
+      color:#e0f2fe;
+      background:rgba(14,165,233,.22);
+      box-shadow:0 0 0 1px rgba(56,189,248,.15);
+    }
+
+    .btn.danger {
+      background:rgba(239,68,68,.16);
+      border-color:rgba(239,68,68,.45);
+      color:#fecaca;
+    }
+
+    .row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .panel {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      margin-top:14px;
+    }
+
+    .player-box {
+      position:relative;
+      width:100%;
+      aspect-ratio:16 / 9;
+      background:#040914;
+      border:1px solid var(--border);
+      border-radius:14px;
+      overflow:hidden;
+    }
+
+
+    .resume-overlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;background:rgba(3,8,20,.92);backdrop-filter:blur(8px)}
+    .resume-overlay.show{display:flex}
+    .resume-card{max-width:420px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 12px 40px #0008}
+    .resume-card p{color:var(--muted);line-height:1.7}
+
+    .player-box iframe {
+      width:100%;
+      height:100%;
+      border:0;
+      display:block;
+    }
+    .player-box:fullscreen {
+      width:100vw;
+      height:100vh;
+      max-width:none;
+      aspect-ratio:auto;
+      border:0;
+      border-radius:0;
+      background:#000;
+    }
+    .player-box:fullscreen iframe,
+    .player-box:fullscreen video {
+      width:100%;
+      height:100%;
+      min-height:0;
+    }
+    .player-tools { gap:8px; }
+    .playback-tools .btn { min-width:112px; justify-content:center; }
+    .playback-tools .btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    @media(max-width:600px) {
+      .player-tools .btn { flex:1 1 auto; justify-content:center; }
+    }
+
+    .muted {
+      color:var(--muted);
+      font-size:.86rem;
+      margin-top:5px;
+    }
+
+    .status-toast {
+      position:fixed;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:var(--card);
+      border:1px solid var(--cyan);
+      color:#e0f2fe;
+      padding:10px 18px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:.85rem;
+      opacity:0;
+      pointer-events:none;
+      transition:.22s;
+      z-index:90;
+      text-align:center;
+      max-width:90%;
+    }
+
+    .status-toast.show {
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    .rating {
+      color:var(--gold);
+      font-weight:900;
+    }
+
+
+    .server-heading {
+      font-size:.9rem;
+      font-weight:800;
+      margin:16px 0 9px;
+    }
+
+    .server-buttons .btn {
+      min-width:100px;
+      justify-content:center;
+    }
+
+    .player-loading {
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+      margin-top:9px;
+    }
+
+    .site-credit {
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+      padding:22px 10px 6px;
+      letter-spacing:.3px;
+    }
+
+    @media(max-width:600px) {
+      body { padding:12px 10px 35px; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <link rel="stylesheet" href="premium.css">
+  <link rel="stylesheet" href="cinema-premium.css">
+  <link rel="stylesheet" href="jc-branding.css">
+
+<style id="jc-watch-mobile-fixes">
+#server-list [hidden] { display: none !important; }
+
+html,body{width:100%;max-width:100%;overflow-x:clip}
+img,video,iframe{max-width:100%}
+@media(max-width:700px){
+ body{padding:10px 9px max(28px,env(safe-area-inset-bottom))}
+ .wrap{width:100%;max-width:100%;margin:0}
+ .top{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:10px}
+ .top>.row{display:flex;flex-wrap:wrap;gap:7px;width:100%}
+ .top>.row .btn{flex:1 1 auto;justify-content:center;min-height:40px;padding:9px 10px;font-size:.78rem}
+ .panel{padding:12px;margin-top:10px;border-radius:14px}
+ #media-title{font-size:1.12rem!important;line-height:1.4}
+ .server-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .server-buttons .btn{min-width:0;width:100%;min-height:42px;justify-content:center;padding:8px 6px;font-size:.78rem}
+ .player-box{width:100%;aspect-ratio:16/9;border-radius:10px;margin-top:10px}
+ .player-box iframe,.player-box video{width:100%;height:100%;display:block}
+ .player-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .player-tools .btn{width:100%;min-width:0;min-height:42px;justify-content:center;padding:9px 7px;font-size:.78rem}
+ .player-loading,.muted,.jc-ad-disclaimer{font-size:.78rem;line-height:1.55}
+ .jc-episode-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .jc-episode-picker label,.jc-episode-picker select{width:100%;min-width:0}
+ .jc-cast-rail,.jc-related-grid{max-width:100%;overflow-x:auto}
+}
+@media(max-width:380px){
+ .top>.row .btn{font-size:.7rem;padding:8px 6px}
+ .server-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player-tools{grid-template-columns:1fr 1fr}
+}
+</style>
+<style id="jc-server-groups">
+.jc-server-toolbar #server-list.jc-server-groups{flex:1 1 100%;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.jc-server-group{min-width:0;padding:11px 12px 13px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,rgba(56,189,248,.08),rgba(10,21,40,.5))}
+.jc-server-group-head{display:flex;align-items:center;gap:7px;font-size:.84rem;font-weight:800;color:var(--cyan);line-height:1.3}
+.jc-server-group-head .jc-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+.jc-server-group-note{margin:3px 15px 9px 0;font-size:.66rem;font-weight:600;color:var(--muted);line-height:1.45}
+.jc-server-group-ads{border-color:rgba(250,204,21,.3);background:linear-gradient(180deg,rgba(250,204,21,.07),rgba(10,21,40,.5))}
+.jc-server-group-ads .jc-server-group-head{color:var(--gold)}
+.jc-server-group-ads .jc-server-group-head .jc-dot{background:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.16)}
+.jc-server-group .server-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.jc-server-group .server-buttons .btn{min-width:0}
+.jc-server-group:not(:has(.btn:not([hidden]))){display:none}
+@media(max-width:700px){
+ .jc-server-toolbar #server-list.jc-server-groups{grid-template-columns:1fr;gap:8px}
+ .jc-server-toolbar #server-list .jc-server-group{padding:10px 10px 11px;border-radius:12px}
+ .jc-server-toolbar #server-list .jc-server-group-head{font-size:.8rem}
+ .jc-server-toolbar #server-list .jc-server-group-note{font-size:.62rem;margin:3px 14px 8px 0}
+ .jc-server-toolbar #server-list .jc-server-group .server-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .jc-server-toolbar #server-list .jc-server-group .btn{width:100%;min-width:0;min-height:42px;padding:8px 6px;font-size:.74rem;gap:4px;white-space:nowrap;justify-content:center}
+ .jc-server-toolbar #server-list .jc-server-group .jc-ad-tag{padding:2px 5px;font-size:.58rem}
+}
+@media(max-width:380px){
+ .jc-server-toolbar #server-list .jc-server-group .btn{font-size:.7rem;padding:7px 4px}
+}
+</style>
+  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
+  <link rel="stylesheet" href="justcinema-next.css?v=1" />
+<link rel="stylesheet" href="jc-performance.css?v=2">
+  <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
+  <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
+  <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
+<style id="jc-watch-mobile-tight">
+@media(max-width:430px){
+ body{padding:8px 8px max(20px,env(safe-area-inset-bottom))}
+ .panel{padding:10px!important;margin-top:8px!important;border-radius:12px!important}
+ #media-title{font-size:1rem!important;line-height:1.35!important;margin:0!important}
+ .jc-summary{padding:9px 11px!important;margin-top:7px!important;border-radius:11px!important}
+ .jc-summary-head{gap:6px}
+ .jc-summary .jc-overview{font-size:.84rem!important;line-height:1.55!important;margin:5px 0 0!important}
+ .jc-editorial-kicker{font-size:.6rem!important;letter-spacing:.12em}
+ .server-heading{font-size:.84rem;margin:11px 0 6px}
+ .jc-ad-disclaimer{padding:7px 9px;margin:6px 0 8px;gap:6px;font-size:.78rem;line-height:1.5;border-radius:9px}
+ .jc-ad-tag{font-size:.75rem;min-width:24px;height:18px;padding:0 4px;border-radius:5px}
+ .jc-server-toolbar{margin-top:6px;gap:8px}
+ .jc-server-toolbar #server-list.jc-server-groups{gap:6px;margin-top:0}
+ .jc-server-toolbar #server-list .jc-server-group{padding:8px 8px 9px;border-radius:11px}
+ .jc-server-toolbar #server-list .jc-server-group-head{font-size:.8rem;gap:6px}
+ .jc-server-toolbar #server-list .jc-server-group-note{font-size:.75rem;margin:2px 13px 6px 0;line-height:1.35}
+ .jc-server-toolbar #server-list .jc-server-group .server-buttons{gap:6px}
+ .jc-server-toolbar #server-list .jc-server-group .btn{min-height:44px;padding:6px 4px;font-size:.78rem;gap:5px;border-radius:10px}
+ .jc-server-toolbar #server-list .jc-server-group .jc-ad-tag{min-width:24px;height:18px;font-size:.75rem;padding:0 4px}
+ .jc-server-toolbar .jc-watch-actions{padding:6px;gap:6px;border-radius:12px;margin-top:0}
+ .jc-server-toolbar .jc-action-btn{min-height:44px;padding:6px 4px;font-size:.78rem;gap:4px}
+ .jc-server-toolbar .jc-action-icon{width:17px;height:17px}
+ .player-box{margin-top:8px!important;border-radius:11px}
+ .player-tools{margin-top:7px!important;gap:6px}
+ .player-tools .btn{min-height:44px;padding:7px 6px;font-size:.78rem}
+ .player-loading{margin-top:5px;font-size:.78rem}
+ .jc-cinema-badge{padding:7px 8px;gap:8px}
+}
+.jc-kids-block{border:1px solid rgba(250,204,21,.45);background:linear-gradient(180deg,rgba(250,204,21,.09),rgba(10,21,40,.6));border-radius:14px;padding:18px;margin:14px 0}
+.jc-kids-block[hidden]{display:none!important}
+.jc-kids-block h2{margin:0 0 8px;font-size:1.05rem;color:#fde68a}
+.jc-kids-block p{margin:0 0 14px;color:var(--muted);font-size:.88rem;line-height:1.7}
+.player-loading.is-failed{color:#fecaca;font-weight:700}
+#player-next{margin-inline-start:8px;min-height:34px;padding:6px 12px;font-size:.78rem}
+#player-next[hidden]{display:none!important}
+/* Panels we hide from JS must really disappear, even where a class sets display. */
+.jc-server-toolbar[hidden], .player-box[hidden], .player-tools[hidden], #player-status[hidden], #jc-summary[hidden], #jc-editorial[hidden], #jc-related-block[hidden], .jc-kids-block[hidden]{display:none!important}
+</style>
+  <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
+
+<body>
+<div class="wrap">
+
+  <header class="top jc-watch-topbar">
+    <div class="row">
+      <span class="brand-tag" id="watch-brand">JustCinema</span>
+      <a class="btn jc-home-link" href="index.html"><span aria-hidden="true">←</span><strong>الرئيسية</strong></a>
+      <a class="btn" href="profiles.html">مساحتي</a>
+      <a class="btn owner-only" id="watch-reports-link" href="reports.html" hidden>البلاغات</a>
+    </div>
+
+  </header>
+
+  <section class="panel">
+    <h1 id="media-title" style="margin:0;font-size:1.3rem">
+      جاري تحميل العمل...
+    </h1>
+
+
+
+
+
+    <section class="jc-summary panel" id="jc-summary" aria-label="ملخص العمل" hidden>
+      <div class="jc-summary-head"><span class="jc-editorial-kicker">JUSTCINEMA • OVERVIEW</span><span class="jc-editorial-rating" id="jc-editorial-rating"></span></div>
+      <p class="jc-overview" id="jc-overview"></p>
+    </section>
+    <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
+    <section class="jc-kids-block" id="jc-kids-block" hidden>
+      <h2>🚸 العمل ده مش متاح في بروفايل الأطفال</h2>
+      <p id="jc-kids-block-text">بروفايل الأطفال بيعرض أعمال الكرتون والعائلة بس. العمل اللي فتحته مش من ضمنها، عشان كده المشغل اتقفل.</p>
+      <a class="btn" href="index.html">← رجوع للرئيسية</a>
+    </section>
+
+    <section class="jc-kids-block" id="jc-media-error" hidden>
+      <h2>مش لاقيين العمل ده</h2>
+      <p>الرابط مش صح أو العمل مش موجود على TMDB. ارجع للرئيسية واختار العمل من هناك.</p>
+      <a class="btn" href="index.html">← رجوع للرئيسية</a>
+    </section>
+
+    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة.</p>
+
+    <div class="jc-server-toolbar">
+    <div class="jc-server-groups" id="server-list">
+      <div class="jc-server-group">
+        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات نظيفة</span></div>
+        <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
+        <div class="row server-buttons">
+          <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
+        </div>
+      </div>
+      <div class="jc-server-group jc-server-group-ads">
+        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
+        <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
+        <div class="row server-buttons">
+          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidRock</span><span class="jc-ad-tag">AD</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="row jc-watch-actions" role="group" aria-label="إجراءات العمل">
+      <button class="btn jc-action-btn jc-save-btn" id="save-btn" type="button" aria-pressed="false" title="حفظ في مساحتي">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h12a1 1 0 0 1 1 1v15.5l-7-4.5-7 4.5V4.75a1 1 0 0 1 1-1Z"/></svg>
+        <span>حفظ</span>
+      </button>
+      <button class="btn jc-action-btn jc-fav-btn" id="fav-btn" type="button" aria-pressed="false" title="إضافة إلى المفضلة">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>
+        <span>مفضلة</span>
+      </button>
+      <button class="btn jc-action-btn jc-watched-btn" id="watched-btn" type="button" aria-pressed="false" title="تحديد كمُشاهَد">
+        <svg class="jc-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.3 4.2L19.5 6.8"/></svg>
+        <span>شاهدته</span>
+      </button>
+    </div>
+    </div>
+
+    <div class="player-box" style="margin-top:14px">
+      <iframe
+        id="justcinema-player"
+        sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
+        allowfullscreen
+        allow="autoplay; fullscreen; picture-in-picture"
+        referrerpolicy="no-referrer"
+        title="مشغل الفيديو"
+      ></iframe>
+      <div class="resume-overlay" id="resume-overlay" role="dialog" aria-live="polite" aria-label="العودة للمشاهدة">
+        <div class="resume-card">
+          <h2 style="margin:0 0 8px">رجعت؟ 🎬</h2>
+          <p>لو صفحة تانية اتفتحت، اقفلها وارجع هنا. الفيديو لسه موجود، دوس استكمال عشان تكمل من نفس المكان.</p>
+          <button class="btn active" id="resume-watch" type="button">استكمال المشاهدة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row player-tools" style="justify-content:center;margin-top:10px">
+      <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
+      <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
+      <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
+    </div>
+    <div class="player-loading" id="player-status" role="status" aria-live="polite">
+      <span id="player-status-text">جاري تجهيز المشغل...</span>
+      <button class="btn" id="player-next" type="button" hidden>جرّب السيرفر التالي</button>
+    </div>
+
+    <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
+      <div class="jc-editorial-head"><div><span class="jc-editorial-kicker">EXPLORE THE TITLE</span><h2>تفاصيل العمل</h2></div></div>
+    <div class="muted" id="media-meta"></div>
+    <div class="muted" id="episode-meta"></div>
+
+    <div class="row" style="margin-top:12px">
+      <span class="rating" id="media-rating"></span>
+    </div>
+    <div class="jc-cinema-badge" id="jc-cinema-badge" hidden>
+      <span class="jc-cinema-badge-icon" aria-hidden="true">🎬</span>
+      <span class="jc-cinema-badge-copy"><strong>في دور العرض الآن</strong><small>NOW IN CINEMAS</small></span>
+      <span class="jc-cinema-badge-live"><i></i> يعرض حاليًا</span>
+    </div>
+      <div class="jc-facts" id="jc-facts"></div>
+      <div class="jc-cast-block" id="jc-cast-block" hidden><h3>طاقم التمثيل</h3><div class="jc-cast-rail" id="jc-cast"></div></div>
+      <div class="jc-episodes-block" id="jc-episodes-block" hidden><div class="jc-subhead"><h3>الحلقات</h3><span id="jc-next-air"></span></div><div class="jc-episode-picker"><label>الموسم<select id="jc-season-select" aria-label="اختيار الموسم"></select></label><label>الحلقة<select id="jc-episode-select" aria-label="اختيار الحلقة"></select></label></div><div class="jc-episode-nav" id="jc-episode-nav"></div></div>
+      <div class="jc-related-block" id="jc-related-block" hidden><h3 id="jc-related-title">قد يعجبك أيضًا</h3><div class="jc-related-grid" id="jc-related"></div></div>
+    </section>
+  </section>
+
+  <section class="panel">
+    <h2 style="font-size:1rem;margin:0 0 8px">الإبلاغ عن مشكلة</h2>
+
+    <p class="muted">
+      لو حصلت مشكلة في بيانات العمل أو في سيرفر مش شغال، ابعت بلاغ. البلاغ بيتبعت للأونر وبيتحفظ كمان على الجهاز ده كنسخة.
+      لو الإرسال مش متاح (مفيش اتصال بقاعدة البيانات)، البلاغ هيفضل على الجهاز بس وهنقولك كده.
+    </p>
+
+    <div class="row" style="margin-top:12px">
+      <button class="btn danger" id="report-btn" type="button">
+        ⚑ تسجيل بلاغ
+      </button>
+    </div>
+    <p class="muted" id="report-status-note" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="site-credit">
+    © 2026 JustCinema
+  </footer>
+
+</div>
+
+<div class="status-toast" id="status-toast"></div>
+
+
+<script src="analytics.js"></script>
+<script>
+"use strict";
+
+/* إعدادات TMDB */
+const API_KEY = "6610f3cb9a6526be075db072322f7f9d";
+
+const REPORT_KEY = "jc_reports_v1";
+const params = new URLSearchParams(location.search);
+const customId = params.get("custom");
+
+const mediaType = customId ? "custom" : (params.get("type") === "tv" ? "tv" : "movie");
+const rawId = params.get("id");
+const hasMedia = Boolean(customId || (rawId && String(rawId).trim()));
+const mediaId = hasMedia ? String(customId || rawId).trim() : "";
+// A watch URL with no title id used to fall back to a hardcoded title. Send the
+// visitor home instead of silently playing something they did not ask for.
+if (!hasMedia) location.replace("index.html");
+
+const season = params.get("season");
+const episode = params.get("episode");
+
+let mediaData = {
+  id: mediaId,
+  media_type: mediaType,
+  title: ""
+};
+
+let currentServer = "cinezo";
+const KIDS_SERVERS = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora"];
+let customSources = [];
+let customHls = null;
+let customVideo = null;
+const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
+const customSupabase = (function () {
+  try {
+    if (window.__jcSupabaseClient) return window.__jcSupabaseClient;
+    if (!(window.supabase && window.supabase.createClient)) return null;
+    window.__jcSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return window.__jcSupabaseClient;
+  } catch (error) {
+    console.warn("Supabase client unavailable:", error);
+    return null;
+  }
+})();
+
+/* أدوات عامة */
+
+function showToast(message) {
+  const toast = document.getElementById("status-toast");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(window._toastTimer);
+
+  window._toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
+function safeRead(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value === null ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWrite(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    showToast("تعذر الحفظ في مساحة التخزين");
+    return false;
+  }
+}
+
+async function tmdbRequest(endpoint) {
+  const separator = endpoint.includes("?") ? "&" : "?";
+  const url = `https://api.themoviedb.org/3/${endpoint}${separator}api_key=${API_KEY}&language=ar-SA`;
+  let lastError;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!response.ok) throw new Error(`TMDB HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 650));
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  throw lastError || new Error("TMDB request failed");
+}
+
+/* البروفايل */
+
+function getActiveProfile() {
+  try {
+    const profile = JSON.parse(localStorage.getItem("ac_active_profile_v1") || "{}");
+    return profile && typeof profile === "object" ? profile : {};
+  } catch {
+    return {};
+  }
+}
+
+function isKidsProfile() {
+  const profile = getActiveProfile();
+  return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
+}
+
+/* حماية بروفايل الأطفال: العمل لازم يكون كرتون/عائلة ومش للكبار. */
+const KIDS_ALLOWED_CERTS = ["G", "PG", "TV-Y", "TV-Y7", "TV-G", "U"];
+
+function kidsCertifications(data) {
+  const out = [];
+  const wanted = ["US", "EG", "GB"];
+  if (mediaType === "tv") {
+    const ratings = data && data.content_ratings && Array.isArray(data.content_ratings.results) ? data.content_ratings.results : [];
+    ratings.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
+      if (item.rating) out.push(String(item.rating).toUpperCase());
+    });
+  } else {
+    const releases = data && data.release_dates && Array.isArray(data.release_dates.results) ? data.release_dates.results : [];
+    releases.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
+      (Array.isArray(item.release_dates) ? item.release_dates : []).forEach(function (row) {
+        if (row && row.certification) out.push(String(row.certification).toUpperCase());
+      });
+    });
+  }
+  return out;
+}
+
+function kidsAllowsTitle(data) {
+  if (!data || data.adult === true) return false;
+  const genres = Array.isArray(data.genres) ? data.genres.map(function (g) { return Number(g.id); }) : [];
+  const animation = genres.includes(16);
+  const family = genres.includes(10751) || genres.includes(10762);
+  if (!animation || !family) return false;
+  const blocked = kidsCertifications(data).find(function (cert) { return !KIDS_ALLOWED_CERTS.includes(cert); });
+  return !blocked;
+}
+
+function hidePlayerArea() {
+  const toolbar = document.querySelector(".jc-server-toolbar");
+  const box = document.querySelector(".player-box");
+  const tools = document.querySelector(".player-tools");
+  const status = document.getElementById("player-status");
+  [toolbar, box, tools, status].forEach(function (node) { if (node) node.hidden = true; });
+}
+
+function showKidsBlock(title) {
+  hidePlayerArea();
+  ["jc-summary", "jc-editorial", "jc-related-block"].forEach(function (id) {
+    const node = document.getElementById(id);
+    if (node) node.hidden = true;
+  });
+  const text = document.getElementById("jc-kids-block-text");
+  if (text && title) {
+    text.textContent = "«" + title + "» مش من أعمال الكرتون والعائلة، فمش متاح في بروفايل الأطفال. المشغل اتقفل بدل ما يفتح.";
+  }
+  const panel = document.getElementById("jc-kids-block");
+  if (panel) panel.hidden = false;
+  document.getElementById("media-meta").textContent = "";
+  document.getElementById("media-rating").textContent = "";
+  document.getElementById("episode-meta").textContent = "";
+  const status = document.getElementById("player-status");
+  if (status) status.textContent = "";
+}
+
+function showMediaError() {
+  hidePlayerArea();
+  const panel = document.getElementById("jc-media-error");
+  if (panel) panel.hidden = false;
+  document.getElementById("media-title").textContent = "مش لاقيين العمل ده";
+  document.getElementById("media-meta").textContent = "";
+}
+
+function updateShareMeta(title, overview, posterPath) {
+  const origin = location.origin;
+  let shareUrl = origin + "/watch.html?type=" + encodeURIComponent(mediaType) + "&id=" + encodeURIComponent(mediaId);
+  if (mediaType === "tv" && season != null && episode != null) {
+    shareUrl += "&season=" + encodeURIComponent(season) + "&episode=" + encodeURIComponent(episode);
+  }
+  const image = posterPath ? "https://image.tmdb.org/t/p/w500" + posterPath : origin + "/assets/og-default.jpg";
+  const description = String(overview || "شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات.").slice(0, 200);
+  const heading = title ? title + " — JustCinema" : "JustCinema — مشاهدة أفلام ومسلسلات";
+  function setMeta(selector, value) {
+    const node = document.querySelector(selector);
+    if (node) node.setAttribute("content", value);
+  }
+  setMeta('meta[property="og:title"]', heading);
+  setMeta('meta[property="og:description"]', description);
+  setMeta('meta[property="og:image"]', image);
+  setMeta('meta[property="og:type"]', mediaType === "tv" ? "video.tv_show" : "video.movie");
+  setMeta('meta[name="twitter:title"]', heading);
+  setMeta('meta[name="twitter:description"]', description);
+  setMeta('meta[name="twitter:image"]', image);
+  const canonical = document.getElementById("jc-canonical");
+  if (canonical) canonical.setAttribute("href", shareUrl);
+}
+
+function getActiveProfileName() {
+  try {
+    const profile = JSON.parse(
+      localStorage.getItem("ac_active_profile_v1") || "{}"
+    );
+
+    return profile.name || "Adham";
+  } catch {
+    return "Adham";
+  }
+}
+
+function readSavedList() {
+  const key = `adham_saved_${getActiveProfileName()}`;
+
+  return {
+    key,
+    list: safeRead(key, [])
+  };
+}
+
+function syncActionButtons() {
+  const { list } = readSavedList();
+
+  const found = list.find(item =>
+    String(item.id) === String(mediaId) &&
+    (item.media_type || "movie") === mediaType
+  ) || {};
+
+  const states = [
+    ["save-btn", Boolean(found.saved)],
+    ["fav-btn", Boolean(found.favorite)],
+    ["watched-btn", Boolean(found.watched)]
+  ];
+  states.forEach(([id, active]) => {
+    const button = document.getElementById(id);
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function recordHistory(extra = {}) {
+  const { key, list } = readSavedList();
+
+  const index = list.findIndex(item =>
+    String(item.id) === String(mediaId) &&
+    (item.media_type || "movie") === mediaType
+  );
+
+  const base = index >= 0
+    ? { ...list[index] }
+    : { id: mediaId, media_type: mediaType };
+
+  const merged = {
+    ...base,
+    ...mediaData,
+    ...extra,
+    updatedAt: Date.now()
+  };
+
+  if (index >= 0) {
+    list[index] = merged;
+  } else {
+    list.unshift(merged);
+  }
+
+  safeWrite(key, list.slice(0, 100));
+  syncActionButtons();
+  void syncProfileActivity(merged);
+}
+
+async function syncProfileActivity(item) {
+  if (!customSupabase || !item || !['movie','tv'].includes(mediaType)) return;
+  try {
+    const active = JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null');
+    if (!active?.id) return;
+    const { data: { user }, error: authError } = await customSupabase.auth.getUser();
+    if (authError || !user) return;
+    const base = {
+      profile_id: active.id,
+      user_id: user.id,
+      media_id: Number(mediaId),
+      media_type: mediaType,
+      media_snapshot: {
+        id: item.id, media_type: item.media_type || mediaType,
+        title: item.title || item.name || '', poster_path: item.poster_path || '',
+        backdrop_path: item.backdrop_path || '', vote_average: Number(item.vote_average || 0),
+        overview: String(item.overview || '').slice(0, 1200)
+      },
+      progress_seconds: Math.max(0, Math.floor(Number(item.progressSeconds || 0))),
+      duration_seconds: Math.max(0, Math.floor(Number(item.durationSeconds || 0)))
+    };
+    const history = await customSupabase.from('jc_profile_activity').upsert(
+      { ...base, activity_type: 'history' },
+      { onConflict: 'profile_id,media_id,media_type,activity_type' }
+    );
+    if (history.error) throw history.error;
+    for (const [flag, activity] of [['favorite','favorite'],['watched','watched']]) {
+      const query = customSupabase.from('jc_profile_activity');
+      const result = item[flag]
+        ? await query.upsert({ ...base, activity_type: activity }, { onConflict: 'profile_id,media_id,media_type,activity_type' })
+        : await query.delete().eq('profile_id', active.id).eq('media_id', Number(mediaId)).eq('media_type', mediaType).eq('activity_type', activity);
+      if (result.error) throw result.error;
+    }
+    if (base.progress_seconds > 0) {
+      const progress = await customSupabase.from('jc_profile_activity').upsert(
+        { ...base, activity_type: 'progress' },
+        { onConflict: 'profile_id,media_id,media_type,activity_type' }
+      );
+      if (progress.error) throw progress.error;
+    }
+  } catch (error) {
+    console.warn('JustCinema cloud watch history sync deferred:', error.message || error);
+  }
+}
+
+function toggleSavedFlag(flag) {
+  const { list } = readSavedList();
+
+  const found = list.find(item =>
+    String(item.id) === String(mediaId) &&
+    (item.media_type || "movie") === mediaType
+  ) || {};
+
+  recordHistory({
+    [flag]: !found[flag]
+  });
+
+  showToast("تم تحديث بيانات مساحتي");
+}
+
+document.getElementById("save-btn").onclick =
+  () => toggleSavedFlag("saved");
+
+document.getElementById("fav-btn").onclick =
+  () => toggleSavedFlag("favorite");
+
+document.getElementById("watched-btn").onclick =
+  () => toggleSavedFlag("watched");
+
+/* عرض بيانات العمل */
+
+async function loadCustomMedia() {
+  if (!customSupabase) throw new Error("خدمة قاعدة البيانات غير متاحة.");
+  const result = await customSupabase.from("jc_custom_media")
+    .select("id,title,category,poster_url,description,sources")
+    .eq("id", customId).eq("is_published", true).maybeSingle();
+  if (result.error) throw result.error;
+  const data = result.data;
+  if (!data) throw new Error("العمل غير موجود أو غير منشور.");
+  mediaData = { id: data.id, media_type: "custom", title: data.title, poster_path: "", vote_average: 0 };
+  customSources = Array.isArray(data.sources) ? data.sources.filter(function(source) {
+    return source && ["hls","mp4","embed"].includes(source.type) &&
+      typeof source.url === "string" && /^https:\/\//i.test(source.url);
+  }) : [];
+  if (!customSources.length) throw new Error("لا توجد مصادر تشغيل صالحة لهذا العمل.");
+  document.title = data.title + " — JustCinema";
+  document.getElementById("media-title").textContent = data.title;
+  document.getElementById("media-meta").textContent =
+    ({movie:"فيلم",series:"مسلسل",cartoon:"كرتون",anime:"أنمي",other:"عمل"})[data.category] || "عمل";
+  document.getElementById("media-rating").textContent = "";
+  document.getElementById("episode-meta").textContent = data.description || "";
+  document.querySelector(".server-heading").textContent = "🎬 مصادر المشاهدة المتاحة";
+  const serverList = document.getElementById("server-list");
+  serverList.replaceChildren();
+  customSources.forEach(function(source, index) {
+    const button = document.createElement("button");
+    button.className = "btn" + (index === 0 ? " active" : "");
+    button.type = "button";
+    button.textContent = source.label || ("المصدر " + (index + 1));
+    button.addEventListener("click", function() { playCustomSource(index); });
+    serverList.append(button);
+  });
+
+  recordHistory();
+  playCustomSource(0);
+}
+
+function updatePlaybackTools() {
+  const tools = document.getElementById("native-playback-tools");
+  if (!tools) return;
+  const nativePlayerActive = Boolean(customVideo && customVideo.style.display === "block" && (customVideo.currentSrc || customVideo.src || customHls));
+  tools.hidden = !nativePlayerActive;
+  const playButton = document.getElementById("play-pause-player");
+  if (playButton && customVideo) playButton.textContent = customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
+}
+
+function playCustomSource(index) {
+  const source = customSources[index];
+  if (!source) return;
+  if (customHls) { customHls.destroy(); customHls = null; }
+  const frame = document.getElementById("justcinema-player");
+  const box = document.querySelector(".player-box");
+  if (!customVideo) {
+    customVideo = document.createElement("video");
+    customVideo.id = "custom-video-player";
+    customVideo.controls = true;
+    customVideo.playsInline = true;
+    customVideo.preload = "metadata";
+    customVideo.style.cssText = "width:100%;height:100%;display:none;background:#000;";
+    box.insertBefore(customVideo, frame);
+    ["play", "pause", "loadedmetadata", "emptied", "canplay", "playing", "durationchange"].forEach(eventName => {
+      customVideo.addEventListener(eventName, () => {
+        document.getElementById("play-pause-player").textContent =
+          customVideo.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت";
+        updatePlaybackTools();
+      });
+    });
+  }
+  frame.src = "about:blank";
+  frame.style.display = "none";
+  customVideo.pause();
+  customVideo.removeAttribute("src");
+  customVideo.load();
+  if (source.type === "embed") {
+    customVideo.style.display = "none";
+    frame.style.display = "block";
+    frame.src = source.url;
+  } else {
+    frame.style.display = "none";
+    customVideo.style.display = "block";
+    if (source.type === "hls" && window.Hls && window.Hls.isSupported()) {
+      customHls = new Hls({ enableWorker: true });
+      customHls.loadSource(source.url);
+      customHls.attachMedia(customVideo);
+      customHls.on(Hls.Events.ERROR, function(_event, detail) {
+        if (detail.fatal) setPlayerStatus("تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.", { failed: true });
+      });
+    } else {
+      customVideo.src = source.url;
+    }
+  }
+  document.querySelectorAll("#server-list button").forEach(function(button, i) {
+    button.classList.toggle("active", i === index);
+  });
+  setPlayerStatus(source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.");
+  updatePlaybackTools();
+  if (source.type !== "embed") customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
+}
+
+async function loadMedia() {
+  const append = mediaType === "tv" ? "?append_to_response=content_ratings" : "?append_to_response=release_dates";
+  const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}${append}`;
+
+  const data = await tmdbRequest(endpoint);
+
+  // Kids profiles only get animation/family titles that are not adult and not
+  // rated above a kids certificate. The check runs before anything is played.
+  if (isKidsProfile() && !kidsAllowsTitle(data)) {
+    mediaData = { id: mediaId, media_type: mediaType, title: data.title || data.name || "العمل", poster_path: data.poster_path || "", vote_average: 0 };
+    document.title = `${mediaData.title} — JustCinema`;
+    document.getElementById("media-title").textContent = mediaData.title;
+    showKidsBlock(mediaData.title);
+    updateShareMeta(mediaData.title, data.overview, data.poster_path);
+    return;
+  }
+
+  mediaData = {
+    id: mediaId,
+    media_type: mediaType,
+    title: data.title || data.name || data.original_title || data.original_name || `عمل رقم ${mediaId}`,
+    poster_path: data.poster_path || "",
+    vote_average: Number(data.vote_average || 0),
+    imdb_id: ""
+  };
+
+  document.title = `${mediaData.title} — JustCinema`;
+
+  document.getElementById("media-title").textContent =
+    mediaData.title;
+
+  updateShareMeta(mediaData.title, data.overview, data.poster_path);
+
+  document.getElementById("media-meta").textContent =
+    `${mediaType === "tv" ? "مسلسل" : "فيلم"} • ${
+      data.release_date || data.first_air_date || "التاريخ غير متاح"
+    }`;
+
+  if (mediaType === "tv" && season !== null && episode !== null) {
+    document.getElementById("episode-meta").textContent =
+      `${seasonLabel(season)} • الحلقة ${episode}`;
+  }
+
+  document.getElementById("media-rating").textContent =
+    `★ تقييم TMDB: ${mediaData.vote_average.toFixed(1)} / 10`;
+
+  recordHistory();
+  loadCinemaAvailability();
+  loadEditorialDetails(data).catch(error => console.warn("Editorial details unavailable:", error));
+}
+
+
+/* Enriched title details, cast, related titles and TV episode navigation. */
+function jcEscape(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function jcImage(path,size) { return path ? "https://image.tmdb.org/t/p/"+(size||"w185")+path : ""; }
+function jcWatchUrl(type,id,s,e) {
+  let url="watch.html?type="+encodeURIComponent(type)+"&id="+encodeURIComponent(id);
+  if(type==="tv"&&s!=null&&e!=null) url+="&season="+encodeURIComponent(s)+"&episode="+encodeURIComponent(e);
+  return url;
+}
+function jcDate(value) {
+  if(!value)return "";
+  const date=new Date(value+"T12:00:00");
+  return Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("ar-EG",{year:"numeric",month:"long",day:"numeric"}).format(date);
+}
+async function loadEditorialDetails(data) {
+  if(customId)return;
+  const section=document.getElementById("jc-editorial");
+  const [credits,recommendations]=await Promise.all([
+    tmdbRequest(mediaType+"/"+encodeURIComponent(mediaId)+"/credits").catch(()=>null),
+    tmdbRequest(mediaType+"/"+encodeURIComponent(mediaId)+"/recommendations").catch(()=>null)
+  ]);
+  section.hidden=false;
+  document.getElementById("jc-summary").hidden=false;
+  document.getElementById("jc-editorial-rating").textContent=data.vote_average?"★ "+Number(data.vote_average).toFixed(1)+" / 10":"";
+  document.getElementById("jc-overview").textContent=data.overview||"لا تتوفر نبذة تفصيلية لهذا العمل حاليًا.";
+  const facts=[],release=data.release_date||data.first_air_date;
+  if(release)facts.push(["سنة الإصدار",release.slice(0,4)]);
+  if(Array.isArray(data.genres)&&data.genres.length)facts.push(["التصنيف",data.genres.map(g=>g.name).join(" • ")]);
+  if(data.runtime)facts.push(["المدة",data.runtime+" دقيقة"]);
+  if(mediaType==="tv"){
+    if(data.number_of_seasons)facts.push(["المواسم",data.number_of_seasons]);
+    if(data.number_of_episodes)facts.push(["الحلقات",data.number_of_episodes]);
+    if(data.status)facts.push(["الحالة",data.status]);
+  }
+  document.getElementById("jc-facts").innerHTML=facts.map(f=>'<div class="jc-fact"><small>'+jcEscape(f[0])+'</small><strong>'+jcEscape(f[1])+'</strong></div>').join("");
+  const cast=credits&&Array.isArray(credits.cast)?credits.cast.slice(0,12):[];
+  if(cast.length){
+    document.getElementById("jc-cast-block").hidden=false;
+    document.getElementById("jc-cast").innerHTML=cast.map(person=>{
+      const photo=jcImage(person.profile_path,"w185");
+      return '<article class="jc-cast-card">'+(photo?'<img src="'+photo+'" alt="" loading="lazy">':'<div class="jc-cast-placeholder">🎭</div>')+'<strong>'+jcEscape(person.name)+'</strong><small>'+jcEscape(person.character||"ممثل")+'</small></article>';
+    }).join("");
+  }
+  if(mediaType==="tv")await loadEpisodeNavigation(data);
+  if(isKidsProfile()){document.getElementById("jc-related-block").hidden=true;return;}
+  let related=recommendations&&Array.isArray(recommendations.results)?recommendations.results:[];
+  let relatedTitle="أعمال مشابهة";
+  if(mediaType==="movie"&&data.belongs_to_collection&&data.belongs_to_collection.id){
+    try{
+      const collection=await tmdbRequest("collection/"+data.belongs_to_collection.id);
+      if(Array.isArray(collection.parts)&&collection.parts.length){related=collection.parts.filter(item=>String(item.id)!==String(mediaId));relatedTitle="أجزاء السلسلة";}
+    }catch(_){}
+  }
+  related=related.filter(item=>item.poster_path).slice(0,8);
+  if(related.length){
+    document.getElementById("jc-related-block").hidden=false;
+    document.getElementById("jc-related-title").textContent=relatedTitle;
+    document.getElementById("jc-related").innerHTML=related.map(item=>{
+      const itemType=item.media_type||mediaType,title=item.title||item.name||"عمل",date=item.release_date||item.first_air_date||"";
+      return '<a class="jc-related-card" href="'+jcWatchUrl(itemType,item.id)+'"><img src="'+jcImage(item.poster_path,"w342")+'" alt="" loading="lazy"><strong>'+jcEscape(title)+'</strong><small>'+(date?jcEscape(date.slice(0,4)):"")+'</small></a>';
+    }).join("");
+  }
+}
+function seasonLabel(value){return Number(value)===0?"حلقات خاصة":"الموسم "+Number(value);}
+async function loadEpisodeNavigation(data) {
+  const block=document.getElementById("jc-episodes-block");
+  block.hidden=false;
+  const air=document.getElementById("jc-next-air"),nextAir=data.next_episode_to_air;
+  if(nextAir&&nextAir.air_date)air.textContent="الحلقة القادمة: "+jcDate(nextAir.air_date);
+  else if(data.status==="Ended")air.textContent="اكتمل عرض المسلسل";
+  else air.textContent="موعد الحلقة القادمة لم يُعلن بعد";
+
+  const seasonSelect=document.getElementById("jc-season-select");
+  const episodeSelect=document.getElementById("jc-episode-select");
+  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0)
+    .sort((a,b)=>Number(a.season_number)-Number(b.season_number));
+  if(!seasons.length){seasonSelect.innerHTML='<option value="">لا توجد مواسم متاحة</option>';episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
+  // Season 0 is TMDB's specials bucket. Open on the first real season instead.
+  const realSeasons=seasons.filter(item=>Number(item.season_number)>0);
+  const defaultSeason=Number((realSeasons[0]||seasons[0]).season_number);
+  const requestedSeason=season==null?defaultSeason:Number(season);
+  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:defaultSeason;
+  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">'+jcEscape(seasonLabel(item.season_number))+'</option>').join("");
+  seasonSelect.value=String(selectedSeason);
+
+  let seasonData;
+  try{seasonData=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+selectedSeason);}
+  catch(_){episodeSelect.innerHTML='<option value="">تعذر تحميل الحلقات</option>';document.getElementById("jc-episode-nav").innerHTML='<p class="jc-episode-hint">تعذر تحميل قائمة الحلقات حاليًا.</p>';return;}
+  const eps=Array.isArray(seasonData.episodes)?seasonData.episodes:[];
+  if(!eps.length){episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
+  const requestedEpisode=episode==null?Number(eps[0].episode_number):Number(episode);
+  const selectedEpisode=eps.some(ep=>Number(ep.episode_number)===requestedEpisode)?requestedEpisode:Number(eps[0].episode_number);
+  episodeSelect.innerHTML=eps.map(ep=>'<option value="'+Number(ep.episode_number)+'">الحلقة '+Number(ep.episode_number)+' • '+jcEscape(ep.name||"بدون عنوان")+'</option>').join("");
+  episodeSelect.value=String(selectedEpisode);
+
+  const navigate=(s,e)=>{window.location.href=jcWatchUrl("tv",mediaId,s,e);};
+  seasonSelect.onchange=()=>navigate(Number(seasonSelect.value),1);
+  episodeSelect.onchange=()=>navigate(selectedSeason,Number(episodeSelect.value));
+
+  const idx=eps.findIndex(ep=>Number(ep.episode_number)===selectedEpisode);
+  let prev=idx>0?{s:selectedSeason,e:Number(eps[idx-1].episode_number)}:null;
+  let next=idx>=0&&idx<eps.length-1?{s:selectedSeason,e:Number(eps[idx+1].episode_number)}:null;
+  if(!prev){
+    // Never link "السابق" back into the specials bucket from a real season.
+    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason&&!(Number(selectedSeason)>0&&Number(item.season_number)===0)).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
+    if(earlier){try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(earlier.season_number));if(ps.episodes&&ps.episodes.length)prev={s:Number(earlier.season_number),e:Number(ps.episodes[ps.episodes.length-1].episode_number)};}catch(_){}}
+  }
+  if(!next){
+    const later=seasons.filter(item=>Number(item.season_number)>selectedSeason).sort((a,b)=>Number(a.season_number)-Number(b.season_number))[0];
+    if(later){try{const ns=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(later.season_number));if(ns.episodes&&ns.episodes.length)next={s:Number(later.season_number),e:Number(ns.episodes[0].episode_number)};}catch(_){}}
+  }
+  const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+selectedEpisode;
+  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← '+jcEscape(seasonLabel(prev.s))+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>السابق</small><strong>دي أول حلقة</strong></span>';
+  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>'+jcEscape(seasonLabel(next.s))+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
+  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>'+jcEscape(seasonLabel(selectedSeason))+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
+}
+
+/* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
+async function loadCinemaAvailability() {
+  const badge = document.getElementById("jc-cinema-badge");
+  badge.hidden = true;
+  if (mediaType !== "movie") return;
+
+  try {
+    const pages = await Promise.all(
+      [1, 2, 3, 4, 5].map(page =>
+        tmdbRequest(`movie/now_playing?region=EG&page=${page}`)
+      )
+    );
+    const isCurrentlyInCinema = pages.some(page =>
+      Array.isArray(page?.results) &&
+      page.results.some(movie => String(movie.id) === String(mediaId))
+    );
+    badge.hidden = !isCurrentlyInCinema;
+  } catch (error) {
+    console.warn("Cinema availability lookup unavailable:", error);
+    badge.hidden = true;
+  }
+}
+
+/* مشغلات الفيديو */
+
+function getPlayerParams() {
+  return mediaType === "tv"
+    ? {
+        type: "tv",
+        id: mediaId,
+        season: Number(season || 1),
+        episode: Number(episode || 1)
+      }
+    : {
+        type: "movie",
+        id: mediaId
+      };
+}
+
+let playerLoadTimer = null;
+let playerLoadToken = 0;
+let currentServerState = "idle";
+
+const SERVER_ORDER = ["cinezo", "vidrift", "vidnest", "vidnext", "vidzee", "vidora", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
+const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+// How long each provider may take to hand back a loaded frame. Slow providers
+// get their documented start time; anything past it counts as a dead server.
+const SERVER_LOAD_TIMEOUT = { vidnext: 50000, vidzee: 35000, vidnest: 28000, vidora: 22000, default: 20000 };
+const PLAYER_SANDBOX_ATTR = "allow-scripts allow-same-origin allow-presentation allow-forms";
+// Origins whose player posts ready/error events. Only these can confirm playback.
+const SERVER_ORIGINS = {
+  cinezo: "https://player.cinezo.live",
+  anyembed: "https://anyembed.xyz",
+  vidnest: "https://vidnest.pro",
+  vidnext: "https://vidnext.pro",
+  vidzee: "https://player.vidzee.wtf",
+  vidrock: "https://vidrock.net",
+  vidrift: "https://embed.vidrift.net",
+  vidy: "https://vidy.st",
+  vidfast: "https://player.vidfast.vc",
+  vidora: "https://vidora.ac",
+  autoembed: "https://autoembed.sbs",
+  vidapi: "https://vidapi.ru"
+};
+
+function serverTimeout(server) {
+  return SERVER_LOAD_TIMEOUT[server] || SERVER_LOAD_TIMEOUT.default;
+}
+
+function setPlayerStatus(text, options = {}) {
+  const box = document.getElementById("player-status");
+  const label = document.getElementById("player-status-text");
+  const next = document.getElementById("player-next");
+  if (label) label.textContent = text;
+  if (box) {
+    box.classList.toggle("is-failed", Boolean(options.failed));
+    if (!label) box.textContent = text;
+  }
+  if (next) next.hidden = !options.next;
+}
+
+function nextServerInBox(server) {
+  const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
+  const index = buttons.findIndex(button => button.dataset.server === server);
+  if (index < 0 || buttons.length < 2) return null;
+  return buttons[(index + 1) % buttons.length].dataset.server;
+}
+
+function markServerFailed(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "failed";
+  clearTimeout(playerLoadTimer);
+  const next = nextServerInBox(server);
+  setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true, next: Boolean(next) });
+  if (!next) return;
+  playerLoadTimer = setTimeout(function () {
+    if (token !== playerLoadToken || currentServer !== server) return;
+    selectServer(next, false, { auto: true });
+  }, 2400);
+}
+
+function markServerLoaded(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "loaded";
+  clearTimeout(playerLoadTimer);
+  const next = nextServerInBox(server);
+  // The frame loaded, which is not proof that the video started. Say so.
+  setPlayerStatus("المشغل اتحمّل على " + (SERVER_LABELS[server] || "السيرفر") + ". مش بنقدر نتأكد إن الفيديو بدأ من جوّه السيرفر، فلو الشاشة فاضية جرّب السيرفر التالي.", { next: Boolean(next) });
+}
+
+function markServerReady(server, token) {
+  if (token !== playerLoadToken) return;
+  currentServerState = "ready";
+  clearTimeout(playerLoadTimer);
+  setPlayerStatus("المشغل شغال على " + (SERVER_LABELS[server] || "السيرفر") + ".");
+}
+
+function selectServer(server, showMessage = true, options = {}) {
+  // Kids profiles stay on the clean list; any other provider falls back to the first clean one.
+  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = KIDS_SERVERS[0];
+  if (!SERVER_ORDER.includes(server)) return;
+  const token = ++playerLoadToken;
+  clearTimeout(playerLoadTimer);
+
+  if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
+    setPlayerStatus("تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.", { failed: true });
+    return;
+  }
+
+  currentServer = server;
+  currentServerState = "loading";
+
+  // Every provider runs sandboxed: scripts and presentation so it can play, no
+  // popups and no top navigation, so it cannot open a tab or redirect this page.
+  playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+
+  document.querySelectorAll("[data-server]").forEach(button => {
+    button.classList.toggle("active", button.dataset.server === currentServer);
+  });
+
+  const serverLabel = SERVER_LABELS[server] || "السيرفر";
+  setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
+
+  const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams());
+
+  if (!loaded) {
+    setPlayerStatus("تعذر تجهيز رابط المشغل على " + serverLabel + ".", { failed: true, next: Boolean(nextServerInBox(server)) });
+    return;
+  }
+
+  // No load event inside the provider's window means the server is not answering.
+  playerLoadTimer = setTimeout(function () {
+    if (token !== playerLoadToken || currentServerState !== "loading") return;
+    markServerFailed(server, token);
+  }, serverTimeout(server));
+
+  if (showMessage && !options.auto) showToast(`تم اختيار ${serverLabel}`);
+}
+
+const playerFrame = document.getElementById("justcinema-player");
+
+function configureServerUI() {
+  const kids = isKidsProfile();
+  const disclaimer = document.getElementById("jc-ad-disclaimer");
+  const serverButtons = document.querySelectorAll("#server-list [data-server]");
+
+  serverButtons.forEach(button => {
+    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
+    button.hidden = hideButton;
+    button.style.setProperty("display", hideButton ? "none" : "", "important");
+    button.setAttribute("aria-hidden", hideButton ? "true" : "false");
+    button.tabIndex = hideButton ? -1 : 0;
+  });
+
+  if (disclaimer && kids) {
+    const kidsNames = KIDS_SERVERS.map(function (id) {
+      const btn = document.querySelector('button[data-server="' + id + '"]');
+      return btn ? (btn.textContent || "").trim() : id;
+    });
+    disclaimer.textContent = "بروفايل الأطفال: متاحة السيرفرات النظيفة فقط (" + kidsNames.join("، ") + "). المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
+    disclaimer.classList.remove("jc-ad-disclaimer");
+    disclaimer.classList.add("jc-kids-player-note");
+  }
+}
+
+function seekNativeVideo(offset) {
+  if (!customVideo || customVideo.style.display !== "block" || !Number.isFinite(customVideo.duration)) return;
+  const target = Math.max(0, Math.min(customVideo.duration, customVideo.currentTime + offset));
+  customVideo.currentTime = target;
+}
+
+/* Vidora progress messages: accept only the documented provider origin. */
+window.addEventListener("message", event => {
+  if (event.origin !== "https://vidora.ac" || !event.data || typeof event.data !== "object") return;
+
+  if (event.data.type === "MEDIA_DATA" && event.data.data && typeof event.data.data === "object") {
+    try {
+      const progress = safeRead("vidoraProgress", {});
+      const media = event.data.data;
+      const key = String(media.id || mediaId);
+      progress[key] = media;
+      safeWrite("vidoraProgress", progress);
+      const currentTime = Number(media.currentTime ?? media.current_time ?? media.position ?? media.progress ?? 0);
+      const duration = Number(media.duration ?? media.durationSeconds ?? media.totalDuration ?? 0);
+      if (Number.isFinite(currentTime) && currentTime > 0) {
+        void syncProfileActivity({
+          ...mediaData,
+          progressSeconds: Math.floor(currentTime),
+          durationSeconds: Number.isFinite(duration) && duration > 0 ? Math.floor(duration) : 0
+        });
+      }
+    } catch (error) {
+      console.warn("Vidora progress could not be saved:", error);
+    }
+  }
+
+  if (event.data.type === "PLAYER_EVENT" && event.data.data && typeof event.data.data === "object") {
+    const detail = event.data.data;
+    if (detail.event === "play") markServerReady("vidora", playerLoadToken);
+    else if (detail.event === "pause") setPlayerStatus("Vidora: الفيديو متوقف مؤقتًا.");
+    else if (detail.event === "ended") setPlayerStatus("Vidora: انتهت المشاهدة.");
+  }
+});
+
+/* Ready/failed signals from the active provider. Only the current server's
+   documented origin counts, and only while that server is the active one. */
+window.addEventListener("message", event => {
+  const origin = SERVER_ORIGINS[currentServer];
+  if (!origin || event.origin !== origin) return;
+  const payload = event.data;
+  if (!payload || typeof payload !== "object") return;
+  const detail = payload.data && typeof payload.data === "object" ? payload.data : payload;
+  const words = [payload.type, payload.event, payload.name, detail.event, detail.type, detail.status]
+    .filter(value => typeof value === "string")
+    .map(value => value.toLowerCase());
+  if (words.some(word => /(^|[^a-z])(ready|playing|play|canplay|started|loadedmetadata)([^a-z]|$)/.test(word))) {
+    markServerReady(currentServer, playerLoadToken);
+  } else if (words.some(word => /(error|fail|not.?found|unavailable|denied|blocked)/.test(word))) {
+    markServerFailed(currentServer, playerLoadToken);
+  }
+});
+
+playerFrame.addEventListener("load", () => {
+  // A reset to about:blank is not a loaded player.
+  const src = playerFrame.getAttribute("src") || "";
+  if (!src || src === "about:blank") return;
+  if (customId) return;
+  if (currentServerState !== "loading") return;
+  markServerLoaded(currentServer, playerLoadToken);
+});
+playerFrame.addEventListener("error", () => {
+  if (customId) return;
+  markServerFailed(currentServer, playerLoadToken);
+});
+const playerNextButton = document.getElementById("player-next");
+if (playerNextButton) {
+  playerNextButton.addEventListener("click", () => {
+    const next = nextServerInBox(currentServer);
+    if (next) selectServer(next, false);
+  });
+}
+document.getElementById("fullscreen-player").addEventListener("click", async () => {
+  const playerBox = document.querySelector(".player-box");
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (playerBox.requestFullscreen) {
+      await playerBox.requestFullscreen();
+    } else {
+      showToast("التكبير الكامل غير مدعوم في المتصفح ده");
+    }
+  } catch (error) {
+    showToast("المتصفح منع تكبير المشغل");
+  }
+});
+document.getElementById("subtitle-help").addEventListener("click", () => {
+  showToast("السيرفر يوفّر الترجمة العربية تلقائيًا إذا كانت متاحة لهذا العمل. ويمكنك مراجعة CC داخل المشغّل.");
+  try { playerFrame.focus(); } catch {}
+});
+document.getElementById("retry-player").addEventListener("click", () => {
+  selectServer(currentServer, false);
+});
+
+document.querySelectorAll("[data-server]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectServer(button.dataset.server);
+  });
+});
+
+function initPlayer() {
+  selectServer(currentServer, false);
+}
+
+/* البلاغات المحلية */
+
+async function sendReportToOwner(report) {
+  // The site already writes anonymous rows to jc_events, so reports ride the same
+  // table. No new schema, no personal data: title id, issue and server only.
+  if (!customSupabase) return false;
+  try {
+    const session = await customSupabase.auth.getSession();
+    const token = session && session.data && session.data.session ? session.data.session.access_token : null;
+    const result = await customSupabase.from("jc_events").insert({
+      session_id: "s_report_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      section: "watch",
+      path: (location.pathname || "/watch.html").slice(0, 500),
+      event_type: "report",
+      metadata: {
+        media_id: String(report.media_id || "").slice(0, 40),
+        media_type: report.media_type || "movie",
+        title: String(report.title || "").slice(0, 180),
+        issue: String(report.issue || "").slice(0, 180),
+        server: String(report.server || "").slice(0, 40),
+        season: report.season,
+        episode: report.episode
+      },
+      created_at: new Date().toISOString()
+    }, token ? { headers: { Authorization: "Bearer " + token } } : undefined);
+    if (result.error) throw result.error;
+    return true;
+  } catch (error) {
+    console.warn("Report could not be sent to the owner:", error && (error.message || error));
+    return false;
+  }
+}
+
+document.getElementById("report-btn").onclick = async () => {
+  const reports = safeRead(REPORT_KEY, []);
+
+  const report = {
+    id: mediaId,
+    media_id: mediaId,
+    type: mediaType,
+    media_type: mediaType,
+    title: mediaData.title,
+    issue: "مشكلة في بيانات أو روابط المشاهدة",
+    server: currentServer,
+    season: season ? Number(season) : null,
+    episode: episode ? Number(episode) : null,
+    time: new Date().toISOString()
+  };
+  reports.unshift(report);
+
+  const savedLocally = safeWrite(REPORT_KEY, reports.slice(0, 100));
+  if (!savedLocally) return;
+  showToast("جاري إرسال البلاغ...");
+  const sent = await sendReportToOwner(report);
+  showToast(sent ? "تم إرسال البلاغ للأونر وحفظه على الجهاز" : "البلاغ اتحفظ على الجهاز ده بس — الإرسال للأونر مش متاح دلوقتي");
+  const note = document.getElementById("report-status-note");
+  if (note) {
+    note.textContent = sent
+      ? "آخر بلاغ اتبعت للأونر واتحفظ على الجهاز كنسخة."
+      : "آخر بلاغ اتحفظ على الجهاز ده بس، ومش اتبعت للأونر.";
+  }
+};
+
+
+/* Show a return prompt if the viewer comes back from another tab/window. */
+const resumeOverlay = document.getElementById("resume-overlay");
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    hiddenAt = Date.now();
+    return;
+  }
+  if (document.visibilityState === "visible" && hiddenAt && Date.now() - hiddenAt > 900) {
+    resumeOverlay.classList.add("show");
+    hiddenAt = 0;
+  }
+});
+document.getElementById("resume-watch").addEventListener("click", () => {
+  resumeOverlay.classList.remove("show");
+  try { playerFrame.focus(); } catch {}
+});
+
+
+/* التشغيل */
+
+async function applyOwnerGate() {
+  const links = document.querySelectorAll(".owner-only");
+  if (!links.length) return;
+  let isOwner = false;
+  try {
+    if (customSupabase) {
+      const session = await customSupabase.auth.getSession();
+      const user = session && session.data && session.data.session ? session.data.session.user : null;
+      if (user) {
+        const role = await customSupabase.from("admin_roles").select("role").eq("user_id", user.id).maybeSingle();
+        isOwner = Boolean(role && role.data && role.data.role === "owner");
+      }
+    }
+  } catch (error) {
+    console.warn("Owner check unavailable:", error);
+  }
+  links.forEach(link => { link.hidden = !isOwner; link.style.display = isOwner ? "" : "none"; });
+}
+
+async function init() {
+  if (!hasMedia) return;
+  syncActionButtons();
+  configureServerUI();
+  applyOwnerGate();
+
+  try {
+    if (customId) {
+      await loadCustomMedia();
+      return;
+    }
+    await loadMedia();
+  } catch (error) {
+    console.error("Media loading error:", error);
+    showMediaError();
+    return;
+  }
+
+  // A kids profile that was blocked, or a title that failed, has no player.
+  if (document.getElementById("jc-kids-block") && !document.getElementById("jc-kids-block").hidden) return;
+  initPlayer();
+}
+
+if (hasMedia) init();
+</script>
+<script src="cinema-experience.js" defer></script>
+  <script src="jc-guide-widget.js?v=20261225" defer></script>
+  <script src="jc-background-music.js?v=1" defer></script>\n</body>
+</html>
