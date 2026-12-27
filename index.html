@@ -529,7 +529,7 @@ body:has(.drawer-overlay.open) #jc-ai-launch { display: none !important; }
 /* the account modal has to sit above the drawer */
 .auth-overlay { z-index: 1200 !important; }
 /* --- 4b) nothing may push the page sideways --- */
-html, body { max-width: 100%; overflow-x: hidden; }
+html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
 body { position: relative; }
 main, section, .wrap, .search-panel, .jc-continue-section { max-width: 100%; min-width: 0; }
 img { max-width: 100%; }
@@ -552,41 +552,6 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
 #search-submit { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 8px 16px !important; font-size: .8rem !important; min-height: 44px; }
 @media (max-width: 480px) {
   #search-submit { font-size: .78rem !important; padding: 8px 13px !important; min-height: 42px; }
-}
-/* --- 5) phone header: menu + logo, one row, nothing else --- */
-@media (max-width: 480px) {
-  header.topbar, .topbar {
-    position: sticky !important; top: 0 !important;
-    background: rgba(4, 9, 20, .94) !important;
-    -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important;
-    border-bottom: 1px solid var(--border) !important;
-    height: auto !important; min-height: 0 !important; max-height: none !important;
-    display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
-    gap: 8px !important; padding: 6px 8px !important; z-index: 900 !important;
-  }
-  .top-right-brand { flex: 1 1 auto !important; min-width: 0 !important; gap: 7px !important; }
-  .top-right-brand #menu-btn { flex: 0 0 36px !important; width: 36px !important; height: 36px !important; }
-  .top-right-brand .jc-brand-mark { width: 28px !important; height: 28px !important; flex: 0 0 28px !important; }
-  .top-right-brand .brand-stack { min-width: 0 !important; flex: 1 1 auto !important; }
-  .top-right-brand .brand {
-    font-size: 1rem !important; line-height: 1.1 !important;
-    white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
-  }
-  .top-right-brand .watch-sub { font-size: .66rem !important; white-space: nowrap !important; }
-  /* every control now lives in the drawer */
-  .top-actions { display: none !important; }
-  body { padding-top: 0 !important; }
-  .jc-ai-launch-fallback { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
-  /* the dock keeps all six items inside the screen */
-  .dock.jc-floating-nav {
-    left: 10px !important; right: 10px !important; width: auto !important;
-    max-width: none !important; transform: none !important;
-    justify-content: space-between !important; gap: 2px !important;
-    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
-    overflow: visible !important;
-  }
-  .dock.jc-floating-nav .dock-item { flex: 1 1 0 !important; min-width: 0 !important; }
-  .dock.jc-floating-nav .dock-label { max-width: 100% !important; font-size: .56rem !important; }
 }
 </style>
 
@@ -947,75 +912,46 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
   </div>
 
   <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد JustCinema">✦ مساعد JustCinema</button>
-  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}/* --- phone header: menu, logo, then four compact icon controls on ONE row --- */
+  <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}
+
+/* --- phone header: main's pills, allowed to wrap inside the header --- */
 @media (max-width: 480px) {
   header.topbar, .topbar {
-    height: 56px !important; min-height: 56px !important;
-    padding: 0 8px !important; gap: 6px !important;
-    flex-wrap: nowrap !important; overflow: hidden !important;
+    position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100% !important; height: auto !important; min-height: 58px !important; max-height: none !important;
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+    gap: 6px !important; padding: 6px 8px !important; z-index: 900 !important;
+    background: rgba(4, 9, 20, .94) !important;
+    -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid var(--border) !important;
   }
-  body { padding-top: 60px !important; }
-  .top-right-brand { flex: 0 1 auto !important; min-width: 0 !important; gap: 6px !important; }
-  .top-right-brand #menu-btn {
-    flex: 0 0 36px !important; width: 36px !important; height: 36px !important;
-    min-height: 36px !important; padding: 0 !important; border-radius: 11px !important;
-  }
-  .top-right-brand .brand-stack { min-width: 0 !important; }
-  .top-right-brand .brand-row { gap: 5px !important; }
-  .top-right-brand .jc-brand-mark { width: 24px !important; height: 24px !important; }
-  .top-right-brand .brand { font-size: .78rem !important; line-height: 1.05 !important; }
-  .top-right-brand .watch-sub { font-size: .56rem !important; line-height: 1.05 !important; }
+  body { padding-top: var(--jc-hdr-h, 68px) !important; }
+  .top-right-brand { flex: 1 1 auto !important; min-width: 0 !important; }
   .top-actions {
-    display: flex !important; flex: 0 0 auto !important; flex-wrap: nowrap !important;
-    gap: 5px !important; overflow: visible !important; justify-content: flex-end !important;
+    display: flex !important; flex: 1 1 auto !important; min-width: 0 !important; max-width: 100% !important;
+    flex-wrap: wrap !important; justify-content: flex-end !important; align-items: center !important;
+    gap: 5px !important; overflow: visible !important; height: auto !important;
+    white-space: normal !important; scroll-snap-type: none !important;
     margin-inline-start: auto !important; padding: 0 !important;
   }
-  .top-actions #account-btn,
-  .top-actions #jc-guide-launcher,
-  .top-actions #lang-btn,
-  .top-actions #party-link {
-    flex: 0 0 34px !important; width: 34px !important; min-width: 34px !important; max-width: 34px !important;
-    height: 34px !important; min-height: 34px !important; padding: 0 !important; margin: 0 !important;
-    border-radius: 10px !important; box-sizing: border-box !important;
-    display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    text-align: center !important; line-height: 1 !important; overflow: hidden !important;
-    white-space: nowrap !important; font-size: 0 !important; box-shadow: none !important;
+  .top-actions > * { flex: 0 0 auto !important; }
+  .top-actions::-webkit-scrollbar { display: none !important; }
+  /* the dock keeps all six items inside the screen */
+  .dock.jc-floating-nav {
+    left: 10px !important; right: 10px !important; width: auto !important;
+    max-width: none !important; transform: none !important;
+    justify-content: space-between !important; gap: 2px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
   }
-  .top-actions #top-tg { display: none !important; }
-  .top-actions #account-btn { order: 1; }
-  .top-actions #jc-guide-launcher { order: 2; }
-  .top-actions #lang-btn { order: 3; }
-  .top-actions #party-link { order: 4; }
-  /* crisp icons instead of the long labels */
-  .top-actions #account-btn::before,
-  .top-actions #jc-guide-launcher::before,
-  .top-actions #party-link::before {
-    content: "" !important; display: block !important;
-    width: 18px !important; height: 18px !important; flex: 0 0 18px !important;
-    background: currentColor !important; font-size: 0 !important;
-    -webkit-mask-position: center; mask-position: center;
-    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-    -webkit-mask-size: contain; mask-size: contain;
-  }
-  .top-actions #account-btn::before {
-    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.2 0-8 2.1-8 4.7V21h16v-2.3c0-2.6-3.8-4.7-8-4.7z'/></svg>");
-    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.2 0-8 2.1-8 4.7V21h16v-2.3c0-2.6-3.8-4.7-8-4.7z'/></svg>");
-  }
-  .top-actions #account-btn.is-logged-in::before {
-    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2 5.5 12.7 4 14.2 9 19 20 8l-1.5-1.5z'/></svg>");
-    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2 5.5 12.7 4 14.2 9 19 20 8l-1.5-1.5z'/></svg>");
-  }
-  .top-actions #jc-guide-launcher::before {
-    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 6 6 4-6 4z'/></svg>");
-    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 6 6 4-6 4z'/></svg>");
-  }
-  .top-actions #party-link::before {
-    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-6 1.3-6 4v3h12v-3c0-2.7-3.3-4-6-4zm8 0c-.9 0-1.9.1-2.8.4 1.7 1 2.8 2.3 2.8 3.6v3h6v-3c0-2.7-3.3-4-6-4z'/></svg>");
-    mask-image: url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-6 1.3-6 4v3h12v-3c0-2.7-3.3-4-6-4zm8 0c-.9 0-1.9.1-2.8.4 1.7 1 2.8 2.3 2.8 3.6v3h6v-3c0-2.7-3.3-4-6-4z'/></svg>");
-  }
-  .top-actions #lang-btn { font-size: .72rem !important; font-weight: 900 !important; }
+  .dock.jc-floating-nav .dock-item { flex: 1 1 0 !important; min-width: 0 !important; }
+  .dock.jc-floating-nav .dock-label { max-width: 100% !important; font-size: .56rem !important; }
 }
 
+
+/* clip instead of hidden on the page box: still no sideways scroll, but sticky headers keep working */
+body { overflow-x: clip !important; }
+html { overflow-x: clip !important; }
 </style>
   <script src="analytics.js" defer></script>
   <script>
@@ -1766,7 +1702,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
     function updateLangLabel() {
       const button = document.getElementById('lang-btn');
       if (!button) return;
-      button.textContent = lang === 'ar' ? 'EN' : 'ع';
+      button.textContent = lang === 'ar' ? 'EN' : 'AR';
       button.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
     }
 
@@ -1780,6 +1716,22 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       }
       updateLangLabel();
     }
+
+    // The phone header is fixed and can wrap to two rows, so the page keeps its
+    // real height as padding instead of a hard-coded number.
+    function syncHeaderHeight() {
+      const header = document.querySelector('header.topbar');
+      if (!header) return;
+      document.documentElement.style.setProperty('--jc-hdr-h', Math.round(header.offsetHeight) + 'px');
+    }
+    if (typeof ResizeObserver === 'function') {
+      const header = document.querySelector('header.topbar');
+      if (header) new ResizeObserver(syncHeaderHeight).observe(header);
+    }
+    window.addEventListener('resize', syncHeaderHeight);
+    window.addEventListener('load', syncHeaderHeight);
+    syncHeaderHeight();
+    setTimeout(syncHeaderHeight, 600);
 
     function closeDrawer() {
       drawerOverlay.classList.remove('open');
