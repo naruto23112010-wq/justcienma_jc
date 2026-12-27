@@ -811,6 +811,7 @@ async function loadMedia() {
   mediaData = {
     id: mediaId,
     media_type: mediaType,
+    original_language: data.original_language || "",
     title: data.title || data.name || data.original_title || data.original_name || `عمل رقم ${mediaId}`,
     poster_path: data.poster_path || "",
     vote_average: Number(data.vote_average || 0),
@@ -1161,6 +1162,9 @@ document.querySelectorAll("[data-server]").forEach(button => {
 });
 
 function initPlayer() {
+  // Arabic catalogue is only on Vidy, so an Arabic title starts there. Every
+  // other title keeps the default server.
+  if (String(mediaData && mediaData.original_language || "") === "ar") currentServer = "vidy";
   selectServer(currentServer, false);
 }
 
