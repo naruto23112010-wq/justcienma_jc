@@ -1240,9 +1240,10 @@ function initPlayer() {
     // Start where this title actually played before.
     currentServer = memory.server;
   } else if (mediaType === "tv") {
-    // Cinezo has the metadata but no source for a fair number of series,
-    // VidNest carried every series checked, so a series starts there.
-    currentServer = "vidnest";
+    // Cinezo and VidNest both show a series' metadata without a playable
+    // source (هذا البحر سوف يفيض was one), VidZee played every series checked,
+    // so a series starts there.
+    currentServer = "vidzee";
   } else {
     currentServer = "cinezo";
   }
