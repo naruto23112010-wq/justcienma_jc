@@ -526,6 +526,28 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   [300,900,1800,3000].forEach(function(t){setTimeout(alignBoxes,t);});
 })();
 </script>
+<style id="jc-chip-panels">
+/* Tidy studio &amp; provider chip panels */
+.jc-chips-panel{margin:0 0 16px;padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(14,29,54,.95),rgba(10,21,40,.95));border:1px solid rgba(167,139,250,.26);box-shadow:0 14px 34px rgba(4,9,20,.5),inset 0 1px 0 rgba(167,139,250,.10)}
+.jc-chips-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.jc-chips-grid .banner-card{flex:0 0 calc((100% - 60px)/7 - .5px);height:78px;min-height:78px;padding:8px;border-radius:12px;background:rgba(10,21,40,.9);border:1px solid rgba(148,163,184,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;transform:none}
+.jc-chips-grid .banner-card::after{content:none}
+.jc-chips-grid .banner-card:hover,.jc-chips-grid .banner-card.active{border-color:#a78bfa;background:rgba(124,58,237,.18);box-shadow:0 0 0 1px rgba(167,139,250,.35),0 8px 22px rgba(124,58,237,.28);transform:translateY(-2px)}
+.jc-chips-grid .banner-top{justify-content:center;width:100%}
+.jc-chips-grid .banner-arrow{display:none}
+.jc-chips-grid .banner-brand{justify-content:center;max-width:100%}
+#studio-banners .banner-logo-img,#provider-banners .banner-logo-img{height:34px;max-height:34px;max-width:100%;width:auto;object-fit:contain}
+.jc-chips-grid .banner-logo{font-size:.92rem;letter-spacing:.03em}
+.jc-chips-grid .banner-sub{font-size:.7rem;font-weight:700;color:#bae6fd;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jc-chips-grid .banner-card.jc-chip-hidden{display:none}
+.jc-chips-toggle{display:block;margin:12px auto 0;padding:7px 22px;border-radius:999px;min-height:34px;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.45);color:#ddd6fe;font-size:.8rem;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s}
+.jc-chips-toggle:hover{background:rgba(124,58,237,.32);border-color:#a78bfa}
+.jc-chips-toggle[hidden]{display:none!important}
+@media(max-width:1199px){.jc-chips-grid .banner-card{flex-basis:calc((100% - 50px)/6 - .5px)}}
+@media(max-width:899px){.jc-chips-grid .banner-card{flex-basis:calc((100% - 40px)/5 - .5px)}}
+@media(max-width:699px){.jc-chips-panel{padding:12px;border-radius:14px}.jc-chips-grid{gap:9px}.jc-chips-grid .banner-card{flex-basis:calc((100% - 27px)/4 - .5px);height:72px;min-height:72px}}
+@media(max-width:519px){.jc-chips-grid{gap:8px}.jc-chips-grid .banner-card{flex-basis:calc((100% - 16px)/3 - .5px);height:68px;min-height:68px;gap:5px}#studio-banners .banner-logo-img,#provider-banners .banner-logo-img{height:26px;max-height:26px}.jc-chips-grid .banner-sub{font-size:.66rem}}
+</style>
 </head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
@@ -663,23 +685,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <div class="sec-head" data-kids-studio-head style="margin-top:24px;">
         <div><h2>حسب الاستوديو</h2><div class="sec-sub">اضغط على الاستوديو لعرض أعماله</div></div>
       </div>
-      <div class="banner-grid" id="studio-banners">
-        <div class="sec-arrows">
-          <button class="arrow-btn" data-rail="studio-grid" data-dir="-1" type="button">‹</button>
-          <button class="arrow-btn" data-rail="studio-grid" data-dir="1" type="button">›</button>
-        </div>
-      </div>
+      <section class="jc-chips-panel" id="studio-panel" aria-label="حسب الاستوديو">
+        <div class="jc-chips-grid" id="studio-banners"></div>
+        <button class="jc-chips-toggle" id="studio-chips-toggle" type="button" data-chips-toggle="studio-banners" aria-controls="studio-banners" aria-expanded="false" hidden>الكل</button>
+      </section>
       <div class="grid rail" id="studio-grid" style="margin-bottom:22px;"></div>
 
       <div class="sec-head" data-kids-provider-head>
         <div><h2>حسب المنصة</h2><div class="sec-sub">اختار المنصة لعرض مكتبتها</div></div>
       </div>
-      <div class="banner-grid" id="provider-banners">
-        <div class="sec-arrows">
-          <button class="arrow-btn" data-rail="provider-grid" data-dir="-1" type="button">‹</button>
-          <button class="arrow-btn" data-rail="provider-grid" data-dir="1" type="button">›</button>
-        </div>
-      </div>
+      <section class="jc-chips-panel" id="provider-panel" aria-label="حسب المنصة">
+        <div class="jc-chips-grid" id="provider-banners"></div>
+        <button class="jc-chips-toggle" id="provider-chips-toggle" type="button" data-chips-toggle="provider-banners" aria-controls="provider-banners" aria-expanded="false" hidden>الكل</button>
+      </section>
       <div class="grid rail" id="provider-grid" style="margin-bottom:24px;"></div>
 
       <div class="sec-head" data-kids-hide>
@@ -1166,7 +1184,49 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
           loadProvider(b.dataset.provider);
         };
       });
+      jcApplyChipLimits();
     }
+
+    function jcChipColumns() {
+      const w = window.innerWidth || document.documentElement.clientWidth || 1280;
+      if (w >= 1200) return 7;
+      if (w >= 900) return 6;
+      if (w >= 700) return 5;
+      if (w >= 520) return 4;
+      return 3;
+    }
+    function jcApplyChipLimits() {
+      document.querySelectorAll('[data-chips-toggle]').forEach((btn) => {
+        const grid = document.getElementById(btn.dataset.chipsToggle);
+        if (!grid) return;
+        const cards = Array.prototype.slice.call(grid.querySelectorAll('.banner-card'));
+        const total = cards.length;
+        const cols = jcChipColumns();
+        let visible = total;
+        if (total > cols && total % cols !== 0) {
+          const full = Math.floor(total / cols) * cols;
+          const rows = cols <= 3 ? 2 : 1;
+          visible = Math.min(full, cols * rows) || cols;
+        }
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        cards.forEach((card, i) => { card.classList.toggle('jc-chip-hidden', !expanded && i >= visible); });
+        const needsToggle = total > visible;
+        btn.hidden = !needsToggle;
+        if (!needsToggle) btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = btn.getAttribute('aria-expanded') === 'true' ? 'أقل' : 'الكل';
+      });
+    }
+    document.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-chips-toggle]');
+      if (!btn) return;
+      btn.setAttribute('aria-expanded', btn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+      jcApplyChipLimits();
+    });
+    let jcChipResizeTimer = null;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(jcChipResizeTimer);
+      jcChipResizeTimer = window.setTimeout(jcApplyChipLimits, 150);
+    });
 
     async function loadStudio(companyId) {
       const target = document.getElementById('studio-grid');
