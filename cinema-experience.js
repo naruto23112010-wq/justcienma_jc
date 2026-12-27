@@ -62,7 +62,7 @@
       const poster=item.poster_path&&String(item.poster_path).startsWith('/')?'https://image.tmdb.org/t/p/w185'+item.poster_path:(item.poster_url||'');
       const image=poster?'<img src="'+esc(poster)+'" alt="" loading="lazy">':'<div class="jc-resume-poster"></div>';
       const kind=item.media_type==='tv'?'مسلسل':custom?'من مكتبة JustCinema':'فيلم';
-      return '<article class="jc-resume-card">'+image+'<div class="jc-resume-info"><strong>'+esc(item.title)+'</strong><span>'+kind+'</span><a href="'+href+'">استكمال العمل ←</a></div></article>';
+      return '<article class="jc-resume-card">'+image+'<div class="jc-resume-info"><strong>'+esc(item.title)+'</strong><span>'+kind+'</span><a href="'+href+'">إكمال العمل ←</a></div></article>';
     }).join('');
     section.hidden=false;
   };

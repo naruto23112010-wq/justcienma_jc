@@ -518,14 +518,47 @@ html { scroll-padding-bottom: 128px; }
   font-size: .92rem !important; font-weight: 800 !important; white-space: nowrap !important;
 }
 .drawer-mobile-actions > *:hover { border-color: var(--cyan); background: rgba(56,189,248,.12); }
+/* floating buttons step aside while the drawer is open */
+body:has(.drawer-overlay.open) #jc-music-control,
+body:has(.drawer-overlay.open) .jc-back-top,
+body:has(.drawer-overlay.open) .jc-ai-launch-fallback,
+body:has(.drawer-overlay.open) #jc-ai-launch { display: none !important; }
 /* the close button is a drawer button too, so it must not stretch full width */
 .drawer #drawer-close { width: auto !important; flex: 0 0 auto; min-height: 38px; padding: 6px 14px !important; }
 /* the account modal has to sit above the drawer */
 .auth-overlay { z-index: 1200 !important; }
+/* --- 4b) nothing may push the page sideways --- */
+html, body { max-width: 100%; overflow-x: hidden; }
+body { position: relative; }
+main, section, .wrap, .search-panel, .jc-continue-section { max-width: 100%; min-width: 0; }
+img { max-width: 100%; }
+.jc-continue-rail { max-width: 100%; }
+.jc-resume-card { max-width: min(310px, 86vw); }
+.jc-resume-card a { white-space: nowrap; }
+/* search field: our own clear button, no native one, sized like other buttons */
+.search-row { display: flex; gap: 8px; align-items: stretch; }
+.search-field { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.search-field input { flex: 1 1 auto; width: 100%; min-width: 0; padding-right: 44px !important; padding-left: 14px !important; }
+.search-clear {
+  position: absolute !important; right: 8px !important; left: auto !important; top: 50%; transform: translateY(-50%);
+  width: 26px !important; height: 26px !important; min-width: 0 !important; border-radius: 50% !important; padding: 0 !important; display: grid !important; place-items: center;
+  background: rgba(148,163,184,.24); border: 1px solid var(--border); color: #e2e8f0;
+  font-size: 1rem; line-height: 1; cursor: pointer;
+}
+.search-clear[hidden] { display: none !important; }
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+#search-submit { flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; padding: 8px 16px !important; font-size: .8rem !important; min-height: 44px; }
+@media (max-width: 480px) {
+  #search-submit { font-size: .78rem !important; padding: 8px 13px !important; min-height: 42px; }
+}
 /* --- 5) phone header: menu + logo, one row, nothing else --- */
 @media (max-width: 480px) {
   header.topbar, .topbar {
     position: sticky !important; top: 0 !important;
+    background: rgba(4, 9, 20, .94) !important;
+    -webkit-backdrop-filter: blur(18px) !important; backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid var(--border) !important;
     height: auto !important; min-height: 0 !important; max-height: none !important;
     display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
     gap: 8px !important; padding: 6px 8px !important; z-index: 900 !important;
@@ -543,6 +576,16 @@ html { scroll-padding-bottom: 128px; }
   .top-actions { display: none !important; }
   body { padding-top: 0 !important; }
   .jc-ai-launch-fallback { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+  /* the dock keeps all six items inside the screen */
+  .dock.jc-floating-nav {
+    left: 10px !important; right: 10px !important; width: auto !important;
+    max-width: none !important; transform: none !important;
+    justify-content: space-between !important; gap: 2px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+  }
+  .dock.jc-floating-nav .dock-item { flex: 1 1 0 !important; min-width: 0 !important; }
+  .dock.jc-floating-nav .dock-label { max-width: 100% !important; font-size: .56rem !important; }
 }
 </style>
 
@@ -679,7 +722,10 @@ html { scroll-padding-bottom: 128px; }
         <button class="search-tab" data-stype="person" type="button">أشخاص</button>
       </div>
       <form class="search-row" id="search-form" role="search" autocomplete="off">
-        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في JustCinema" aria-controls="search-grid" aria-describedby="search-hint" />
+        <div class="search-field">
+          <input id="search-input" type="text" inputmode="search" enterkeyhint="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في JustCinema" aria-controls="search-grid" aria-describedby="search-hint" />
+          <button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" hidden>×</button>
+        </div>
         <button class="btn-sm sky" type="submit" id="search-submit">بحث</button>
       </form>
       <div id="search-hint" class="search-hint" aria-live="polite">اكتب اسم العمل وهتظهر النتائج تلقائيًا.</div>
@@ -1721,6 +1767,22 @@ html { scroll-padding-bottom: 128px; }
       };
     });
     const searchInput = document.getElementById('search-input');
+    // The clear control lives inside the field, appears only when there is text,
+    // and never sits on top of the بحث button.
+    const searchClear = document.getElementById('search-clear');
+    if (searchClear) {
+      const syncSearchClear = () => { searchClear.hidden = !searchInput.value.trim(); };
+      searchInput.addEventListener('input', syncSearchClear);
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        syncSearchClear();
+        searchInput.focus();
+        const grid = document.getElementById('search-grid');
+        if (grid) grid.innerHTML = '';
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      syncSearchClear();
+    }
     const searchGrid = document.getElementById('search-grid');
     const searchHint = document.getElementById('search-hint');
     let searchDebounce = null;
@@ -1822,16 +1884,16 @@ html { scroll-padding-bottom: 128px; }
       'أعمال أضافها الأونر للموقع':'Titles added by the owner',
       'كمّل من حيث وقفت':'Continue watching',
       'آخر الأعمال اللي فتحتها على البروفايل ده':'Recently opened on this profile',
-      'الرئيسية':'Home','مساحتي':'My space','حفظ':'Saved','مفضلة':'Favorites',
-      'شاهدته':'Watched','مشاهدة جماعية':'Watch party',
+      
+      
       'مساحتك السينمائية':'Your cinema space','اختار مزاجك وابدأ اكتشاف':'Pick a mood and start exploring',
       'بحث ذكي':'Smart search','عيش ذكرياتك مع أجمل أفلام ومسلسلات الكرتون':'Relive the best dubbed cartoons and series',
       'كل التصنيفات':'All genres','أكشن':'Action','كوميدي':'Comedy','دراما':'Drama',
       'رعب':'Horror','خيال علمي':'Sci-Fi','الأكثر شعبية':'Most popular',
       'الأعلى تقييماً':'Highest rated','كل السنوات':'All years','عرض المزيد':'Load more',
       'القنوات المباشرة':'Live channels','بث مباشر داخل الموقع':'Live streams',
-      'أقسام JustCinema':'JustCinema sections','بحث':'Search','الكل':'All',
-      'أشخاص':'People','تسجيل الدخول':'Sign in','إنشاء حساب جديد':'Create account',
+      'أقسام JustCinema':'JustCinema sections',
+      'أشخاص':'People','إنشاء حساب جديد':'Create account',
       'كلمة المرور':'Password','البريد الإلكتروني':'Email',
       'صورة الحساب / الكيدز (اختيار سريع)':'Profile / Kids avatar (quick pick)',
       'أو ارفع صورة من جهازك':'Or upload an image from your device',
