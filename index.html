@@ -1222,77 +1222,108 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const discovery = document.querySelector('.jc-discovery-strip'); if (discovery) discovery.hidden = false;
       loadCustomMedia();
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
-      // Rotate the discovery page daily so the homepage does not feel frozen.
-      const rotationPage = (Math.floor(Date.now() / 86400000) % 4) + 1;
-      const results = await Promise.allSettled([
-        safeJson(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/movie/now_playing?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/trending/all/week?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/tv/on_the_air?api_key=${API_KEY}&language=${tLang}&page=${rotationPage}`),
-        safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=ar-SA&with_original_language=ar&sort_by=popularity.desc&page=${rotationPage}`),
-        (() => {
-          const today = new Date().toISOString().slice(0, 10);
-          const yearAgo = new Date();
-          yearAgo.setFullYear(yearAgo.getFullYear() - 1);
-          const fromDate = yearAgo.toISOString().slice(0, 10);
-          return safeJson(`https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=${tLang}&sort_by=primary_release_date.desc&primary_release_date.gte=${fromDate}&primary_release_date.lte=${today}&vote_count.gte=10&page=1`);
-        })()
-      ]);
-
-      const getResults = (i) => results[i].status === 'fulfilled'
-        ? (results[i].value.results || []).filter((x) => x.poster_path)
-        : [];
-      const popular = getResults(0);
-      const nowPlaying = getResults(1);
-      const trending = getResults(2);
-      const topRated = getResults(3);
-      const series = getResults(4);
-      const arabic = getResults(5);
-      const latestMovies = getResults(6)
-        .filter((movie) => movie.release_date && movie.release_date <= new Date().toISOString().slice(0, 10))
-        .sort((a, b) => b.release_date.localeCompare(a.release_date));
-
-      // The main spotlight is dedicated to recently released movies, newest first.
-      if (latestMovies.length) renderHero(latestMovies, 'أحدث الإصدارات');
-      else if (nowPlaying.length) renderHero(nowPlaying, 'أحدث الإصدارات');
-      else if (popular.length) renderHero(popular, 'الأكثر شهرة');
+      const today = new Date().toISOString().slice(0, 10);
+      const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+      const TMDB = 'https://api.themoviedb.org/3';
+      const q = (path) => safeJson(`${TMDB}${path}${path.includes('?') ? '&' : '?'}api_key=${API_KEY}&language=${tLang}`);
+      // Rotate paged pools daily so the homepage is not frozen, without changing what each row means.
+      const rotationPage = (Math.floor(Date.now() / 86400000) % 3) + 1;
 
       const prof = (() => { try { return JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null'); } catch { return null; } })();
       const saved = (() => { try { return JSON.parse(localStorage.getItem(`adham_saved_${prof?.name || 'Adham'}`) || '[]'); } catch { return []; } })();
+      const historySeeds = (Array.isArray(saved) ? saved : [])
+        .filter((x) => x && x.id)
+        .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+        .slice(0, 3);
 
-      // Deduplicate by media type + TMDB ID across the whole homepage, not just inside each row.
-      const usedHomeItems = new Set();
-      const takeUnique = (items, limit = 12) => {
+      const jobs = [
+        q('/trending/all/day?page=1'),
+        q('/movie/popular?region=EG&page=1'),
+        q(`/discover/movie?with_origin_country=EG&sort_by=popularity.desc&vote_count.gte=3&primary_release_date.gte=${daysAgo(1095)}&primary_release_date.lte=${today}&page=1`),
+        q(`/discover/movie?with_original_language=ar&sort_by=popularity.desc&vote_count.gte=3&primary_release_date.lte=${today}&page=1`),
+        q(`/discover/movie?with_original_language=ar&sort_by=popularity.desc&vote_count.gte=3&primary_release_date.lte=${today}&page=2`),
+        q(`/discover/tv?sort_by=popularity.desc&without_genres=10763,10767,10766,10764&vote_count.gte=50&first_air_date.gte=${daysAgo(730)}&first_air_date.lte=${today}&page=1`),
+        q(`/discover/tv?sort_by=popularity.desc&without_genres=10763,10767,10766,10764&vote_count.gte=50&first_air_date.gte=${daysAgo(730)}&first_air_date.lte=${today}&page=2`),
+        q(`/discover/movie?sort_by=primary_release_date.desc&primary_release_date.gte=${daysAgo(150)}&primary_release_date.lte=${today}&vote_count.gte=20&page=1`),
+        q(`/movie/popular?page=${rotationPage}`),
+        q(`/movie/popular?page=${rotationPage + 1}`),
+        q('/discover/movie?sort_by=vote_average.desc&vote_count.gte=1000&page=1'),
+        q('/trending/all/week?page=1'),
+        ...historySeeds.map((s) => q(`/${s.media_type === 'tv' ? 'tv' : 'movie'}/${s.id}/recommendations?page=1`))
+      ];
+      const settled = await Promise.allSettled(jobs);
+      const pool = (i) => {
+        const job = settled[i];
+        if (!job || job.status !== 'fulfilled') return [];
+        return ((job.value || {}).results || []).filter((x) => x && x.poster_path).map((x) => ({
+          ...x,
+          media_type: x.media_type || (x.name && !x.title ? 'tv' : 'movie')
+        }));
+      };
+
+      const trendingDay = pool(0);
+      const egyptPopular = pool(1).filter((x) => x.media_type === 'movie');
+      const egyptLocal = pool(2);
+      const arabicFilms = [...pool(3), ...pool(4)];
+      const seriesPopular = [...pool(5), ...pool(6)];
+      const newestFilms = pool(7)
+        .filter((m) => m.release_date && m.release_date <= today)
+        .sort((a, b) => String(b.release_date).localeCompare(String(a.release_date)));
+      const popularFilms = [...pool(8), ...pool(9)];
+      const bestRated = pool(10);
+      const weeklyTrend = pool(11);
+      const recs = [];
+      for (let i = 12; i < settled.length; i += 1) recs.push(...pool(i));
+
+      // The hero is the newest release that actually exists today.
+      if (newestFilms.length) renderHero(newestFilms, 'أحدث الإصدارات');
+      else if (popularFilms.length) renderHero(popularFilms, 'الأكثر شهرة');
+
+      // One shared set keeps the same title off two rows. Rows with a stricter meaning claim first.
+      const seenHome = new Set();
+      const take = (items, limit = 18) => {
         const picked = [];
         for (const item of items || []) {
-          const type = item.media_type || (item.title || item.original_title ? 'movie' : 'tv');
+          if (!item || !item.id) continue;
+          const type = item.media_type === 'tv' ? 'tv' : 'movie';
           const key = `${type}:${item.id}`;
-          if (!item.id || usedHomeItems.has(key)) continue;
-          usedHomeItems.add(key);
+          if (seenHome.has(key)) continue;
+          seenHome.add(key);
           picked.push(item);
           if (picked.length >= limit) break;
         }
         return picked;
       };
 
-      const forYou = takeUnique([...saved.slice(0, 8), ...trending], 12);
-      const top10 = takeUnique(popular, 10);
-      const fresh = takeUnique(nowPlaying, 12);
-      const weeklyTrend = takeUnique(trending, 12);
-      const morePopular = takeUnique(popular, 12);
-      const bestRated = takeUnique(topRated, 12);
-      const ongoing = takeUnique(series, 12);
-      const arabicMovies = takeUnique(arabic, 12);
+      // توب 10 is TMDB's daily ranking kept in its own order, so the numbering is the real position.
+      const top10 = take(trendingDay, 10);
+      const arabicMovies = take(arabicFilms, 18);
+      const egyptMix = [];
+      for (let i = 0; i < Math.max(egyptPopular.length, egyptLocal.length); i += 1) {
+        if (egyptPopular[i]) egyptMix.push(egyptPopular[i]);
+        if (egyptLocal[i]) egyptMix.push(egyptLocal[i]);
+      }
+      const egyptTrend = take(egyptMix, 18);
+      const ongoing = take(seriesPopular, 18);
+      const fresh = take(newestFilms, 18);
+      const morePopular = take(popularFilms, 18);
+      const bestRatedRow = take(bestRated, 18);
+      const forYouPool = recs.length ? [...recs, ...weeklyTrend] : [...weeklyTrend, ...popularFilms];
+      const forYou = take(forYouPool, 18);
 
-      document.getElementById('foryou-grid').innerHTML = forYou.length ? forYou.map((it) => cardHTML(it, it.media_type || 'movie')).join('') : '<div class="err-box">لا توجد ترشيحات حاليًا.</div>';
-      document.getElementById('top10-grid').innerHTML = top10.map((it, i) => cardHTML(it, it.media_type || 'movie', `#${i + 1}`)).join('');
-      document.getElementById('nowplaying-grid').innerHTML = fresh.map((it) => cardHTML(it, 'movie', 'جديد')).join('');
-      document.getElementById('egypt-grid').innerHTML = weeklyTrend.map((it) => cardHTML(it, it.media_type || 'movie')).join('');
-      document.getElementById('popular-movies-grid').innerHTML = morePopular.map((it) => cardHTML(it, 'movie')).join('');
-      document.getElementById('toprated-grid').innerHTML = bestRated.map((it) => cardHTML(it, 'movie')).join('');
-      document.getElementById('ongoing-grid').innerHTML = ongoing.map((it) => cardHTML(it, 'tv', 'حلقة جديدة')).join('');
-      document.getElementById('arabic-grid').innerHTML = arabicMovies.map((it) => cardHTML(it, 'movie')).join('');
+      const emptyRow = '<div class="err-box">مفيش نتايج دلوقتي.</div>';
+      const freshEpisode = (it) => {
+        if (!it.last_air_date) return '';
+        return (Date.now() - new Date(it.last_air_date).getTime()) < 45 * 86400000 ? 'حلقة جديدة' : '';
+      };
+      document.getElementById('foryou-grid').innerHTML = forYou.length ? forYou.map((it) => cardHTML(it, it.media_type)).join('') : emptyRow;
+      document.getElementById('top10-grid').innerHTML = top10.length ? top10.map((it, i) => cardHTML(it, it.media_type, `#${i + 1}`)).join('') : emptyRow;
+      document.getElementById('nowplaying-grid').innerHTML = fresh.length ? fresh.map((it) => cardHTML(it, 'movie', 'جديد')).join('') : emptyRow;
+      document.getElementById('egypt-grid').innerHTML = egyptTrend.length ? egyptTrend.map((it) => cardHTML(it, it.media_type)).join('') : emptyRow;
+      document.getElementById('popular-movies-grid').innerHTML = morePopular.length ? morePopular.map((it) => cardHTML(it, 'movie')).join('') : emptyRow;
+      document.getElementById('toprated-grid').innerHTML = bestRatedRow.length ? bestRatedRow.map((it) => cardHTML(it, 'movie')).join('') : emptyRow;
+      document.getElementById('ongoing-grid').innerHTML = ongoing.length ? ongoing.map((it) => cardHTML(it, 'tv', freshEpisode(it))).join('') : emptyRow;
+      document.getElementById('arabic-grid').innerHTML = arabicMovies.length ? arabicMovies.map((it) => cardHTML(it, 'movie')).join('') : emptyRow;
 
       loadStudio(STUDIOS[0].id);
       loadProvider(PROVIDERS[0].id);
