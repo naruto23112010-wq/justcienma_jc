@@ -966,6 +966,7 @@ async function loadMedia() {
   mediaData = {
     id: mediaId,
     media_type: mediaType,
+    original_language: data.original_language || "",
     title: data.title || data.name || data.original_title || data.original_name || `عمل رقم ${mediaId}`,
     poster_path: data.poster_path || "",
     vote_average: Number(data.vote_average || 0),
@@ -993,6 +994,7 @@ async function loadMedia() {
     `★ تقييم TMDB: ${mediaData.vote_average.toFixed(1)} / 10`;
 
   recordHistory();
+  orderServersForTitle();
   loadCinemaAvailability();
   loadEditorialDetails(data).catch(error => console.warn("Editorial details unavailable:", error));
 }
@@ -1182,6 +1184,17 @@ let currentServerState = "idle";
    explicit and does not depend on the network.
    The order below is that measurement, best pass rate first. */
 const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.33, anyembed: 1, vidfast: 0, autoembed: 0, vidapi: 0, vidora: 0 };
+/* Ten Arabic titles from 1958 to 2024 (Egyptian, Saudi, Lebanese), run on
+   27 Dec 2026. Played, out of ten:
+     vidy     9  (it is in the second list because of its ads)
+     vidnext  2
+     vidzee   2  (it resolves the title and then shows no playable source)
+     anyembed 1
+     vidnest  1
+     cinezo   0  (human-check page)
+   So no clean server is useful for Arabic catalogue: the page says so plainly
+   and points at the ad list instead of pretending. */
+const SERVER_ARABIC_RATE = { vidy: 0.9, vidnext: 0.2, vidzee: 0.2, anyembed: 0.1, vidnest: 0.1, cinezo: 0 };
 const SERVER_STATIC_SANDBOX_BLOCKED = ["vidora", "vidrift"];
 const SERVER_ORDER = ["vidnest", "vidnext", "vidzee", "cinezo", "anyembed", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidrift", "vidora"];
 const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
@@ -1344,6 +1357,36 @@ function setPlayerStatus(text, options = {}) {
   if (next) next.hidden = !options.next;
 }
 
+function isArabicTitle() {
+  return String(mediaData && mediaData.original_language || "") === "ar";
+}
+
+/* Arabic catalogue lives on different servers than the general one, so an
+   Arabic title starts on the clean server that actually carries it and the
+   list is reordered to match. */
+function orderServersForTitle() {
+  if (!isArabicTitle()) return;
+  const cleanBox = document.querySelector(".jc-server-group:not(.jc-server-group-ads) .server-buttons");
+  if (!cleanBox) return;
+  const buttons = Array.from(cleanBox.querySelectorAll("[data-server]"));
+  buttons.sort(function (a, b) {
+    const ra = SERVER_ARABIC_RATE[a.dataset.server];
+    const rb = SERVER_ARABIC_RATE[b.dataset.server];
+    return (rb == null ? -1 : rb) - (ra == null ? -1 : ra);
+  });
+  buttons.forEach(function (button) { cleanBox.appendChild(button); });
+  const best = buttons.length ? buttons[0].dataset.server : null;
+  if (!best) return;
+  document.querySelectorAll("[data-server]").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.server === best);
+  });
+  // Only restart on the better server while nothing is playing yet.
+  if (currentServerState !== "ready" && !customId) {
+    currentServer = best;
+    selectServer(best, false);
+  }
+}
+
 function isAdGroupButton(server) {
   const button = document.querySelector('#server-list [data-server="' + server + '"]');
   return Boolean(button && button.closest(".jc-server-group-ads"));
@@ -1379,7 +1422,9 @@ function showRetryState() {
   if (!isAdGroupButton(currentServer)) {
     adJumpMode = true;
     retryMode = false;
-    setPlayerStatus("العمل ده مش متاح على السيرفرات النظيفة دلوقتي. لو عايز تتفرج عليه، تقدر تشغله على سيرفر من اللي عليها إعلانات.", { failed: true });
+    setPlayerStatus(isArabicTitle()
+      ? "العمل العربي ده مش متاح على السيرفرات النظيفة. Vidy عنده نسخة منه، وتقدر تشغله من السيرفرات اللي عليها إعلانات."
+      : "العمل ده مش متاح على السيرفرات النظيفة دلوقتي. لو عايز تتفرج عليه، تقدر تشغله على سيرفر من اللي عليها إعلانات.", { failed: true });
     button.textContent = "شغّله على سيرفر بإعلانات";
   } else {
     adJumpMode = false;
@@ -1396,6 +1441,7 @@ function firstAdServer() {
     .filter(button => !button.hidden && isAdGroupButton(button.dataset.server));
   const titleDead = titleDeadServers();
   const fresh = buttons.find(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server));
+  if (isArabicTitle() && buttons.some(button => button.dataset.server === "vidy") && !titleDead.has("vidy")) return "vidy";
   return fresh ? fresh.dataset.server : (buttons[0] ? buttons[0].dataset.server : null);
 }
 
