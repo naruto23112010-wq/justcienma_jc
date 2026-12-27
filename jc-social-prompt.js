@@ -311,8 +311,15 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     }, 260);
   }
 
+  function syncOffset(el) {
+    const offset = bottomOffset() + "px";
+    if (el.style.getPropertyValue("--jc-sp-bottom") !== offset) {
+      el.style.setProperty("--jc-sp-bottom", offset);
+    }
+  }
+
   function reveal(el) {
-    el.style.setProperty("--jc-sp-bottom", bottomOffset() + "px");
+    syncOffset(el);
     if (overlapsMedia(el)) {
       el.parentNode && el.parentNode.removeChild(el);
       if (root === el) root = null;
@@ -322,6 +329,9 @@ const JC_SOCIAL_PROMPT_CONFIG = {
     window.requestAnimationFrame(() => {
       if (root === el) el.dataset.state = "shown";
     });
+    // Other deferred scripts (dock, assistant launcher) can land after this one.
+    window.setTimeout(() => { if (root === el) syncOffset(el); }, 900);
+    window.setTimeout(() => { if (root === el) syncOffset(el); }, 2400);
   }
 
   // Re-check on the events that can change the layout under the card.
@@ -336,7 +346,8 @@ const JC_SOCIAL_PROMPT_CONFIG = {
         queued = false;
         if (isDone()) return;
         if (!root) { tryShow(); return; }
-        // Already on screen: step aside while a player or a playing video is under it.
+        // Already on screen: keep clear of the dock and step aside for media.
+        syncOffset(root);
         root.dataset.state = overlapsMedia(root) ? "hidden" : "shown";
       });
     };
