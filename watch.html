@@ -4,22 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="jc-build" content="2026-12-27-playback-6" />
-<title>JustCinema</title>
+  <title>JustCinema</title>
 
-    <meta name="description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
-    <meta property="og:site_name" content="JustCinema" />
-    <meta property="og:type" content="video.movie" />
-    <meta property="og:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
-    <meta property="og:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
-    <meta property="og:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="JustCinema — مشاهدة أفلام ومسلسلات" />
-    <meta name="twitter:description" content="شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات." />
-    <meta name="twitter:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
-    <link rel="canonical" id="jc-canonical" href="https://justcienmajc.vercel.app/watch.html" />
+    <meta name="description" content="شاهد تفاصيل العمل ومشغل Just Cinema مع خيارات السيرفرات والحلقات وتجربة مشاهدة متكاملة." />
 <style>
     :root {
       --bg:#040914;
@@ -273,11 +260,7 @@ img,video,iframe{max-width:100%}
 .jc-server-group-ads .jc-server-group-head .jc-dot{background:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.16)}
 .jc-server-group .server-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .jc-server-group .server-buttons .btn{min-width:0}
-.jc-server-group-ads:not(:has(.btn:not([hidden]))){display:none}
-/* the clean panel is never hidden, even if it ever ends up with no buttons */
-/* a server that failed keeps its place: greyed with a فشل tag, still clickable */
-.jc-server-group .btn.jc-server-failed{opacity:.55;filter:grayscale(.5)}
-.jc-fail-tag{font-size:.58rem;padding:1px 5px;border-radius:6px;background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-weight:800}
+.jc-server-group:not(:has(.btn:not([hidden]))){display:none}
 @media(max-width:700px){
  .jc-server-toolbar #server-list.jc-server-groups{grid-template-columns:1fr;gap:8px}
  .jc-server-toolbar #server-list .jc-server-group{padding:10px 10px 11px;border-radius:12px}
@@ -327,15 +310,6 @@ img,video,iframe{max-width:100%}
  .player-loading{margin-top:5px;font-size:.78rem}
  .jc-cinema-badge{padding:7px 8px;gap:8px}
 }
-.jc-kids-block{border:1px solid rgba(250,204,21,.45);background:linear-gradient(180deg,rgba(250,204,21,.09),rgba(10,21,40,.6));border-radius:14px;padding:18px;margin:14px 0}
-.jc-kids-block[hidden]{display:none!important}
-.jc-kids-block h2{margin:0 0 8px;font-size:1.05rem;color:#fde68a}
-.jc-kids-block p{margin:0 0 14px;color:var(--muted);font-size:.88rem;line-height:1.7}
-.player-loading.is-failed{color:#fecaca;font-weight:700}
-#player-next{margin-inline-start:8px;min-height:34px;padding:6px 12px;font-size:.78rem}
-#player-next[hidden]{display:none!important}
-/* Panels we hide from JS must really disappear, even where a class sets display. */
-.jc-server-toolbar[hidden], .player-box[hidden], .player-tools[hidden], #player-status[hidden], #jc-summary[hidden], #jc-editorial[hidden], #jc-related-block[hidden], .jc-kids-block[hidden]{display:none!important}
 </style>
   <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
 
@@ -347,7 +321,7 @@ img,video,iframe{max-width:100%}
       <span class="brand-tag" id="watch-brand">JustCinema</span>
       <a class="btn jc-home-link" href="index.html"><span aria-hidden="true">←</span><strong>الرئيسية</strong></a>
       <a class="btn" href="profiles.html">مساحتي</a>
-      <a class="btn owner-only" id="watch-reports-link" href="reports.html" hidden>البلاغات</a>
+      <a class="btn" href="reports.html">البلاغات</a>
     </div>
 
   </header>
@@ -366,44 +340,32 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
-    <section class="jc-kids-block" id="jc-kids-block" hidden>
-      <h2>🚸 العمل ده مش متاح في بروفايل الأطفال</h2>
-      <p id="jc-kids-block-text">بروفايل الأطفال بيعرض أعمال الكرتون والعائلة بس. العمل اللي فتحته مش من ضمنها، عشان كده المشغل اتقفل.</p>
-      <a class="btn" href="index.html">← رجوع للرئيسية</a>
-    </section>
-
-    <section class="jc-kids-block" id="jc-media-error" hidden>
-      <h2>مش لاقيين العمل ده</h2>
-      <p>الرابط مش صح أو العمل مش موجود على TMDB. ارجع للرئيسية واختار العمل من هناك.</p>
-      <a class="btn" href="index.html">← رجوع للرئيسية</a>
-    </section>
-
     <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة.</p>
 
     <div class="jc-server-toolbar">
     <div class="jc-server-groups" id="server-list">
       <div class="jc-server-group">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات نظيفة</span></div>
-        <div class="jc-server-group-note">بتشتغل جوه الحماية. AnyEmbed بيعرض إعلان قصير قبل ما يشتغل.</div>
+        <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
         <div class="row server-buttons">
-          <button class="btn active jc-external-server" type="button" data-server="vidnext" title="السيرفر الافتراضي للمشاهدة؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي؛ بيشتغل جوه الحماية"><span>VidNest</span></button>
-          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي؛ بيعرض إعلان قبل التشغيل"><span>AnyEmbed</span></button>
-          <button class="btn jc-external-server" type="button" data-server="cinezo" title="سيرفر خارجي؛ بيعرض تحقق بشري قبل التشغيل أحيانًا"><span>Cinezo</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي؛ ممكن يطلب إزالة الحماية، ولو مفتحش هننقل تلقائيًا"><span>VidRift</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي؛ ممكن يعمل تحقق أمني، ولو مفتحش هننقل تلقائيًا"><span>VidRock</span></button>
+          <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
+          <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي"><span>AnyEmbed</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
         <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
         <div class="row server-buttons">
-          <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بيشتغل من غير حماية، بياخد من 9 لـ 33 ثانية ولو مفتحش جرّب تاني"><span>VidZee</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ بيرفض الحماية وبيعرض إعلانات"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي؛ بيرفض الحماية وبيعرض إعلانات"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي؛ بيرفض يشتغل جوه أي حماية، فمكانه هنا من غير حماية"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidRock</span><span class="jc-ad-tag">AD</span></button>
         </div>
       </div>
     </div>
@@ -447,8 +409,7 @@ img,video,iframe{max-width:100%}
       <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
     </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
-      <span id="player-status-text">جاري تجهيز المشغل...</span>
-      <button class="btn" id="player-next" type="button" hidden>جرّب السيرفر التالي</button>
+      جاري تجهيز المشغل...
     </div>
 
     <section class="jc-editorial panel" id="jc-editorial" aria-label="تفاصيل العمل" hidden>
@@ -475,8 +436,8 @@ img,video,iframe{max-width:100%}
     <h2 style="font-size:1rem;margin:0 0 8px">الإبلاغ عن مشكلة</h2>
 
     <p class="muted">
-      لو حصلت مشكلة في بيانات العمل أو في سيرفر مش شغال، ابعت بلاغ. البلاغ بيتبعت للأونر وبيتحفظ كمان على الجهاز ده كنسخة.
-      لو الإرسال مش متاح (مفيش اتصال بقاعدة البيانات)، البلاغ هيفضل على الجهاز بس وهنقولك كده.
+      يمكنك تسجيل بلاغ محلي عن مشكلة في بيانات العمل أو رابط المنصة.
+      البلاغات في هذه النسخة تُحفظ على هذا الجهاز فقط، وليست مرسلة إلى لوحة الأونر.
     </p>
 
     <div class="row" style="margin-top:12px">
@@ -484,7 +445,6 @@ img,video,iframe{max-width:100%}
         ⚑ تسجيل بلاغ
       </button>
     </div>
-    <p class="muted" id="report-status-note" role="status" aria-live="polite"></p>
   </section>
 
   <footer class="site-credit">
@@ -508,12 +468,7 @@ const params = new URLSearchParams(location.search);
 const customId = params.get("custom");
 
 const mediaType = customId ? "custom" : (params.get("type") === "tv" ? "tv" : "movie");
-const rawId = params.get("id");
-const hasMedia = Boolean(customId || (rawId && String(rawId).trim()));
-const mediaId = hasMedia ? String(customId || rawId).trim() : "";
-// A watch URL with no title id used to fall back to a hardcoded title. Send the
-// visitor home instead of silently playing something they did not ask for.
-if (!hasMedia) location.replace("index.html");
+const mediaId = customId || params.get("id") || "550";
 
 const season = params.get("season");
 const episode = params.get("episode");
@@ -524,24 +479,16 @@ let mediaData = {
   title: ""
 };
 
-let currentServer = "vidnext";
-const KIDS_SERVERS = ["vidnext", "vidnest"];
+let currentServer = "cinezo";
+const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidzee", "vidora"];
 let customSources = [];
 let customHls = null;
 let customVideo = null;
 const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
-const customSupabase = (function () {
-  try {
-    if (window.__jcSupabaseClient) return window.__jcSupabaseClient;
-    if (!(window.supabase && window.supabase.createClient)) return null;
-    window.__jcSupabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    return window.__jcSupabaseClient;
-  } catch (error) {
-    console.warn("Supabase client unavailable:", error);
-    return null;
-  }
-})();
+const customSupabase = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 /* أدوات عامة */
 
@@ -613,97 +560,6 @@ function getActiveProfile() {
 function isKidsProfile() {
   const profile = getActiveProfile();
   return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
-}
-
-/* حماية بروفايل الأطفال: العمل لازم يكون كرتون/عائلة ومش للكبار. */
-const KIDS_ALLOWED_CERTS = ["G", "PG", "TV-Y", "TV-Y7", "TV-G", "U"];
-
-function kidsCertifications(data) {
-  const out = [];
-  const wanted = ["US", "EG", "GB"];
-  if (mediaType === "tv") {
-    const ratings = data && data.content_ratings && Array.isArray(data.content_ratings.results) ? data.content_ratings.results : [];
-    ratings.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
-      if (item.rating) out.push(String(item.rating).toUpperCase());
-    });
-  } else {
-    const releases = data && data.release_dates && Array.isArray(data.release_dates.results) ? data.release_dates.results : [];
-    releases.filter(function (item) { return wanted.includes(item.iso_3166_1); }).forEach(function (item) {
-      (Array.isArray(item.release_dates) ? item.release_dates : []).forEach(function (row) {
-        if (row && row.certification) out.push(String(row.certification).toUpperCase());
-      });
-    });
-  }
-  return out;
-}
-
-function kidsAllowsTitle(data) {
-  if (!data || data.adult === true) return false;
-  const genres = Array.isArray(data.genres) ? data.genres.map(function (g) { return Number(g.id); }) : [];
-  const animation = genres.includes(16);
-  const family = genres.includes(10751) || genres.includes(10762);
-  if (!animation || !family) return false;
-  const blocked = kidsCertifications(data).find(function (cert) { return !KIDS_ALLOWED_CERTS.includes(cert); });
-  return !blocked;
-}
-
-function hidePlayerArea() {
-  const toolbar = document.querySelector(".jc-server-toolbar");
-  const box = document.querySelector(".player-box");
-  const tools = document.querySelector(".player-tools");
-  const status = document.getElementById("player-status");
-  [toolbar, box, tools, status].forEach(function (node) { if (node) node.hidden = true; });
-}
-
-function showKidsBlock(title) {
-  hidePlayerArea();
-  ["jc-summary", "jc-editorial", "jc-related-block"].forEach(function (id) {
-    const node = document.getElementById(id);
-    if (node) node.hidden = true;
-  });
-  const text = document.getElementById("jc-kids-block-text");
-  if (text && title) {
-    text.textContent = "«" + title + "» مش من أعمال الكرتون والعائلة، فمش متاح في بروفايل الأطفال. المشغل اتقفل بدل ما يفتح.";
-  }
-  const panel = document.getElementById("jc-kids-block");
-  if (panel) panel.hidden = false;
-  document.getElementById("media-meta").textContent = "";
-  document.getElementById("media-rating").textContent = "";
-  document.getElementById("episode-meta").textContent = "";
-  const status = document.getElementById("player-status");
-  if (status) status.textContent = "";
-}
-
-function showMediaError() {
-  hidePlayerArea();
-  const panel = document.getElementById("jc-media-error");
-  if (panel) panel.hidden = false;
-  document.getElementById("media-title").textContent = "مش لاقيين العمل ده";
-  document.getElementById("media-meta").textContent = "";
-}
-
-function updateShareMeta(title, overview, posterPath) {
-  const origin = location.origin;
-  let shareUrl = origin + "/watch.html?type=" + encodeURIComponent(mediaType) + "&id=" + encodeURIComponent(mediaId);
-  if (mediaType === "tv" && season != null && episode != null) {
-    shareUrl += "&season=" + encodeURIComponent(season) + "&episode=" + encodeURIComponent(episode);
-  }
-  const image = posterPath ? "https://image.tmdb.org/t/p/w500" + posterPath : origin + "/assets/og-default.jpg";
-  const description = String(overview || "شاهد تفاصيل العمل والمشغل على JustCinema مع سيرفرات مشاهدة متعددة وحلقات المسلسلات.").slice(0, 200);
-  const heading = title ? title + " — JustCinema" : "JustCinema — مشاهدة أفلام ومسلسلات";
-  function setMeta(selector, value) {
-    const node = document.querySelector(selector);
-    if (node) node.setAttribute("content", value);
-  }
-  setMeta('meta[property="og:title"]', heading);
-  setMeta('meta[property="og:description"]', description);
-  setMeta('meta[property="og:image"]', image);
-  setMeta('meta[property="og:type"]', mediaType === "tv" ? "video.tv_show" : "video.movie");
-  setMeta('meta[name="twitter:title"]', heading);
-  setMeta('meta[name="twitter:description"]', description);
-  setMeta('meta[name="twitter:image"]', image);
-  const canonical = document.getElementById("jc-canonical");
-  if (canonical) canonical.setAttribute("href", shareUrl);
 }
 
 function getActiveProfileName() {
@@ -932,7 +788,7 @@ function playCustomSource(index) {
       customHls.loadSource(source.url);
       customHls.attachMedia(customVideo);
       customHls.on(Hls.Events.ERROR, function(_event, detail) {
-        if (detail.fatal) setPlayerStatus("تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.", { failed: true });
+        if (detail.fatal) document.getElementById("player-status").textContent = "تعذر تشغيل المصدر. جرّب المصدر الاحتياطي.";
       });
     } else {
       customVideo.src = source.url;
@@ -941,32 +797,20 @@ function playCustomSource(index) {
   document.querySelectorAll("#server-list button").forEach(function(button, i) {
     button.classList.toggle("active", i === index);
   });
-  setPlayerStatus(source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.");
+  document.getElementById("player-status").textContent =
+    source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
   updatePlaybackTools();
   if (source.type !== "embed") customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
 }
 
 async function loadMedia() {
-  const append = mediaType === "tv" ? "?append_to_response=content_ratings" : "?append_to_response=release_dates";
-  const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}${append}`;
+  const endpoint = `${mediaType}/${encodeURIComponent(mediaId)}`;
 
   const data = await tmdbRequest(endpoint);
-
-  // Kids profiles only get animation/family titles that are not adult and not
-  // rated above a kids certificate. The check runs before anything is played.
-  if (isKidsProfile() && !kidsAllowsTitle(data)) {
-    mediaData = { id: mediaId, media_type: mediaType, title: data.title || data.name || "العمل", poster_path: data.poster_path || "", vote_average: 0 };
-    document.title = `${mediaData.title} — JustCinema`;
-    document.getElementById("media-title").textContent = mediaData.title;
-    showKidsBlock(mediaData.title);
-    updateShareMeta(mediaData.title, data.overview, data.poster_path);
-    return;
-  }
 
   mediaData = {
     id: mediaId,
     media_type: mediaType,
-    original_language: data.original_language || "",
     title: data.title || data.name || data.original_title || data.original_name || `عمل رقم ${mediaId}`,
     poster_path: data.poster_path || "",
     vote_average: Number(data.vote_average || 0),
@@ -978,8 +822,6 @@ async function loadMedia() {
   document.getElementById("media-title").textContent =
     mediaData.title;
 
-  updateShareMeta(mediaData.title, data.overview, data.poster_path);
-
   document.getElementById("media-meta").textContent =
     `${mediaType === "tv" ? "مسلسل" : "فيلم"} • ${
       data.release_date || data.first_air_date || "التاريخ غير متاح"
@@ -987,14 +829,13 @@ async function loadMedia() {
 
   if (mediaType === "tv" && season !== null && episode !== null) {
     document.getElementById("episode-meta").textContent =
-      `${seasonLabel(season)} • الحلقة ${episode}`;
+      `الموسم ${season} • الحلقة ${episode}`;
   }
 
   document.getElementById("media-rating").textContent =
     `★ تقييم TMDB: ${mediaData.vote_average.toFixed(1)} / 10`;
 
   recordHistory();
-  orderServersForTitle();
   loadCinemaAvailability();
   loadEditorialDetails(data).catch(error => console.warn("Editorial details unavailable:", error));
 }
@@ -1045,7 +886,6 @@ async function loadEditorialDetails(data) {
     }).join("");
   }
   if(mediaType==="tv")await loadEpisodeNavigation(data);
-  if(isKidsProfile()){document.getElementById("jc-related-block").hidden=true;return;}
   let related=recommendations&&Array.isArray(recommendations.results)?recommendations.results:[];
   let relatedTitle="أعمال مشابهة";
   if(mediaType==="movie"&&data.belongs_to_collection&&data.belongs_to_collection.id){
@@ -1064,7 +904,6 @@ async function loadEditorialDetails(data) {
     }).join("");
   }
 }
-function seasonLabel(value){return Number(value)===0?"حلقات خاصة":"الموسم "+Number(value);}
 async function loadEpisodeNavigation(data) {
   const block=document.getElementById("jc-episodes-block");
   block.hidden=false;
@@ -1075,15 +914,11 @@ async function loadEpisodeNavigation(data) {
 
   const seasonSelect=document.getElementById("jc-season-select");
   const episodeSelect=document.getElementById("jc-episode-select");
-  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0)
-    .sort((a,b)=>Number(a.season_number)-Number(b.season_number));
+  const seasons=(Array.isArray(data.seasons)?data.seasons:[]).filter(item=>Number.isInteger(Number(item.season_number))&&Number(item.episode_count)>0);
   if(!seasons.length){seasonSelect.innerHTML='<option value="">لا توجد مواسم متاحة</option>';episodeSelect.innerHTML='<option value="">لا توجد حلقات</option>';return;}
-  // Season 0 is TMDB's specials bucket. Open on the first real season instead.
-  const realSeasons=seasons.filter(item=>Number(item.season_number)>0);
-  const defaultSeason=Number((realSeasons[0]||seasons[0]).season_number);
-  const requestedSeason=season==null?defaultSeason:Number(season);
-  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:defaultSeason;
-  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">'+jcEscape(seasonLabel(item.season_number))+'</option>').join("");
+  const requestedSeason=season==null?Number(seasons[0].season_number):Number(season);
+  const selectedSeason=seasons.some(item=>Number(item.season_number)===requestedSeason)?requestedSeason:Number(seasons[0].season_number);
+  seasonSelect.innerHTML=seasons.map(item=>'<option value="'+Number(item.season_number)+'">الموسم '+Number(item.season_number)+'</option>').join("");
   seasonSelect.value=String(selectedSeason);
 
   let seasonData;
@@ -1104,8 +939,7 @@ async function loadEpisodeNavigation(data) {
   let prev=idx>0?{s:selectedSeason,e:Number(eps[idx-1].episode_number)}:null;
   let next=idx>=0&&idx<eps.length-1?{s:selectedSeason,e:Number(eps[idx+1].episode_number)}:null;
   if(!prev){
-    // Never link "السابق" back into the specials bucket from a real season.
-    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason&&!(Number(selectedSeason)>0&&Number(item.season_number)===0)).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
+    const earlier=seasons.filter(item=>Number(item.season_number)<selectedSeason).sort((a,b)=>Number(b.season_number)-Number(a.season_number))[0];
     if(earlier){try{const ps=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(earlier.season_number));if(ps.episodes&&ps.episodes.length)prev={s:Number(earlier.season_number),e:Number(ps.episodes[ps.episodes.length-1].episode_number)};}catch(_){}}
   }
   if(!next){
@@ -1113,9 +947,9 @@ async function loadEpisodeNavigation(data) {
     if(later){try{const ns=await tmdbRequest("tv/"+encodeURIComponent(mediaId)+"/season/"+Number(later.season_number));if(ns.episodes&&ns.episodes.length)next={s:Number(later.season_number),e:Number(ns.episodes[0].episode_number)};}catch(_){}}
   }
   const current=eps[idx],name=current&&current.name?current.name:"الحلقة "+selectedEpisode;
-  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← '+jcEscape(seasonLabel(prev.s))+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>السابق</small><strong>دي أول حلقة</strong></span>';
-  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>'+jcEscape(seasonLabel(next.s))+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled" aria-disabled="true"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
-  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>'+jcEscape(seasonLabel(selectedSeason))+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
+  const prevHtml=prev?'<a class="jc-episode-link" href="'+jcWatchUrl("tv",mediaId,prev.s,prev.e)+'"><small>السابق</small><strong>← الموسم '+prev.s+' • الحلقة '+prev.e+'</strong></a>':'<span class="jc-episode-link is-disabled"><small>السابق</small><strong>لا توجد حلقة</strong></span>';
+  const nextHtml=next?'<a class="jc-episode-link is-next" href="'+jcWatchUrl("tv",mediaId,next.s,next.e)+'"><small>التالي</small><strong>الموسم '+next.s+' • الحلقة '+next.e+' ←</strong></a>':'<span class="jc-episode-link is-disabled"><small>التالي</small><strong>لا توجد حلقة متاحة</strong></span>';
+  document.getElementById("jc-episode-nav").innerHTML=prevHtml+'<div class="jc-current-episode"><small>تشاهد الآن</small><strong>'+jcEscape(name)+'</strong><span>الموسم '+selectedSeason+' • الحلقة '+selectedEpisode+'</span></div>'+nextHtml;
 }
 
 /* Show the cinema label only when TMDB currently lists this movie in Egypt's now-playing results. */
@@ -1158,428 +992,65 @@ function getPlayerParams() {
 }
 
 let playerLoadTimer = null;
-let playerBlankTimer = null;
 let playerLoadToken = 0;
-let currentServerState = "idle";
 
-/* What each server actually did with a sample of 12 titles (recent films, older
-   films, series episodes, cartoons, anime, Arabic films, and the film that was
-   reported), plus a 23-title pass for the providers that answer without
-   JavaScript, run on 27 Dec 2026:
-     vidnext  6 of 9 tested titles played
-     vidnest  5 of 8
-     vidzee   3 of 8
-     vidy     4 of 12
-     anyembed 8 of 8, but it shows an ad before playing
-     vidfast  no playable source on any title tried
-     autoembed "could not find a playable source" on 23 of 23
-     vidapi   "Media not found" on the reported film
-     vidora   refuses to run inside a sandbox on 23 of 23 ("Sandboxed embeds
-              aren't supported ... remove the attribute")
-     vidrift, vidrock  Cloudflare challenge to every request (403)
-     cinezo   an "are you a robot" challenge on every render
-   Sandbox test on 27 Dec 2026 (each provider loaded twice, sandboxed and
-   unguarded, on the two Arabic titles he named):
-     vidnest, vidnext  load under the sandbox
-     anyembed          loads under the sandbox, with an ad first
-     vidzee, vidy, autoembed, vidapi  refuse a sandbox and play without one
-     vidora            refuses any sandbox outright
-     vidfast, vidrock, vidrift, cinezo  do not load either way from here
-   cinezo, vidrift and vidrock are kept in the clean list anyway: their failures
-   were an nginx 403 and Cloudflare challenges, which may be aimed at this
-   datacenter IP rather than at a phone in Egypt. The fallback handles them if
-   they do not open. vidzee, vidy, autoembed, vidapi and vidora refuse a sandbox
-   and live in the ad list, which runs without one. */
-   The challenges for cinezo, vidrift and vidrock may be an artefact of the
-   datacenter IP the sample ran from, so those three are not demoted for it;
-   they are ordered after the measured ones. vidora is demoted: its refusal is
-   explicit and does not depend on the network.
-   The order below is that measurement, best pass rate first. */
-const SERVER_PASS_RATE = { vidnext: 0.67, vidnest: 0.63, vidzee: 0.38, vidy: 0.33, anyembed: 1, vidfast: 0, autoembed: 0, vidapi: 0, vidora: 0 };
-/* anyembed's 1.0 is only when its ad runs, so it sits last in the clean list
-   rather than first: an ad before every default load is what he asked to avoid. */
-/* Ten Arabic titles from 1958 to 2024 (Egyptian, Saudi, Lebanese), run on
-   27 Dec 2026. Played, out of ten:
-     vidy     9  (it is in the second list because of its ads)
-     vidnext  2
-     vidzee   2  (it resolves the title and then shows no playable source)
-     anyembed 1
-     vidnest  1
-     cinezo   0  (human-check page)
-   So no clean server is useful for Arabic catalogue: the page says so plainly
-   and points at the ad list instead of pretending. */
-const SERVER_ARABIC_RATE = { vidy: 0.9, vidnext: 0.2, vidzee: 0.2, anyembed: 0.1, vidnest: 0.1, cinezo: 0 };
-/* Kept only as a label, not as a reason to hide a button. Vidora and VidRift
-   refuse any sandbox, so they now sit in the ad list, which runs without one.
-   No server in the clean list refuses a sandbox, so this list is empty. */
-const SERVER_STATIC_SANDBOX_BLOCKED = [];
-/* Clean list first (only servers that work under the sandbox), then the ad list
-   (no sandbox). Each group is in measured order. */
-const SERVER_ORDER = ["vidnext", "vidnest", "anyembed", "cinezo", "vidrift", "vidrock", "vidzee", "vidy", "autoembed", "vidapi", "vidora", "vidfast"];
-const SERVER_LABELS = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
-// How long each provider may take to hand back a loaded frame. Slow providers
-// get their documented start time; anything past it counts as a dead server.
-const SERVER_LOAD_TIMEOUT = { vidnext: 50000, vidzee: 35000, vidnest: 28000, vidora: 22000, default: 20000 };
-/* The exact sandbox: scripts, same-origin, presentation and forms so a player can
-   work; no allow-popups and no allow-top-navigation, which are the two that let a
-   provider open a tab or redirect this page (the gambling-tab behaviour). Those
-   two are deliberately absent and must stay absent. */
-const PLAYER_SANDBOX_ATTR = "allow-scripts allow-same-origin allow-presentation allow-forms";
-// Origins whose player posts ready/error events. Only these can confirm playback.
-const SERVER_ORIGINS = {
-  cinezo: "https://player.cinezo.live",
-  anyembed: "https://anyembed.xyz",
-  vidnest: "https://vidnest.pro",
-  vidnext: "https://vidnext.pro",
-  vidzee: "https://player.vidzee.wtf",
-  vidrock: "https://vidrock.net",
-  vidrift: "https://embed.vidrift.net",
-  vidy: "https://vidy.st",
-  vidfast: "https://player.vidfast.vc",
-  vidora: "https://vidora.ac",
-  autoembed: "https://autoembed.sbs",
-  vidapi: "https://vidapi.ru"
-};
-
-function serverTimeout(server) {
-  return SERVER_LOAD_TIMEOUT[server] || SERVER_LOAD_TIMEOUT.default;
-}
-
-/* ---------------------------------------------------------------------------
-   Server health.
-   What a provider does here is learned, not guessed: a server that only starts
-   once the sandbox is gone, or that serves a different title than the one we
-   asked for, is remembered and moved out of the clean list. The record lives in
-   localStorage so it survives a reload, and window.JCServers can inspect or
-   reset it.
---------------------------------------------------------------------------- */
-const JC_HEALTH_KEY = "jc_server_health_v2";
-const deadThisSession = new Set();
-let retryMode = false;
-let adJumpMode = false;
-
-function readHealth() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(JC_HEALTH_KEY) || "{}");
-    return raw && typeof raw === "object" ? raw : {};
-  } catch { return {}; }
-}
-function writeHealth(map) {
-  try { localStorage.setItem(JC_HEALTH_KEY, JSON.stringify(map)); } catch {}
-}
-function serverHealth(server) {
-  const map = readHealth();
-  return map[server] && typeof map[server] === "object" ? map[server] : {};
-}
-function setServerFlag(server, flag, value) {
-  const map = readHealth();
-  map[server] = Object.assign({}, map[server], { [flag]: value });
-  writeHealth(map);
-}
-function isSandboxBlocked(server) {
-  return SERVER_STATIC_SANDBOX_BLOCKED.indexOf(server) >= 0 || serverHealth(server).sandboxBlocked === true;
-}
-function isWrongTitleServer(server) { return Number(serverHealth(server).wrongTitle || 0) >= 2; }
-function isDemotedServer(server) { return isSandboxBlocked(server) || isWrongTitleServer(server); }
-function kidsServers() { return KIDS_SERVERS.filter(function (id) { return !isDemotedServer(id); }); }
-
-/* A server that is known to be bad keeps its place in the list: it is greyed
-   with a فشل tag, never removed, so it is always there to pick. */
-function markServerButtonFailed(server, note) {
-  const button = document.querySelector('#server-list [data-server="' + server + '"]');
-  if (!button) return;
-  button.classList.add("jc-server-failed");
-  if (!button.querySelector(".jc-fail-tag")) {
-    const tag = document.createElement("span");
-    tag.className = "jc-fail-tag";
-    tag.textContent = "فشل";
-    button.appendChild(tag);
+function selectServer(server, showMessage = true) {
+  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
+  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
+  if (!["cinezo", "anyembed", "vidnest", "vidnext", "vidzee", "vidrock", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
+    return;
   }
-  if (note) button.title = note;
-}
-function clearServerButtonFailed(server) {
-  const button = document.querySelector('#server-list [data-server="' + server + '"]');
-  if (!button) return;
-  button.classList.remove("jc-server-failed");
-  const tag = button.querySelector(".jc-fail-tag");
-  if (tag) tag.remove();
-}
-function applyServerHealth() {
-  document.querySelectorAll("#server-list [data-server]").forEach(function (button) {
-    const id = button.dataset.server;
-    if (isWrongTitleServer(id)) markServerButtonFailed(id, "السيرفر ده بيعرض عمل تاني غير اللي طلبته");
-    else if (isSandboxBlocked(id)) markServerButtonFailed(id, "السيرفر ده مش بيشتغل جوه الحماية");
-  });
-}
-
-/* Per-title memory: once a server is known to play a title, open that one first
-   next time, and never retry the ones that already failed on it. */
-const JC_TITLE_KEY = "jc_title_server_v2";
-
-function readTitleMemory() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(JC_TITLE_KEY) || "{}");
-    return raw && typeof raw === "object" ? raw : {};
-  } catch { return {}; }
-}
-function writeTitleMemory(map) {
-  const keys = Object.keys(map);
-  if (keys.length > 200) keys.slice(0, keys.length - 200).forEach(function (key) { delete map[key]; });
-  try { localStorage.setItem(JC_TITLE_KEY, JSON.stringify(map)); } catch {}
-}
-function titleKey() { return String(mediaType || "movie") + ":" + String(mediaId || ""); }
-function rememberedServer() {
-  const entry = readTitleMemory()[titleKey()];
-  return entry && entry.working ? entry.working : null;
-}
-function rememberWorkingServer(server) {
-  if (!mediaId) return;
-  const map = readTitleMemory();
-  map[titleKey()] = Object.assign({}, map[titleKey()], { working: server, at: Date.now() });
-  writeTitleMemory(map);
-}
-function rememberDeadTitleServer(server) {
-  if (!mediaId) return;
-  const map = readTitleMemory();
-  const entry = Object.assign({ working: null, dead: [] }, map[titleKey()]);
-  entry.dead = Array.from(new Set([].concat(entry.dead || [], [server]))).slice(-8);
-  if (entry.working === server) entry.working = null;
-  map[titleKey()] = entry;
-  writeTitleMemory(map);
-}
-function titleDeadServers() {
-  const entry = readTitleMemory()[titleKey()];
-  return new Set(entry && Array.isArray(entry.dead) ? entry.dead : []);
-}
-
-window.JCServers = {
-  health: function () { return readHealth(); },
-  titles: function () { return readTitleMemory(); },
-  reset: function (server) {
-    const map = readHealth();
-    if (server) delete map[server];
-    else Object.keys(map).forEach(function (key) { delete map[key]; });
-    writeHealth(map);
-    location.reload();
-  }
-};
-
-function setPlayerStatus(text, options = {}) {
-  const box = document.getElementById("player-status");
-  const label = document.getElementById("player-status-text");
-  const next = document.getElementById("player-next");
-  if (label) label.textContent = text;
-  if (box) {
-    box.classList.toggle("is-failed", Boolean(options.failed));
-    if (!label) box.textContent = text;
-  }
-  if (next) next.hidden = !options.next;
-}
-
-function isArabicTitle() {
-  return String(mediaData && mediaData.original_language || "") === "ar";
-}
-
-/* Arabic catalogue lives on different servers than the general one, so an
-   Arabic title starts on the clean server that actually carries it and the
-   list is reordered to match. */
-function orderServersForTitle() {
-  if (!isArabicTitle()) return;
-  const cleanBox = document.querySelector(".jc-server-group:not(.jc-server-group-ads) .server-buttons");
-  if (!cleanBox) return;
-  const buttons = Array.from(cleanBox.querySelectorAll("[data-server]"));
-  buttons.sort(function (a, b) {
-    const ra = SERVER_ARABIC_RATE[a.dataset.server];
-    const rb = SERVER_ARABIC_RATE[b.dataset.server];
-    return (rb == null ? -1 : rb) - (ra == null ? -1 : ra);
-  });
-  buttons.forEach(function (button) { cleanBox.appendChild(button); });
-  const best = buttons.length ? buttons[0].dataset.server : null;
-  if (!best) return;
-  document.querySelectorAll("[data-server]").forEach(function (button) {
-    button.classList.toggle("active", button.dataset.server === best);
-  });
-  // Only restart on the better server while nothing is playing yet.
-  if (currentServerState !== "ready" && !customId) {
-    currentServer = best;
-    selectServer(best, false);
-  }
-}
-
-function isAdGroupButton(server) {
-  const button = document.querySelector('#server-list [data-server="' + server + '"]');
-  return Boolean(button && button.closest(".jc-server-group-ads"));
-}
-
-function nextServerInBox(server, options = {}) {
-  const buttons = Array.from(document.querySelectorAll("#server-list [data-server]")).filter(button => !button.hidden);
-  const titleDead = titleDeadServers();
-  const inGroup = options.sameGroup
-    ? buttons.filter(button => isAdGroupButton(button.dataset.server) === isAdGroupButton(server))
-    : buttons;
-  const pool = options.skipDead
-    ? inGroup.filter(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server))
-    : inGroup;
-  if (!pool.length) return null;
-  const index = pool.findIndex(button => button.dataset.server === server);
-  const start = index >= 0 ? index + 1 : 0;
-  for (let step = 0; step < pool.length; step += 1) {
-    const candidate = pool[(start + step) % pool.length].dataset.server;
-    if (candidate !== server) return candidate;
-  }
-  return null;
-}
-
-/* Every server has now failed once: offer a real retry instead of spinning. */
-/* Every server in the group has failed. On the clean list that usually means
-   the title is not there at all, so say so and let him decide whether to take
-   it on an ad server. Nothing moves him there on its own. */
-function showRetryState() {
-  const button = document.getElementById("player-next");
-  if (!button) return;
-
-  if (!isAdGroupButton(currentServer)) {
-    adJumpMode = true;
-    retryMode = false;
-    setPlayerStatus(isArabicTitle()
-      ? "العمل العربي ده مش متاح على السيرفرات النظيفة. Vidy عنده نسخة منه، وتقدر تشغله من السيرفرات اللي عليها إعلانات."
-      : "العمل ده مش متاح على السيرفرات النظيفة دلوقتي. لو عايز تتفرج عليه، تقدر تشغله على سيرفر من اللي عليها إعلانات.", { failed: true });
-    button.textContent = "شغّله على سيرفر بإعلانات";
-  } else {
-    adJumpMode = false;
-    retryMode = true;
-    setPlayerStatus("جرّبنا كل السيرفرات اللي في القائمة دي ومفيش واحد شغال. اضغط إعادة المحاولة بعد لحظة.", { failed: true });
-    button.textContent = "إعادة المحاولة";
-  }
-  button.hidden = false;
-}
-
-/* First ad server that has not already failed for this title. */
-function firstAdServer() {
-  const buttons = Array.from(document.querySelectorAll("#server-list [data-server]"))
-    .filter(button => !button.hidden && isAdGroupButton(button.dataset.server));
-  const titleDead = titleDeadServers();
-  const fresh = buttons.find(button => !deadThisSession.has(button.dataset.server) && !titleDead.has(button.dataset.server));
-  if (isArabicTitle() && buttons.some(button => button.dataset.server === "vidy") && !titleDead.has("vidy")) return "vidy";
-  return fresh ? fresh.dataset.server : (buttons[0] ? buttons[0].dataset.server : null);
-}
-
-function markServerFailed(server, token, reason) {
-  if (token !== playerLoadToken) return;
-  currentServerState = "failed";
-  clearTimeout(playerLoadTimer);
-  clearTimeout(playerBlankTimer);
-  const label = SERVER_LABELS[server] || "السيرفر";
-
-  deadThisSession.add(server);
-  markServerButtonFailed(server);
-  if (reason === "wrong-title" || reason === "blank-frame") rememberDeadTitleServer(server);
-
-  if (reason === "wrong-title") setPlayerStatus(label + " بيعرض عمل تاني غير اللي طلبته، جرّب التالي.", { failed: true });
-  else if (reason === "blank-frame") setPlayerStatus(label + " فتح صفحة فاضية من غير مشغل، جرّب التالي.", { failed: true });
-  else setPlayerStatus("السيرفر ده مش شغال، جرّب التالي.", { failed: true });
-
-  // Stay inside the group the visitor is on: a clean-list failure never drops
-  // him into the ad servers on its own.
-  const next = nextServerInBox(server, { skipDead: true, sameGroup: true });
-  if (!next) { showRetryState(); return; }
-  setPlayerStatus("السيرفر ده مش شغال، اتنقلنا لـ " + (SERVER_LABELS[next] || "السيرفر") + ".", { failed: true });
-  playerLoadTimer = setTimeout(function () {
-    if (token !== playerLoadToken || currentServer !== server) return;
-    selectServer(next, false, { auto: true });
-  }, 1800);
-}
-
-function markServerLoaded(server, token) {
-  if (token !== playerLoadToken) return;
-  currentServerState = "loaded";
-  clearTimeout(playerLoadTimer);
-  const label = SERVER_LABELS[server] || "السيرفر";
-  const next = nextServerInBox(server, { skipDead: true, sameGroup: true });
-
-  // A loaded frame is not a playing video. Watch the frame itself: a provider
-  // that served "media not found" leaves an empty document with no player
-  // inside it, while a real player always embeds one.
-  clearTimeout(playerBlankTimer);
-  playerBlankTimer = setTimeout(function () {
-    if (token !== playerLoadToken || currentServer !== server) return;
-    if (currentServerState !== "loaded") return;
-    let children = 0;
-    try { children = playerFrame.contentWindow ? playerFrame.contentWindow.length : 0; } catch { children = 1; }
-    if (children > 0) return;
-    markServerFailed(server, token, "blank-frame");
-  }, 8000);
-
-  setPlayerStatus("المشغل اتحمّل على " + label + ". لو الشاشة فاضية هننقل تلقائيًا للسيرفر اللي بعده.", { next: Boolean(next) });
-}
-
-function markServerReady(server, token) {
-  if (token !== playerLoadToken) return;
-  currentServerState = "ready";
-  clearTimeout(playerLoadTimer);
-  clearTimeout(playerBlankTimer);
-  rememberWorkingServer(server);
-  clearServerButtonFailed(server);
-  deadThisSession.delete(server);
-  setPlayerStatus("المشغل شغال على " + (SERVER_LABELS[server] || "السيرفر") + ".");
-}
-
-function selectServer(server, showMessage = true, options = {}) {
-  // Kids profiles stay on the clean list; any other provider falls back to the first clean one.
-  if (isKidsProfile() && !kidsServers().includes(server)) server = kidsServers()[0] || KIDS_SERVERS[0];
-  if (!SERVER_ORDER.includes(server)) return;
   const token = ++playerLoadToken;
   clearTimeout(playerLoadTimer);
 
   if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== "function") {
-    setPlayerStatus("تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.", { failed: true });
+    document.getElementById("player-status").textContent =
+      "تعذر تحميل مكتبة المشغلات. تأكد من ملف analytics.js.";
     return;
   }
 
   currentServer = server;
-  currentServerState = "loading";
 
-  // Every provider runs sandboxed: scripts and presentation so it can play, no
-  // popups and no top navigation, so it cannot open a tab or redirect this page.
-  // The one exception is the probe that finds out whether a server refuses to
-  // run inside a sandbox at all.
-  // The ad list is the one that runs without a sandbox: those providers refuse
-  // a sandbox outright and the whole point of that list is that it is the
-  // unguarded option. The clean list keeps the sandbox.
-  const sandboxThis = !isAdGroupButton(server);
-  if (sandboxThis) playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
-  else playerFrame.removeAttribute("sandbox");
-
-  if (retryMode || adJumpMode) {
-    retryMode = false;
-    adJumpMode = false;
-    const nextButton = document.getElementById("player-next");
-    if (nextButton) nextButton.textContent = "جرّب السيرفر التالي";
+  // Cinezo and VidRift run sandboxed: scripts and presentation so it can play,
+  // no popups and no top navigation so it cannot open a tab or redirect this
+  // page. The other providers play without the sandbox, so it is cleared here.
+  // loadPlayer() sets the same attributes on the frame before it loads a src.
+  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
+  } else {
+    playerFrame.removeAttribute("sandbox");
   }
 
   document.querySelectorAll("[data-server]").forEach(button => {
-    button.classList.toggle("active", button.dataset.server === currentServer);
+    button.classList.toggle(
+      "active",
+      button.dataset.server === currentServer
+    );
   });
 
-  const serverLabel = SERVER_LABELS[server] || "السيرفر";
-  if (options.auto && !options.keepDead) setPlayerStatus(`اتنقلنا لـ ${serverLabel} تلقائيًا...`);
-  else if (options.unsandbox) setPlayerStatus(`بنجرّب ${serverLabel} من غير الحماية...`);
-  else setPlayerStatus(`جاري تشغيل ${serverLabel}...`);
+  const status = document.getElementById("player-status");
+  const serverNames = { cinezo: "Cinezo", anyembed: "AnyEmbed", vidnest: "VidNest", vidnext: "VidNext", vidzee: "VidZee", vidrock: "VidRock", vidfast: "VidFast", vidora: "Vidora", autoembed: "AutoEmbed", vidrift: "VidRift", vidy: "Vidy", vidapi: "VidAPI" };
+  const serverLabel = serverNames[server] || "السيرفر";
+  status.textContent = `جاري تشغيل ${serverLabel}...`;
 
-  const loaded = window.JCPlayers.loadPlayer("justcinema-player", currentServer, getPlayerParams(), { sandbox: sandboxThis });
+  const playerParams = getPlayerParams();
 
-  if (!loaded) {
-    setPlayerStatus("تعذر تجهيز رابط المشغل على " + serverLabel + ".", { failed: true, next: Boolean(nextServerInBox(server)) });
-    return;
+  const loaded = window.JCPlayers.loadPlayer(
+    "justcinema-player",
+    currentServer,
+    playerParams
+  );
+
+  if (loaded) {
+    status.textContent = "تم إرسال طلب التشغيل. بنستنى استجابة المشغل...";
+    playerLoadTimer = setTimeout(() => {
+      if (token !== playerLoadToken) return;
+      status.textContent = "السيرفر اتأخر في الاستجابة. جرّب إعادة التحميل أو السيرفر الآخر.";
+    }, 15000);
+    if (showMessage) showToast(`تم اختيار ${serverLabel}`);
+  } else {
+    status.textContent = "تعذر تجهيز رابط المشغل.";
   }
-
-  // No load event inside the provider's window means the server is not answering.
-  playerLoadTimer = setTimeout(function () {
-    if (token !== playerLoadToken || currentServerState !== "loading") return;
-    markServerFailed(server, token);
-  }, serverTimeout(server));
-
-  if (showMessage && !options.auto) showToast(`تم اختيار ${serverLabel}`);
 }
 
 const playerFrame = document.getElementById("justcinema-player");
@@ -1590,7 +1061,7 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    const hideButton = kids && !kidsServers().includes(button.dataset.server);
+    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
@@ -1598,7 +1069,7 @@ function configureServerUI() {
   });
 
   if (disclaimer && kids) {
-    const kidsNames = kidsServers().map(function (id) {
+    const kidsNames = KIDS_SERVERS.map(function (id) {
       const btn = document.querySelector('button[data-server="' + id + '"]');
       return btn ? (btn.textContent || "").trim() : id;
     });
@@ -1641,92 +1112,26 @@ window.addEventListener("message", event => {
 
   if (event.data.type === "PLAYER_EVENT" && event.data.data && typeof event.data.data === "object") {
     const detail = event.data.data;
-    if (detail.event === "play") markServerReady("vidora", playerLoadToken);
-    else if (detail.event === "pause") setPlayerStatus("Vidora: الفيديو متوقف مؤقتًا.");
-    else if (detail.event === "ended") setPlayerStatus("Vidora: انتهت المشاهدة.");
-  }
-});
-
-/* The TMDB id a provider claims to be playing, when it posts one. */
-function postedTmdbId(payload) {
-  const pools = [payload, payload && payload.data, payload && payload.media, payload && payload.data && payload.data.media];
-  const keys = ["tmdb", "tmdbId", "tmdb_id", "tmdbID"];
-  for (const pool of pools) {
-    if (!pool || typeof pool !== "object") continue;
-    for (const key of keys) {
-      const value = pool[key];
-      if (value != null && String(value).trim() !== "") return String(value).trim();
+    if (["play", "pause", "ended"].includes(detail.event)) {
+      document.getElementById("player-status").textContent =
+        detail.event === "play" ? "Vidora: الفيديو يعمل" :
+        detail.event === "pause" ? "Vidora: الفيديو متوقف مؤقتًا" :
+        "Vidora: انتهت المشاهدة";
     }
-  }
-  return null;
-}
-
-/* Ready/failed signals from the active provider. Only the current server's
-   documented origin counts, and only while that server is the active one. */
-window.addEventListener("message", event => {
-  const origin = SERVER_ORIGINS[currentServer];
-  if (!origin || event.origin !== origin) return;
-  const payload = event.data;
-  if (!payload || typeof payload !== "object") return;
-  const detail = payload.data && typeof payload.data === "object" ? payload.data : payload;
-  const words = [payload.type, payload.event, payload.name, detail.event, detail.type, detail.status]
-    .filter(value => typeof value === "string")
-    .map(value => value.toLowerCase());
-  // Some providers say which title they are playing. If it is not the one that
-  // was asked for, that is a failure like any other and the fallback takes over.
-  const postedId = postedTmdbId(payload);
-  if (postedId && mediaType !== "custom" && String(mediaId) && postedId !== String(mediaId)) {
-    setServerFlag(currentServer, "wrongTitle", Number(serverHealth(currentServer).wrongTitle || 0) + 1);
-    markServerFailed(currentServer, playerLoadToken, "wrong-title");
-    return;
-  }
-  if (words.some(word => /sandbox/.test(word)) && words.some(word => /(not.?support|remove|unsupported)/.test(word))) {
-    setServerFlag(currentServer, "sandboxBlocked", true);
-    markServerButtonFailed(currentServer, "السيرفر ده مش بيشتغل جوه الحماية");
-    markServerFailed(currentServer, playerLoadToken);
-    return;
-  }
-  if (words.some(word => /(^|[^a-z])(ready|playing|play|canplay|started|loadedmetadata)([^a-z]|$)/.test(word))) {
-    markServerReady(currentServer, playerLoadToken);
-  } else if (words.some(word => /(error|fail|not.?found|no.?source|no.?video|unavailable|denied|blocked|empty)/.test(word))) {
-    markServerFailed(currentServer, playerLoadToken);
   }
 });
 
 playerFrame.addEventListener("load", () => {
-  // A reset to about:blank is not a loaded player.
-  const src = playerFrame.getAttribute("src") || "";
-  if (!src || src === "about:blank") return;
+  clearTimeout(playerLoadTimer);
   if (customId) return;
-  if (currentServerState !== "loading") return;
-  markServerLoaded(currentServer, playerLoadToken);
+  document.getElementById("player-status").textContent =
+    "تم تحميل صفحة المشغل. لو الفيديو أو الترجمة مش ظاهرين، جرّب سيرفر تاني أو إعدادات CC.";
 });
 playerFrame.addEventListener("error", () => {
-  if (customId) return;
-  markServerFailed(currentServer, playerLoadToken);
+  clearTimeout(playerLoadTimer);
+  document.getElementById("player-status").textContent =
+    "حصل خطأ في تحميل المشغل. جرّب إعادة التحميل أو السيرفر الآخر.";
 });
-const playerNextButton = document.getElementById("player-next");
-if (playerNextButton) {
-  playerNextButton.addEventListener("click", () => {
-    if (adJumpMode) {
-      adJumpMode = false;
-      const target = firstAdServer();
-      playerNextButton.textContent = "جرّب السيرفر التالي";
-      if (target) selectServer(target, false);
-      return;
-    }
-    if (retryMode) {
-      retryMode = false;
-      deadThisSession.clear();
-      playerNextButton.textContent = "جرّب السيرفر التالي";
-      selectServer(currentServer, false);
-      return;
-    }
-    const next = nextServerInBox(currentServer, { skipDead: true });
-    if (next) selectServer(next, false);
-    else showRetryState();
-  });
-}
 document.getElementById("fullscreen-player").addEventListener("click", async () => {
   const playerBox = document.querySelector(".player-box");
   try {
@@ -1756,74 +1161,28 @@ document.querySelectorAll("[data-server]").forEach(button => {
 });
 
 function initPlayer() {
-  const known = rememberedServer();
-  if (known && SERVER_ORDER.indexOf(known) >= 0 && !isDemotedServer(known) && !titleDeadServers().has(known)) {
-    currentServer = known;
-    document.querySelectorAll("[data-server]").forEach(function (button) {
-      button.classList.toggle("active", button.dataset.server === known);
-    });
-  }
   selectServer(currentServer, false);
 }
 
 /* البلاغات المحلية */
 
-async function sendReportToOwner(report) {
-  // The site already writes anonymous rows to jc_events, so reports ride the same
-  // table. No new schema, no personal data: title id, issue and server only.
-  if (!customSupabase) return false;
-  try {
-    const result = await customSupabase.from("jc_events").insert({
-      session_id: "s_report_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-      section: "watch",
-      path: (location.pathname || "/watch.html").slice(0, 500),
-      event_type: "report",
-      metadata: {
-        media_id: String(report.media_id || "").slice(0, 40),
-        media_type: report.media_type || "movie",
-        title: String(report.title || "").slice(0, 180),
-        issue: String(report.issue || "").slice(0, 180),
-        server: String(report.server || "").slice(0, 40),
-        season: report.season,
-        episode: report.episode
-      },
-      created_at: new Date().toISOString()
-    });
-    if (result.error) throw result.error;
-    return true;
-  } catch (error) {
-    console.warn("Report could not be sent to the owner:", error && (error.message || error));
-    return false;
-  }
-}
-
-document.getElementById("report-btn").onclick = async () => {
+document.getElementById("report-btn").onclick = () => {
   const reports = safeRead(REPORT_KEY, []);
 
-  const report = {
+  reports.unshift({
     id: mediaId,
     media_id: mediaId,
     type: mediaType,
     media_type: mediaType,
     title: mediaData.title,
     issue: "مشكلة في بيانات أو روابط المشاهدة",
-    server: currentServer,
     season: season ? Number(season) : null,
     episode: episode ? Number(episode) : null,
     time: new Date().toISOString()
-  };
-  reports.unshift(report);
+  });
 
-  const savedLocally = safeWrite(REPORT_KEY, reports.slice(0, 100));
-  if (!savedLocally) return;
-  showToast("جاري إرسال البلاغ...");
-  const sent = await sendReportToOwner(report);
-  showToast(sent ? "تم إرسال البلاغ للأونر وحفظه على الجهاز" : "البلاغ اتحفظ على الجهاز ده بس — الإرسال للأونر مش متاح دلوقتي");
-  const note = document.getElementById("report-status-note");
-  if (note) {
-    note.textContent = sent
-      ? "آخر بلاغ اتبعت للأونر واتحفظ على الجهاز كنسخة."
-      : "آخر بلاغ اتحفظ على الجهاز ده بس، ومش اتبعت للأونر.";
+  if (safeWrite(REPORT_KEY, reports.slice(0, 100))) {
+    showToast("تم حفظ البلاغ على هذا الجهاز");
   }
 };
 
@@ -1849,31 +1208,9 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 
 /* التشغيل */
 
-async function applyOwnerGate() {
-  const links = document.querySelectorAll(".owner-only");
-  if (!links.length) return;
-  let isOwner = false;
-  try {
-    if (customSupabase) {
-      const session = await customSupabase.auth.getSession();
-      const user = session && session.data && session.data.session ? session.data.session.user : null;
-      if (user) {
-        const role = await customSupabase.from("admin_roles").select("role").eq("user_id", user.id).maybeSingle();
-        isOwner = Boolean(role && role.data && role.data.role === "owner");
-      }
-    }
-  } catch (error) {
-    console.warn("Owner check unavailable:", error);
-  }
-  links.forEach(link => { link.hidden = !isOwner; link.style.display = isOwner ? "" : "none"; });
-}
-
 async function init() {
-  if (!hasMedia) return;
   syncActionButtons();
   configureServerUI();
-  applyServerHealth();
-  applyOwnerGate();
 
   try {
     if (customId) {
@@ -1883,16 +1220,21 @@ async function init() {
     await loadMedia();
   } catch (error) {
     console.error("Media loading error:", error);
-    showMediaError();
-    return;
+
+    document.getElementById("media-title").textContent =
+      "تعذر تحميل بيانات العمل";
+
+    document.getElementById("media-meta").textContent =
+      error && error.message ? error.message : "تأكد من رقم العمل واتصال الإنترنت.";
+    document.getElementById("player-status").textContent =
+      error && error.message ? error.message : "تعذر تجهيز المشغل.";
+    if (customId) return;
   }
 
-  // A kids profile that was blocked, or a title that failed, has no player.
-  if (document.getElementById("jc-kids-block") && !document.getElementById("jc-kids-block").hidden) return;
   initPlayer();
 }
 
-if (hasMedia) init();
+init();
 </script>
 <script src="cinema-experience.js" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>

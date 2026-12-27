@@ -67,16 +67,10 @@
     }
   }
 
-  // One Supabase client for the whole page. A second createClient() on the same
-  // project makes GoTrue log "Multiple GoTrueClient instances" and splits the
-  // session, so pages share this one through window.__jcSupabaseClient.
   let authClient = null;
   try {
-    if (window.__jcSupabaseClient) {
-      authClient = window.__jcSupabaseClient;
-    } else if (window.supabase?.createClient) {
+    if (window.supabase?.createClient) {
       authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      window.__jcSupabaseClient = authClient;
     }
   } catch (error) {
     console.warn('JCAnalytics auth client unavailable:', error);
@@ -221,7 +215,7 @@
       : `/embed/movie/${encodeURIComponent(id)}`;
     const url = new URL(path, 'https://embed.vidrift.net');
     url.searchParams.set('brandColor', '#0ea5e9');
-    url.searchParams.set('title', 'JustCinema');
+    url.searchParams.set('title', 'Just Cinema');
     url.searchParams.set('autoplay', '0');
     return url.toString();
   }
@@ -283,7 +277,7 @@
   }
 
 
-  // VidZee: TMDB ids only, no sandbox (it refuses to run sandboxed), ad list. Slow to start (9-33s) and sometimes needs a retry.
+  // VidZee: TMDB ids only, sandboxed, clean. Slow to start (9-33s) and sometimes needs a retry.
   const VIDZEE_BASE_URL = 'https://player.vidzee.wtf/embed';
 
   function generateVidZeeUrl({ type, id, season, episode }) {
@@ -305,18 +299,14 @@
     return `${VIDROCK_BASE_URL}${path}`;
   }
 
-  // Every provider runs inside the same sandbox. Scripts, same-origin, presentation
-  // and forms stay allowed so the player can play; popups and top-window
-  // navigation are left out on purpose, so a provider cannot open a tab or
-  // redirect this page (that is how AutoEmbed used to open a gambling tab).
-  // The frames are cross-origin, so they cannot drop the attribute themselves.
-  // Exactly the four flags a player needs. allow-popups and allow-top-navigation
-  // are left out on purpose: they are what let a provider open a tab or navigate
-  // the top window. They must stay out.
+  // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
+  // forms stay allowed so the player can play; popups and top-window navigation
+  // are left out on purpose, so a provider cannot open a tab or redirect the
+  // page. The frames are cross-origin, so they cannot drop the attribute.
+  // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
+  // stopped them from playing.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  // Only the clean list is sandboxed. Everything else refuses a sandbox and is
-  // loaded with { sandbox: false }.
-  const SANDBOXED_PROVIDERS = ['vidnext', 'vidnest', 'anyembed'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
@@ -333,22 +323,10 @@
     vidapi: 'autoplay; fullscreen; picture-in-picture'
   };
 
-  // Every provider gets a normal origin referrer. Sending no referrer at all
-  // made some providers' stream requests look like hotlink attempts and come
-  // back as "media not found".
   const PLAYER_REFERRER = {
     cinezo: 'strict-origin-when-cross-origin',
     vidrift: 'strict-origin-when-cross-origin',
-    vidy: 'strict-origin-when-cross-origin',
-    vidnest: 'strict-origin-when-cross-origin',
-    vidnext: 'strict-origin-when-cross-origin',
-    vidzee: 'strict-origin-when-cross-origin',
-    vidora: 'strict-origin-when-cross-origin',
-    anyembed: 'strict-origin-when-cross-origin',
-    vidapi: 'strict-origin-when-cross-origin',
-    vidfast: 'strict-origin-when-cross-origin',
-    autoembed: 'strict-origin-when-cross-origin',
-    vidrock: 'strict-origin-when-cross-origin'
+    vidy: 'strict-origin-when-cross-origin'
   };
 
   const PLAYER_BUILDERS = {
@@ -366,7 +344,7 @@
     vidapi: generateVidApiUrl
   };
 
-  function loadPlayer(iframeId, provider, params, options) {
+  function loadPlayer(iframeId, provider, params) {
     const iframe = document.getElementById(iframeId);
     if (!iframe) return false;
 
@@ -374,13 +352,16 @@
       const build = PLAYER_BUILDERS[provider] || generateVidApiUrl;
       const url = build(params);
 
-      // Attributes go on before src, so the very first load already has the right
-      // guard. The ad list is the unguarded one: those providers refuse a sandbox.
-      if (options && options.sandbox === false) iframe.removeAttribute('sandbox');
-      else iframe.setAttribute('sandbox', PLAYER_SANDBOX);
+      // Attributes go on before src, so the very first load is already sandboxed
+      // on the providers that use one, and carries no sandbox on the rest.
+      if (SANDBOXED_PROVIDERS.includes(provider)) {
+        iframe.setAttribute('sandbox', PLAYER_SANDBOX);
+      } else {
+        iframe.removeAttribute('sandbox');
+      }
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.setAttribute('allow', PLAYER_ALLOW[provider] || PLAYER_ALLOW.vidapi);
-      iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'strict-origin-when-cross-origin');
+      iframe.setAttribute('referrerpolicy', PLAYER_REFERRER[provider] || 'no-referrer');
 
       iframe.src = url;
       return true;
