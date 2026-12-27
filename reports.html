@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JustCinema XT — سجل البلاغات</title>
-    <meta name="description" content="إدارة بلاغات السيرفرات والأعطال في Just Cinema." />
+  <title>JustCinema — سجل البلاغات</title>
+    <meta name="description" content="إدارة بلاغات السيرفرات والأعطال في JustCinema." />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -119,7 +119,14 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="count">0 بلاغ</strong>
       </div>
+      <p class="muted" id="reports-source-note" style="margin:6px 0 0;line-height:1.7;">
+        البلاغات اللي بيبعتها الزوار من صفحة المشاهدة بتتسجل في قاعدة البيانات (جدول jc_events) وبتظهر هنا.
+        البلاغات المحفوظة على الجهاز ده بس بتظهر في القسم التاني تحت.
+      </p>
       <div class="list" id="list"></div>
+      <h3 style="margin:18px 0 6px;font-size:1rem;">بلاغات محفوظة على الجهاز ده</h3>
+      <p class="muted" style="margin:0 0 8px;font-size:.82rem;">دي بلاغات اتسجلت من المتصفح ده قبل ما الإرسال يشتغل، أو من غير اتصال.</p>
+      <div class="list" id="local-list"></div>
     </section>
   </div>
 
@@ -135,14 +142,48 @@
       catch { return []; }
     }
 
+    let remoteReports = [];
+
+    function reportCard(r, index, isRemote) {
+      const title = esc(r.title || `${r.media_type || r.type || 'عمل'} #${r.media_id || r.id || ''}`);
+      const when = r.created_at || r.time;
+      const server = r.server ? ` • السيرفر: ${esc(r.server)}` : '';
+      const media = r.media_type || r.type || 'movie';
+      const id = r.media_id || r.id || '';
+      return `
+        <div class="item">
+          <div>
+            <strong>${title}</strong>
+            <div class="meta">${esc(r.issue || 'بلاغ')}${server}${media === 'tv' ? ` • S${r.season || 1}E${r.episode || 1}` : ''}</div>
+            <div class="meta">${when ? new Date(when).toLocaleString('ar-EG') : ''}${isRemote ? ' • من الموقع' : ' • على الجهاز ده'}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <a class="btn" href="watch.html?type=${encodeURIComponent(media)}&id=${encodeURIComponent(id)}">فتح</a>
+            ${isRemote ? '' : `<button class="btn" data-del="${index}" type="button">حذف</button>`}
+          </div>
+        </div>`;
+    }
+
     function render() {
       const items = getReports();
-      document.getElementById('count').textContent = `${items.length} بلاغ`;
+      const total = remoteReports.length + items.length;
+      document.getElementById('count').textContent = `${total} بلاغ`;
       const list = document.getElementById('list');
-      if (!items.length) {
-        list.innerHTML = '<div class="empty">لا توجد بلاغات مسجلة حاليًا.</div>';
-        return;
-      }
+      const localList = document.getElementById('local-list');
+      list.innerHTML = remoteReports.length
+        ? remoteReports.map((r) => reportCard(r, -1, true)).join('')
+        : '<div class="empty">مفيش بلاغات واردة من الموقع لحد دلوقتي.</div>';
+      localList.innerHTML = items.length
+        ? items.map((r, i) => reportCard(r, i, false)).join('')
+        : '<div class="empty">مفيش بلاغات محفوظة على الجهاز ده.</div>';
+      localList.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = () => {
+          const next = getReports().filter((_, idx) => idx !== Number(btn.dataset.del));
+          localStorage.setItem(KEY, JSON.stringify(next));
+          render();
+        };
+      });
+      return;
       list.innerHTML = items.map((r, i) => `
         <div class="item">
           <div>
@@ -183,7 +224,27 @@
       document.querySelectorAll('.owner-only').forEach((el) => { el.hidden = !isOwner; el.style.display = isOwner ? '' : 'none'; });
       document.getElementById('guard-panel').style.display = isOwner ? 'none' : 'block';
       document.getElementById('reports-panel').style.display = isOwner ? 'block' : 'none';
-      if (isOwner) render();
+      if (isOwner) { render(); loadRemoteReports(); }
+    }
+
+    async function loadRemoteReports() {
+      const note = document.getElementById('reports-source-note');
+      try {
+        const { data, error } = await supabaseClient.from('jc_events')
+          .select('created_at, event_type, metadata, path')
+          .eq('event_type', 'report')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (error) throw error;
+        remoteReports = (Array.isArray(data) ? data : []).map((row) => ({
+          ...(row.metadata && typeof row.metadata === 'object' ? row.metadata : {}),
+          created_at: row.created_at
+        }));
+        render();
+      } catch (error) {
+        console.warn('Remote reports unavailable:', error && (error.message || error));
+        if (note) note.textContent = 'مش قادرين نجيب البلاغات المرسلة من الموقع دلوقتي. البلاغات المحفوظة على الجهاز ده ظاهرة تحت.';
+      }
     }
 
     checkOwner();

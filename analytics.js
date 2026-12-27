@@ -221,7 +221,7 @@
       : `/embed/movie/${encodeURIComponent(id)}`;
     const url = new URL(path, 'https://embed.vidrift.net');
     url.searchParams.set('brandColor', '#0ea5e9');
-    url.searchParams.set('title', 'Just Cinema');
+    url.searchParams.set('title', 'JustCinema');
     url.searchParams.set('autoplay', '0');
     return url.toString();
   }

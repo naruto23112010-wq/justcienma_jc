@@ -193,7 +193,7 @@
 
   const title = document.createElement("strong");
   title.id = "jc-guide-dialog-title";
-  title.textContent = "دليل Just Cinema — شرح الموقع";
+  title.textContent = "دليل JustCinema — شرح الموقع";
 
   const close = document.createElement("button");
   close.className = "jc-guide-close";
@@ -205,7 +205,7 @@
   video.controls = true;
   video.playsInline = true;
   video.preload = "none";
-  video.setAttribute("aria-label", "فيديو شرح موقع Just Cinema");
+  video.setAttribute("aria-label", "فيديو شرح موقع JustCinema");
 
   const source = document.createElement("source");
   source.src = "/assets/just-cinema-guide-full.mp4";

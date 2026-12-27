@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Just Cinema — لوحة الأونر</title>
-    <meta name="description" content="لوحة إدارة Just Cinema المخصصة لصاحب الموقع." />
+  <title>JustCinema — لوحة الأونر</title>
+    <meta name="description" content="لوحة إدارة JustCinema المخصصة لصاحب الموقع." />
 <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -141,6 +141,10 @@
           <input id="ch-fallback" type="url" placeholder="رابط بديل (اختياري)" />
           <button class="btn red" type="submit">+ إضافة القناة</button>
         </form>
+        <div id="channels-storage-note" style="display:none;margin-top:12px;padding:12px 14px;border:1px solid rgba(250,204,21,.5);border-radius:12px;background:rgba(250,204,21,.1);color:#fde68a;font-size:.86rem;line-height:1.7;">
+          <strong>تنبيه: القنوات بتتحفظ على الجهاز ده بس.</strong>
+          مفيش جدول مشترك للقنوات في قاعدة البيانات، فالقنوات اللي تضيفها هنا بتظهر لك انت بس على المتصفح ده، ومش هتظهر للزوار على أجهزتهم. الموقع مش بيعمل جداول من نفسه؛ لو عايزها مشتركة لازم جدول القنوات يتعمل في Supabase الأول.
+        </div>
         <div class="muted" id="channels-status" role="status" style="margin-top:10px;"></div>
         <div class="list" id="channels-list"></div>
       </section>
@@ -252,6 +256,19 @@
       } catch { return []; }
     }
 
+    // null = not checked yet, true = shared table works, false = this device only.
+    let channelsShared = null;
+
+    function isMissingTable(error) {
+      const message = String((error && (error.message || error.details)) || '');
+      return (error && error.code === 'PGRST205') || /could not find the table|does not exist|schema cache/i.test(message);
+    }
+
+    function showChannelsStorageNote(localOnly) {
+      const note = document.getElementById('channels-storage-note');
+      if (note) note.style.display = localOnly ? 'block' : 'none';
+    }
+
     function channelIdentity(channel) {
       return [String(channel.name || '').trim().toLowerCase(), String(channel.stream || channel.stream_url || '').trim().toLowerCase()].join('|');
     }
@@ -292,9 +309,11 @@
         }));
         const remoteKeys = new Set(remoteChannels.map(channelIdentity));
         const localOnly = localChannels.filter((item) => !remoteKeys.has(channelIdentity(item))).map((item) => ({ ...item, localOnly: true }));
+        channelsShared = true;
         return [...remoteChannels, ...localOnly];
       } catch (error) {
-        console.info('Shared channels are not enabled yet; using this browser’s saved channels.', error.message || error);
+        channelsShared = false;
+        console.info('Shared channel table is unavailable; channels stay on this device.', error.message || error);
         return localChannels.map((item) => ({ ...item, localOnly: true }));
       }
     }
@@ -304,9 +323,11 @@
       const status = document.getElementById('channels-status');
       const list = await loadChannels();
       if (!box) return;
-      if (status) status.textContent = list.some((item) => item.id)
-        ? 'القنوات متزامنة عبر حسابات الموقع.'
-        : 'القنوات محفوظة محليًا على هذا المتصفح إلى أن يتم تفعيل التخزين المشترك.';
+      const localOnly = channelsShared === false;
+      showChannelsStorageNote(localOnly);
+      if (status) status.textContent = localOnly
+        ? 'القنوات محفوظة على الجهاز ده بس، وبتظهر لك انت بس.'
+        : (list.some((item) => item.id) ? 'القنوات متزامنة مع قاعدة البيانات.' : 'لسه مفيش قنوات.');
       if (!list.length) {
         box.innerHTML = '<div class="muted">لا توجد قنوات مخصصة مضافة بعد.</div>';
         return;
@@ -315,6 +336,7 @@
         <div class="row">
           <div>
             <strong>${esc(channel.name)}</strong>
+            ${channel.localOnly ? '<span class="muted" style="font-size:.72rem;"> • على الجهاز ده بس</span>' : ''}
             <div class="muted">${esc(channel.stream)}</div>
           </div>
           <button class="btn" data-del="${index}" type="button">حذف</button>
@@ -473,17 +495,31 @@
       }
       const button = e.target.querySelector('[type="submit"]');
       button.disabled = true;
+      const saveLocally = () => {
+        const list = getChannels();
+        list.unshift({ name, stream, fallback });
+        localStorage.setItem(CH_KEY, JSON.stringify(list));
+        channelsShared = false;
+        showChannelsStorageNote(true);
+        if (status) status.textContent = 'اتحفظت على الجهاز ده بس — مش هتظهر للزوار.';
+      };
+      if (channelsShared === false) {
+        saveLocally();
+        button.disabled = false;
+        e.target.reset();
+        await renderChannels();
+        return;
+      }
       try {
         const { error } = await supabaseClient.from('jc_custom_channels').insert({
           name, stream_url: stream, fallback_url: fallback, sort_order: 0, is_active: true
         });
         if (error) throw error;
+        channelsShared = true;
+        showChannelsStorageNote(false);
         if (status) status.textContent = 'تم حفظ القناة على الموقع لكل الزوار.';
       } catch (error) {
-        const list = getChannels();
-        list.unshift({ name, stream, fallback });
-        localStorage.setItem(CH_KEY, JSON.stringify(list));
-        if (status) status.textContent = 'تم حفظ القناة على هذا المتصفح فقط. فعّل ترحيل جدول القنوات لمزامنتها بين الأجهزة.';
+        saveLocally();
         console.warn('Shared channel save unavailable; saved locally:', error.message || error);
       } finally {
         button.disabled = false;

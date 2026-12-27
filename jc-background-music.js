@@ -5,6 +5,7 @@
 
   const MUTE_KEY = "jc_background_music_muted_v1";
   const PLAYING_KEY = "jc_background_music_was_playing_v1";
+  const SRC = "/assets/site-background.mp3";
   const isWatchPage = /(?:^|\/)watch\.html$/i.test(location.pathname);
   const readMuted = () => {
     try { return localStorage.getItem(MUTE_KEY) === "1"; } catch { return false; }
@@ -19,11 +20,26 @@
     try { sessionStorage.setItem(PLAYING_KEY, value ? "1" : "0"); } catch {}
   };
 
-  const audio = new Audio("/assets/site-background.mp3");
-  audio.loop = true;
-  audio.preload = "auto";
-  audio.volume = 0.30;
-  audio.setAttribute("aria-hidden", "true");
+  // The 1.2MB track is created only when it is really needed: a click on the
+  // music button, or resuming music that was playing earlier in the session.
+  // Nothing downloads it during the first paint any more.
+  let audio = null;
+  const isPaused = () => !audio || audio.paused;
+  const audioEl = () => {
+    if (audio) return audio;
+    audio = new Audio(SRC);
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0.30;
+    audio.setAttribute("aria-hidden", "true");
+    audio.addEventListener("play", render);
+    audio.addEventListener("pause", render);
+    audio.addEventListener("error", () => {
+      button.title = "تعذر تحميل موسيقى الموقع";
+      label.textContent = "تعذر تحميل الموسيقى";
+    });
+    return audio;
+  };
 
   let muted = readMuted();
   let waitingForGesture = false;
@@ -38,8 +54,8 @@
 
   const icon = button.querySelector("svg");
   const label = button.querySelector(".jc-music-label");
-  const render = () => {
-    const active = !muted && !isWatchPage && !audio.paused;
+  function render() {
+    const active = !muted && !isWatchPage && !isPaused();
     icon.innerHTML = active
       ? '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="jc-music-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
       : '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6m0-6-5 6"/>';
@@ -50,13 +66,13 @@
     button.setAttribute("aria-label", message);
     button.title = message;
     label.textContent = isWatchPage ? "متوقفة أثناء المشاهدة" : (active ? "كتم الموسيقى" : "تشغيل الموسيقى");
-  };
+  }
 
   const start = async () => {
     if (muted || isWatchPage) return false;
-    if (!audio.paused) return true;
+    if (audio && !audio.paused) return true;
     try {
-      await audio.play();
+      await audioEl().play();
       waitingForGesture = false;
       writeWasPlaying(true);
       render();
@@ -73,14 +89,14 @@
       muted = false;
       writeMuted(false);
       writeWasPlaying(true);
-    } else if (muted || audio.paused) {
+    } else if (muted || isPaused()) {
       muted = false;
       writeMuted(false);
       await start();
     } else {
       muted = true;
       writeMuted(true);
-      audio.pause();
+      if (audio) audio.pause();
       writeWasPlaying(false);
     }
     render();
@@ -90,14 +106,14 @@
     // Let the music button handle its own click. Otherwise pointerdown can
     // start playback immediately before the click handler toggles it back off.
     if (event.target instanceof Element && event.target.closest("#jc-music-control")) return;
-    if (!muted && !isWatchPage && audio.paused) start();
+    if (!muted && !isWatchPage && isPaused()) start();
   };
   ["pointerdown", "keydown", "touchstart"].forEach(eventName => {
     window.addEventListener(eventName, resumeAfterGesture, { passive: true });
   });
 
   if (isWatchPage) {
-    audio.pause();
+    if (audio) audio.pause();
     render();
   } else {
     if (!muted && readWasPlaying()) start();
@@ -105,18 +121,12 @@
   }
 
   window.addEventListener("pagehide", () => {
-    if (!isWatchPage && !muted) writeWasPlaying(!audio.paused || waitingForGesture);
+    if (!isWatchPage && !muted) writeWasPlaying(!isPaused() || waitingForGesture);
   });
   window.addEventListener("pageshow", () => {
     if (!isWatchPage && !muted && readWasPlaying()) start();
   });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !isWatchPage && !muted && audio.paused && readWasPlaying()) start();
-  });
-  audio.addEventListener("play", render);
-  audio.addEventListener("pause", render);
-  audio.addEventListener("error", () => {
-    button.title = "تعذر تحميل موسيقى الموقع";
-    label.textContent = "تعذر تحميل الموسيقى";
+    if (!document.hidden && !isWatchPage && !muted && isPaused() && readWasPlaying()) start();
   });
 })();

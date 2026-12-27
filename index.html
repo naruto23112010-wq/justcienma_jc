@@ -4,8 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Just Cinema</title>
-    <meta name="description" content="اكتشف الأفلام والمسلسلات والكرتون والأنمي والقنوات في Just Cinema بتجربة سينمائية عربية." />
+  <title>JustCinema</title>
+    <meta name="description" content="اكتشف الأفلام والمسلسلات والكرتون والأنمي والقنوات في JustCinema بتجربة سينمائية عربية." />
+    <meta property="og:site_name" content="JustCinema" />
+    <meta property="og:title" content="JustCinema" />
+    <meta property="og:description" content="اكتشف الأفلام والمسلسلات والكرتون والأنمي والقنوات في JustCinema بتجربة سينمائية عربية." />
+    <meta property="og:image" content="https://justcienmajc.vercel.app/assets/og-default.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://justcienmajc.vercel.app/" />
 <meta name="theme-color" content="#090817" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -492,6 +498,71 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
   <link rel="stylesheet" href="jc-background-music.css?v=1">
+<style id="jc-mobile-shell-fixes">
+/* --- 1) grid/rail [hidden] must really hide (display:flex would win) --- */
+.grid[hidden], .rail[hidden], .sec-head[hidden], .jc-continue-section[hidden] { display:none !important; }
+/* --- 2) the profile gate heading is an h2 now; keep its look --- */
+#jc-gate-title.jc-gate-heading { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 900; margin: 0; }
+/* --- 3) keep the last row clear of the floating dock on short screens --- */
+html { scroll-padding-bottom: 128px; }
+@media (max-width: 700px) {
+  body { padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
+}
+/* --- 4) phone header: two clean rows, nothing split mid-word --- */
+@media (max-width: 480px) {
+  header.topbar, .topbar {
+    position: sticky !important; top: 0 !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+    gap: 6px !important; padding: 6px 8px !important; z-index: 1100 !important;
+  }
+  .top-right-brand { flex: 1 1 auto !important; min-width: 0 !important; gap: 6px !important; }
+  .top-right-brand #menu-btn { flex: 0 0 34px !important; width: 34px !important; height: 34px !important; }
+  .top-right-brand .jc-brand-mark { width: 26px !important; height: 26px !important; flex: 0 0 26px !important; }
+  .top-right-brand .brand-stack { min-width: 0 !important; flex: 1 1 auto !important; }
+  .top-right-brand .brand {
+    font-size: .98rem !important; line-height: 1.1 !important;
+    white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-right-brand .watch-sub { font-size: .64rem !important; white-space: nowrap !important; }
+  /* Let the chips flow as if they were direct children of the bar, so the two
+     small ones sit next to the brand and the two wide ones get their own row. */
+  .top-actions { display: contents !important; }
+  .top-actions > * { margin: 0 !important; }
+  .top-right-brand { order: 1 !important; }
+  .top-actions #lang-btn { order: 2 !important; }
+  .top-actions #jc-guide-launcher { order: 3 !important; }
+  .top-actions #account-btn { order: 4 !important; }
+  .top-actions #party-link { order: 5 !important; }
+  .top-actions::-webkit-scrollbar { display: none; }
+  body .topbar .top-actions > * {
+    flex: 0 0 auto !important; width: auto !important; max-width: none !important;
+    min-width: max-content !important; white-space: nowrap !important;
+    overflow: visible !important; text-overflow: clip !important;
+    word-break: normal !important; overflow-wrap: normal !important;
+    flex-wrap: nowrap !important;
+  }
+  /* The old phone rules pinned these chips to 40-60px with wrapping text. */
+  .top-actions #account-btn, .top-actions #jc-guide-launcher, .top-actions #party-link,
+  .top-actions #top-tg, .top-actions #lang-btn {
+    flex: 0 0 auto !important; width: auto !important; min-width: max-content !important; max-width: none !important;
+    height: 32px !important; min-height: 32px !important; padding: 5px 10px !important;
+    font-size: .72rem !important; line-height: 1 !important; border-radius: 9px !important;
+    white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important;
+    word-break: normal !important; overflow-wrap: normal !important; text-align: center !important;
+  }
+  .top-actions #top-tg svg { width: 18px !important; height: 18px !important; }
+  /* The Telegram channel is still one tap away in the drawer menu. */
+  .top-actions #top-tg { display: none !important; }
+  body { padding-top: 0 !important; }
+  .jc-ai-launch-fallback { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 360px) {
+  .top-right-brand .brand { font-size: .9rem !important; }
+  .top-actions .btn-sm, .top-actions .icon-btn, #account-btn { font-size: .68rem !important; padding: 5px 8px !important; }
+}
+</style>
+
 <style id="jc-home-row-fixes">
 .card .body .meta{min-height:17px}
 .card .title{unicode-bidi:plaintext}
@@ -553,7 +624,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
     <div class="gate-shell">
       <div class="gate-brand">✦ JUST CINEMA</div>
-      <h1 id="jc-gate-title">مين بيتفرج؟</h1>
+      <h2 id="jc-gate-title" class="jc-gate-heading">مين بيتفرج؟</h2>
       <p class="gate-sub">اختار بروفايلك عشان نجهزلك عالمك السينمائي</p>
       <div class="gate-grid" id="jc-gate-grid"></div>
 <div class="gate-actions"><a class="gate-add" href="my-profiles.html#create-profile-open"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a><a class="gate-manage" href="my-profiles.html">إدارة وتبديل البروفايلات</a></div>
@@ -566,8 +637,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <button class="icon-btn" id="menu-btn" type="button" title="القائمة">☰</button>
       <div class="brand-stack">
         <div class="brand-row">
-          <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="Just Cinema JC" width="46" height="46" />
-          <a class="brand" href="index.html" data-jc-brand>سينما</a>
+          <img class="jc-brand-mark" src="assets/jc-logo.svg" alt="JustCinema JC" width="46" height="46" />
+          <a class="brand" href="index.html" data-jc-brand>JustCinema</a>
         </div>
         <a class="watch-sub" href="my-profiles.html" id="profile-btn">بروفايلاتي</a>
       </div>
@@ -625,7 +696,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         <button class="search-tab" data-stype="person" type="button">أشخاص</button>
       </div>
       <form class="search-row" id="search-form" role="search" autocomplete="off">
-        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في Just Cinema" aria-controls="search-grid" aria-describedby="search-hint" />
+        <input id="search-input" type="search" placeholder="ابحث عن فيلم، مسلسل، كرتون أو ممثل..." aria-label="ابحث في JustCinema" aria-controls="search-grid" aria-describedby="search-hint" />
         <button class="btn-sm sky" type="submit" id="search-submit">بحث</button>
       </form>
       <div id="search-hint" class="search-hint" aria-live="polite">اكتب اسم العمل وهتظهر النتائج تلقائيًا.</div>
@@ -642,7 +713,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
           <button class="arrow-btn" data-rail="custom-media-grid" data-dir="1" type="button">›</button>
         </div>
       </div>
-      <div class="grid rail" id="custom-media-grid" data-kids-hide><div class="err-box">جاري تحميل المكتبة...</div></div>
+      <div class="grid rail" id="custom-media-grid" data-kids-hide hidden><div class="err-box">جاري تحميل المكتبة...</div></div>
       <div class="sec-head">
         <div><h2>قد يعجبك</h2><div class="sec-sub">ترشيحات مبنية على آخر مشاهداتك ومحفوظاتك</div></div>
       
@@ -788,7 +859,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <div class="drawer-overlay" id="drawer-overlay">
     <aside class="drawer">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>أقسام JustCinema XT</strong>
+        <strong>أقسام JustCinema</strong>
         <button class="btn-sm" id="drawer-close" type="button">✕</button>
       </div>
       <button type="button" data-go="home" class="active">🏠 الرئيسية</button>
@@ -801,9 +872,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       <a id="drawer-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener">✈️ قناة التليجرام</a>
       <a href="profiles.html">🕒 سجل المشاهدة</a>
       <a href="my-profiles.html">👤 بروفايلاتي</a>
-      <a class="owner-only" href="admin.html">⚙️ الأدمن</a>
-      <a class="owner-only" href="reports.html">⚑ البلاغات</a>
-      <a class="owner-only" href="analytics.html">📊 الإحصائيات</a>
+      <a class="owner-only" href="admin.html" hidden>⚙️ الأدمن</a>
+      <a class="owner-only" href="reports.html" hidden>⚑ البلاغات</a>
+      <a class="owner-only" href="analytics.html" hidden>📊 الإحصائيات</a>
     </aside>
   </div>
 
@@ -844,7 +915,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     </div>
   </div>
 
-  <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد Just Cinema">✦ مساعد Just Cinema</button>
+  <button id="jc-ai-launch" class="jc-ai-launch-fallback" type="button" aria-label="فتح مساعد JustCinema">✦ مساعد JustCinema</button>
   <style>.jc-ai-launch-fallback{position:fixed!important;z-index:2147482000!important;right:14px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;display:flex!important;align-items:center;gap:8px;padding:10px 14px!important;border:1px solid #a78bfa!important;border-radius:999px!important;background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;font:800 12px system-ui!important;box-shadow:0 8px 28px #7c3aed88!important;min-height:42px!important;cursor:pointer!important}body.kids-mode .jc-ai-launch-fallback{display:flex!important}</style>
   <script src="analytics.js" defer></script>
   <script>
@@ -855,9 +926,15 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
 
     const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+    // Reuse the client analytics.js creates so the page never runs two GoTrue
+    // instances ("Multiple GoTrueClient instances" in the console).
     let supabaseClient = null;
     try {
-      if (window.supabase?.createClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      if (window.__jcSupabaseClient) supabaseClient = window.__jcSupabaseClient;
+      else if (window.supabase?.createClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.__jcSupabaseClient = supabaseClient;
+      }
     } catch {}
 
     const API_KEY = '6610f3cb9a6526be075db072322f7f9d';
@@ -1064,8 +1141,12 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       const year = (item.release_date || item.first_air_date || '').slice(0, 4);
       const rate = item.vote_average ? Number(item.vote_average).toFixed(1) : '—';
       const typeLabel = type === 'tv' ? 'مسلسل' : 'فيلم';
+      const posterSrc = item.poster_path ? `${IMG}${item.poster_path}` : '';
+      const posterSet = item.poster_path
+        ? `https://image.tmdb.org/t/p/w185${item.poster_path} 185w, https://image.tmdb.org/t/p/w342${item.poster_path} 342w, ${posterSrc} 500w`
+        : '';
       const poster = item.poster_path
-        ? `<img src="${IMG}${item.poster_path}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${title}</div>';" />`
+        ? `<img src="${posterSrc}" srcset="${posterSet}" sizes="(max-width:480px) 44vw, (max-width:900px) 150px, 160px" alt="${title}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${title}</div>';" />`
         : `<div class="poster-fallback">${title}</div>`;
       return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
     }
@@ -1079,7 +1160,7 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
         .filter(Boolean)
         .join(' • ');
       const portrait = person.profile_path
-        ? `<img src="https://image.tmdb.org/t/p/w500${encodeURIComponent(person.profile_path)}" alt="${name}" loading="lazy" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${name}</div>';" />`
+        ? `<img src="https://image.tmdb.org/t/p/w185${encodeURIComponent(person.profile_path)}" srcset="https://image.tmdb.org/t/p/w185${encodeURIComponent(person.profile_path)} 185w, https://image.tmdb.org/t/p/w342${encodeURIComponent(person.profile_path)} 342w" sizes="(max-width:480px) 44vw, 160px" alt="${name}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${name}</div>';" />`
         : `<div class="poster-fallback">${name}</div>`;
       return `<article class="card jc-person-result" aria-label="نتيجة شخص: ${name}">
         <div class="poster">${portrait}<span class="tag-type">${department}</span></div>
@@ -1098,17 +1179,23 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       jcHeroIndex = (index + jcHeroItems.length) % jcHeroItems.length;
       const it = jcHeroItems[jcHeroIndex];
       const type = it.media_type || (it.title || it.original_title ? 'movie' : 'tv');
-      const title = it.title || it.name || 'JustCinema XT';
+      const title = it.title || it.name || 'JustCinema';
       const backdrop = document.getElementById('jc-hero-image');
       const content = document.getElementById('hero-c');
       const hero = document.getElementById('hero');
       if (backdrop) {
-        backdrop.classList.add('is-changing');
-        const nextImage = it.backdrop_path ? `url("${BACKDROP}${it.backdrop_path}")` : (it.poster_path ? `url("${BACKDROP}${it.poster_path}")` : 'none');
-        window.setTimeout(() => {
-          backdrop.style.backgroundImage = nextImage;
-          backdrop.classList.remove('is-changing');
-        }, 180);
+        const path = it.backdrop_path || it.poster_path || '';
+        // Phones get the smaller backdrop, and the swap waits for the image to
+        // decode so the hero never flashes black between slides.
+        const url = path ? (window.innerWidth <= 700 ? 'https://image.tmdb.org/t/p/w780' : BACKDROP) + path : '';
+        if (!url) {
+          backdrop.style.backgroundImage = 'none';
+        } else {
+          const preload = new Image();
+          preload.onload = () => { backdrop.style.backgroundImage = `url("${url}")`; };
+          preload.onerror = () => { backdrop.style.backgroundImage = 'none'; };
+          preload.src = url;
+        }
       }
       if (content) {
         content.classList.remove('jc-hero-enter');
@@ -1250,25 +1337,43 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       } catch { target.innerHTML = '<div class="err-box">تعذر تحميل المنصة.</div>'; }
     }
 
+    function setLibraryVisible(visible) {
+      const section = document.getElementById('custom-media-grid');
+      if (!section) return;
+      const head = section.previousElementSibling;
+      section.hidden = !visible;
+      if (head && head.classList.contains('sec-head')) head.hidden = !visible;
+    }
+
     async function loadCustomMedia() {
       const section = document.getElementById('custom-media-grid');
       try {
         if (!supabaseClient) throw new Error('Supabase unavailable');
-        const { data, error } = await supabaseClient.from('jc_custom_media')
-          .select('id,title,category,poster_url,description,created_at')
-          .eq('is_published', true).order('created_at', { ascending: false }).limit(24);
+        // A dead request used to leave the rail on "جاري تحميل المكتبة" forever.
+        const timeout = new Promise((resolve, reject) => setTimeout(() => reject(new Error('library timeout')), 8000));
+        const { data, error } = await Promise.race([
+          supabaseClient.from('jc_custom_media')
+            .select('id,title,category,poster_url,description,created_at')
+            .eq('is_published', true).order('created_at', { ascending: false }).limit(24),
+          timeout
+        ]);
         if (error) throw error;
-        section.innerHTML = (data || []).length ? data.map((item) => {
+        if (!Array.isArray(data) || !data.length) {
+          setLibraryVisible(false);
+          return;
+        }
+        section.innerHTML = data.map((item) => {
           const title = esc(item.title);
           const poster = item.poster_url
             ? '<img src="' + esc(item.poster_url) + '" alt="' + title + '" loading="lazy" />'
             : '<div class="poster-fallback">' + title + '</div>';
           const kind = ({movie:'فيلم',series:'مسلسل',cartoon:'كرتون',anime:'أنمي',other:'مضاف حديثًا'})[item.category] || 'مضاف حديثًا';
           return '<a class="card" data-media-key="custom:' + esc(item.id) + '" href="watch.html?custom=' + encodeURIComponent(item.id) + '"><div class="poster">' + poster + '<span class="tag-type">' + kind + '</span><span class="tag-foot">JustCinema</span></div><div class="body"><div class="title">' + title + '</div><div class="meta">' + kind + '</div></div></a>';
-        }).join('') : '<div class="err-box">لسه مفيش أعمال مضافة من لوحة الأونر.</div>';
+        }).join('');
+        setLibraryVisible(true);
       } catch (error) {
         console.warn('Custom media library unavailable:', error);
-        section.innerHTML = '<div class="err-box">مكتبة JustCinema هتظهر بعد إعداد قاعدة البيانات.</div>';
+        setLibraryVisible(false);
       }
     }
 
@@ -1676,11 +1781,19 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       'أحدث المسلسلات والحلقات':'Latest series and episodes',
       'أفلام عربية':'Arabic movies',
       'أفلام مصر والعالم العربي':'Movies from Egypt and the Arab world',
+      'مكتبة JustCinema':'JustCinema library',
+      'أعمال أضافها الأونر للموقع':'Titles added by the owner',
+      'كمّل من حيث وقفت':'Continue watching',
+      'آخر الأعمال اللي فتحتها على البروفايل ده':'Recently opened on this profile',
+      'الرئيسية':'Home','مساحتي':'My space','حفظ':'Saved','مفضلة':'Favorites',
+      'شاهدته':'Watched','بروفايلاتي':'My profiles','مشاهدة جماعية':'Watch party',
+      'مساحتك السينمائية':'Your cinema space','اختار مزاجك وابدأ اكتشاف':'Pick a mood and start exploring',
+      'بحث ذكي':'Smart search','عيش ذكرياتك مع أجمل أفلام ومسلسلات الكرتون':'Relive the best dubbed cartoons and series',
       'كل التصنيفات':'All genres','أكشن':'Action','كوميدي':'Comedy','دراما':'Drama',
       'رعب':'Horror','خيال علمي':'Sci-Fi','الأكثر شعبية':'Most popular',
       'الأعلى تقييماً':'Highest rated','كل السنوات':'All years','عرض المزيد':'Load more',
       'القنوات المباشرة':'Live channels','بث مباشر داخل الموقع':'Live streams',
-      'أقسام JustCinema XT':'JustCinema XT sections','بحث':'Search','الكل':'All',
+      'أقسام JustCinema':'JustCinema sections','بحث':'Search','الكل':'All',
       'أشخاص':'People','تسجيل الدخول':'Sign in','إنشاء حساب جديد':'Create account',
       'كلمة المرور':'Password','البريد الإلكتروني':'Email',
       'صورة الحساب / الكيدز (اختيار سريع)':'Profile / Kids avatar (quick pick)',
@@ -1689,8 +1802,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
     };
     function applyStaticTranslations() {
       const brand = document.querySelector('[data-jc-brand]');
-      if (brand) brand.textContent = lang === 'ar' ? 'سينما' : 'Just Cinema';
-      document.title = lang === 'ar' ? 'سينما' : 'Just Cinema';
+      if (brand) brand.textContent = 'JustCinema';
+      document.title = 'JustCinema';
       document.querySelectorAll('h1,h2,h3,p,button,a,label,option,span,.sec-sub').forEach((el) => {
         if (el.children.length) return;
         const arabic = el.dataset.jcArText || el.textContent.trim();

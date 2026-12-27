@@ -8,3 +8,6 @@
 #jc-music-control:hover .jc-music-label,#jc-music-control:focus-visible .jc-music-label{opacity:1;transform:translateX(0)}
 @media(max-width:600px){#jc-music-control{right:12px;bottom:84px;width:38px;height:38px}#jc-music-control svg{width:17px;height:17px}#jc-music-control .jc-music-label{display:none}}
 @media(prefers-reduced-motion:reduce){#jc-music-control{transition:none}}
+
+/* The back-to-top button used to sit exactly on top of the music button. */
+.jc-back-top { inset: auto 18px calc(140px + env(safe-area-inset-bottom)) auto !important; }
