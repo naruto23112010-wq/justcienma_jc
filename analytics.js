@@ -306,7 +306,7 @@
   // VidAPI, AutoEmbed, Vidy and VidFast run without it, because the sandbox
   // stopped them from playing.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidzee', 'vidora'];
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
