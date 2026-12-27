@@ -485,7 +485,8 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
   <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
-  <link rel="stylesheet" href="jc-background-music.css?v=1">\n<style id="jc-home-row-fixes">
+  <link rel="stylesheet" href="jc-background-music.css?v=1">
+<style id="jc-home-row-fixes">
 .card .body .meta{min-height:17px}
 .card .title{unicode-bidi:plaintext}
 .jc-discovery-strip{max-width:none}
@@ -509,9 +510,9 @@ button,a,.btn,.dock-btn{ -webkit-tap-highlight-color:transparent }
       var pb=pe.getBoundingClientRect();
       var left=Math.max(0,Math.round(rr.left-(pb.left+pl)));
       var right=Math.max(0,Math.round((pb.right-pr)-rr.right));
-      el.style.marginLeft=left+"px";
-      el.style.marginRight=right+"px";
-      el.style.maxWidth="none";
+      el.style.setProperty("margin-left",left+"px","important");
+      el.style.setProperty("margin-right",right+"px","important");
+      el.style.setProperty("max-width","none","important");
     });
   }
   window.addEventListener("load",alignBoxes);
