@@ -1178,6 +1178,14 @@ html { overflow-x: clip !important; }
       const year = (item.release_date || item.first_air_date || '').slice(0, 4);
       const rate = item.vote_average ? Number(item.vote_average).toFixed(1) : '—';
       const typeLabel = type === 'tv' ? 'مسلسل' : 'فيلم';
+      // The Arabic title alone hides what a result really is (كينج كونج vs King Kong),
+      // so a Latin original title is shown under it when it differs.
+      const originalTitle = String(item.original_title || item.original_name || '').trim();
+      const shownTitle = String(item.title || item.name || '').trim();
+      const latinOriginal = originalTitle && /^[\x20-\x7E]+$/.test(originalTitle) && originalTitle.toLowerCase() !== shownTitle.toLowerCase()
+        ? originalTitle
+        : '';
+      const metaLine = [year, latinOriginal].filter(Boolean).map(esc).join(' · ');
       const posterSrc = item.poster_path ? `${IMG}${item.poster_path}` : '';
       const posterSet = item.poster_path
         ? `https://image.tmdb.org/t/p/w185${item.poster_path} 185w, https://image.tmdb.org/t/p/w342${item.poster_path} 342w, ${posterSrc} 500w`
@@ -1185,7 +1193,7 @@ html { overflow-x: clip !important; }
       const poster = item.poster_path
         ? `<img src="${posterSrc}" srcset="${posterSet}" sizes="(max-width:480px) 44vw, (max-width:900px) 150px, 160px" alt="${title}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'poster-fallback\\'>${title}</div>';" />`
         : `<div class="poster-fallback">${title}</div>`;
-      return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${year}</div></div></a>`;
+      return `<a class="card" data-media-key="${type}:${item.id}" href="watch.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}"><div class="poster">${poster}<span class="tag-type">${typeLabel}</span><span class="tag-rate">${rate} ★</span>${footBadge ? `<span class="tag-foot">${esc(footBadge)}</span>` : ''}</div><div class="body"><div class="title">${title}</div><div class="meta">${metaLine}</div></div></a>`;
     }
 
     function personCardHTML(person) {
@@ -1804,6 +1812,48 @@ html { overflow-x: clip !important; }
     let searchDebounce = null;
     let searchRequestId = 0;
 
+    // Arabic-aware matching, so an exact title beats a looser hit that only
+    // contains the word (كينج should not hand back كينج كونج as the film).
+    function normalizeSearchText(value) {
+      return String(value || '')
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[^\p{L}\p{N} ]+/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+    function withoutArabicArticle(value) {
+      return value.replace(/^ال/, '');
+    }
+    function searchMatchScore(item, query) {
+      const q = withoutArabicArticle(normalizeSearchText(query));
+      if (!q) return 0;
+      const names = [item.title, item.name, item.original_title, item.original_name]
+        .filter(Boolean)
+        .map((value) => withoutArabicArticle(normalizeSearchText(value)))
+        .filter(Boolean);
+      let best = 0;
+      names.forEach((name) => {
+        if (name === q) best = Math.max(best, 100);
+        else if (name.startsWith(q)) best = Math.max(best, 80);
+        else if (name.includes(q)) best = Math.max(best, 60);
+        else if (q.includes(name)) best = Math.max(best, 50);
+        else if (name.split(' ').includes(q)) best = Math.max(best, 40);
+      });
+      return best;
+    }
+    function rankSearchResults(items, query) {
+      return items
+        .map((item, index) => ({ item, index, score: searchMatchScore(item, query) }))
+        .sort((a, b) => (b.score - a.score)
+          || ((b.item.popularity || 0) - (a.item.popularity || 0))
+          || (a.index - b.index))
+        .map((entry) => entry.item);
+    }
+
     async function runLiveSearch() {
       const q = searchInput.value.trim();
       const requestId = ++searchRequestId;
@@ -1829,8 +1879,16 @@ html { overflow-x: clip !important; }
           if (x.adult) return false;
           return kind === 'tv' ? (genres.includes(16) && genres.includes(10762)) : (genres.includes(16) && genres.includes(10751));
         });
-        searchGrid.innerHTML = items.length ? items.map((it) => searchType === 'person' ? personCardHTML(it) : cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
-        searchHint.textContent = items.length ? `لقيتلك ${items.length} نتيجة. النتائج بتتحدث مع كل حرف.` : 'ملقتش نتائج مطابقة، جرّب اسم تاني.';
+        const ranked = rankSearchResults(items, q);
+        // Exact title on top means the visitor asked for something that exists.
+        // Otherwise say so, instead of handing back a film that only shares a word.
+        const topScore = ranked.length ? searchMatchScore(ranked[0], q) : 0;
+        searchGrid.innerHTML = ranked.length ? ranked.map((it) => searchType === 'person' ? personCardHTML(it) : cardHTML(it, isKidsProfile() ? (it.media_type || (searchType === 'tv' ? 'tv' : 'movie')) : (searchType === 'multi' ? (it.media_type || 'movie') : searchType))).join('') : '<div class="err-box">مفيش نتائج مطابقة.</div>';
+        searchHint.textContent = !ranked.length
+          ? 'ملقتش نتائج مطابقة، جرّب اسم تاني.'
+          : topScore >= 100
+            ? `لقيتلك ${ranked.length} نتيجة. النتائج بتتحدث مع كل حرف.`
+            : `أقرب نتائج لـ«${q}»: مفيش عمل بنفس الاسم بالظبط. الاسم الأصلي مكتوب تحت كل بوستر.`;
       } catch {
         if (requestId !== searchRequestId) return;
         searchGrid.innerHTML = '<div class="err-box">تعذر إتمام البحث. اتأكد من الاتصال وحاول تاني.</div>';

@@ -340,13 +340,13 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
-    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة.</p>
+    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة. المجموعة الأولى بتقفل النوافذ والتحويل بس؛ الإعلانات اللي بتظهر جوّه المشغّل نفسه مش بنقدر نمنعها.</p>
 
     <div class="jc-server-toolbar">
     <div class="jc-server-groups" id="server-list">
       <div class="jc-server-group">
-        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات نظيفة</span></div>
-        <div class="jc-server-group-note">بدون إعلانات ولا تحويل خارجي</div>
+        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات بدون نوافذ أو تحويل</span></div>
+        <div class="jc-server-group-note">بنمنع فتح تاب إعلان أو تحويل الصفحة. الإعلانات اللي جوّه المشغّل من مزوّده ومش بنتحكم فيها.</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
@@ -358,8 +358,8 @@ img,video,iframe{max-width:100%}
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
-        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات قد تعرض إعلانات</span></div>
-        <div class="jc-server-group-note">إعلانات أو تحويل من المزوّد</div>
+        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات ممكن تفتح نوافذ</span></div>
+        <div class="jc-server-group-note">المشغّل مش مقفول، فممكن يفتح تاب إعلان أو يحوّلك لصفحة تانية.</div>
         <div class="row server-buttons">
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidfast" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidFast</span><span class="jc-ad-tag">AD</span></button>
@@ -407,6 +407,7 @@ img,video,iframe{max-width:100%}
       <button class="btn" id="fullscreen-player" type="button" aria-label="تكبير شاشة المشغل">⛶ تكبير الشاشة</button>
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
       <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
+      <button class="btn" id="next-server" type="button">← السيرفر التالي</button>
     </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
@@ -480,6 +481,59 @@ let mediaData = {
 };
 
 let currentServer = "cinezo";
+const SERVER_MEMORY_KEY = "jc_server_memory_v1";
+
+// Which server played each title last time, and which ones came up empty.
+// A provider can carry one title and have nothing for the next, so the page
+// remembers instead of sending every visitor back to the same dead player.
+function serverMemoryId() {
+  return mediaType + ":" + mediaId;
+}
+
+function readServerMemory() {
+  const all = safeRead(SERVER_MEMORY_KEY, {});
+  return all && typeof all === "object" ? all : {};
+}
+
+function serverMemoryEntry() {
+  const entry = readServerMemory()[serverMemoryId()];
+  return entry && typeof entry === "object" ? entry : {};
+}
+
+function rememberServer(server) {
+  if (!server) return;
+  const all = readServerMemory();
+  all[serverMemoryId()] = { ...serverMemoryEntry(), server: server, at: Date.now() };
+  safeWrite(SERVER_MEMORY_KEY, all);
+}
+
+function rememberServerFailed(server) {
+  if (!server) return;
+  const entry = serverMemoryEntry();
+  const failed = Array.isArray(entry.failed) ? entry.failed.slice() : [];
+  if (!failed.includes(server)) failed.push(server);
+  const all = readServerMemory();
+  all[serverMemoryId()] = { ...entry, failed: failed.slice(-8) };
+  safeWrite(SERVER_MEMORY_KEY, all);
+}
+
+function visibleServers() {
+  return Array.from(document.querySelectorAll("#server-list [data-server]"))
+    .filter(button => !button.hidden && button.style.display !== "none")
+    .map(button => button.dataset.server);
+}
+
+function nextServerAfter(server, skip) {
+  const list = visibleServers();
+  if (!list.length) return "";
+  const skipped = Array.isArray(skip) ? skip : [];
+  const start = Math.max(0, list.indexOf(server));
+  for (let step = 1; step <= list.length; step += 1) {
+    const candidate = list[(start + step) % list.length];
+    if (candidate && candidate !== server && !skipped.includes(candidate)) return candidate;
+  }
+  return list.length > 1 ? list[(start + 1) % list.length] : "";
+}
 const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidzee", "vidora"];
 let customSources = [];
 let customHls = null;
@@ -1157,14 +1211,47 @@ document.getElementById("retry-player").addEventListener("click", () => {
 
 document.querySelectorAll("[data-server]").forEach(button => {
   button.addEventListener("click", () => {
+    rememberServer(button.dataset.server);
     selectServer(button.dataset.server);
   });
 });
 
+const nextServerButton = document.getElementById("next-server");
+if (nextServerButton) {
+  nextServerButton.addEventListener("click", () => {
+    const next = nextServerAfter(currentServer, []);
+    if (!next) {
+      showToast("مفيش سيرفر تاني متاح");
+      return;
+    }
+    rememberServerFailed(currentServer);
+    selectServer(next);
+  });
+}
+
 function initPlayer() {
-  // Arabic catalogue is only on Vidy, so an Arabic title starts there. Every
-  // other title keeps the default server.
-  if (String(mediaData && mediaData.original_language || "") === "ar") currentServer = "vidy";
+  const memory = serverMemoryEntry();
+  const isArabicTitle = String(mediaData && mediaData.original_language || "") === "ar";
+
+  if (isArabicTitle) {
+    // The Arabic catalogue is only on Vidy.
+    currentServer = "vidy";
+  } else if (memory.server) {
+    // Start where this title actually played before.
+    currentServer = memory.server;
+  } else if (mediaType === "tv") {
+    // Cinezo has the metadata but no source for a fair number of series,
+    // VidNest carried every series checked, so a series starts there.
+    currentServer = "vidnest";
+  } else {
+    currentServer = "cinezo";
+  }
+
+  if (Array.isArray(memory.failed) && memory.failed.includes(currentServer)) {
+    const fallback = nextServerAfter(currentServer, memory.failed);
+    if (fallback) currentServer = fallback;
+  }
+
   selectServer(currentServer, false);
 }
 
