@@ -20,8 +20,8 @@
   var PLANS = {
     monthly: { label: 'شهري', price: 20, points: 10, days: 30, note: '٣٠ يوم' },
     q3: { label: '٣ شهور', price: 50, points: 25, days: 90, note: '٩٠ يوم' },
-    h6: { label: '٦ شهور', price: 90, points: 40, days: 180, note: '١٨٠ يوم' },
-    m10: { label: '١٠ شهور', price: 140, points: 60, days: 300, note: '٣٠٠ يوم' }
+    h6: { label: '٦ شهور', price: 90, points: 45, days: 180, note: '١٨٠ يوم' },
+    m10: { label: '١٠ شهور', price: 140, points: 70, days: 300, note: '٣٠٠ يوم' }
   };
   var CHEAPEST_PER_MONTH = 'm10';
 
