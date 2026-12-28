@@ -36,7 +36,6 @@
       + '.jc-prof-row:last-child{border-bottom:0}'
       + '.jc-prof-row button{margin-inline-start:6px;padding:6px 10px;border-radius:9px;border:1px solid var(--border);'
       + 'background:var(--card);color:var(--text);font-size:.76rem;cursor:pointer}'
-      + '.jc-prof-row button.jc-vip-on{background:linear-gradient(120deg,var(--gold),#f59e0b);color:#1a1205;border-color:transparent}'
       + '.jc-prof-note{margin:8px 0 0;font-size:.72rem;opacity:.75;line-height:1.5}'
       + '.jc-notice{position:relative;display:none;align-items:center;justify-content:center;gap:10px;'
       + 'padding:9px 40px 9px 14px;font-size:.82rem;font-weight:700;text-align:center;'
@@ -130,25 +129,6 @@
         p.hidden = !p.hidden;
         list[i] = p; writeList(list); openPanel(); openPanel(); applyHiddenAndLocks();
       });
-      var vipBtn = document.createElement('button');
-      vipBtn.type = 'button';
-      vipBtn.textContent = 'VIP';
-      vipBtn.title = 'الاسم في شريط الـ VIP';
-      vipNames().then(function (names) {
-        if (names.indexOf(norm(p.name)) !== -1) vipBtn.classList.add('jc-vip-on');
-      });
-      vipBtn.addEventListener('click', function () {
-        var on = vipBtn.classList.contains('jc-vip-on');
-        vipBtn.disabled = true;
-        vipWrite(p.name, !on).then(function () {
-          vipBtn.disabled = false;
-          if (on) vipBtn.classList.remove('jc-vip-on'); else vipBtn.classList.add('jc-vip-on');
-        }).catch(function (err) {
-          vipBtn.disabled = false;
-          alert('مش عارف أحفظ الـ VIP دلوقتي: ' + err.message);
-        });
-      });
-      tools.appendChild(vipBtn);
       tools.appendChild(lockBtn);
       tools.appendChild(hideBtn);
       row.appendChild(label);
@@ -157,7 +137,7 @@
     });
     var note = document.createElement('p');
     note.className = 'jc-prof-note';
-    note.textContent = 'زرار VIP بيكتب الاسم في vip_names مرة واحدة. الشارة وشريط الأسماء بيقروا من نفس الجدول، فالاسم بيظهر لكل الزوار.';
+    note.textContent = 'الـ VIP بيتحدد من جدول vip_names نفسه. الشارة وشريط الأسماء بيقروا من نفس الجدول، فالاسم بيظهر لكل الزوار.';
     panel.appendChild(note);
     document.body.appendChild(panel);
   }
@@ -173,16 +153,21 @@
     var n = String(name == null ? '' : name).trim();
     if (!n) return Promise.reject(new Error('اسم فاضي'));
     if (!window.fetch) return Promise.reject(new Error('fetch مش متاح'));
+    // The page holds the publishable key only, and vip_names is read-only for
+    // it. A write needs a key handed in by the server, so nothing a visitor can
+    // do grants VIP. Until then this call refuses and writes nothing.
+    var writeKey = window.JC_VIP_WRITE_KEY;
+    if (!writeKey) return Promise.reject(new Error('granting VIP is server-side only'));
     var url = active
-      ? SUPABASE_URL + '/rest/v1/vip_names?on_conflict=name'
+      ? SUPABASE_URL + '/rest/v1/vip_names'
       : SUPABASE_URL + '/rest/v1/vip_names?name=eq.' + encodeURIComponent(n);
     var opts = active
       ? { method: 'POST',
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
-                     'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+          headers: { apikey: writeKey, Authorization: 'Bearer ' + writeKey,
+                     'Content-Type': 'application/json', Prefer: 'return=representation' },
           body: JSON.stringify([{ name: n, active: true }]) }
       : { method: 'PATCH',
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+          headers: { apikey: writeKey, Authorization: 'Bearer ' + writeKey,
                      'Content-Type': 'application/json', Prefer: 'return=representation' },
           body: JSON.stringify({ active: false }) };
     return fetch(url, opts).then(function (r) {
@@ -200,9 +185,13 @@
     if (typeof window.JC_VIP_REFRESH === 'function') { try { window.JC_VIP_REFRESH(); } catch (e) { /* ignore */ } }
   }
 
-  window.JC_GRANT_VIP = function (name) { return vipWrite(name, true); };
-  window.JC_REVOKE_VIP = function (name) { return vipWrite(name, false); };
-  window.JC_REFRESH_VIP = refreshVipUi;
+  // Granting VIP is one call, and that call is the only way VIP status is ever
+  // written. It is deliberately not on window: the page carries the publishable
+  // key, and a write needs a server-held key. When the subscription system
+  // exists, its server calls the same two functions.
+  function grantVip(name) { return vipWrite(name, true); }
+  function revokeVip(name) { return vipWrite(name, false); }
+  window.JC_VIP = { grant: grantVip, revoke: revokeVip, refresh: refreshVipUi };
 
   /* ------------------------------------------------------------- badges */
 
