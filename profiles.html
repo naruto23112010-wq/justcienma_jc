@@ -142,6 +142,19 @@
   </div>
 
   <div class="wrap">
+    <section class="panel" id="profile-auth-panel">
+      <div class="profile-auth-gate" id="profile-auth-gate">
+        <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
+        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف، لكن إنشاء البروفايلات وتعديلها يحتاج حساب بالإيميل.</p>
+        <div class="profile-auth-fields" id="profile-auth-fields">
+          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn profile-auth-forgot" id="profile-auth-forgot" type="button">نسيت كلمة السر؟</button></div>
+        </div>
+        <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
+      </div>
+    </section>
+
     <div class="stats-row">
       <button class="stat-pill active" data-tab="history" type="button">🕒 السجل <span id="cnt-history">0</span></button>
       <button class="stat-pill" data-tab="favorites" type="button">♡ المفضلة <span id="cnt-favorites">0</span></button>
@@ -163,16 +176,6 @@
 
     <section class="panel profile-management-panel">
       <h2 style="margin:0;">إدارة البروفايلات</h2>
-      <div class="profile-auth-gate" id="profile-auth-gate">
-        <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف، لكن إنشاء البروفايلات وتعديلها يحتاج حساب بالإيميل.</p>
-        <div class="profile-auth-fields" id="profile-auth-fields">
-          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn profile-auth-forgot" id="profile-auth-forgot" type="button">نسيت كلمة السر؟</button></div>
-        </div>
-        <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
-      </div>
       <div class="profile-create-head">
         <div><span class="eyebrow">YOUR SPACE</span><h3>اعمل مساحتك السينمائية</h3><p>اكتب الاسم الأول، وبعدها اختار صورة شخصيتك من الأقسام.</p></div>
         <button class="btn sky" id="create-profile-open" type="button">＋ إنشاء بروفايل</button>
