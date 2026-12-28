@@ -582,7 +582,8 @@ const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vi
    بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
 const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
-const FREE_CLEAN_SERVERS = CLEAN_SERVERS.slice(0, 2);
+// The two clean servers a visitor without VIP keeps, in the order he named them.
+const FREE_CLEAN_SERVERS = ["vidnest", "vidnext"];
 const ALL_SERVERS = CLEAN_SERVERS.concat(AD_SERVERS);
 
 let vipStatus = "pending";
@@ -593,7 +594,14 @@ function serverAllowed(server) {
 }
 
 function firstAllowedServer() {
-  return allowedServers[0] || "cinezo";
+  return allowedServers[0] || "vidnest";
+}
+
+// A kids profile only ever plays a clean server, so its fallback is the first
+// clean one this visitor actually has, not a fixed name.
+function firstAllowedKidsServer() {
+  const clean = KIDS_SERVERS.filter(id => serverAllowed(id));
+  return clean[0] || firstAllowedServer();
 }
 
 // "vip" only when the signed-in account's email is an active row in vip_names.
@@ -1160,8 +1168,9 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true, options = {}) {
-  // Kids profiles are restricted to Vidora; other providers may show third-party ads.
-  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
+  // Kids profiles are restricted to the clean servers; the other providers may
+  // show third-party ads.
+  if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = firstAllowedKidsServer();
   if (!ALL_SERVERS.includes(server)) {
     return;
   }
