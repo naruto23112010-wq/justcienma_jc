@@ -360,6 +360,64 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (body.action === "add-points") {
+    const userId = String(body.userId || "").trim();
+    const points = Number(body.points);
+    const reason = String(body.reason || "").trim().slice(0, 300);
+    const idempotencyKey = String(body.idempotencyKey || "").trim();
+    if (!isUuid(userId)) return json({ error: "user_required" }, 400);
+    if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 10000) return json({ error: "invalid_points" }, 400);
+    if (reason.length < 3) return json({ error: "reason_required" }, 400);
+    if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
+
+    const { data: targetData, error: targetError } = await adminClient.auth.admin.getUserById(userId);
+    if (targetError || !targetData?.user?.email) return json({ error: "account_not_found" }, 404);
+
+    const granted = await adminClient.rpc("jc_add_points_adjustment", {
+      p_user_id: userId,
+      p_points: points,
+      p_reason: reason,
+      p_idempotency_key: idempotencyKey,
+      p_actor_user_id: authData.user.id,
+    });
+    if (granted.error) {
+      console.error("points adjustment failed", { code: granted.error.code || "unknown" });
+      return json({ error: "تعذر إضافة النقط." }, 503);
+    }
+    const result = granted.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "points_adjustment_failed") }, 400);
+    await writeAudit("points.adjustment", userId, { points, reason, entryId: result.entry_id, idempotent: result.idempotent });
+    return json(result);
+  }
+
+  if (body.action === "grant-free-subscription") {
+    const userId = String(body.userId || "").trim();
+    const months = Number(body.months);
+    const idempotencyKey = String(body.idempotencyKey || "").trim();
+    const displayName = String(body.displayName || "").trim().slice(0, 60);
+    const emoji = Array.from(String(body.emoji || "").trim()).slice(0, 4).join("");
+    if (!isUuid(userId)) return json({ error: "user_required" }, 400);
+    if (!Number.isInteger(months) || months < 1 || months > 24) return json({ error: "invalid_months" }, 400);
+    if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
+
+    const granted = await adminClient.rpc("jc_grant_free_subscription", {
+      p_user_id: userId,
+      p_months: months,
+      p_idempotency_key: idempotencyKey,
+      p_actor_user_id: authData.user.id,
+      p_display_name: displayName || null,
+      p_emoji: emoji || null,
+    });
+    if (granted.error) {
+      console.error("free subscription grant failed", { code: granted.error.code || "unknown" });
+      return json({ error: "تعذر منح الاشتراك المجاني." }, 503);
+    }
+    const result = granted.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "free_grant_failed") }, 400);
+    await writeAudit("subscription.free_grant", userId, { months, subscriptionId: result.subscription_id, idempotent: result.idempotent });
+    return json(result);
+  }
+
   if (body.action === "revoke-vip") {
     const name = String(body.name || "").trim().slice(0, 120);
     const email = String(body.email || "").trim().toLowerCase().slice(0, 200);

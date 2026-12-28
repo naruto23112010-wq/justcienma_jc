@@ -38,7 +38,11 @@
     vip_grant_failed: 'تعذر منح الـ VIP. جرّب تاني.',
     confirm_after_manual_payment: 'لازم تأكد إنك حوّلت المبلغ الأول.',
     payout_not_pending: 'الطلب ده مش مستني تحويل.',
-    redemption_not_found: 'الطلب مش موجود.'
+    redemption_not_found: 'الطلب مش موجود.',
+    invalid_points: 'عدد النقط مش صحيح.',
+    invalid_months: 'عدد الشهور لازم يكون من ١ إلى ٢٤.',
+    reason_required: 'اكتب سبب المنح.',
+    vip_record_not_found: 'مفيش سجل VIP على الحساب ده. امنحه VIP الأول.'
   };
 
   var client = null;
@@ -145,8 +149,10 @@
 
   var PLANS = [
     { code: 'monthly', label: 'شهري', price: 20, points: 10, note: '٢٠ ج.م — ١٠ نقط' },
-    { code: 'annual', label: 'سنوي', price: 240, points: 50, note: '٢٤٠ ج.م — ٥٠ نقط' }
+    { code: 'annual', label: 'سنوي', price: 240, points: 50, note: '٢٤٠ ج.م — ٥٠ نقط' },
+    { code: 'free', label: 'مجاني', price: 0, points: 0, note: 'بدون دفع وبدون نقط' }
   ];
+  var giftAccount = null;
 
   function newKey() {
     try {
@@ -186,12 +192,34 @@
       + '  <div class="jc-vipadm-preview" id="jc-vipadm-preview" hidden></div>'
       + '  <div class="jc-vipadm-label" id="jc-vipadm-plan-label">نوع الاشتراك</div>'
       + '  <div class="jc-vipadm-plans" id="jc-vipadm-plans" role="group" aria-labelledby="jc-vipadm-plan-label"></div>'
+      + '  <div class="jc-vipadm-row" id="jc-vipadm-months-row" hidden>'
+      + '    <input id="jc-vipadm-months" type="number" min="1" max="24" step="1" value="1" inputmode="numeric" aria-label="عدد الشهور">'
+      + '  </div>'
       + '  <div class="jc-vipadm-row">'
       + '    <button type="button" id="jc-vipadm-add">منح VIP</button>'
       + '  </div>'
       + '</div>'
       + '<div class="jc-vipadm-list" id="jc-vipadm-list"></div>'
       + '<div class="jc-vipadm-msg" id="jc-vipadm-msg"></div>'
+      + '<div class="jc-vipadm-pay">'
+      + '  <h3>🎁 منح نقط لحساب</h3>'
+      + '  <p class="hint">نقط هدية للمسابقات. بتظهر في سجل الحساب كهدية، ولو غلطت في المبلغ تقدر تلغيها من سجل الحركات.</p>'
+      + '  <div class="jc-vipadm-row">'
+      + '    <input id="jc-vipadm-gift-search" type="search" autocomplete="off" placeholder="ابحث بالبريد أو الاسم...">'
+      + '  </div>'
+      + '  <div class="jc-vipadm-results" id="jc-vipadm-gift-results" role="listbox" aria-label="نتائج البحث عن حساب للنقط"></div>'
+      + '  <div class="jc-vipadm-picked" id="jc-vipadm-gift-picked" hidden>'
+      + '    <div class="jc-vipadm-picked-who" id="jc-vipadm-gift-who"></div>'
+      + '    <div class="jc-vipadm-row">'
+      + '      <input id="jc-vipadm-gift-points" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="عدد النقط">'
+      + '      <input id="jc-vipadm-gift-reason" type="text" maxlength="300" placeholder="السبب (مسابقة، تعويض...)">'
+      + '    </div>'
+      + '    <div class="jc-vipadm-row">'
+      + '      <button type="button" id="jc-vipadm-gift-send">امنح النقط</button>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="jc-vipadm-msg" id="jc-vipadm-gift-msg"></div>'
+      + '</div>'
       + '<div class="jc-vipadm-pay">'
       + '  <h3>📲 طلبات اشتراك فودافون كاش</h3>'
       + '  <p class="hint">كل طلب فيه الخطة والمبلغ والرقم اللي حوّل منه ورقم العملية. الموافقة بتفعّل الـ VIP وتضيف النقط في عملية واحدة.</p>'
@@ -395,21 +423,32 @@
     if (!grantKey) grantKey = newKey();
     if (btn) btn.disabled = true;
     msg('لحظة...');
-    callAdmin({
-      action: 'grant-vip',
-      userId: selectedAccount.id,
-      email: selectedAccount.email || '',
-      plan: selectedPlan,
-      idempotencyKey: grantKey,
-      displayName: typed,
-      emoji: selectedEmoji
-    }).then(function (data) {
+    var payload = selectedPlan === 'free'
+      ? {
+          action: 'grant-free-subscription',
+          userId: selectedAccount.id,
+          months: Math.max(1, Math.min(24, parseInt((document.getElementById('jc-vipadm-months') || {}).value, 10) || 1)),
+          idempotencyKey: grantKey,
+          displayName: typed,
+          emoji: selectedEmoji
+        }
+      : {
+          action: 'grant-vip',
+          userId: selectedAccount.id,
+          email: selectedAccount.email || '',
+          plan: selectedPlan,
+          idempotencyKey: grantKey,
+          displayName: typed,
+          emoji: selectedEmoji
+        };
+    callAdmin(payload).then(function (data) {
       if (btn) btn.disabled = false;
       grantKey = '';
       drawList(data);
       var points = data && data.pointsAwarded != null ? Number(data.pointsAwarded) : 0;
       var balance = data && data.balance != null ? Number(data.balance) : null;
-      msg('تم. الحساب بقى VIP' + (points ? ' واتضاف له ' + points + ' نقط' : '')
+      var until = data && data.endsAt ? ' لحد ' + new Date(data.endsAt).toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      msg('تم. الحساب بقى VIP' + until + (points ? ' واتضاف له ' + points + ' نقط' : '')
         + (balance != null ? ' (الرصيد بقى ' + balance + ' نقطة)' : '') + '.', 'good');
       clearPick();
       loadPayouts();
@@ -436,6 +475,8 @@
         Array.prototype.slice.call(host.querySelectorAll('[data-plan]')).forEach(function (other) {
           other.setAttribute('aria-pressed', other.getAttribute('data-plan') === selectedPlan ? 'true' : 'false');
         });
+        var months = document.getElementById('jc-vipadm-months-row');
+        if (months) months.hidden = selectedPlan !== 'free';
       });
       host.appendChild(b);
     });
@@ -520,6 +561,83 @@
       wrap.appendChild(reference);
       wrap.appendChild(settle);
       host.appendChild(wrap);
+    });
+  }
+
+  function giftMsg(text, kind) {
+    var el = document.getElementById('jc-vipadm-gift-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'jc-vipadm-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function renderGiftResults() {
+    var host = document.getElementById('jc-vipadm-gift-results');
+    var input = document.getElementById('jc-vipadm-gift-search');
+    if (!host || !input) return;
+    host.innerHTML = '';
+    var query = input.value.trim().toLowerCase();
+    if (!accounts || query.length < 2) return;
+    var matches = [];
+    for (var i = 0; i < accounts.length && matches.length < 6; i++) {
+      var a = accounts[i];
+      if (String(a.email || '').toLowerCase().indexOf(query) !== -1
+        || String(a.displayName || '').toLowerCase().indexOf(query) !== -1) matches.push(a);
+    }
+    matches.forEach(function (a) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jc-vipadm-result';
+      var mail = document.createElement('b');
+      mail.textContent = a.email || 'بريد غير متاح';
+      var who = document.createElement('span');
+      who.textContent = a.displayName || 'بدون اسم مسجل';
+      btn.appendChild(mail);
+      btn.appendChild(who);
+      btn.addEventListener('click', function () {
+        giftAccount = a;
+        host.innerHTML = '';
+        var picked = document.getElementById('jc-vipadm-gift-picked');
+        var whoEl = document.getElementById('jc-vipadm-gift-who');
+        if (picked) picked.hidden = false;
+        if (whoEl) whoEl.textContent = 'الحساب: ' + (a.email || '') + (a.displayName ? ' — ' + a.displayName : '');
+      });
+      host.appendChild(btn);
+    });
+  }
+
+  function sendGift(btn) {
+    if (!giftAccount) { giftMsg('اختار الحساب الأول.', 'bad'); return; }
+    var pointsEl = document.getElementById('jc-vipadm-gift-points');
+    var reasonEl = document.getElementById('jc-vipadm-gift-reason');
+    var points = parseInt(pointsEl ? pointsEl.value : '', 10);
+    var reason = reasonEl ? reasonEl.value.trim() : '';
+    if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 10000) { giftMsg('اكتب عدد نقط صحيح (١ إلى ١٠٠٠٠).', 'bad'); return; }
+    if (reason.length < 3) { giftMsg('اكتب سبب المنح (مسابقة، تعويض...).', 'bad'); return; }
+    if (btn) btn.disabled = true;
+    giftMsg('لحظة...');
+    callAdmin({
+      action: 'add-points',
+      userId: giftAccount.id,
+      points: points,
+      reason: reason,
+      idempotencyKey: newKey()
+    }).then(function (data) {
+      if (btn) btn.disabled = false;
+      var balance = data && data.balance != null ? Number(data.balance) : null;
+      giftMsg('تم. اتضاف ' + points + ' نقطة لـ ' + (giftAccount.email || 'الحساب')
+        + (balance != null ? ' والرصيد بقى ' + balance + ' نقطة' : '') + '.', 'good');
+      if (pointsEl) pointsEl.value = '';
+      if (reasonEl) reasonEl.value = '';
+      giftAccount = null;
+      var picked = document.getElementById('jc-vipadm-gift-picked');
+      if (picked) picked.hidden = true;
+      var search = document.getElementById('jc-vipadm-gift-search');
+      if (search) search.value = '';
+    }).catch(function (error) {
+      if (btn) btn.disabled = false;
+      var text = (error && error.message) || 'خطأ';
+      giftMsg(ERR[text] || ('مش عارف أمنح النقط: ' + text), 'bad');
     });
   }
 
@@ -691,6 +809,11 @@
 
     buildEmojis();
     drawPlans();
+
+    var giftSearch = document.getElementById('jc-vipadm-gift-search');
+    if (giftSearch) giftSearch.addEventListener('input', renderGiftResults);
+    var giftSend = document.getElementById('jc-vipadm-gift-send');
+    if (giftSend) giftSend.addEventListener('click', function () { sendGift(giftSend); });
 
     loadNames();
     loadAccounts();
