@@ -68,6 +68,131 @@
     }
   };
 
+
+  /* ------------------------------------------------ any colour at all */
+  // One colour in, a whole coherent palette out. The surface set is built from the
+  // hue at fixed lightness steps so it always reads as one family, and every text
+  // colour is pushed until it clears WCAG contrast against the surface it sits on.
+  function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+  }
+
+  function rgbToHex(r, g, b) {
+    var f = function (v) { return clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0'); };
+    return '#' + f(r) + f(g) + f(b);
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: s, l: l };
+  }
+
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360; s = clamp(s, 0, 1); l = clamp(l, 0, 1);
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+  }
+
+  function luminance(hex) {
+    var c = hexToRgb(hex);
+    if (!c) return 0;
+    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+
+  function contrast(a, b) {
+    var la = luminance(a), lb = luminance(b);
+    var hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  // Push a colour's lightness until it clears `want` against `bg`.
+  function readable(h, s, l, bg, want, goLighter) {
+    var best = hslToHex(h, s, l);
+    for (var i = 0; i < 40; i++) {
+      if (contrast(best, bg) >= want) return best;
+      l = goLighter ? Math.min(1, l + 0.02) : Math.max(0, l - 0.02);
+      best = hslToHex(h, s, l);
+    }
+    return best;
+  }
+
+  function palette(hex) {
+    var c = hexToRgb(hex) || { r: 56, g: 189, b: 248 };
+    var hsl = rgbToHsl(c.r, c.g, c.b);
+    var h = hsl.h, s = clamp(hsl.s, 0.15, 0.9);
+
+    var bg = hslToHex(h, s * 0.55, 0.045);
+    var surface = hslToHex(h, s * 0.6, 0.085);
+    var card = hslToHex(h, s * 0.65, 0.13);
+    var raised = hslToHex(h, s * 0.7, 0.18);
+
+    // the surface set is always dark, so a colour that is too dark for it is pushed
+    // lighter, never darker: that is what keeps a red or a grey readable
+    var accent = readable(h, clamp(s, 0.55, 0.95), clamp(hsl.l, 0.35, 0.62), card, 4.5, true);
+    var accent2 = readable(h, clamp(s, 0.55, 0.95), clamp(hsl.l - 0.12, 0.22, 0.5), card, 3.2, true);
+    var cyan = readable(h, clamp(s * 0.9, 0.5, 0.95), clamp(hsl.l + 0.16, 0.55, 0.85), card, 4.5, true);
+
+    var text = readable(h, 0.22, 0.97, card, 7, true);
+    var muted = readable(h, 0.22, 0.74, card, 4.5, true);
+    var gold = readable((h + 42) % 360, 0.85, 0.62, card, 4.5, true);
+    var border = 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', .26)';
+
+    return {
+      '--bg': bg, '--surface': surface, '--card': card, '--raised': raised,
+      '--accent': accent, '--accent2': accent2, '--cyan': cyan, '--gold': gold,
+      '--text': text, '--muted': muted, '--border': border
+    };
+  }
+
+  function applyCustom(hex) {
+    var p = palette(hex);
+    var root = document.documentElement;
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) root.style.setProperty(k, p[k]);
+    root.setAttribute('data-jc-theme', 'custom');
+    var st = document.getElementById('jc-custom-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'jc-custom-style';
+      (document.head || root).appendChild(st);
+    }
+    st.textContent = ''
+      + 'html[data-jc-theme="custom"] body{background:radial-gradient(circle at 50% 0%, ' + p['--surface'] + ' 0%, ' + p['--bg'] + ' 58%) !important}'
+      + 'html[data-jc-theme="custom"] .topbar,html[data-jc-theme="custom"] .top{background:' + p['--bg'] + 'ee !important}'
+      + 'html[data-jc-theme="custom"] .dock{background:' + p['--surface'] + 'f5 !important}'
+      + 'html[data-jc-theme="custom"] .jc-theme-btn{background:var(--card);color:var(--text);border-color:var(--border)}';
+  }
+
+  function savedColor() {
+    var c = null;
+    try { c = localStorage.getItem('jc_theme_color_v1:' + profileKey()) || localStorage.getItem('jc_theme_color_v1'); } catch (e) { c = null; }
+    return hexToRgb(c) ? c : null;
+  }
+
   function profileKey() {
     try {
       var raw = localStorage.getItem('ac_active_profile_v1');
@@ -82,6 +207,7 @@
   function saved() {
     var t = null;
     try { t = localStorage.getItem(storageKey()) || localStorage.getItem('jc_theme_v1'); } catch (e) { t = null; }
+    if (t === 'custom' && savedColor()) return 'custom';
     return THEMES[t] ? t : 'dark';
   }
 
@@ -113,7 +239,11 @@
   }
 
   // before the body exists: decide the palette now
-  apply(saved());
+  (function bootPalette() {
+    var t = saved();
+    if (t === 'custom') { applyCustom(savedColor()); return; }
+    apply(t);
+  })();
 
   function injectStyle() {
     if (document.getElementById('jc-theme-style')) return;
@@ -143,14 +273,62 @@
       o.textContent = THEMES[name].label;
       sel.appendChild(o);
     }
+    var custom = document.createElement('option');
+    custom.value = 'custom';
+    custom.textContent = 'لون خاص';
+    sel.appendChild(custom);
     sel.value = saved();
+
+    var picker = document.createElement('input');
+    picker.type = 'color';
+    picker.id = 'jc-theme-color';
+    picker.title = 'اختار أي لون';
+    picker.setAttribute('aria-label', 'لون الموقع');
+    picker.value = savedColor() || '#38bdf8';
+    picker.style.cssText = 'width:26px;height:26px;border:0;background:transparent;padding:0;cursor:pointer';
+
+    function save(theme, hex) {
+      try {
+        localStorage.setItem(storageKey(), theme);
+        localStorage.setItem('jc_theme_v1', theme);
+        if (hex) {
+          localStorage.setItem('jc_theme_color_v1:' + profileKey(), hex);
+          localStorage.setItem('jc_theme_color_v1', hex);
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    picker.addEventListener('input', function () {
+      applyCustom(picker.value);
+      sel.value = 'custom';
+      save('custom', picker.value);
+    });
+    picker.addEventListener('change', function () {
+      applyCustom(picker.value);
+      sel.value = 'custom';
+      save('custom', picker.value);
+    });
+
     sel.addEventListener('change', function () {
       var t = sel.value;
+      if (t === 'custom') {
+        var hex = picker.value || savedColor() || '#38bdf8';
+        applyCustom(hex);
+        save('custom', hex);
+        return;
+      }
+      var root = document.documentElement;
+      ['--bg','--surface','--card','--raised','--accent','--accent2','--cyan','--gold','--text','--muted','--border']
+        .forEach(function (k) { root.style.removeProperty(k); });
+      var st = document.getElementById('jc-custom-style');
+      if (st) st.remove();
       apply(t);
-      try { localStorage.setItem(storageKey(), t); localStorage.setItem('jc_theme_v1', t); } catch (e) { /* ignore */ }
+      save(t, null);
     });
+
     wrap.appendChild(icon);
     wrap.appendChild(sel);
+    wrap.appendChild(picker);
     bar.appendChild(wrap);
   }
 
@@ -159,4 +337,6 @@
 
   window.JC_THEMES = THEMES;
   window.JC_APPLY_THEME = apply;
+  window.JC_APPLY_COLOR = applyCustom;
+  window.JC_PALETTE = palette;
 })();
