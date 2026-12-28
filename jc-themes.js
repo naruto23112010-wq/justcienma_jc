@@ -28,17 +28,17 @@
     },
     ocean: {
       label: 'المحيط',
-      swatch: { bg: '#03151a', surface: '#052028', accent: '#0f766e' },
+      swatch: { bg: '#04121f', surface: '#061f30', accent: '#0369a1' },
       vars: {
-        '--bg': '#03151a', '--surface': '#052028', '--card': '#05222a', '--raised': '#08303a',
-        '--accent': '#0f766e', '--accent2': '#115e59', '--cyan': '#5eead4',
-        '--gold': '#fbbf24', '--text': '#eafdfb', '--muted': '#a4dcd5',
-        '--border': 'rgba(94, 234, 212, .24)'
+        '--bg': '#04121f', '--surface': '#061b2b', '--card': '#05192a', '--raised': '#0a2c45',
+        '--accent': '#0369a1', '--accent2': '#075985', '--cyan': '#7dd3fc',
+        '--gold': '#fbbf24', '--text': '#eaf6ff', '--muted': '#a8cfe3',
+        '--border': 'rgba(125, 211, 252, .26)'
       },
-      body: 'radial-gradient(circle at 50% 0%, #06323b 0%, #03151a 58%)',
-      bar: 'rgba(3, 21, 26, .88)',
-      dock: 'rgba(5, 32, 39, .96)',
-      shadow: '0 10px 30px rgba(0, 0, 0, .35)'
+      body: 'radial-gradient(circle at 50% 0%, #0a3350 0%, #04121f 58%)',
+      bar: 'rgba(4, 18, 31, .88)',
+      dock: 'rgba(6, 26, 44, .96)',
+      shadow: '0 10px 30px rgba(0, 0, 0, .38)'
     },
     crimson: {
       label: 'القرمزي',
