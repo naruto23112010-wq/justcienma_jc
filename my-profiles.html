@@ -162,6 +162,15 @@
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
   <link rel="stylesheet" href="jc-branding.css">
+<style id="jc-share-list-css">
+.jc-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jc-list-head .btn{min-height:40px;border-radius:9px;background:#1b2b45;border:1px solid #ffffff1f;color:#dbe6f5;font-weight:800}
+.jc-share-box{margin:10px 0 4px;padding:12px;border:1px solid rgba(56,189,248,.35);border-radius:12px;background:rgba(56,189,248,.08)}
+.jc-share-box p{margin:0 0 8px;font-size:.82rem;color:#c7d5ea;line-height:1.6}
+.jc-share-box .jc-share-row{display:flex;gap:8px;flex-wrap:wrap}
+.jc-share-box input{flex:1 1 220px;min-width:0;font:inherit;font-size:.78rem;padding:9px 11px;border-radius:9px;border:1px solid #ffffff26;background:#070b14;color:#dbe6f5}
+.jc-share-box button{flex:0 0 auto;font:inherit;font-size:.8rem;font-weight:800;padding:9px 13px;border-radius:9px;border:0;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#04111f;cursor:pointer}
+</style>
 <style id="jc-profiles-only">.stats-row,.panel:not(.profile-management-panel){display:none!important}.profile-management-panel{display:block!important}.wrap{padding-top:22px}.profile-management-panel{margin-top:0}@media(max-width:560px){.profile-management-panel{padding:14px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>  <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <link rel="stylesheet" href="justcinema-next.css?v=1" />
@@ -199,7 +208,11 @@
     </div>
 
     <section class="panel">
-      <div class="muted" id="list-date">قائمتي المحفوظة</div>
+      <div class="jc-list-head">
+        <div class="muted" id="list-date">قائمتي المحفوظة</div>
+        <button class="btn" id="jc-share-list" type="button">🔗 شارك قايمتي</button>
+      </div>
+      <div class="jc-share-box" id="jc-share-box" hidden></div>
       <div class="saved-grid" id="saved-grid"></div>
     </section>
 
@@ -266,6 +279,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
     const profilesSupabase = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     let profilesUser = null;
+    const IMG = 'https://image.tmdb.org/t/p/w185';
     const LIST_KEY = 'jc_profiles_list_v1';
     const ACTIVE_KEY = 'ac_active_profile_v1';
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -405,6 +419,7 @@ async function hashProfilePin(pin) {
       }catch(error){console.warn('Cloud activity load failed:',error.message||error)}}
       const favs=items.filter(x=>x.favorite),watched=items.filter(x=>x.watched);
       document.getElementById('cnt-history').textContent=items.length;document.getElementById('cnt-favorites').textContent=favs.length;document.getElementById('cnt-watched').textContent=watched.length;
+      window.__jcSavedItems=items;
       const shown=activeTab==='favorites'?favs:activeTab==='watched'?watched:items;document.getElementById('list-date').textContent=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
       const box=document.getElementById('saved-grid');
       box.innerHTML=shown.length?shown.map(it=>`<a class="s-card" href="watch.html?type=${encodeURIComponent(it.media_type||'movie')}&id=${encodeURIComponent(it.id)}"><img src="${it.poster_path?IMG+it.poster_path:''}" alt="${esc(it.title||it.name||'')}" loading="lazy"/>${it.vote_average?`<span class="s-rate">${Number(it.vote_average).toFixed(1)} ★</span>`:''}<div class="s-title">${esc(it.title||it.name||'')}</div></a>`).join(''):'<div class="muted">لا توجد أعمال في هذا التبويب بعد.</div>';
@@ -635,7 +650,54 @@ async function hashProfilePin(pin) {
 <script src="cinema-experience.js" defer></script>
   <script src="jc-social-prompt.js?v=20261227d" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
-  <script src="jc-background-music.js?v=1" defer></script>\n<script src="jc-vip-chip.js" defer></script>
+  <script src="jc-background-music.js?v=1" defer></script>
+<script src="jc-vip-chip.js" defer></script>
 <script src="jc-topnav.js" defer></script>
+<script src="jc-shared-list.js"></script>
+<script>
+(function () {
+  'use strict';
+  var button = document.getElementById('jc-share-list');
+  var box = document.getElementById('jc-share-box');
+  if (!button || !box) return;
+
+  function show(html) { box.hidden = false; box.innerHTML = html; }
+  function message(text) { show('<p>' + text + '</p>'); }
+
+  button.addEventListener('click', async function () {
+    var items = Array.isArray(window.__jcSavedItems) ? window.__jcSavedItems : [];
+    if (!items.length) {
+      message('قايمتك فاضية لسه. احفظ أي عمل الأول وبعدين ابعت القايمة.');
+      return;
+    }
+    if (!window.JCSharedList) {
+      message('خدمة المشاركة مش متاحة دلوقتي. حدّث الصفحة وجرب تاني.');
+      return;
+    }
+    button.disabled = true;
+    try {
+      var link = await window.JCSharedList.link(items);
+      show('<p>الرابط جاهز. اللي يفتحه هيشوف ' + items.length + ' عمل من قايمتك.</p>'
+        + '<div class="jc-share-row"><input id="jc-share-link" readonly value="' + link.replace(/"/g, '&quot;') + '">'
+        + '<button type="button" id="jc-share-copy">انسخ الرابط</button></div>');
+      document.getElementById('jc-share-copy').addEventListener('click', async function () {
+        var field = document.getElementById('jc-share-link');
+        try {
+          await navigator.clipboard.writeText(link);
+          field.select();
+          message('اتنسخ الرابط. ابعته لأصحابك.');
+        } catch (error) {
+          field.select();
+          message('انسخ الرابط من الخانة اللي فوق.');
+        }
+      });
+    } catch (error) {
+      message('تعذر تجهيز الرابط. جرّب تاني.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
 </body>
 </html>

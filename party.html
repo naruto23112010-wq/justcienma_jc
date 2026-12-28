@@ -3,46 +3,162 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JustCinema — مشاهدة جماعية</title>
-  <meta name="description" content="استمتع بتجربة المشاهدة الجماعية وتنسيق جلسات المشاهدة مع JustCinema." />
+  <meta name="description" content="غرفة مشاهدة جماعية لأعضاء VIP في JustCinema: مشغل مشترك، شات، وعداد بداية واحد للكل." />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#070b16;--panel:#111b2e;--line:#263a59;--cyan:#38bdf8;--muted:#9aabc3}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#102849,var(--bg) 55%);color:#f3f7ff;font-family:system-ui, sans-serif;min-height:100vh;padding:18px}.wrap{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:950;font-size:1.5rem}.panel{background:#101a2c;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}.muted{color:var(--muted);line-height:1.7;font-size:.9rem}input,button{font:inherit;border-radius:11px;padding:11px 13px}input{background:#081222;border:1px solid var(--line);color:white;min-width:0;flex:1}button{border:0;background:linear-gradient(135deg,#0284c7,var(--cyan));color:#04111f;font-weight:900;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 180px}.code{font-size:1.35rem;letter-spacing:.12em;font-weight:950;color:var(--cyan)}#messages{height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#080f1d;border:1px solid var(--line);border-radius:12px;margin:12px 0}.msg{padding:9px 12px;border-radius:12px;background:#17263d;overflow-wrap:anywhere}.msg b{color:var(--cyan)}.hidden{display:none!important}.warn{border-color:#8a6330;background:#211b11}.small{font-size:.78rem;color:var(--muted)}a{color:var(--cyan)}@media(max-width:520px){body{padding:12px}.panel{padding:13px}.top{align-items:flex-start}}
-</style>  <link rel="stylesheet" href="jc-branding.css">
+:root{color-scheme:dark;--bg:#070b16;--panel:#111b2e;--line:#263a59;--cyan:#38bdf8;--gold:#fbbf24;--muted:#9aabc3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#102849,var(--bg) 55%);color:#f3f7ff;font-family:system-ui,-apple-system,Tahoma,sans-serif;min-height:100vh;padding:18px}
+.wrap{max-width:1040px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:950;font-size:1.5rem;color:#fff;text-decoration:none}
+.top a.back-home{color:var(--cyan);text-decoration:none;font-size:.85rem;font-weight:800}
+.panel{background:#101a2c;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.muted{color:var(--muted);line-height:1.7;font-size:.9rem}
+h1{margin:0 0 6px;font-size:1.3rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,button{font:inherit;border-radius:11px;padding:11px 13px}
+input{background:#081222;border:1px solid var(--line);color:#fff;min-width:0;flex:1 1 180px}
+button{border:0;background:linear-gradient(135deg,#0284c7,var(--cyan));color:#04111f;font-weight:900;cursor:pointer}
+button.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205}
+button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,255,.16)}
+.hidden{display:none!important}
+.gate{border-color:rgba(251,191,36,.45);background:linear-gradient(180deg,rgba(251,191,36,.09),rgba(16,26,44,.95))}
+.gate .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;font-size:.68rem;font-weight:900;letter-spacing:.4px}
+.gate a{color:var(--gold);font-weight:800}
+.small{font-size:.78rem;color:var(--muted)}
+.status{margin-top:10px;font-size:.85rem;color:var(--cyan);min-height:20px}
+</style>
+  <link rel="stylesheet" href="jc-branding.css">
 <link rel="stylesheet" href="jc-performance.css?v=1">
   <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
-  <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
+  <link rel="stylesheet" href="jc-background-music.css?v=1">
+</head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html">JustCinema</a><a class="back-home" href="index.html">← الرئيسية</a></header>
-<section class="panel"><h1>🍿 مشاهدة جماعية</h1><p class="muted">اعمل غرفة وشارك كودها مع أصحابك. تقدروا تتكلموا في شات واحد أثناء فتح نفس صفحة العمل.</p>
-<div class="row"><input id="name" maxlength="24" placeholder="اسمك في الغرفة"><button id="create">إنشاء غرفة</button></div>
-<div class="row" style="margin-top:9px"><input id="room-input" maxlength="8" placeholder="كود الغرفة"><button id="join">انضمام</button></div>
-<p id="status" class="muted" aria-live="polite">اكتب اسمك وأنشئ غرفة أو أدخل كود غرفة.</p></section>
-<section id="room" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center"><div><div class="small">كود الدعوة</div><div class="code" id="room-code"></div></div><button id="copy">نسخ رابط الدعوة</button></div>
-<div id="messages" aria-live="polite"></div><form id="chat" class="row"><input id="message" maxlength="500" placeholder="اكتب رسالة..." required><button>إرسال</button></form><p class="small">الغرفة مؤقتة. اقفل الصفحة لمغادرتها.</p></section>
-<section class="panel warn"><b>ملاحظة مهمة عن المزامنة</b><p class="muted">الشات ومشاركة الغرفة يعملان لحظيًا. مزامنة التشغيل والإيقاف والتقديم التلقائي تعتمد على دعم سيرفر الفيديو للتحكم الخارجي. مشغلات VidAPI المضمنة لا توفّر حاليًا أوامر تحكم موثقة من الصفحة، لذلك كل شخص يشغّل الفيديو من المشغل عنده.</p></section>
+
+<section class="panel" id="jc-party-checking"><p class="muted">بنتأكد من حسابك...</p></section>
+
+<section class="panel gate hidden" id="jc-party-gate">
+  <h1>🍿 المشاهدة الجماعية لأعضاء <span class="badge">VIP</span></h1>
+  <p class="muted">الغرف الجماعية فيها مشغل مشترك وشات وعداد بداية واحد للكل، وهي متاحة لأعضاء VIP بس. سجّل دخولك بحساب VIP أو كلّم صاحب الموقع يفعّل عضويتك.</p>
+  <p class="muted"><a href="index.html">ارجع للرئيسية</a> أو <a href="profiles.html">سجّل دخولك من صفحة البروفايلات</a>.</p>
+</section>
+
+<section class="panel hidden" id="jc-party-lobby">
+  <h1>🍿 مشاهدة جماعية</h1>
+  <p class="muted" id="jc-party-lobby-copy">اعمل غرفة وابعت رابطها لأصحابك: هتشوفوا نفس العمل، تتكلموا في شات واحد، وتبدأوا مع بعض بعداد واحد.</p>
+  <div class="row" style="margin-top:12px">
+    <button class="gold" id="jc-party-create" type="button">اعمل غرفة جديدة</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <input id="jc-party-code" maxlength="8" placeholder="كود الغرفة" aria-label="كود الغرفة">
+    <button id="jc-party-join" type="button">انضم بكود</button>
+  </div>
+  <p class="small" style="margin-top:10px">الغرفة مؤقتة: بتفضل شغالة طول ما حد فاتحها، ومفيش محادثات بتتسجل.</p>
+  <div class="status" id="jc-party-status" role="status" aria-live="polite"></div>
+</section>
+
+<div id="jc-party-room"></div>
+
+<p class="small" style="margin-top:14px">المزامنة بالثانية مش ممكنة: المشغل من مزوّد خارجي ومش بيسمح لصفحتنا تتحكم في التشغيل عند حد تاني. العداد بيخلي كل واحد يدوس تشغيل في نفس اللحظة.</p>
 </main>
+
+<script src="analytics.js"></script>
+<script src="jc-vip.js"></script>
+<script src="jc-party.js"></script>
 <script>
-(function(){
-const SUPABASE_URL='https://mgdsdwtqidkfpugjigrg.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
-const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);let channel=null,code='';
-function say(s){$('status').textContent=s}
-function add(name,message){const el=document.createElement('div');el.className='msg';const b=document.createElement('b');b.textContent=name+': ';el.append(b,document.createTextNode(message));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight}
-function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
-function enter(roomCode){if(!client){say('خدمة الغرف غير متاحة حاليًا.');return}code=roomCode.toUpperCase();channel=client.channel('jc-watch-party-'+code,{config:{broadcast:{self:false}}});channel.on('broadcast',{event:'chat'},({payload})=>add(payload.name||'ضيف',payload.message||''));channel.subscribe(status=>{if(status==='SUBSCRIBED'){ $('room').classList.remove('hidden');$('room-code').textContent=code;say('أنت داخل الغرفة. ابعت كود الدعوة لأصحابك.');add('سينما','تم الاتصال بالغرفة.')}})}
-$('create').onclick=()=>{if(!$('name').value.trim()){say('اكتب اسمك الأول.');return}enter(makeCode())};
-$('join').onclick=()=>{if(!$('name').value.trim()||!$('room-input').value.trim()){say('اكتب اسمك وكود الغرفة.');return}enter($('room-input').value.trim())};
-$('chat').onsubmit=e=>{e.preventDefault();const message=$('message').value.trim();if(!message||!channel)return;channel.send({type:'broadcast',event:'chat',payload:{name:$('name').value.trim().slice(0,24),message}});add('أنت',message);$('message').value=''};
-$('copy').onclick=async()=>{const url=new URL(location.href);url.searchParams.set('room',code);try{await navigator.clipboard.writeText(url.href);say('اتنسخ رابط الدعوة.')}catch{say('انسخ الكود يدويًا: '+code)}};
-if(new URLSearchParams(location.search).has('room'))$('room-input').value=new URLSearchParams(location.search).get('room');
-window.addEventListener('pagehide',()=>{if(channel)client.removeChannel(channel)});
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var checking = document.getElementById('jc-party-checking');
+  var gate = document.getElementById('jc-party-gate');
+  var lobby = document.getElementById('jc-party-lobby');
+  var statusEl = document.getElementById('jc-party-status');
+  var roomHost = document.getElementById('jc-party-room');
+
+  function say(text) { statusEl.textContent = text || ''; }
+
+  function readTitle() {
+    var type = params.get('type');
+    var id = params.get('id');
+    if (!id) return null;
+    return {
+      type: type === 'tv' ? 'tv' : (type === 'custom' ? 'custom' : 'movie'),
+      id: id,
+      season: params.get('season') ? Number(params.get('season')) : null,
+      episode: params.get('episode') ? Number(params.get('episode')) : null,
+      label: params.get('label') || ''
+    };
+  }
+
+  function profileName() {
+    try {
+      var active = JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null');
+      if (active && String(active.name || '').trim()) return String(active.name).trim();
+    } catch (error) { /* ignore */ }
+    return 'ضيف';
+  }
+
+  function openRoom(code, isHost) {
+    lobby.classList.add('hidden');
+    roomHost.innerHTML = '';
+    var url = new URL(location.href);
+    url.searchParams.set('room', code);
+    history.replaceState(null, '', url.href);
+    var room = window.JCParty.mount({
+      container: roomHost,
+      code: code,
+      host: isHost,
+      title: readTitle(),
+      me: { name: profileName(), emoji: '' }
+    });
+    if (room && isHost) say('الغرفة جاهزة. انسخ رابط الدعوة وابعته لأصحابك.');
+    return room;
+  }
+
+  document.getElementById('jc-party-create').addEventListener('click', function () {
+    openRoom(window.JCParty.makeCode(), true);
+  });
+
+  document.getElementById('jc-party-join').addEventListener('click', function () {
+    var code = String(document.getElementById('jc-party-code').value || '').trim().toUpperCase();
+    if (!code) { say('اكتب كود الغرفة الأول.'); return; }
+    openRoom(code, false);
+  });
+
+  document.getElementById('jc-party-code').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); document.getElementById('jc-party-join').click(); }
+  });
+
+  (async function boot() {
+    var vip = { vip: false };
+    try { vip = await window.JCVip.status(); } catch (error) { /* treated as not VIP */ }
+    checking.classList.add('hidden');
+    if (!vip || !vip.vip) {
+      gate.classList.remove('hidden');
+      return;
+    }
+    var roomCode = String(params.get('room') || '').trim().toUpperCase();
+    if (roomCode) {
+      openRoom(roomCode, false);
+      return;
+    }
+    lobby.classList.remove('hidden');
+    var title = readTitle();
+    if (title && title.id) {
+      document.getElementById('jc-party-lobby-copy').textContent =
+        'العمل المختار: ' + (title.label || ('#' + title.id)) + '. اعمل غرفة أو انضم بكود، والغرفة هتفتح على نفس العمل.';
+    }
+  })();
 })();
-</script><script src="cinema-experience.js" defer></script>
+</script>
+<script src="cinema-experience.js" defer></script>
   <script src="jc-social-prompt.js?v=20261227d" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
-  <script src="jc-background-music.js?v=1" defer></script>\n</body></html>
+  <script src="jc-background-music.js?v=1" defer></script>
+</body></html>

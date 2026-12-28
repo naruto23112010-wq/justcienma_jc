@@ -240,6 +240,7 @@
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="jc-vip.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <link rel="stylesheet" href="premium.css">
   <link rel="stylesheet" href="cinema-premium.css">
@@ -437,6 +438,7 @@ img,video,iframe{max-width:100%}
       <button class="btn" id="subtitle-help" type="button">💬 إظهار الترجمة</button>
       <button class="btn" id="retry-player" type="button">↻ إعادة تحميل السيرفر</button>
       <button class="btn" id="next-server" type="button">← السيرفر التالي</button>
+      <button class="btn" id="jc-party-btn" type="button" hidden>🍿 مشاهدة جماعية</button>
     </div>
     <div class="player-loading" id="player-status" role="status" aria-live="polite">
       جاري تجهيز المشغل...
@@ -619,8 +621,20 @@ async function resolveServerAccess() {
   }
 }
 
+let vipRow = null;
+
 async function detectVip() {
   try {
+    // One shared answer for the whole site: signed-in email against vip_names.
+    if (window.JCVip && typeof window.JCVip.status === "function") {
+      const status = await window.JCVip.status();
+      if (status && status.vip) {
+        vipStatus = "vip";
+        allowedServers = ALL_SERVERS.slice();
+        vipRow = status.row || null;
+      }
+      return;
+    }
     if (!customSupabase) return;
     const { data: { user } } = await customSupabase.auth.getUser();
     const email = String((user && user.email) || "").trim().toLowerCase();
@@ -658,9 +672,10 @@ let customHls = null;
 let customVideo = null;
 const SUPABASE_URL = "https://mgdsdwtqidkfpugjigrg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0";
-const customSupabase = window.supabase && window.supabase.createClient
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
+const customSupabase = (window.JCVip && typeof window.JCVip.client === "function" && window.JCVip.client())
+  || (window.supabase && window.supabase.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null);
 
 /* أدوات عامة */
 
@@ -972,7 +987,12 @@ function playCustomSource(index) {
   document.getElementById("player-status").textContent =
     source.type === "embed" ? "جاري تحميل المشغل الخارجي..." : "تم تجهيز الفيديو. اضغط تشغيل.";
   updatePlaybackTools();
-  if (source.type !== "embed") customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
+  bindPositionTracking();
+  rememberLastWatch("");
+  if (source.type !== "embed") {
+    applyInitialSeek();
+    customVideo.addEventListener("loadedmetadata", updatePlaybackTools, { once: true });
+  }
 }
 
 async function loadMedia() {
@@ -1232,6 +1252,7 @@ function selectServer(server, showMessage = true, options = {}) {
     playerEngaged = false;
     playerAliveSeen = false;
     playerAliveExtended = false;
+    rememberLastWatch(server);
     status.textContent = `بنشغّل ${serverLabel}...`;
     startPlayerWatch(token, server);
     if (showMessage) showToast(`تم اختيار ${serverLabel}`);
@@ -1638,7 +1659,135 @@ function initPlayer() {
   // one this title played on before the split.
   if (!serverAllowed(currentServer)) currentServer = firstAllowedServer();
 
+  // A resume card or a shared link can name the server it wants.
+  const requestedServer = String(params.get("server") || "").trim();
+  if (requestedServer && ALL_SERVERS.includes(requestedServer) && serverAllowed(requestedServer)) {
+    currentServer = requestedServer;
+  }
+
   selectServer(currentServer, false);
+}
+
+/* ---- آخر مشاهدة، موضع التشغيل، والغرفة الجماعية ---- */
+
+function mediaStorageKey() {
+  return `${customId ? "custom" : mediaType}:${mediaId}`;
+}
+
+function positionsKey() {
+  return `jc_positions_v1_${getActiveProfileName()}`;
+}
+
+function lastWatchKey() {
+  return `jc_last_watch_v1_${getActiveProfileName()}`;
+}
+
+function formatClock(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const rest = total % 60;
+  return `${hours ? hours + ":" : ""}${hours && minutes < 10 ? "0" : ""}${minutes}:${rest < 10 ? "0" : ""}${rest}`;
+}
+
+/* The title and server this profile was last on, for the resume card at home. */
+function rememberLastWatch(server) {
+  safeWrite(lastWatchKey(), {
+    type: customId ? "custom" : mediaType,
+    id: mediaId,
+    title: (mediaData && mediaData.title) || "",
+    poster: (mediaData && mediaData.poster_path) || "",
+    season: season ? Number(season) : null,
+    episode: episode ? Number(episode) : null,
+    server: customId ? "" : (server || currentServer),
+    at: Date.now()
+  });
+}
+
+/* Only site-hosted media has a real position: an embed plays inside someone
+   else's player, so for those we store the title and the server only. */
+function savePosition(seconds, duration, server) {
+  if (!customId) return;
+  const positions = safeRead(positionsKey(), {});
+  positions[mediaStorageKey()] = {
+    seconds: Math.max(0, Math.floor(Number(seconds) || 0)),
+    duration: Math.max(0, Math.floor(Number(duration) || 0)),
+    server: server || currentServer,
+    at: Date.now()
+  };
+  safeWrite(positionsKey(), positions);
+}
+
+let jcSeekTarget = null;
+
+function initialSeekTarget() {
+  if (jcSeekTarget !== null) return jcSeekTarget;
+  const requested = Number(params.get("t") || 0);
+  if (requested > 5) {
+    jcSeekTarget = requested;
+    return jcSeekTarget;
+  }
+  const positions = safeRead(positionsKey(), {});
+  const stored = positions[mediaStorageKey()];
+  jcSeekTarget = stored && Number(stored.seconds) > 5 ? Number(stored.seconds) : 0;
+  return jcSeekTarget;
+}
+
+let lastSavedPosition = 0;
+
+function bindPositionTracking() {
+  if (!customVideo || customVideo.dataset.jcPosBound === "1") return;
+  customVideo.dataset.jcPosBound = "1";
+  customVideo.addEventListener("timeupdate", () => {
+    if (!customVideo.duration || customVideo.currentTime < 5) return;
+    if (Math.abs(customVideo.currentTime - lastSavedPosition) < 10) return;
+    lastSavedPosition = customVideo.currentTime;
+    savePosition(customVideo.currentTime, customVideo.duration, currentServer);
+  });
+  customVideo.addEventListener("pause", () => {
+    if (customVideo.duration) savePosition(customVideo.currentTime, customVideo.duration, currentServer);
+  });
+}
+
+function partyUrl() {
+  const url = new URL("party.html", location.href);
+  url.searchParams.set("type", mediaType === "tv" ? "tv" : "movie");
+  url.searchParams.set("id", mediaId);
+  if (mediaType === "tv" && season) {
+    url.searchParams.set("season", season);
+    url.searchParams.set("episode", episode || "1");
+  }
+  if (mediaData && mediaData.title) url.searchParams.set("label", mediaData.title);
+  return url.href;
+}
+
+/* VIP-only controls are added after the account check. */
+function syncVipFeatures() {
+  const isVip = vipStatus === "vip";
+  const partyButton = document.getElementById("jc-party-btn");
+  if (partyButton) partyButton.hidden = !(isVip && !customId);
+}
+
+document.getElementById("jc-party-btn").addEventListener("click", () => {
+  window.open(partyUrl(), "_blank", "noopener");
+});
+
+/* A site-hosted file remembers the second it was paused at. */
+function applyInitialSeek() {
+  if (!customVideo) return;
+  const target = initialSeekTarget();
+  if (!(target > 5)) return;
+  const seek = () => {
+    if (!Number.isFinite(customVideo.duration) || target >= customVideo.duration - 5) {
+      jcSeekTarget = 0;
+      return;
+    }
+    customVideo.currentTime = target;
+    showToast(`بنكمل من ${formatClock(target)}`);
+    jcSeekTarget = 0;
+  };
+  if (customVideo.readyState >= 1) seek();
+  else customVideo.addEventListener("loadedmetadata", seek, { once: true });
 }
 
 /* البلاغات المحلية */
@@ -1687,6 +1836,7 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 
 async function init() {
   await resolveServerAccess();
+  syncVipFeatures();
   syncActionButtons();
   configureServerUI();
 
