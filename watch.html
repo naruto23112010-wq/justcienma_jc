@@ -281,6 +281,7 @@ img,video,iframe{max-width:100%}
 .jc-server-group-head{display:flex;align-items:center;gap:7px;font-size:.84rem;font-weight:800;color:var(--cyan);line-height:1.3}
 .jc-server-group-head .jc-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
 .jc-server-group-note{margin:3px 15px 9px 0;font-size:.66rem;font-weight:600;color:var(--muted);line-height:1.45}
+.jc-server-group-note.jc-vip-note{color:var(--gold);font-weight:800;margin-bottom:0}
 .jc-server-group-ads{border-color:rgba(250,204,21,.3);background:linear-gradient(180deg,rgba(250,204,21,.07),rgba(10,21,40,.5))}
 .jc-server-group-ads .jc-server-group-head{color:var(--gold)}
 .jc-server-group-ads .jc-server-group-head .jc-dot{background:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.16)}
@@ -374,6 +375,7 @@ img,video,iframe{max-width:100%}
       <div class="jc-server-group">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات بدون نوافذ أو تحويل</span></div>
         <div class="jc-server-group-note">بنمنع فتح تاب إعلان أو تحويل الصفحة. الإعلانات اللي جوّه المشغّل من مزوّده ومش بنتحكم فيها.</div>
+        <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>فيه سيرفرات إضافية في المجموعة دي لأعضاء VIP.</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
@@ -572,6 +574,77 @@ function nextServerAfter(server, skip) {
   return list.length > 1 ? list[(start + 1) % list.length] : "";
 }
 const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
+
+/* ---- سيرفرات VIP ----
+   السيرفرات النظيفة مش كلها للكل: الزائر العادي بيشوف أول اتنين، والـ VIP بيشوف
+   الستة. سيرفرات الإعلانات متاحة للكل زي ما هي. القرار بيتاخد من إيميل الحساب
+   المسجل في vip_names جوه Supabase — مش من حاجة في الصفحة — والاختيار نفسه
+   بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
+const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
+const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
+const FREE_CLEAN_SERVERS = CLEAN_SERVERS.slice(0, 2);
+const ALL_SERVERS = CLEAN_SERVERS.concat(AD_SERVERS);
+
+let vipStatus = "pending";
+let allowedServers = FREE_CLEAN_SERVERS.concat(AD_SERVERS);
+
+function serverAllowed(server) {
+  return allowedServers.includes(server);
+}
+
+function firstAllowedServer() {
+  return allowedServers[0] || "cinezo";
+}
+
+// "vip" only when the signed-in account's email is an active row in vip_names.
+// Signed out, offline, or an unreadable table all mean "free", which is the
+// list every visitor had before this split.
+async function resolveServerAccess() {
+  vipStatus = "free";
+  allowedServers = FREE_CLEAN_SERVERS.concat(AD_SERVERS);
+  // The free list is already in place, so a slow or failed check can never hold
+  // the page up or leave a visitor with no servers.
+  try {
+    await Promise.race([detectVip(), new Promise(resolve => setTimeout(resolve, 4000))]);
+  } catch (error) {
+    console.warn("VIP check failed:", error && error.message ? error.message : error);
+  }
+}
+
+async function detectVip() {
+  try {
+    if (!customSupabase) return;
+    const { data: { user } } = await customSupabase.auth.getUser();
+    const email = String((user && user.email) || "").trim().toLowerCase();
+    if (!email) return;
+    const { data, error } = await customSupabase.from("vip_names").select("email").eq("active", true);
+    if (error) { console.warn("VIP check failed:", error.message || error); return; }
+    const isVip = (Array.isArray(data) ? data : []).some(row =>
+      String((row && row.email) || "").trim().toLowerCase() === email
+    );
+    if (isVip) {
+      vipStatus = "vip";
+      allowedServers = ALL_SERVERS.slice();
+    }
+  } catch (error) {
+    console.warn("VIP check failed:", error && error.message ? error.message : error);
+  }
+}
+
+/* Every provider on this page loads through here, so a locked server is
+   refused at the entry point too, not only left off the list. */
+(function gatePlayerEntry() {
+  const players = window.JCPlayers;
+  if (!players || typeof players.loadPlayer !== "function") return;
+  const loadPlayer = players.loadPlayer;
+  players.loadPlayer = function (iframeId, provider, params) {
+    if (!serverAllowed(provider)) {
+      showToast("السيرفر ده متاح لأعضاء VIP بس");
+      return false;
+    }
+    return loadPlayer.call(players, iframeId, provider, params);
+  };
+})();
 let customSources = [];
 let customHls = null;
 let customVideo = null;
@@ -1089,7 +1162,11 @@ let playerLoadToken = 0;
 function selectServer(server, showMessage = true, options = {}) {
   // Kids profiles are restricted to Vidora; other providers may show third-party ads.
   if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = "cinezo";
-  if (!["cinezo", "anyembed", "vidnest", "vidnext", "vidzee", "vidrock", "vidapi", "vidfast", "vidora", "autoembed", "vidrift", "vidy"].includes(server)) {
+  if (!ALL_SERVERS.includes(server)) {
+    return;
+  }
+  if (!serverAllowed(server)) {
+    showToast("السيرفر ده متاح لأعضاء VIP بس");
     return;
   }
   const token = ++playerLoadToken;
@@ -1163,18 +1240,22 @@ function configureServerUI() {
   const serverButtons = document.querySelectorAll("#server-list [data-server]");
 
   serverButtons.forEach(button => {
-    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
+    const locked = !serverAllowed(button.dataset.server);
+    const hideButton = locked || (kids && !KIDS_SERVERS.includes(button.dataset.server));
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
     button.tabIndex = hideButton ? -1 : 0;
+    button.classList.toggle("jc-vip-locked", locked);
   });
 
+  const vipNote = document.getElementById("jc-vip-note");
+  if (vipNote) vipNote.hidden = vipStatus !== "free";
+
   if (disclaimer && kids) {
-    const kidsNames = KIDS_SERVERS.map(function (id) {
-      const btn = document.querySelector('button[data-server="' + id + '"]');
-      return btn ? (btn.textContent || "").trim() : id;
-    });
+    const kidsNames = Array.prototype.slice.call(serverButtons)
+      .filter(function (btn) { return !btn.hidden; })
+      .map(function (btn) { return (btn.textContent || "").trim(); });
     disclaimer.textContent = "بروفايل الأطفال: متاحة السيرفرات النظيفة فقط (" + kidsNames.join("، ") + "). المشغّل تابع لمزوّد خارجي، وJustCinema لا يتحكم في محتواه أو طريقة عرضه؛ لذلك لا يمكن ضمان خلوّه تمامًا من الإعلانات.";
     disclaimer.classList.remove("jc-ad-disclaimer");
     disclaimer.classList.add("jc-kids-player-note");
@@ -1544,6 +1625,10 @@ function initPlayer() {
     if (fallback) currentServer = fallback;
   }
 
+  // A server this visitor is not entitled to never starts, even if it is the
+  // one this title played on before the split.
+  if (!serverAllowed(currentServer)) currentServer = firstAllowedServer();
+
   selectServer(currentServer, false);
 }
 
@@ -1592,6 +1677,7 @@ document.getElementById("resume-watch").addEventListener("click", () => {
 /* التشغيل */
 
 async function init() {
+  await resolveServerAccess();
   syncActionButtons();
   configureServerUI();
 
