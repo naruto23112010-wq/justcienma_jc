@@ -1,0 +1,114 @@
+/* JustCinema VIP chip.
+ *
+ * A small fixed badge that follows a VIP around the site: the emoji the owner
+ * chose, the name he gave them, and the VIP mark. It reads the same vip_names
+ * rows as the ticker and the badge, and it only appears when the profile in use
+ * on this browser is one of them, so nobody else ever sees it.
+ *
+ * It sits in the bottom corner above the dock, is not clickable (so it can never
+ * swallow a tap meant for the page), and carries its own dark plate so it stays
+ * readable on every theme.
+ */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+  var ACTIVE_KEY = 'ac_active_profile_v1';
+  var LIST_KEY = 'jc_profiles_list_v1';
+
+  function norm(s) { return String(s || '').trim().toLowerCase(); }
+
+  function currentName() {
+    try {
+      var active = JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null');
+      if (active && String(active.name || '').trim()) return String(active.name).trim();
+    } catch (e) { /* ignore */ }
+    try {
+      var list = JSON.parse(localStorage.getItem(LIST_KEY) || '[]');
+      if (Array.isArray(list) && list.length === 1 && String(list[0].name || '').trim()) return String(list[0].name).trim();
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
+  function css() {
+    return ''
+      + '.jc-vipchip{position:fixed;z-index:2147482000;inset-inline-start:14px;bottom:18px;'
+      + 'display:none;align-items:center;gap:8px;max-width:min(64vw,320px);'
+      + 'padding:7px 12px;border-radius:999px;'
+      + 'background:rgba(8,8,12,.86);border:1px solid rgba(251,191,36,.55);'
+      + 'box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(10px);'
+      + '-webkit-backdrop-filter:blur(10px);'
+      + "font-family:system-ui,-apple-system,Tahoma,sans-serif;pointer-events:none;"
+      + 'opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}'
+      + '.jc-vipchip.jc-vipchip-on{display:inline-flex;opacity:1;transform:none}'
+      + '.jc-vipchip-name{color:#fdf7e3;font-weight:800;font-size:.8rem;line-height:1.2;'
+      + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.jc-vipchip-mark{flex:0 0 auto;padding:2px 7px;border-radius:999px;'
+      + 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;'
+      + 'font-size:.62rem;font-weight:900;letter-spacing:.4px}'
+      + '.jc-vipchip-emoji{font-size:.95rem;line-height:1}'
+      // above the dock on a phone, and clear of the very bottom edge
+      + '@media (max-width:760px){.jc-vipchip{inset-inline-start:12px;bottom:84px;max-width:min(72vw,300px)}}'
+      + '@media (prefers-reduced-motion: reduce){.jc-vipchip{transition:none}}';
+  }
+
+  function injectStyle() {
+    if (document.getElementById('jc-vipchip-style')) return;
+    var st = document.createElement('style');
+    st.id = 'jc-vipchip-style';
+    st.textContent = css();
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function show(vip) {
+    injectStyle();
+    var chip = document.getElementById('jc-vipchip');
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.className = 'jc-vipchip';
+      chip.id = 'jc-vipchip';
+      chip.setAttribute('role', 'status');
+      chip.setAttribute('aria-label', 'حساب VIP');
+      document.body.appendChild(chip);
+    }
+    chip.innerHTML = '';
+    var emoji = String(vip.emoji || '').trim();
+    if (emoji) {
+      var e = document.createElement('span');
+      e.className = 'jc-vipchip-emoji';
+      e.textContent = emoji;
+      chip.appendChild(e);
+    }
+    var name = document.createElement('span');
+    name.className = 'jc-vipchip-name';
+    name.textContent = String(vip.displayName || vip.name || '').trim();
+    chip.appendChild(name);
+    var mark = document.createElement('span');
+    mark.className = 'jc-vipchip-mark';
+    mark.textContent = 'VIP';
+    chip.appendChild(mark);
+    requestAnimationFrame(function () { chip.classList.add('jc-vipchip-on'); });
+  }
+
+  function load() {
+    var mine = norm(currentName());
+    if (!mine) return;
+    if (!window.fetch) return;
+    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true', {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var hit = null;
+        (Array.isArray(rows) ? rows : []).forEach(function (row) {
+          if (hit) return;
+          if (norm(row && row.name) === mine || norm(row && row.display_name) === mine) hit = row;
+        });
+        if (hit) show(hit);
+      })
+      .catch(function () { /* no table, no chip, no noise */ });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
