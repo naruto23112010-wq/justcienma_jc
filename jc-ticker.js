@@ -20,14 +20,13 @@
       + 'border-bottom:1px solid var(--border);height:34px;align-items:center}'
       + '.jc-vip.jc-vip-on{display:flex}'
       + '.jc-vip-track{display:inline-flex;align-items:center;gap:46px;white-space:nowrap;'
-      + 'will-change:transform;animation:jc-vip-scroll linear infinite;padding-inline-start:0}'
-      + '.jc-vip-name{color:var(--gold);font-weight:800;font-size:.82rem;letter-spacing:.2px;'
+      + 'will-change:transform;padding-inline-start:0;direction:ltr}'
+      + '.jc-vip-name{color:var(--gold);font-weight:800;font-size:.82rem;letter-spacing:.2px;direction:rtl;unicode-bidi:isolate;'
       + 'display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border-radius:999px;'
       + 'background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);'
       + 'white-space:nowrap;line-height:1.5;flex:0 0 auto;max-width:70vw;overflow:hidden;text-overflow:ellipsis}'
       + '.jc-vip-sep{color:var(--cyan);font-size:.7rem;opacity:.75;margin:0 4px;flex:0 0 auto}'
-      + '@keyframes jc-vip-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
-      + '@media (prefers-reduced-motion: reduce){.jc-vip-track{animation:none;padding-inline-start:12px}}'
+            + '@media (prefers-reduced-motion: reduce){.jc-vip-track{transform:none!important;padding-inline-start:12px}}'
       + '@media (max-width:640px){.jc-vip{height:34px}.jc-vip-track{gap:34px}.jc-vip-name{font-size:.76rem;padding:2px 10px}}';
   }
 
@@ -109,6 +108,34 @@
     return true;
   }
 
+
+  /* The strip moves itself: the list is rendered twice and travels exactly the
+     distance from the first copy to the second one, so the loop lands on an
+     identical picture - no pause, no blink, no jump, for any number of names. */
+  var scrollStyle = 0;
+
+  function startScroll(track) {
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { reduce = false; }
+    if (reduce) { track.style.transform = 'none'; return; }
+    var items = track.querySelectorAll('.jc-vip-name');
+    var count = Math.floor(items.length / 2);
+    if (count < 1) return;
+    var period = items[count].offsetLeft - items[0].offsetLeft;
+    if (!period || period < 10) period = (track.scrollWidth || 0) / 2;
+    if (!period) return;
+    var startX = window.innerWidth;
+    var name = 'jc-vip-scroll-' + Date.now();
+    var seconds = Math.max(8, Math.round(period / SPEED_PX_PER_SEC));
+    if (scrollStyle && scrollStyle.parentNode) scrollStyle.parentNode.removeChild(scrollStyle);
+    scrollStyle = document.createElement('style');
+    scrollStyle.textContent = '@keyframes ' + name + '{from{transform:translateX(' + startX + 'px)}'
+      + 'to{transform:translateX(' + (startX - period) + 'px)}}';
+    (document.head || document.documentElement).appendChild(scrollStyle);
+    track.style.animation = name + ' ' + seconds + 's linear infinite';
+    track.style.transform = 'translateX(' + startX + 'px)';
+  }
+
   function render(names) {
     // a refresh replaces the strip instead of stacking a second one
     var old = document.getElementById('jc-vip');
@@ -119,12 +146,7 @@
     fill(parts.track, names);
     if (!place(parts.bar)) return;
     parts.bar.classList.add('jc-vip-on');
-    // one pass of the whole track, timed so the speed stays readable
-    requestAnimationFrame(function () {
-      var width = (parts.track.scrollWidth || 600) / 2;
-      var secs = Math.max(12, Math.round(width / SPEED_PX_PER_SEC));
-      parts.track.style.animationDuration = secs + 's';
-    });
+    startScroll(parts.track);
   }
 
   function load() {
