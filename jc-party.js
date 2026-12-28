@@ -67,6 +67,11 @@
       + '.jcparty-clock.live strong{color:#fde68a}'
       + '.jcparty-clock span{font-size:.78rem;color:#c7d5ea;line-height:1.5}'
       + '.jcparty-controls{display:flex;flex-wrap:wrap;gap:8px}'
+      + '.jcparty-pick{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin:10px 0;padding:12px 14px;'
+      + 'border:1px solid rgba(255,209,102,.38);border-radius:14px;background:rgba(255,209,102,.08)}'
+      + '.jcparty-pick[hidden]{display:none}'
+      + '.jcparty-pick span{font-weight:800;font-size:.86rem}'
+      + '.jcparty-pick small{font-size:.74rem;opacity:.75;line-height:1.6}'
       + '.jcparty-note{margin:0;font-size:.72rem;color:#9aabc3;line-height:1.6}'
       + '.jcparty-chat{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0;'
       + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55)}'
@@ -104,8 +109,11 @@
     var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var out = '';
     for (var i = 0; i < 4; i += 1) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    var start = Math.floor((Number(startAt) || (Date.now() + COUNTDOWN_MS)) / 1000);
-    return out + '-' + start.toString(36).toUpperCase();
+    // No film, no clock: a room without a chosen title must not carry a start
+    // time, or it sits in a "started but nothing plays" state forever.
+    var start = Math.floor(Number(startAt) || 0);
+    if (!start) return out;
+    return out + '-' + Math.floor(start / 1000).toString(36).toUpperCase();
   }
 
   function parseCode(code) {
@@ -189,6 +197,9 @@
       + '    <div class="jcparty-stage">'
       + '      <div class="jcparty-title" data-title>مستنيين صاحب الغرفة يختار العمل...</div>'
       + '      <div class="jcparty-frame"><div class="jcparty-placeholder" data-placeholder>المشغل هيشتغل لوحده لما الغرفة تبدأ.</div></div>'
+      + '      <div class="jcparty-pick" data-pick hidden><span>الغرفة محتاجة عمل قبل ما تبدأ.</span>'
+      + '        <a class="jcparty-btn gold" data-pick-link href="cartoon.html">🎬 اختار العمل من المكتبة</a>'
+      + '        <small>افتح العمل من المكتبة، وبعدها اضغط «مشاهدة جماعية» في صفحة المشاهدة، وهتتعمل غرفة جديدة بالعمل ده.</small></div>'
       + '      <div class="jcparty-servers" data-servers hidden></div>'
       + '      <div class="jcparty-clock" data-clock><strong data-clock-value>--:--</strong><span data-clock-copy>لسه مفيش ميعاد بداية.</span></div>'
       + '      <div class="jcparty-controls" data-controls hidden>'
@@ -289,7 +300,18 @@
     }
 
     function renderTitle() {
-      if (!state.title || !state.title.id) return;
+      if (!state.title || !state.title.id) {
+        var pick = container.querySelector('[data-pick]');
+        if (pick) pick.hidden = !state.host;
+        if (state.host) {
+          var link = container.querySelector('[data-pick-link]');
+          if (link) link.href = 'cartoon.html';
+        }
+        renderClock();
+        return;
+      }
+      var pickBox = container.querySelector('[data-pick]');
+      if (pickBox) pickBox.hidden = true;
       var label = state.title.label || ('عمل رقم ' + state.title.id);
       titleEl.textContent = label + (state.title.type === 'tv' && state.title.season
         ? ' • موسم ' + state.title.season + ' حلقة ' + state.title.episode
@@ -300,10 +322,18 @@
 
     /* Before the start it counts down; after it, it shows where the room is. */
     function renderClock() {
+      // No film means no clock at all. The room waits for the host instead of
+      // counting down to a start that cannot happen.
+      if (!state.title || !state.title.id) {
+        clockEl.classList.remove('live');
+        clockValue.textContent = '—';
+        clockCopy.textContent = 'الغرفة مش هتبدأ غير لما صاحب الغرفة يختار العمل.';
+        return;
+      }
       if (!state.startAt) {
         clockEl.classList.remove('live');
         clockValue.textContent = '--:--';
-        clockCopy.textContent = 'لسه مفيش ميعاد بداية للغرفة.';
+        clockCopy.textContent = 'العمل اتحدد، والميعاد لسه مش متظبط. صاحب الغرفة هيبدأ الغرفة.';
         return;
       }
       var left = state.startAt - Date.now();
@@ -447,7 +477,14 @@
       input.value = '';
     });
 
-    if (state.title && state.title.id) renderTitle();
+    // Always render the title block: with no film it is what shows the host the
+    // way to pick one.
+    renderTitle();
+    if (!state.title || !state.title.id) {
+      if (placeholder) placeholder.textContent = state.host
+        ? 'اختار العمل الأول، وبعدها الغرفة هتفتح المشغل عندك وعند كل اللي معاك.'
+        : 'المشغل هيفتح لوحده أول ما صاحب الغرفة يختار العمل ويبدأ.';
+    }
     renderClock();
     membersEl.textContent = '1 في الغرفة';
 

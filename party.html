@@ -131,8 +131,15 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
   }
 
   document.getElementById('jc-party-create').addEventListener('click', function () {
-    // The room's clock starts 30 seconds from now, and the code carries it.
-    openRoom(window.JCParty.makeCode(Date.now() + window.JCParty.countdownMs), true);
+    // The clock only exists once there is a film. Creating a room from this
+    // screen alone used to start a countdown that could never end, so a room
+    // without a title now carries no start time at all.
+    var title = readTitle();
+    var code = title
+      ? window.JCParty.makeCode(Date.now() + window.JCParty.countdownMs)
+      : window.JCParty.makeCode(0);
+    openRoom(code, true);
+    if (!title) say('الغرفة اتعملت من غير عمل. اختار العمل الأول عشان الغرفة تبدأ.');
   });
 
   document.getElementById('jc-party-join').addEventListener('click', function () {
