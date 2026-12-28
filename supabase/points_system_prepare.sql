@@ -103,6 +103,36 @@ create index if not exists jc_subscription_grants_user_created_idx
 create index if not exists jc_subscription_grants_user_ends_idx
   on public.jc_subscription_grants(user_id, ends_at desc);
 
+create table if not exists public.subscription_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  plan text not null check (plan in ('monthly', 'annual')),
+  amount_egp integer not null,
+  sender_number text not null check (pg_catalog.char_length(pg_catalog.btrim(sender_number)) between 7 and 32),
+  reference text not null check (pg_catalog.char_length(pg_catalog.btrim(reference)) between 1 and 200),
+  idempotency_key uuid not null default gen_random_uuid() unique,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  requested_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users(id) on delete set null,
+  subscription_grant_id uuid references public.jc_subscription_grants(id) on delete restrict,
+  constraint subscription_requests_amount_check check (
+    (plan = 'monthly' and amount_egp = 20)
+    or (plan = 'annual' and amount_egp = 240)
+  ),
+  constraint subscription_requests_review_state_check check (
+    (status = 'pending' and reviewed_at is null and reviewed_by is null and subscription_grant_id is null)
+    or (status = 'approved' and reviewed_at is not null and reviewed_by is not null and subscription_grant_id is not null)
+    or (status = 'rejected' and reviewed_at is not null and reviewed_by is not null and subscription_grant_id is null)
+  )
+);
+create unique index if not exists subscription_requests_one_pending_per_user_uidx
+  on public.subscription_requests(user_id) where status = 'pending';
+create index if not exists subscription_requests_pending_date_idx
+  on public.subscription_requests(requested_at, id) where status = 'pending';
+create unique index if not exists subscription_requests_grant_uidx
+  on public.subscription_requests(subscription_grant_id) where subscription_grant_id is not null;
+
 create table if not exists public.jc_point_redemptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -169,17 +199,22 @@ create unique index if not exists jc_points_ledger_reversal_uidx
 create index if not exists jc_points_ledger_user_created_idx
   on public.jc_points_ledger(user_id, created_at, id);
 
-alter table public.jc_subscription_grants enable row level security;
+alter table public.subscription_requests enable row level security;
 alter table public.jc_point_redemptions enable row level security;
 alter table public.jc_points_ledger enable row level security;
 
-revoke all on table public.jc_subscription_grants, public.jc_point_redemptions, public.jc_points_ledger
+revoke all on table public.subscription_requests, public.jc_subscription_grants, public.jc_point_redemptions, public.jc_points_ledger
   from public, anon, authenticated, service_role;
-grant select on table public.jc_subscription_grants, public.jc_point_redemptions, public.jc_points_ledger
+grant select on table public.subscription_requests, public.jc_subscription_grants, public.jc_point_redemptions, public.jc_points_ledger
   to authenticated;
--- The owner-only Edge Function needs a read-only list of pending cash obligations.
-grant select on table public.jc_subscription_grants, public.jc_point_redemptions
+-- The owner-only Edge Functions need reads of pending account subscription requests and cash obligations.
+grant select on table public.subscription_requests, public.jc_subscription_grants, public.jc_point_redemptions
   to service_role;
+
+drop policy if exists "Users read own subscription requests" on public.subscription_requests;
+create policy "Users read own subscription requests"
+  on public.subscription_requests for select to authenticated
+  using (user_id = (select auth.uid()));
 
 drop policy if exists "Users read own subscription grants" on public.jc_subscription_grants;
 create policy "Users read own subscription grants"
@@ -639,6 +674,297 @@ begin
 end;
 $function$;
 
+create or replace function public.jc_create_subscription_request(
+  p_plan text,
+  p_amount_egp integer,
+  p_sender_number text,
+  p_reference text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_user_id uuid := auth.uid();
+  v_plan text := pg_catalog.lower(pg_catalog.btrim(coalesce(p_plan, '')));
+  v_sender_number text := pg_catalog.btrim(coalesce(p_sender_number, ''));
+  v_reference text := pg_catalog.btrim(coalesce(p_reference, ''));
+  v_digits text;
+  v_existing public.subscription_requests%rowtype;
+  v_request public.subscription_requests%rowtype;
+  v_expected_amount integer;
+begin
+  if v_user_id is null then
+    return jsonb_build_object('ok', false, 'error', 'sign_in_required');
+  end if;
+  if v_plan = 'monthly' then
+    v_expected_amount := 20;
+  elsif v_plan = 'annual' then
+    v_expected_amount := 240;
+  else
+    return jsonb_build_object('ok', false, 'error', 'invalid_plan');
+  end if;
+  if p_amount_egp is distinct from v_expected_amount then
+    return jsonb_build_object('ok', false, 'error', 'amount_mismatch', 'expected_amount_egp', v_expected_amount);
+  end if;
+  v_digits := pg_catalog.regexp_replace(v_sender_number, '[^0-9]', '', 'g');
+  if pg_catalog.char_length(v_sender_number) < 7
+     or pg_catalog.char_length(v_sender_number) > 32
+     or v_sender_number !~ '^[+0-9][0-9() -]*$'
+     or pg_catalog.char_length(v_digits) not between 7 and 15 then
+    return jsonb_build_object('ok', false, 'error', 'invalid_sender_number');
+  end if;
+  if v_reference = '' or pg_catalog.char_length(v_reference) > 200 then
+    return jsonb_build_object('ok', false, 'error', 'invalid_transaction_reference');
+  end if;
+
+  -- Serializes two simultaneous submissions for the same auth account.
+  perform 1 from auth.users as u where u.id = v_user_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'account_not_found');
+  end if;
+  select r.* into v_existing
+  from public.subscription_requests as r
+  where r.user_id = v_user_id and r.status = 'pending'
+  for update;
+  if found then
+    if v_existing.plan = v_plan
+       and v_existing.amount_egp = v_expected_amount
+       and v_existing.sender_number = v_sender_number
+       and v_existing.reference = v_reference then
+      return jsonb_build_object(
+        'ok', true, 'idempotent', true,
+        'request_id', v_existing.id,
+        'plan', v_existing.plan,
+        'amount_egp', v_existing.amount_egp,
+        'status', v_existing.status,
+        'requested_at', v_existing.requested_at
+      );
+    end if;
+    return jsonb_build_object('ok', false, 'error', 'pending_request_exists', 'request_id', v_existing.id);
+  end if;
+
+  insert into public.subscription_requests (user_id, plan, amount_egp, sender_number, reference)
+  values (v_user_id, v_plan, v_expected_amount, v_sender_number, v_reference)
+  returning * into v_request;
+  return jsonb_build_object(
+    'ok', true, 'idempotent', false,
+    'request_id', v_request.id,
+    'plan', v_request.plan,
+    'amount_egp', v_request.amount_egp,
+    'status', v_request.status,
+    'requested_at', v_request.requested_at
+  );
+end;
+$function$;
+
+create or replace function public.jc_list_pending_subscription_requests()
+returns table (
+  request_id uuid,
+  user_id uuid,
+  user_email text,
+  account_display_name text,
+  plan text,
+  amount_egp integer,
+  sender_number text,
+  reference text,
+  requested_at timestamptz,
+  status text
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $function$
+  select
+    r.id,
+    r.user_id,
+    u.email,
+    coalesce(
+      nullif(pg_catalog.btrim(u.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(pg_catalog.btrim(u.raw_user_meta_data ->> 'name'), ''),
+      pg_catalog.split_part(coalesce(u.email, ''), '@', 1)
+    ),
+    r.plan,
+    r.amount_egp,
+    r.sender_number,
+    r.reference,
+    r.requested_at,
+    r.status
+  from public.subscription_requests as r
+  join auth.users as u on u.id = r.user_id
+  where r.status = 'pending'
+  order by r.requested_at asc, r.id asc;
+$function$;
+
+create or replace function public.jc_approve_subscription_request(
+  p_request_id uuid,
+  p_actor_user_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_user_id uuid;
+  v_request public.subscription_requests%rowtype;
+  v_grant public.jc_subscription_grants%rowtype;
+  v_email text;
+  v_metadata jsonb;
+  v_display_name text;
+  v_grant_result jsonb;
+  v_grant_id uuid;
+  v_balance integer;
+begin
+  if p_actor_user_id is null or not exists (
+    select 1 from public.admin_roles as ar
+    where ar.user_id = p_actor_user_id and ar.role = 'owner'
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'not_authorized');
+  end if;
+  if p_request_id is null then
+    return jsonb_build_object('ok', false, 'error', 'request_id_required');
+  end if;
+  select r.user_id into v_user_id
+  from public.subscription_requests as r where r.id = p_request_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'request_not_found');
+  end if;
+
+  -- Keep the same lock order as request creation: account first, request second.
+  select pg_catalog.lower(pg_catalog.btrim(u.email)), u.raw_user_meta_data
+    into v_email, v_metadata
+  from auth.users as u where u.id = v_user_id for update;
+  if not found or v_email is null or v_email = '' then
+    return jsonb_build_object('ok', false, 'error', 'account_email_missing');
+  end if;
+  select r.* into v_request
+  from public.subscription_requests as r where r.id = p_request_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'request_not_found');
+  end if;
+
+  if v_request.status = 'approved' then
+    select s.* into v_grant
+    from public.jc_subscription_grants as s where s.id = v_request.subscription_grant_id;
+    if not found then
+      return jsonb_build_object('ok', false, 'error', 'approved_grant_missing');
+    end if;
+    select coalesce(pg_catalog.sum(l.points_delta), 0)::integer into v_balance
+    from public.jc_points_ledger as l where l.user_id = v_request.user_id;
+    return jsonb_build_object(
+      'ok', true, 'idempotent', true,
+      'request_id', v_request.id,
+      'user_id', v_request.user_id,
+      'subscription_id', v_grant.id,
+      'plan', v_request.plan,
+      'points_awarded', v_grant.points_awarded,
+      'balance', v_balance,
+      'starts_at', v_grant.starts_at,
+      'ends_at', v_grant.ends_at,
+      'status', v_request.status
+    );
+  end if;
+  if v_request.status <> 'pending' then
+    return jsonb_build_object('ok', false, 'error', 'request_not_pending');
+  end if;
+
+  v_display_name := coalesce(
+    nullif(pg_catalog.btrim(v_metadata ->> 'full_name'), ''),
+    nullif(pg_catalog.btrim(v_metadata ->> 'name'), ''),
+    pg_catalog.split_part(v_email, '@', 1)
+  );
+  v_grant_result := public.jc_grant_subscription(
+    v_request.user_id,
+    v_request.plan,
+    'vodafone_cash',
+    v_request.idempotency_key::text,
+    null,
+    v_display_name,
+    null
+  );
+  if coalesce(v_grant_result ->> 'ok', 'false') <> 'true' then
+    return v_grant_result;
+  end if;
+  v_grant_id := (v_grant_result ->> 'subscription_id')::uuid;
+
+  update public.subscription_requests
+  set status = 'approved',
+      reviewed_at = pg_catalog.statement_timestamp(),
+      reviewed_by = p_actor_user_id,
+      subscription_grant_id = v_grant_id
+  where id = p_request_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'idempotent', coalesce((v_grant_result ->> 'idempotent')::boolean, false),
+    'request_id', p_request_id,
+    'user_id', v_request.user_id,
+    'subscription_id', v_grant_id,
+    'plan', v_request.plan,
+    'points_awarded', (v_grant_result ->> 'points_awarded')::integer,
+    'balance', (v_grant_result ->> 'balance')::integer,
+    'starts_at', v_grant_result -> 'starts_at',
+    'ends_at', v_grant_result -> 'ends_at',
+    'status', 'approved'
+  );
+end;
+$function$;
+
+create or replace function public.jc_reject_subscription_request(
+  p_request_id uuid,
+  p_actor_user_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_user_id uuid;
+  v_request public.subscription_requests%rowtype;
+begin
+  if p_actor_user_id is null or not exists (
+    select 1 from public.admin_roles as ar
+    where ar.user_id = p_actor_user_id and ar.role = 'owner'
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'not_authorized');
+  end if;
+  if p_request_id is null then
+    return jsonb_build_object('ok', false, 'error', 'request_id_required');
+  end if;
+  select r.user_id into v_user_id
+  from public.subscription_requests as r where r.id = p_request_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'request_not_found');
+  end if;
+  perform 1 from auth.users as u where u.id = v_user_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'account_not_found');
+  end if;
+  select r.* into v_request
+  from public.subscription_requests as r where r.id = p_request_id for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'request_not_found');
+  end if;
+  if v_request.status = 'rejected' then
+    return jsonb_build_object('ok', true, 'idempotent', true, 'request_id', v_request.id, 'status', 'rejected');
+  end if;
+  if v_request.status <> 'pending' then
+    return jsonb_build_object('ok', false, 'error', 'request_not_pending');
+  end if;
+
+  update public.subscription_requests
+  set status = 'rejected',
+      reviewed_at = pg_catalog.statement_timestamp(),
+      reviewed_by = p_actor_user_id
+  where id = p_request_id;
+  return jsonb_build_object('ok', true, 'idempotent', false, 'request_id', p_request_id, 'status', 'rejected');
+end;
+$function$;
+
 create or replace function public.jc_list_pending_cash_redemptions()
 returns table (
   redemption_id uuid,
@@ -847,6 +1173,14 @@ $function$;
 
 revoke all on function public.jc_grant_subscription(uuid, text, text, text, uuid, text, text) from public, anon, authenticated, service_role;
 grant execute on function public.jc_grant_subscription(uuid, text, text, text, uuid, text, text) to service_role;
+revoke all on function public.jc_create_subscription_request(text, integer, text, text) from public, anon, authenticated, service_role;
+grant execute on function public.jc_create_subscription_request(text, integer, text, text) to authenticated;
+revoke all on function public.jc_list_pending_subscription_requests() from public, anon, authenticated, service_role;
+grant execute on function public.jc_list_pending_subscription_requests() to service_role;
+revoke all on function public.jc_approve_subscription_request(uuid, uuid) from public, anon, authenticated, service_role;
+grant execute on function public.jc_approve_subscription_request(uuid, uuid) to service_role;
+revoke all on function public.jc_reject_subscription_request(uuid, uuid) from public, anon, authenticated, service_role;
+grant execute on function public.jc_reject_subscription_request(uuid, uuid) to service_role;
 revoke all on function public.jc_redeem_points(text, uuid) from public, anon, authenticated, service_role;
 grant execute on function public.jc_redeem_points(text, uuid) to authenticated;
 revoke all on function public.jc_settle_cash_redemption(uuid, uuid, text) from public, anon, authenticated, service_role;

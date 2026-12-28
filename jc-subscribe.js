@@ -131,7 +131,10 @@
   function submit(button) {
     var c = client();
     if (!c || busy) return;
-    var sender = ($('sub-sender') && $('sub-sender').value || '').replace(/\s+/g, '');
+    var raw = ($('sub-sender') && $('sub-sender').value || '').replace(/[^0-9]/g, '');
+    // A pasted international number becomes the local wallet number the server expects.
+    if (raw.length === 12 && raw.indexOf('20') === 0) raw = '0' + raw.slice(2);
+    var sender = raw;
     var reference = ($('sub-reference') && $('sub-reference').value || '').trim();
     if (!/^01\d{9}$/.test(sender)) { say('اكتب رقم فودافون صحيح (١١ رقم يبدأ بـ 01).', 'bad'); return; }
     if (reference.length < 4) { say('اكتب رقم عملية التحويل كما ظهر في رسالة فودافون.', 'bad'); return; }
@@ -150,14 +153,15 @@
         var code = String(data.error || '');
         var messages = {
           sign_in_required: 'سجّل الدخول الأول.',
-          request_already_pending: 'عندك طلب مستني المراجعة بالفعل.',
+          pending_request_exists: 'عندك طلب مستني المراجعة بالفعل، وهنراجعه في أقرب وقت.',
           invalid_plan: 'اختار الخطة تاني.',
-          invalid_amount: 'المبلغ مش مطابق للخطة. حدّث الصفحة وجرب تاني.',
+          amount_mismatch: 'المبلغ مش مطابق للخطة. حدّث الصفحة وجرب تاني.',
           invalid_sender_number: 'رقم المحفظة مش صحيح.',
-          reference_required: 'رقم عملية التحويل مطلوب.',
-          duplicate_reference: 'رقم العملية ده مسجل قبل كده.'
+          invalid_transaction_reference: 'رقم عملية التحويل مش صحيح.',
+          account_not_found: 'الحساب مش موجود. سجّل الدخول من جديد.'
         };
         say(messages[code] || 'مش عارف أسجل الطلب دلوقتي.', 'bad');
+        if (code === 'pending_request_exists') loadPending(c);
         return;
       }
       say('تم. طلبك اتسجل ومستني المراجعة.', 'good');

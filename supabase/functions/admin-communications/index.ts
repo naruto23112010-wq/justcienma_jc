@@ -123,6 +123,7 @@ Deno.serve(async (req) => {
     emoji?: string;
     plan?: string;
     idempotencyKey?: string;
+    requestId?: string;
     redemptionId?: string;
     paymentReference?: string;
     confirmedPaid?: boolean;
@@ -445,6 +446,65 @@ Deno.serve(async (req) => {
       pointsDelta: result.points_delta,
       reason,
     });
+    return json(result);
+  }
+
+  if (body.action === "list-subscription-requests") {
+    const { data: rows, error } = await adminClient.rpc("jc_list_pending_subscription_requests");
+    if (error) return json({ error: "تعذر تحميل طلبات اشتراك فودافون كاش." }, 503);
+    const requests = (rows || []).map((row) => ({
+      id: row.request_id,
+      userId: row.user_id,
+      email: row.user_email || null,
+      displayName: row.account_display_name || null,
+      plan: row.plan,
+      amountEgp: row.amount_egp,
+      senderNumber: row.sender_number,
+      reference: row.reference,
+      requestedAt: row.requested_at,
+      status: row.status,
+    }));
+    await writeAudit("subscription.requests.list", null, { returned: requests.length });
+    return json({ requests });
+  }
+
+  if (body.action === "approve-subscription-request") {
+    const requestId = String(body.requestId || "").trim();
+    if (!isUuid(requestId)) return json({ error: "request_id_required" }, 400);
+    const approved = await adminClient.rpc("jc_approve_subscription_request", {
+      p_request_id: requestId,
+      p_actor_user_id: authData.user.id,
+    });
+    if (approved.error) {
+      console.error("subscription request approval failed", { code: approved.error.code || "unknown" });
+      return json({ error: "تعذر اعتماد طلب الاشتراك." }, 503);
+    }
+    const result = approved.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "request_approval_failed") }, 400);
+    await writeAudit("subscription.request.approved", typeof result.user_id === "string" ? result.user_id : null, {
+      requestId,
+      subscriptionId: result.subscription_id,
+      plan: result.plan,
+      pointsAwarded: result.points_awarded,
+      idempotent: result.idempotent,
+    });
+    return json(result);
+  }
+
+  if (body.action === "reject-subscription-request") {
+    const requestId = String(body.requestId || "").trim();
+    if (!isUuid(requestId)) return json({ error: "request_id_required" }, 400);
+    const rejected = await adminClient.rpc("jc_reject_subscription_request", {
+      p_request_id: requestId,
+      p_actor_user_id: authData.user.id,
+    });
+    if (rejected.error) {
+      console.error("subscription request rejection failed", { code: rejected.error.code || "unknown" });
+      return json({ error: "تعذر رفض طلب الاشتراك." }, 503);
+    }
+    const result = rejected.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "request_rejection_failed") }, 400);
+    await writeAudit("subscription.request.rejected", null, { requestId, idempotent: result.idempotent });
     return json(result);
   }
 

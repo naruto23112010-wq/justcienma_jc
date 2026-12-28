@@ -113,12 +113,20 @@
     // A page can hand the names in directly (used by the local preview).
     if (Array.isArray(window.JC_VIP_DEMO)) { render(window.JC_VIP_DEMO); return; }
     if (!window.fetch) return;
-    fetch(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge&order=name.asc', {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: 'Bearer ' + SUPABASE_ANON_KEY
-      }
-    }).then(function (r) { return r.ok ? r.json() : []; })
+    var headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+    };
+    function rowsFrom(url) {
+      return fetch(url, { headers: headers }).then(function (r) { return r.ok ? r.json() : null; });
+    }
+    // The public view is the safe source; until it exists, read the base table the same way.
+    rowsFrom(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge&order=name.asc')
+      .then(function (rows) {
+        if (Array.isArray(rows)) return rows;
+        return rowsFrom(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji,active&active=eq.true&order=name.asc')
+          .then(function (fallback) { return Array.isArray(fallback) ? fallback : []; });
+      })
       .then(function (rows) {
         render((Array.isArray(rows) ? rows : []).filter(function (r) { return label(r); }));
       })

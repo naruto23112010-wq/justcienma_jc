@@ -40,11 +40,18 @@
   /* Public display data only: safe label, emoji and badge. No account email. */
   function publicRows() {
     if (!window.fetch) return Promise.resolve([]);
-    return fetch(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge', {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
-    }).then(function (response) {
-      return response.ok ? response.json() : [];
-    }).then(function (rows) {
+    var headers = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY };
+    function rowsFrom(url) {
+      return fetch(url, { headers: headers }).then(function (response) { return response.ok ? response.json() : null; });
+    }
+    // Safe view first; while it is not installed, the base table gives the same display fields.
+    return rowsFrom(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge')
+      .then(function (rows) {
+        if (Array.isArray(rows)) return rows;
+        return rowsFrom(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji,active&active=eq.true')
+          .then(function (fallback) { return Array.isArray(fallback) ? fallback : []; });
+      })
+      .then(function (rows) {
       if (!Array.isArray(rows)) return [];
       return rows.map(function (row) {
         var displayName = String((row && (row.display_name || row.name)) || '').trim();
@@ -72,7 +79,28 @@
         var result = await supabase.rpc('jc_my_vip_status');
         var data = result && result.data;
         if (Array.isArray(data)) data = data[0];
-        if (!result || result.error || !data || data.vip !== true) return out;
+        if (result && result.error) {
+          // The self-scoped RPC is not installed yet: fall back to the account's own row.
+          var session = await supabase.auth.getSession();
+          var email = String(session && session.data && session.data.session && session.data.session.user && session.data.session.user.email || '').trim().toLowerCase();
+          if (!email) return out;
+          var lookup = await supabase.from('vip_names')
+            .select('name,display_name,emoji,active')
+            .eq('email', email)
+            .eq('active', true)
+            .limit(1);
+          var row = Array.isArray(lookup.data) ? lookup.data[0] : lookup.data;
+          if (lookup.error || !row) return out;
+          out.vip = true;
+          out.row = {
+            name: String(row.display_name || row.name || '').trim(),
+            display_name: String(row.display_name || row.name || '').trim(),
+            emoji: String(row.emoji || '').trim(),
+            badge: 'VIP'
+          };
+          return out;
+        }
+        if (!result || !data || data.vip !== true) return out;
         var displayName = String(data.display_name || data.name || '').trim();
         var emoji = String(data.emoji || '').trim();
         out.vip = true;
