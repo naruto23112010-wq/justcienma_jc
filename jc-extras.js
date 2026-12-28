@@ -93,43 +93,64 @@
 
   /* ------------------------------------------------------------- badges */
 
+  // A VIP row carries the account name (what the badge matches on), the name the
+  // owner chose for the ticker, and the emoji that goes with it. The custom name
+  // is what people see; the account name is only used to find the right profile.
   var vipCache = null;
-  function vipNames() {
+  function vipRows() {
     if (vipCache) return Promise.resolve(vipCache);
-    if (Array.isArray(window.JC_VIP_DEMO)) { vipCache = window.JC_VIP_DEMO.map(norm); return Promise.resolve(vipCache); }
-    return fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name&active=eq.true', {
+    if (Array.isArray(window.JC_VIP_DEMO)) {
+      vipCache = window.JC_VIP_DEMO.map(function (n) { return { name: norm(n), displayName: '', emoji: '' }; });
+      return Promise.resolve(vipCache);
+    }
+    return fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true', {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
     }).then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        vipCache = (Array.isArray(rows) ? rows : []).map(function (r) { return norm(r && r.name); }).filter(Boolean);
+        vipCache = (Array.isArray(rows) ? rows : []).map(function (r) {
+          return {
+            name: norm(r && r.name),
+            displayName: norm(r && r.display_name),
+            emoji: String((r && r.emoji) || '').trim()
+          };
+        }).filter(function (v) { return v.name || v.displayName; });
         return vipCache;
       })
       .catch(function () { vipCache = []; return vipCache; });
   }
 
+  function vipFor(text) {
+    var t = norm(text);
+    if (!t) return null;
+    for (var i = 0; i < (vipCache || []).length; i++) {
+      var v = vipCache[i];
+      if ((v.name && t.indexOf(v.name) !== -1) || (v.displayName && t.indexOf(v.displayName) !== -1)) return v;
+    }
+    return null;
+  }
+
+  function badgeFor(vip) {
+    var b = document.createElement('span');
+    b.className = 'jc-badge';
+    b.textContent = (vip && vip.emoji ? vip.emoji + ' ' : '') + 'VIP';
+    return b;
+  }
+
   function applyBadges() {
-    vipNames().then(function (names) {
-      if (!names.length) return;
+    vipRows().then(function (rows) {
+      if (!rows.length) return;
       gateCards().forEach(function (card) {
         if (card.querySelector('.jc-badge')) return;
         var strong = card.querySelector('strong');
         if (!strong) return;
-        if (names.indexOf(norm(strong.textContent)) === -1) return;
-        var b = document.createElement('span');
-        b.className = 'jc-badge';
-        b.textContent = 'VIP';
-        strong.appendChild(b);
+        var vip = vipFor(strong.textContent);
+        if (vip) strong.appendChild(badgeFor(vip));
       });
       // the chip in the top bar carries the name too
       var chip = document.querySelector('#account-btn, .brand-stack .watch-sub');
-      if (chip) {
-        var text = norm(chip.textContent);
-        if (names.some(function (n) { return n && text.indexOf(n) !== -1; }) && !chip.querySelector('.jc-badge')) {
-          var b2 = document.createElement('span');
-          b2.className = 'jc-badge';
-          b2.textContent = 'VIP';
-          chip.appendChild(b2);
-        }
+      if (chip && !chip.querySelector('.jc-badge')) {
+        var found = vipFor(chip.textContent);
+        if (found) chip.appendChild(badgeFor(found));
       }
     });
   }

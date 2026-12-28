@@ -47,10 +47,22 @@
     return { bar: bar, track: track };
   }
 
-  function fill(track, names) {
+  // A VIP row can carry a name the owner chose for this strip plus an emoji;
+  // both replace the account name here. Plain strings still work (the local
+  // preview and any older row without the custom columns).
+  function label(row) {
+    if (typeof row === 'string') return String(row).trim();
+    var name = String((row && (row.display_name || row.name)) || '').trim();
+    var emoji = String((row && row.emoji) || '').trim();
+    return (emoji ? emoji + ' ' : '') + name;
+  }
+
+  function fill(track, rows) {
     track.innerHTML = '';
-    names.forEach(function (n, i) {
-      if (i) {
+    rows.forEach(function (row, i) {
+      var text = label(row);
+      if (!text) return;
+      if (track.childNodes.length) {
         var sep = document.createElement('span');
         sep.className = 'jc-vip-sep';
         sep.textContent = '✦';
@@ -58,7 +70,7 @@
       }
       var span = document.createElement('span');
       span.className = 'jc-vip-name';
-      span.textContent = n;
+      span.textContent = text;
       track.appendChild(span);
     });
   }
@@ -97,17 +109,14 @@
     // A page can hand the names in directly (used by the local preview).
     if (Array.isArray(window.JC_VIP_DEMO)) { render(window.JC_VIP_DEMO); return; }
     if (!window.fetch) return;
-    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name&active=eq.true&order=id.asc', {
+    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true&order=id.asc', {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: 'Bearer ' + SUPABASE_ANON_KEY
       }
     }).then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        var names = (Array.isArray(rows) ? rows : [])
-          .map(function (r) { return r && r.name ? String(r.name).trim() : ''; })
-          .filter(Boolean);
-        render(names);
+        render((Array.isArray(rows) ? rows : []).filter(function (r) { return label(r); }));
       })
       .catch(function () { /* no table, no strip, no noise */ });
   }

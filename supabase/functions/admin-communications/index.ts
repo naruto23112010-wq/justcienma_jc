@@ -271,39 +271,74 @@ Deno.serve(async (req) => {
   // already ran and refused anyone who is not the owner, so these only have to
   // write. vip_names stays read-only for everyone else: the browser never gets
   // a write key.
-  if (body.action === "list-vips") {
+  // A VIP row keeps three things apart: `name` is the account's own name and is
+  // only used to find that person's profile, `display_name` is the name the owner
+  // typed for them, and `emoji` is the mark that goes in front of it. The ticker
+  // and the badge show the custom pair, never the Google name.
+  const vipList = async () => {
     const { data, error } = await adminClient
       .from("vip_names")
-      .select("id,name")
+      .select("id,name,email,display_name,emoji")
       .eq("active", true)
       .order("id", { ascending: true });
-    if (error) return json({ error: "تعذر تحميل قائمة الـ VIP." }, 503);
-    return json({ names: (data || []).map((row) => String(row.name || "").trim()).filter(Boolean) });
+    if (error) return { error };
+    const vips = (data || []).map((row) => ({
+      name: String(row.name || "").trim(),
+      email: String(row.email || "").trim(),
+      displayName: String(row.display_name || "").trim(),
+      emoji: String(row.emoji || "").trim()
+    }));
+    return { vips, names: vips.map((v) => v.name).filter(Boolean) };
+  };
+
+  if (body.action === "list-vips") {
+    const listed = await vipList();
+    if (listed.error) return json({ error: "تعذر تحميل قائمة الـ VIP." }, 503);
+    return json({ names: listed.names, vips: listed.vips });
   }
 
   if (body.action === "grant-vip" || body.action === "revoke-vip") {
     const name = String(body.name || "").trim().slice(0, 120);
-    if (!name) return json({ error: "empty_name" }, 400);
+    const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
+    const displayName = String(body.displayName || "").trim().slice(0, 60);
+    const emoji = Array.from(String(body.emoji || "").trim()).slice(0, 4).join("");
+    if (!name && !email) return json({ error: "empty_name" }, 400);
     const granting = body.action === "grant-vip";
-    const { data, error } = await adminClient
-      .from("vip_names")
-      .update({ active: granting })
-      .eq("name", name)
-      .select("id");
-    if (error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
-    if (!data || !data.length) {
+
+    // Find the row by email when we have one (that is the stable key), else by name.
+    let existing: { id: number } | null = null;
+    if (email) {
+      const byEmail = await adminClient.from("vip_names").select("id").eq("email", email).limit(1);
+      if (byEmail.error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+      existing = (byEmail.data || [])[0] || null;
+    }
+    if (!existing && name) {
+      const byName = await adminClient.from("vip_names").select("id").eq("name", name).limit(1);
+      if (byName.error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+      existing = (byName.data || [])[0] || null;
+    }
+
+    if (existing) {
+      const patch = granting
+        ? { active: true, name, display_name: displayName || null, emoji: emoji || null, email: email || null }
+        : { active: false, display_name: null, emoji: null };
+      const { error } = await adminClient.from("vip_names").update(patch).eq("id", existing.id);
+      if (error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+    } else {
       if (!granting) return json({ error: "not_found" }, 404);
-      const inserted = await adminClient.from("vip_names").insert({ name, active: true }).select("id");
+      const inserted = await adminClient
+        .from("vip_names")
+        .insert({ name, email: email || null, display_name: displayName || null, emoji: emoji || null, active: true })
+        .select("id");
       if (inserted.error) return json({ error: "تعذر إضافة الـ VIP." }, 503);
     }
-    await writeAudit(granting ? "vip.grant" : "vip.revoke", null, { name });
-    const { data: current, error: listError } = await adminClient
-      .from("vip_names")
-      .select("name")
-      .eq("active", true)
-      .order("id", { ascending: true });
-    if (listError) return json({ ok: true, names: [] });
-    return json({ ok: true, names: (current || []).map((row) => String(row.name || "").trim()).filter(Boolean) });
+
+    await writeAudit(granting ? "vip.grant" : "vip.revoke", null, {
+      name, email, displayName, emoji
+    });
+    const after = await vipList();
+    if (after.error) return json({ ok: true, names: [], vips: [] });
+    return json({ ok: true, names: after.names, vips: after.vips });
   }
 
   const subject = String(body.subject || "").trim().slice(0, 120);

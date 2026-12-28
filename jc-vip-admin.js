@@ -4,9 +4,11 @@
  * over the accounts registered with the site, and a remove button on each name.
  *
  * Granting starts from the account: the admin picks the account by its email
- * (searching by email or by name), and the VIP name written to the table is
- * that account's display name from its Google profile. Accounts that have no
- * display name ask for one instead of falling back to the email.
+ * (searching by email or by name), then sets how that VIP appears: a name of
+ * his own (pre-filled with the account's Google name, editable) and an emoji
+ * from a small grid. The account's own name is kept on the row so the VIP badge
+ * still finds that person's profile, but nothing on the site shows it: the
+ * ticker and the badge read the custom name and emoji. Revoking clears both.
  *
  * There is no code: the admin page is already owner-only, and the writes go
  * through the admin-communications edge function, which refuses every action
@@ -18,6 +20,11 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   var MAX_RESULTS = 20;
+
+  // A small, fixed grid: a tap each, no keyboard, and they all render the same
+  // way in the ticker and the badge.
+  var EMOJIS = ['⭐', '👑', '🔥', '😎', '🎬', '🍿', '💎', '🌙',
+                '🦅', '🎯', '🚀', '💜', '🐉', '🎧', '🏆', '✨'];
 
   var ERR = {
     empty_name: 'اكتب الاسم الأول.',
@@ -75,6 +82,18 @@
       + 'border:1px solid var(--accent,#2a6df4);background:rgba(42,109,244,.08)}'
       + '.jc-vipadm-picked-who{font-size:.82rem;font-weight:700;margin-bottom:8px;word-break:break-all}'
       + '.jc-vipadm-noname{font-size:.76rem;opacity:.75;margin:-4px 0 8px;line-height:1.5}'
+      + '.jc-vipadm-label{display:block;font-size:.74rem;font-weight:700;opacity:.8;margin:10px 0 6px}'
+      + '.jc-vipadm-emojis{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}'
+      + '.jc-vipadm-emoji{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0;'
+      + 'border-radius:10px;border:1px solid var(--border,#2a2a2a)!important;background:var(--surface,#1d1d1d)!important;'
+      + 'color:inherit!important;font-size:1.05rem;line-height:1;cursor:pointer}'
+      + '.jc-vipadm-emoji[aria-pressed="true"]{border-color:var(--accent,#2a6df4)!important;'
+      + 'box-shadow:0 0 0 1px var(--accent,#2a6df4) inset}'
+      + '.jc-vipadm-emoji.jc-vipadm-emoji-none{font-size:.72rem;font-weight:800}'
+      + '.jc-vipadm-preview{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 11px;border-radius:10px;'
+      + 'background:rgba(255,255,255,.04);font-size:.85rem;font-weight:800}'
+      + '.jc-vipadm-preview .jc-vipadm-preview-badge{padding:1px 7px;border-radius:999px;'
+      + 'background:var(--accent,#2a6df4);color:#fff;font-size:.68rem;font-weight:800}'
       + '.jc-vipadm-count{font-size:.74rem;opacity:.6;margin:6px 0 0}'
       + '.jc-vipadm-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}'
       + '.jc-vipadm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;border-radius:999px;'
@@ -89,6 +108,7 @@
   var accounts = null;
   var accountsError = '';
   var selectedAccount = null;
+  var selectedEmoji = '';
 
   function panel() {
     var wrap = document.createElement('section');
@@ -96,8 +116,8 @@
     wrap.id = 'jc-vipadm';
     wrap.innerHTML = ''
       + '<h2>⭐ إدارة الـ VIP</h2>'
-      + '<p class="hint">اختار الحساب المسجل بالبريد، والاسم اللي هيظهر في شريط الـ VIP والشارة هو اسمه في حساب Google. '
-      + 'الإضافة والشيل بيتنفذوا بحساب الأونر، والصفحة مش بتكتب في الجدول مباشرة.</p>'
+      + '<p class="hint">اختار الحساب المسجل بالبريد، وبعدها حدد الاسم اللي هيظهر في الموقع والإيموجي اللي جنبه — '
+      + 'مش شرط يكون اسمه في Google. الإضافة والشيل بيتنفذوا بحساب الأونر، والصفحة مش بتكتب في الجدول مباشرة.</p>'
       + '<div class="jc-vipadm-search">'
       + '  <input id="jc-vipadm-search" type="search" autocomplete="off" placeholder="ابحث بالبريد أو باسم الحساب...">'
       + '</div>'
@@ -106,8 +126,14 @@
       + '<div class="jc-vipadm-picked" id="jc-vipadm-picked" hidden>'
       + '  <div class="jc-vipadm-picked-who" id="jc-vipadm-picked-who"></div>'
       + '  <div class="jc-vipadm-noname" id="jc-vipadm-noname" hidden>الحساب ده مش مسجل باسم من Google. اكتب الاسم اللي تحب يظهر بيه.</div>'
+      + '  <label class="jc-vipadm-label" for="jc-vipadm-name">الاسم اللي هيظهر في الموقع</label>'
       + '  <div class="jc-vipadm-row">'
-      + '    <input id="jc-vipadm-name" type="text" autocomplete="off" placeholder="الاسم اللي هيظهر">'
+      + '    <input id="jc-vipadm-name" type="text" autocomplete="off" placeholder="اكتب الاسم اللي تحب يظهر بيه">'
+      + '  </div>'
+      + '  <div class="jc-vipadm-label" id="jc-vipadm-emoji-label">الإيموجي جنب الاسم</div>'
+      + '  <div class="jc-vipadm-emojis" id="jc-vipadm-emojis" role="group" aria-labelledby="jc-vipadm-emoji-label"></div>'
+      + '  <div class="jc-vipadm-preview" id="jc-vipadm-preview" hidden></div>'
+      + '  <div class="jc-vipadm-row">'
       + '    <button type="button" id="jc-vipadm-add">منح VIP</button>'
       + '  </div>'
       + '</div>'
@@ -136,24 +162,40 @@
     el.className = 'jc-vipadm-count';
   }
 
-  function drawList(names) {
+  function vipRows(data) {
+    if (data && Array.isArray(data.vips)) return data.vips;
+    var names = (data && Array.isArray(data.names)) ? data.names : [];
+    return names.map(function (n) { return { name: n, email: '', displayName: '', emoji: '' }; });
+  }
+
+  function shownName(v) {
+    var name = String(v.displayName || v.name || '').trim();
+    var emoji = String(v.emoji || '').trim();
+    return (emoji ? emoji + ' ' : '') + name;
+  }
+
+  function drawList(data) {
     var host = document.getElementById('jc-vipadm-list');
     if (!host) return;
     host.innerHTML = '';
-    if (!names || !names.length) {
+    var rows = vipRows(data);
+    if (!rows.length) {
       host.textContent = 'مفيش أسماء VIP دلوقتي.';
       return;
     }
-    names.forEach(function (n) {
+    rows.forEach(function (v) {
       var chip = document.createElement('span');
       chip.className = 'jc-vipadm-chip';
       var label = document.createElement('span');
-      label.textContent = n;
+      label.textContent = shownName(v);
+      if (v.displayName && v.name && v.displayName !== v.name) chip.title = 'الحساب: ' + (v.email || v.name);
       var x = document.createElement('button');
       x.type = 'button';
       x.title = 'شيل الـ VIP';
       x.textContent = '✕';
-      x.addEventListener('click', function () { change('revoke-vip', n, x, 'تم. الاسم اتشال من الـ VIP.'); });
+      x.addEventListener('click', function () {
+        change('revoke-vip', { name: v.name, email: v.email }, x, 'تم. الاسم اتشال من الـ VIP.');
+      });
       chip.appendChild(label);
       chip.appendChild(x);
       host.appendChild(chip);
@@ -162,7 +204,7 @@
 
   function loadNames() {
     callAdmin({ action: 'list-vips' }).then(function (data) {
-      drawList(Array.isArray(data && data.names) ? data.names : []);
+      drawList(data);
     }).catch(function (error) {
       msg('مش عارف أقرأ أسماء الـ VIP: ' + ((error && error.message) || 'خطأ'), 'bad');
     });
@@ -222,6 +264,8 @@
     if (who) who.textContent = 'الحساب: ' + (a.email || '') + (a.displayName ? ' — ' + a.displayName : '');
     if (nameEl) nameEl.value = a.displayName || '';
     if (noName) noName.hidden = Boolean(a.displayName);
+    setEmoji('');
+    drawPreview();
     var host = document.getElementById('jc-vipadm-results');
     if (host) host.innerHTML = '';
     accountsMsg('الحساب اتحدد. راجع الاسم واضغط منح VIP.');
@@ -234,6 +278,8 @@
     if (picked) picked.hidden = true;
     var nameEl = document.getElementById('jc-vipadm-name');
     if (nameEl) nameEl.value = '';
+    setEmoji('');
+    drawPreview();
     var search = document.getElementById('jc-vipadm-search');
     if (search) search.value = '';
     renderResults();
@@ -256,14 +302,24 @@
     });
   }
 
-  function change(action, name, btn, note, onOk) {
-    var nm = String(name || '').trim();
-    if (!nm) { msg('اختار حساب من القائمة أو اكتب الاسم اللي هيظهر.', 'bad'); return; }
+  function change(action, target, btn, note, onOk) {
+    var payload = { action: action };
+    if (target && typeof target === 'object') {
+      payload.name = String(target.name || '').trim();
+      payload.email = String(target.email || '').trim();
+      if (action === 'grant-vip') {
+        payload.displayName = String(target.displayName || '').trim();
+        payload.emoji = String(target.emoji || '').trim();
+      }
+    } else {
+      payload.name = String(target || '').trim();
+    }
+    if (!payload.name && !payload.email) { msg('اختار حساب من القائمة أو اكتب الاسم اللي هيظهر.', 'bad'); return; }
     if (btn) btn.disabled = true;
     msg('لحظة...');
-    callAdmin({ action: action, name: nm }).then(function (data) {
+    callAdmin(payload).then(function (data) {
       if (btn) btn.disabled = false;
-      drawList(Array.isArray(data && data.names) ? data.names : []);
+      drawList(data);
       msg(note, 'good');
       if (typeof onOk === 'function') onOk();
     }).catch(function (error) {
@@ -275,9 +331,67 @@
 
   function grant(btn) {
     var nameEl = document.getElementById('jc-vipadm-name');
+    var typed = nameEl ? nameEl.value.trim() : '';
+    if (!selectedAccount) { msg('اختار حساب من القائمة الأول.', 'bad'); return; }
+    if (!typed) { msg('اكتب الاسم اللي هيظهر في الموقع.', 'bad'); return; }
+    change('grant-vip', {
+      name: selectedAccount.displayName || typed,   // the account name finds the profile
+      email: selectedAccount.email || '',
+      displayName: typed,                           // what the site shows instead
+      emoji: selectedEmoji
+    }, btn, 'تم. الحساب بقى VIP بالاسم والإيموجي اللي اخترتهم.', clearPick);
+  }
+
+  function setEmoji(value) {
+    selectedEmoji = String(value || '');
+    var host = document.getElementById('jc-vipadm-emojis');
+    if (!host) return;
+    Array.prototype.slice.call(host.querySelectorAll('[data-emoji]')).forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-emoji') === selectedEmoji ? 'true' : 'false');
+    });
+  }
+
+  function drawPreview() {
+    var box = document.getElementById('jc-vipadm-preview');
+    if (!box) return;
+    var nameEl = document.getElementById('jc-vipadm-name');
     var name = nameEl ? nameEl.value.trim() : '';
-    if (!selectedAccount && !name) { msg('اختار حساب من القائمة الأول.', 'bad'); return; }
-    change('grant-vip', name, btn, 'تم. الحساب بقى VIP.', clearPick);
+    box.innerHTML = '';
+    if (!name) { box.hidden = true; return; }
+    box.hidden = false;
+    var text = document.createElement('span');
+    text.textContent = (selectedEmoji ? selectedEmoji + ' ' : '') + name;
+    var badge = document.createElement('span');
+    badge.className = 'jc-vipadm-preview-badge';
+    badge.textContent = (selectedEmoji ? selectedEmoji + ' ' : '') + 'VIP';
+    box.appendChild(text);
+    box.appendChild(badge);
+  }
+
+  function buildEmojis() {
+    var host = document.getElementById('jc-vipadm-emojis');
+    if (!host) return;
+    host.innerHTML = '';
+    var none = document.createElement('button');
+    none.type = 'button';
+    none.className = 'jc-vipadm-emoji jc-vipadm-emoji-none';
+    none.setAttribute('data-emoji', '');
+    none.setAttribute('aria-pressed', 'true');
+    none.title = 'بدون إيموجي';
+    none.textContent = 'بدون';
+    none.addEventListener('click', function () { setEmoji(''); drawPreview(); });
+    host.appendChild(none);
+    EMOJIS.forEach(function (e) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jc-vipadm-emoji';
+      b.setAttribute('data-emoji', e);
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'إيموجي ' + e);
+      b.textContent = e;
+      b.addEventListener('click', function () { setEmoji(e); drawPreview(); });
+      host.appendChild(b);
+    });
   }
 
   function boot() {
@@ -299,7 +413,10 @@
     var nameEl = document.getElementById('jc-vipadm-name');
     if (nameEl) {
       nameEl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') grant(addBtn); });
+      nameEl.addEventListener('input', drawPreview);
     }
+
+    buildEmojis();
 
     var manualAdd = document.getElementById('jc-vipadm-manual-add');
     if (manualAdd) {
