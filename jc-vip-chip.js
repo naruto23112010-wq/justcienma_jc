@@ -118,15 +118,15 @@
     return '';
   }
 
-  // One answer for "is this visitor a VIP?", shared by the chip and the theme
-  // control. The signed-in account's email decides when there is one; otherwise
-  // the profile in use on this browser is matched against the same rows.
+  // One answer for "is this visitor a VIP?", shared by the chip, the badge and
+  // the theme control. It is the signed-in account's email against vip_names and
+  // nothing else: no profile name, no custom display name, and no fallback. A
+  // visitor who is not signed in is not a VIP, whatever their profile is called.
   function check() {
     if (window.__jcVipPromise) return window.__jcVipPromise;
     var email = accountEmail();
-    var mine = norm(currentName());
-    if (!email && !mine) { remember(null); return Promise.resolve(null); }
-    if (!window.fetch) return Promise.resolve(cached());
+    if (!email) { remember(null); return Promise.resolve(null); }
+    if (!window.fetch) return Promise.resolve(null);
     window.__jcVipPromise = fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,email,display_name,emoji&active=eq.true', {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
     }).then(function (r) { return r.ok ? r.json() : []; })
@@ -134,13 +134,12 @@
         var hit = null;
         (Array.isArray(rows) ? rows : []).forEach(function (row) {
           if (hit) return;
-          if (email && norm(row && row.email) === email) hit = row;
-          else if (!email && mine && (norm(row && row.name) === mine || norm(row && row.display_name) === mine)) hit = row;
+          if (norm(row && row.email) === email) hit = row;
         });
         remember(hit);
         return hit;
       })
-      .catch(function () { return cached(); });
+      .catch(function () { return null; });
     return window.__jcVipPromise;
   }
 

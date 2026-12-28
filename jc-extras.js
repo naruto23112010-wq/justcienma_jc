@@ -93,40 +93,13 @@
 
   /* ------------------------------------------------------------- badges */
 
-  // A VIP row carries the account name (what the badge matches on), the name the
-  // owner chose for the ticker, and the emoji that goes with it. The custom name
-  // is what people see; the account name is only used to find the right profile.
-  var vipCache = null;
-  function vipRows() {
-    if (vipCache) return Promise.resolve(vipCache);
-    if (Array.isArray(window.JC_VIP_DEMO)) {
-      vipCache = window.JC_VIP_DEMO.map(function (n) { return { name: norm(n), displayName: '', emoji: '' }; });
-      return Promise.resolve(vipCache);
-    }
-    return fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true', {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
-    }).then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) {
-        vipCache = (Array.isArray(rows) ? rows : []).map(function (r) {
-          return {
-            name: norm(r && r.name),
-            displayName: norm(r && r.display_name),
-            emoji: String((r && r.emoji) || '').trim()
-          };
-        }).filter(function (v) { return v.name || v.displayName; });
-        return vipCache;
-      })
-      .catch(function () { vipCache = []; return vipCache; });
-  }
-
-  function vipFor(text) {
-    var t = norm(text);
-    if (!t) return null;
-    for (var i = 0; i < (vipCache || []).length; i++) {
-      var v = vipCache[i];
-      if ((v.name && t.indexOf(v.name) !== -1) || (v.displayName && t.indexOf(v.displayName) !== -1)) return v;
-    }
-    return null;
+  // The VIP badge comes from the signed-in account's email against vip_names and
+  // nothing else, through the same check the chip and the theme control use. A
+  // visitor who is not signed in, or whose account is not a VIP row, gets no
+  // badge anywhere, whatever their profile is called.
+  function vipSelf() {
+    if (typeof window.JC_VIP_CHECK === 'function') return window.JC_VIP_CHECK();
+    return Promise.resolve(null);
   }
 
   function badgeFor(vip) {
@@ -136,22 +109,28 @@
     return b;
   }
 
+  function activeProfileName() {
+    try {
+      var active = JSON.parse(localStorage.getItem('ac_active_profile_v1') || 'null');
+      if (active && String(active.name || '').trim()) return norm(active.name);
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
   function applyBadges() {
-    vipRows().then(function (rows) {
-      if (!rows.length) return;
+    vipSelf().then(function (vip) {
+      if (!vip) return;                       // not a VIP account: nothing is drawn
+      // the profile in use by this account, and the account chip in the top bar
+      var mine = activeProfileName();
       gateCards().forEach(function (card) {
         if (card.querySelector('.jc-badge')) return;
         var strong = card.querySelector('strong');
         if (!strong) return;
-        var vip = vipFor(strong.textContent);
-        if (vip) strong.appendChild(badgeFor(vip));
+        if (!mine || norm(strong.textContent) !== mine) return;
+        strong.appendChild(badgeFor(vip));
       });
-      // the chip in the top bar carries the name too
       var chip = document.querySelector('#account-btn, .brand-stack .watch-sub');
-      if (chip && !chip.querySelector('.jc-badge')) {
-        var found = vipFor(chip.textContent);
-        if (found) chip.appendChild(badgeFor(found));
-      }
+      if (chip && !chip.querySelector('.jc-badge')) chip.appendChild(badgeFor(vip));
     });
   }
 
