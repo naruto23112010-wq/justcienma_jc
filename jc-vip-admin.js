@@ -3,16 +3,14 @@
  * Adds a VIP box to the admin page: the names that are VIP right now, a search
  * over the accounts registered with the site, and a remove button on each name.
  *
- * Granting starts from the account: the admin picks the Google account by its
- * email (searching by email or by name), and the VIP name written to the table
- * is that account's display name from its Google profile. Accounts that have no
+ * Granting starts from the account: the admin picks the account by its email
+ * (searching by email or by name), and the VIP name written to the table is
+ * that account's display name from its Google profile. Accounts that have no
  * display name ask for one instead of falling back to the email.
  *
- * The page cannot write to vip_names: every change goes through the Postgres
- * function public.vip_admin(code, name, action), which checks the admin code
- * inside the database. The code is typed here and is never stored, logged, or
- * shipped in this file. The account list comes from the admin-communications
- * edge function, which already required an owner session.
+ * There is no code: the admin page is already owner-only, and the writes go
+ * through the admin-communications edge function, which refuses every action
+ * to anyone who is not the owner. The page never writes to vip_names itself.
  */
 (function () {
   'use strict';
@@ -21,15 +19,10 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   var MAX_RESULTS = 20;
 
-  // The admin code is typed by him. Once the database has accepted it, it is
-  // remembered on this device only, so he does not retype it every time.
-  var CODE_KEY = 'jc_vip_code_v1';
-  function savedCode() {
-    try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; }
-  }
-  function saveCode(c) {
-    try { if (c) localStorage.setItem(CODE_KEY, c); else localStorage.removeItem(CODE_KEY); } catch (e) { /* ignore */ }
-  }
+  var ERR = {
+    empty_name: 'اكتب الاسم الأول.',
+    not_found: 'الاسم ده مش موجود في القائمة.'
+  };
 
   var client = null;
   function sb() {
@@ -42,15 +35,15 @@
     return null;
   }
 
-  // Accounts come from the admin edge function, which needs the owner session
-  // the page already holds.
+  // Accounts and VIP changes all go through the admin edge function, which
+  // needs the owner session the page already holds.
   function callAdmin(payload) {
     var c = sb();
     if (!c || !c.functions) return Promise.reject(new Error('مش عارف أوصل لـ Supabase.'));
     return c.functions.invoke('admin-communications', { body: payload }).then(function (res) {
       if (res.error) {
         var text = (res.error.message || '').trim();
-        throw new Error(text || 'تعذر تحميل الحسابات.');
+        throw new Error(text || 'تعذر تنفيذ الطلب.');
       }
       if (res.data && res.data.error) throw new Error(res.data.error);
       return res.data;
@@ -68,10 +61,7 @@
       + 'border:1px solid var(--border,#2a2a2a);background:var(--surface,#1d1d1d);color:inherit;font:inherit;font-size:.85rem}'
       + '.jc-vipadm button{padding:9px 14px;border-radius:10px;border:1px solid var(--border,#2a2a2a);'
       + 'background:var(--accent,#2a6df4);color:#fff;font-weight:800;font-size:.82rem;cursor:pointer}'
-      + '.jc-vipadm button.ghost{background:transparent;color:inherit}'
       + '.jc-vipadm button:disabled{opacity:.55;cursor:default}'
-      + '.jc-vipadm-forget{font-size:.74rem;margin:-2px 0 8px}'
-      + '.jc-vipadm-forget a{color:inherit;opacity:.65;text-decoration:underline}'
       + '.jc-vipadm-search{margin:4px 0 6px}'
       + '.jc-vipadm-search input{width:100%}'
       + '.jc-vipadm-results{display:grid;gap:6px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}'
@@ -100,14 +90,6 @@
   var accountsError = '';
   var selectedAccount = null;
 
-  var ERR = {
-    bad_code: 'الكود غلط. مفيش حاجة اتغيرت.',
-    empty_name: 'اكتب الاسم الأول.',
-    not_found: 'الاسم ده مش موجود في القائمة.',
-    bad_action: 'عملية غير معروفة.',
-    not_configured: 'الكود مش متسجل في قاعدة البيانات لسه.'
-  };
-
   function panel() {
     var wrap = document.createElement('section');
     wrap.className = 'jc-vipadm';
@@ -115,11 +97,7 @@
     wrap.innerHTML = ''
       + '<h2>⭐ إدارة الـ VIP</h2>'
       + '<p class="hint">اختار الحساب المسجل بالبريد، والاسم اللي هيظهر في شريط الـ VIP والشارة هو اسمه في حساب Google. '
-      + 'التغيير بيتحقق منه في قاعدة البيانات بالكود، والصفحة مش بتكتب في الجدول مباشرة.</p>'
-      + '<div class="jc-vipadm-row">'
-      + '  <input id="jc-vipadm-code" type="password" autocomplete="off" placeholder="كود الأدمن">'
-      + '</div>'
-      + '<div class="jc-vipadm-forget"><a href="#" id="jc-vipadm-forget">نسيت الكود</a></div>'
+      + 'الإضافة والشيل بيتنفذوا بحساب الأونر، والصفحة مش بتكتب في الجدول مباشرة.</p>'
       + '<div class="jc-vipadm-search">'
       + '  <input id="jc-vipadm-search" type="search" autocomplete="off" placeholder="ابحث بالبريد أو باسم الحساب...">'
       + '</div>'
@@ -151,11 +129,11 @@
     el.className = 'jc-vipadm-msg' + (kind ? ' ' + kind : '');
   }
 
-  function accountsMsg(text, kind) {
+  function accountsMsg(text) {
     var el = document.getElementById('jc-vipadm-count');
     if (!el) return;
     el.textContent = text || '';
-    el.className = 'jc-vipadm-count' + (kind ? ' ' + kind : '');
+    el.className = 'jc-vipadm-count';
   }
 
   function drawList(names) {
@@ -175,7 +153,7 @@
       x.type = 'button';
       x.title = 'شيل الـ VIP';
       x.textContent = '✕';
-      x.addEventListener('click', function () { revoke(n, x); });
+      x.addEventListener('click', function () { change('revoke-vip', n, x, 'تم. الاسم اتشال من الـ VIP.'); });
       chip.appendChild(label);
       chip.appendChild(x);
       host.appendChild(chip);
@@ -183,13 +161,11 @@
   }
 
   function loadNames() {
-    var c = sb();
-    if (!c) { msg('مش عارف أوصل لـ Supabase.', 'bad'); return; }
-    c.from('vip_names').select('name').eq('active', true).order('id', { ascending: true })
-      .then(function (res) {
-        if (res.error) { msg('مش عارف أقرأ الأسماء: ' + res.error.message, 'bad'); return; }
-        drawList((res.data || []).map(function (r) { return String(r.name || '').trim(); }).filter(Boolean));
-      });
+    callAdmin({ action: 'list-vips' }).then(function (data) {
+      drawList(Array.isArray(data && data.names) ? data.names : []);
+    }).catch(function (error) {
+      msg('مش عارف أقرأ أسماء الـ VIP: ' + ((error && error.message) || 'خطأ'), 'bad');
+    });
   }
 
   function renderResults() {
@@ -280,40 +256,20 @@
     });
   }
 
-  function adminCode() {
-    var el = document.getElementById('jc-vipadm-code');
-    return el ? el.value.trim() : '';
-  }
-
-  function afterChange(out, code, note) {
-    saveCode(code);
-    if (out && Array.isArray(out.names)) drawList(out.names);
-    else loadNames();
-    msg(note, 'good');
-  }
-
-  function callVip(action, name, btn, note, onOk) {
-    var c = sb();
-    if (!c) { msg('مش عارف أوصل لـ Supabase.', 'bad'); return; }
-    var code = adminCode();
+  function change(action, name, btn, note, onOk) {
     var nm = String(name || '').trim();
-    if (!code) { msg('اكتب كود الأدمن الأول.', 'bad'); return; }
     if (!nm) { msg('اختار حساب من القائمة أو اكتب الاسم اللي هيظهر.', 'bad'); return; }
     if (btn) btn.disabled = true;
     msg('لحظة...');
-    c.rpc('vip_admin', { p_code: code, p_name: nm, p_action: action }).then(function (res) {
+    callAdmin({ action: action, name: nm }).then(function (data) {
       if (btn) btn.disabled = false;
-      if (res.error) { msg('خطأ من قاعدة البيانات: ' + res.error.message, 'bad'); return; }
-      var out = res.data || {};
-      if (out.ok) {
-        afterChange(out, code, note);
-        if (typeof onOk === 'function') onOk();
-      } else {
-        msg(ERR[out.error] || ('مرفوض: ' + (out.error || 'unknown')), 'bad');
-      }
-    }).catch(function (e) {
+      drawList(Array.isArray(data && data.names) ? data.names : []);
+      msg(note, 'good');
+      if (typeof onOk === 'function') onOk();
+    }).catch(function (error) {
       if (btn) btn.disabled = false;
-      msg('مش عارف أنفذ: ' + (e && e.message ? e.message : 'خطأ'), 'bad');
+      var text = (error && error.message) || 'خطأ';
+      msg(ERR[text] || ('مش عارف أنفذ: ' + text), 'bad');
     });
   }
 
@@ -321,11 +277,7 @@
     var nameEl = document.getElementById('jc-vipadm-name');
     var name = nameEl ? nameEl.value.trim() : '';
     if (!selectedAccount && !name) { msg('اختار حساب من القائمة الأول.', 'bad'); return; }
-    callVip('grant', name, btn, 'تم. الحساب بقى VIP.', clearPick);
-  }
-
-  function revoke(name, btn) {
-    callVip('revoke', name, btn, 'تم. الاسم اتشال من الـ VIP.');
+    change('grant-vip', name, btn, 'تم. الحساب بقى VIP.', clearPick);
   }
 
   function boot() {
@@ -337,19 +289,6 @@
     var p = panel();
     var main = document.querySelector('main') || document.body;
     if (main.firstChild) main.insertBefore(p, main.firstChild); else main.appendChild(p);
-
-    var codeEl = document.getElementById('jc-vipadm-code');
-    if (codeEl && !codeEl.value) codeEl.value = savedCode();
-
-    var forget = document.getElementById('jc-vipadm-forget');
-    if (forget) {
-      forget.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        saveCode('');
-        if (codeEl) codeEl.value = '';
-        msg('الكود اتشال من الجهاز ده.', 'good');
-      });
-    }
 
     var search = document.getElementById('jc-vipadm-search');
     if (search) search.addEventListener('input', renderResults);
@@ -368,15 +307,7 @@
         var manualName = document.getElementById('jc-vipadm-manual-name');
         var value = manualName ? manualName.value.trim() : '';
         if (!value) { msg('اكتب الاسم الأول.', 'bad'); return; }
-        callVip('grant', value, manualAdd, 'تم. الاسم بقى VIP.');
-        if (manualName) manualName.value = '';
-      });
-    }
-
-    var codeInput = document.getElementById('jc-vipadm-code');
-    if (codeInput) {
-      codeInput.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' && search) search.focus();
+        change('grant-vip', value, manualAdd, 'تم. الاسم بقى VIP.', function () { if (manualName) manualName.value = ''; });
       });
     }
 

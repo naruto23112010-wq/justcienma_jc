@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
     if (error) console.error("admin audit write failed", error);
   }
 
-  let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number };
+  let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number; name?: string };
   try {
     body = await req.json();
   } catch {
@@ -265,6 +265,45 @@ Deno.serve(async (req) => {
     if (error) return json({ error: "Audit log is not ready. Apply the platform upgrade migration first." }, 503);
     await writeAudit("audit_log.list", null, { returned: (data || []).length });
     return json({ logs: data || [] });
+  }
+
+  // VIP grants. Same owner check as every other action above: the role lookup
+  // already ran and refused anyone who is not the owner, so these only have to
+  // write. vip_names stays read-only for everyone else: the browser never gets
+  // a write key.
+  if (body.action === "list-vips") {
+    const { data, error } = await adminClient
+      .from("vip_names")
+      .select("id,name")
+      .eq("active", true)
+      .order("id", { ascending: true });
+    if (error) return json({ error: "تعذر تحميل قائمة الـ VIP." }, 503);
+    return json({ names: (data || []).map((row) => String(row.name || "").trim()).filter(Boolean) });
+  }
+
+  if (body.action === "grant-vip" || body.action === "revoke-vip") {
+    const name = String(body.name || "").trim().slice(0, 120);
+    if (!name) return json({ error: "empty_name" }, 400);
+    const granting = body.action === "grant-vip";
+    const { data, error } = await adminClient
+      .from("vip_names")
+      .update({ active: granting })
+      .eq("name", name)
+      .select("id");
+    if (error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+    if (!data || !data.length) {
+      if (!granting) return json({ error: "not_found" }, 404);
+      const inserted = await adminClient.from("vip_names").insert({ name, active: true }).select("id");
+      if (inserted.error) return json({ error: "تعذر إضافة الـ VIP." }, 503);
+    }
+    await writeAudit(granting ? "vip.grant" : "vip.revoke", null, { name });
+    const { data: current, error: listError } = await adminClient
+      .from("vip_names")
+      .select("name")
+      .eq("active", true)
+      .order("id", { ascending: true });
+    if (listError) return json({ ok: true, names: [] });
+    return json({ ok: true, names: (current || []).map((row) => String(row.name || "").trim()).filter(Boolean) });
   }
 
   const subject = String(body.subject || "").trim().slice(0, 120);
