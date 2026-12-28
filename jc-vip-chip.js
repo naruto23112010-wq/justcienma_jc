@@ -1,36 +1,16 @@
 /* JustCinema VIP chip.
  *
- * A small fixed badge that follows a VIP around the site: the emoji the owner
- * chose, the name he gave them, and the VIP mark. It reads the same vip_names
- * rows as the ticker and the badge, and it only appears when the profile in use
- * on this browser is one of them, so nobody else ever sees it.
- *
- * It sits in the bottom corner above the dock, is not clickable (so it can never
- * swallow a tap meant for the page), and carries its own dark plate so it stays
- * readable on every theme.
+ * The viewer is authenticated with the private, no-argument
+ * jc_my_vip_status() RPC. Display text comes from the safe public VIP view;
+ * this script never reads or stores an account email.
  */
 (function () {
   'use strict';
 
-  var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
-  var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
-  var ACTIVE_KEY = 'ac_active_profile_v1';
-  var LIST_KEY = 'jc_profiles_list_v1';
-  var CACHE_KEY = 'jc_vip_row_v1';
+  var CACHE_KEY = 'jc_vip_row_v2';
+  try { localStorage.removeItem('jc_vip_row_v1'); } catch (e) { /* ignore */ }
 
-  function norm(s) { return String(s || '').trim().toLowerCase(); }
-
-  function currentName() {
-    try {
-      var active = JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null');
-      if (active && String(active.name || '').trim()) return String(active.name).trim();
-    } catch (e) { /* ignore */ }
-    try {
-      var list = JSON.parse(localStorage.getItem(LIST_KEY) || '[]');
-      if (Array.isArray(list) && list.length === 1 && String(list[0].name || '').trim()) return String(list[0].name).trim();
-    } catch (e) { /* ignore */ }
-    return '';
-  }
+  function norm(value) { return String(value == null ? '' : value).trim().toLowerCase(); }
 
   function css() {
     return ''
@@ -103,11 +83,11 @@
     }
     var name = document.createElement('span');
     name.className = 'jc-vipchip-name';
-    name.textContent = String(vip.display_name || vip.displayName || vip.name || '').trim();
+    name.textContent = String(vip.display_name || vip.name || '').trim();
     chip.appendChild(name);
     var mark = document.createElement('span');
     mark.className = 'jc-vipchip-mark';
-    mark.textContent = 'VIP';
+    mark.textContent = String(vip.badge || 'VIP');
     chip.appendChild(mark);
     requestAnimationFrame(function () { row.classList.add('jc-vipchip-on'); });
   }
@@ -123,43 +103,40 @@
     } catch (e) { /* ignore */ }
   }
 
-  // The signed-in account's email, when this browser holds a Supabase session.
-  function accountEmail() {
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (!k || k.indexOf('sb-') !== 0 || k.indexOf('auth-token') === -1) continue;
-        var raw = JSON.parse(localStorage.getItem(k) || 'null');
-        var sess = raw && (raw.currentSession || raw);
-        var email = sess && sess.user && sess.user.email;
-        if (email) return String(email).trim().toLowerCase();
-      }
-    } catch (e) { /* ignore */ }
-    return '';
-  }
-
-  // One answer for "is this visitor a VIP?", shared by the chip, the badge and
-  // the theme control. It is the signed-in account's email against vip_names and
-  // nothing else: no profile name, no custom display name, and no fallback. A
-  // visitor who is not signed in is not a VIP, whatever their profile is called.
   function check() {
     if (window.__jcVipPromise) return window.__jcVipPromise;
-    var email = accountEmail();
-    if (!email) { remember(null); return Promise.resolve(null); }
-    if (!window.fetch) return Promise.resolve(null);
-    window.__jcVipPromise = fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,email,display_name,emoji&active=eq.true', {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
-    }).then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) {
-        var hit = null;
-        (Array.isArray(rows) ? rows : []).forEach(function (row) {
-          if (hit) return;
-          if (norm(row && row.email) === email) hit = row;
+    if (!window.JCVip || typeof window.JCVip.status !== 'function') {
+      remember(null);
+      return Promise.resolve(null);
+    }
+    var publicRowsPromise = typeof window.JCVip.publicRows === 'function'
+      ? window.JCVip.publicRows()
+      : Promise.resolve([]);
+    window.__jcVipPromise = Promise.all([window.JCVip.status(), publicRowsPromise])
+      .then(function (values) {
+        var status = values[0];
+        var rows = Array.isArray(values[1]) ? values[1] : [];
+        if (!status || !status.vip || !status.row) {
+          remember(null);
+          return null;
+        }
+        // The authenticated RPC identifies this visitor's row. The public view
+        // supplies only public display text; no row is matched by email.
+        var own = status.row;
+        var label = String(own.display_name || own.name || '').trim();
+        var ownEmoji = norm(own.emoji);
+        var publicRow = rows.find(function (row) {
+          return String((row && (row.display_name || row.name)) || '').trim() === label
+            && norm(row && row.emoji) === ownEmoji;
         });
-        remember(hit);
-        return hit;
+        var result = publicRow || own;
+        remember(result);
+        return result;
       })
-      .catch(function () { return null; });
+      .catch(function () {
+        remember(null);
+        return null;
+      });
     return window.__jcVipPromise;
   }
 
@@ -167,9 +144,20 @@
   window.JC_VIP_CACHED = cached;
 
   function load() {
-    check().then(function (vip) { if (vip) show(vip); })
-      .catch(function () { /* no table, no chip, no noise */ });
+    check().then(function (vip) {
+      if (vip) show(vip);
+      else {
+        var chip = document.getElementById('jc-vipchip');
+        if (chip) chip.classList.remove('jc-vipchip-on');
+      }
+      try { window.dispatchEvent(new Event('jc-vip-status-updated')); } catch (e) { /* ignore */ }
+    }).catch(function () { /* no table, no chip, no noise */ });
   }
+
+  window.addEventListener('jc-vip-auth-change', function () {
+    window.__jcVipPromise = null;
+    load();
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();

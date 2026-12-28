@@ -113,7 +113,7 @@
     // A page can hand the names in directly (used by the local preview).
     if (Array.isArray(window.JC_VIP_DEMO)) { render(window.JC_VIP_DEMO); return; }
     if (!window.fetch) return;
-    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true&order=id.asc', {
+    fetch(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge&order=name.asc', {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: 'Bearer ' + SUPABASE_ANON_KEY

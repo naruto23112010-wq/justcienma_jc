@@ -28,7 +28,17 @@
 
   var ERR = {
     empty_name: 'اكتب الاسم الأول.',
-    not_found: 'الاسم ده مش موجود في القائمة.'
+    not_found: 'الاسم ده مش موجود في القائمة.',
+    user_required: 'اختار حساب من القائمة.',
+    plan_required: 'اختار نوع الاشتراك.',
+    idempotency_key_required: 'جرّب تاني.',
+    display_name_required: 'اكتب الاسم اللي هيظهر في الموقع.',
+    account_not_found: 'الحساب ده مش موجود.',
+    account_mismatch: 'البريد مش مطابق للحساب. اختار الحساب من القائمة تاني.',
+    vip_grant_failed: 'تعذر منح الـ VIP. جرّب تاني.',
+    confirm_after_manual_payment: 'لازم تأكد إنك حوّلت المبلغ الأول.',
+    payout_not_pending: 'الطلب ده مش مستني تحويل.',
+    redemption_not_found: 'الطلب مش موجود.'
   };
 
   var client = null;
@@ -104,13 +114,52 @@
       + 'border:0;font-size:.95rem;line-height:1.1;cursor:pointer}'
       + '.jc-vipadm-msg{font-size:.78rem;margin-top:10px;min-height:1em}'
       + '.jc-vipadm-msg.bad{color:#ff7b7b}'
-      + '.jc-vipadm-msg.good{color:#5fd38d}';
+      + '.jc-vipadm-msg.good{color:#5fd38d}'
+      + '.jc-vipadm-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:2px 0 12px}'
+      + '.jc-vipadm .jc-vipadm-plan{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;'
+      + 'text-align:start;padding:9px 11px;border-radius:10px;background:var(--surface,#1d1d1d)!important;'
+      + 'border:1px solid var(--border,#2a2a2a)!important;color:inherit!important;font-weight:700;font-size:.8rem;cursor:pointer}'
+      + '.jc-vipadm .jc-vipadm-plan small{font-size:.72rem;opacity:.7;font-weight:600}'
+      + '.jc-vipadm .jc-vipadm-plan[aria-pressed="true"]{border-color:var(--accent,#2a6df4)!important;'
+      + 'box-shadow:0 0 0 1px var(--accent,#2a6df4) inset}'
+      + '.jc-vipadm-pay{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#2a2a2a)}'
+      + '.jc-vipadm-pay h3{margin:0 0 4px;font-size:.9rem}'
+      + '.jc-vipadm-pay-list{display:grid;gap:8px;margin-top:8px}'
+      + '.jc-vipadm-pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;'
+      + 'background:var(--surface,#1d1d1d);border:1px solid var(--border,#2a2a2a)}'
+      + '.jc-vipadm-pay-row .who{flex:1 1 160px;min-width:0;font-size:.82rem;font-weight:700;word-break:break-all}'
+      + '.jc-vipadm-pay-row .when{font-size:.74rem;opacity:.7;width:100%}'
+      + '.jc-vipadm-pay-row .amount{font-size:.9rem;font-weight:900;color:#ffd166;white-space:nowrap}'
+      + '.jc-vipadm-pay-row input{flex:1 1 140px;min-width:0;padding:7px 9px;border-radius:9px;'
+      + 'border:1px solid var(--border,#2a2a2a);background:var(--card,#151515);color:inherit;font:inherit;font-size:.78rem}'
+      + '.jc-vipadm-pay-empty{font-size:.78rem;opacity:.7}';
   }
 
   var accounts = null;
   var accountsError = '';
   var selectedAccount = null;
   var selectedEmoji = '';
+  var selectedPlan = 'monthly';
+  // One key per grant attempt: a failed attempt keeps its key so a retry cannot award twice.
+  var grantKey = '';
+
+  var PLANS = [
+    { code: 'monthly', label: 'شهري', price: 20, points: 10, note: '٢٠ ج.م — ١٠ نقط' },
+    { code: 'annual', label: 'سنوي', price: 240, points: 50, note: '٢٤٠ ج.م — ٥٠ نقط' }
+  ];
+
+  function newKey() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    } catch (error) { /* fall through */ }
+    var bytes = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (var i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+  }
 
   function panel() {
     var wrap = document.createElement('section');
@@ -135,18 +184,26 @@
       + '  <div class="jc-vipadm-label" id="jc-vipadm-emoji-label">الإيموجي جنب الاسم</div>'
       + '  <div class="jc-vipadm-emojis" id="jc-vipadm-emojis" role="group" aria-labelledby="jc-vipadm-emoji-label"></div>'
       + '  <div class="jc-vipadm-preview" id="jc-vipadm-preview" hidden></div>'
+      + '  <div class="jc-vipadm-label" id="jc-vipadm-plan-label">نوع الاشتراك</div>'
+      + '  <div class="jc-vipadm-plans" id="jc-vipadm-plans" role="group" aria-labelledby="jc-vipadm-plan-label"></div>'
       + '  <div class="jc-vipadm-row">'
       + '    <button type="button" id="jc-vipadm-add">منح VIP</button>'
       + '  </div>'
       + '</div>'
-      + '<div class="jc-vipadm-picked" id="jc-vipadm-manual" hidden>'
-      + '  <div class="jc-vipadm-row">'
-      + '    <input id="jc-vipadm-manual-name" type="text" autocomplete="off" placeholder="اسم العضو">'
-      + '    <button type="button" id="jc-vipadm-manual-add">أضف VIP</button>'
-      + '  </div>'
-      + '</div>'
       + '<div class="jc-vipadm-list" id="jc-vipadm-list"></div>'
-      + '<div class="jc-vipadm-msg" id="jc-vipadm-msg"></div>';
+      + '<div class="jc-vipadm-msg" id="jc-vipadm-msg"></div>'
+      + '<div class="jc-vipadm-pay">'
+      + '  <h3>📲 طلبات اشتراك فودافون كاش</h3>'
+      + '  <p class="hint">كل طلب فيه الخطة والمبلغ والرقم اللي حوّل منه ورقم العملية. الموافقة بتفعّل الـ VIP وتضيف النقط في عملية واحدة.</p>'
+      + '  <div class="jc-vipadm-pay-list" id="jc-vipadm-sub-list"><div class="jc-vipadm-pay-empty">بجيب الطلبات...</div></div>'
+      + '  <div class="jc-vipadm-msg" id="jc-vipadm-sub-msg"></div>'
+      + '</div>'
+      + '<div class="jc-vipadm-pay">'
+      + '  <h3>💸 كاش باك مستحق</h3>'
+      + '  <p class="hint">طلبات استرداد النقط مقابل ٢٠ ج.م. اضغط تسجيل بعد ما تحوّل المبلغ فعلًا — الزرار مش بيحوّل حاجة بنفسه.</p>'
+      + '  <div class="jc-vipadm-pay-list" id="jc-vipadm-pay-list"><div class="jc-vipadm-pay-empty">بجيب الطلبات...</div></div>'
+      + '  <div class="jc-vipadm-msg" id="jc-vipadm-pay-msg"></div>'
+      + '</div>';
     return wrap;
   }
 
@@ -258,6 +315,7 @@
 
   function pickAccount(a) {
     selectedAccount = a;
+    grantKey = '';
     var picked = document.getElementById('jc-vipadm-picked');
     var who = document.getElementById('jc-vipadm-picked-who');
     var nameEl = document.getElementById('jc-vipadm-name');
@@ -276,6 +334,7 @@
 
   function clearPick() {
     selectedAccount = null;
+    grantKey = '';
     var picked = document.getElementById('jc-vipadm-picked');
     if (picked) picked.hidden = true;
     var nameEl = document.getElementById('jc-vipadm-name');
@@ -292,14 +351,10 @@
     callAdmin({ action: 'list-users' }).then(function (data) {
       accounts = Array.isArray(data && data.users) ? data.users : [];
       accountsError = '';
-      var manual = document.getElementById('jc-vipadm-manual');
-      if (manual) manual.hidden = true;
       renderResults();
     }).catch(function (error) {
       accounts = null;
       accountsError = 'مش عارف أجيب الحسابات: ' + ((error && error.message) || 'خطأ');
-      var manual = document.getElementById('jc-vipadm-manual');
-      if (manual) manual.hidden = false;
       renderResults();
     });
   }
@@ -335,13 +390,229 @@
     var nameEl = document.getElementById('jc-vipadm-name');
     var typed = nameEl ? nameEl.value.trim() : '';
     if (!selectedAccount) { msg('اختار حساب من القائمة الأول.', 'bad'); return; }
+    if (!selectedAccount.id) { msg('الحساب ده ناقص معرّف. ابحث عنه من جديد.', 'bad'); return; }
     if (!typed) { msg('اكتب الاسم اللي هيظهر في الموقع.', 'bad'); return; }
-    change('grant-vip', {
-      name: selectedAccount.displayName || typed,   // the account name finds the profile
+    if (!grantKey) grantKey = newKey();
+    if (btn) btn.disabled = true;
+    msg('لحظة...');
+    callAdmin({
+      action: 'grant-vip',
+      userId: selectedAccount.id,
       email: selectedAccount.email || '',
-      displayName: typed,                           // what the site shows instead
+      plan: selectedPlan,
+      idempotencyKey: grantKey,
+      displayName: typed,
       emoji: selectedEmoji
-    }, btn, 'تم. الحساب بقى VIP بالاسم والإيموجي اللي اخترتهم.', clearPick);
+    }).then(function (data) {
+      if (btn) btn.disabled = false;
+      grantKey = '';
+      drawList(data);
+      var points = data && data.pointsAwarded != null ? Number(data.pointsAwarded) : 0;
+      var balance = data && data.balance != null ? Number(data.balance) : null;
+      msg('تم. الحساب بقى VIP' + (points ? ' واتضاف له ' + points + ' نقط' : '')
+        + (balance != null ? ' (الرصيد بقى ' + balance + ' نقطة)' : '') + '.', 'good');
+      clearPick();
+      loadPayouts();
+    }).catch(function (error) {
+      if (btn) btn.disabled = false;
+      var text = (error && error.message) || 'خطأ';
+      msg(ERR[text] || ('مش عارف أنفذ: ' + text), 'bad');
+    });
+  }
+
+  function drawPlans() {
+    var host = document.getElementById('jc-vipadm-plans');
+    if (!host) return;
+    host.innerHTML = '';
+    PLANS.forEach(function (plan) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jc-vipadm-plan';
+      b.setAttribute('data-plan', plan.code);
+      b.setAttribute('aria-pressed', plan.code === selectedPlan ? 'true' : 'false');
+      b.innerHTML = '<span>' + plan.label + '</span><small>' + plan.note + '</small>';
+      b.addEventListener('click', function () {
+        selectedPlan = plan.code;
+        Array.prototype.slice.call(host.querySelectorAll('[data-plan]')).forEach(function (other) {
+          other.setAttribute('aria-pressed', other.getAttribute('data-plan') === selectedPlan ? 'true' : 'false');
+        });
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function payMsg(text, kind) {
+    var el = document.getElementById('jc-vipadm-pay-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'jc-vipadm-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function drawPayouts(data) {
+    var host = document.getElementById('jc-vipadm-pay-list');
+    if (!host) return;
+    host.innerHTML = '';
+    var rows = (data && Array.isArray(data.payouts)) ? data.payouts : [];
+    if (!rows.length) {
+      host.innerHTML = '<div class="jc-vipadm-pay-empty">مفيش طلبات كاش باك مستنية دلوقتي.</div>';
+      return;
+    }
+    rows.forEach(function (row) {
+      var wrap = document.createElement('div');
+      wrap.className = 'jc-vipadm-pay-row';
+
+      var who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = row.email || 'حساب بدون بريد';
+
+      var amount = document.createElement('div');
+      amount.className = 'amount';
+      amount.textContent = Number(row.amountEgp || 0) + ' ج.م';
+
+      var when = document.createElement('div');
+      when.className = 'when';
+      when.textContent = 'اتطلب في ' + (row.requestedAt ? new Date(row.requestedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'وقت غير معروف')
+        + ' • ' + Number(row.pointsCost || 0) + ' نقطة';
+
+      var reference = document.createElement('input');
+      reference.type = 'text';
+      reference.placeholder = 'رقم عملية التحويل (اختياري)';
+      reference.setAttribute('aria-label', 'رقم عملية التحويل');
+
+      var settle = document.createElement('button');
+      settle.type = 'button';
+      settle.textContent = 'سجّل التحويل';
+      var armed = false;
+      var timer = null;
+      settle.addEventListener('click', function () {
+        if (!armed) {
+          armed = true;
+          settle.textContent = 'متأكد؟ اضغط تاني';
+          timer = setTimeout(function () {
+            armed = false;
+            settle.textContent = 'سجّل التحويل';
+          }, 6000);
+          return;
+        }
+        clearTimeout(timer);
+        settle.disabled = true;
+        settle.textContent = 'لحظة...';
+        callAdmin({
+          action: 'settle-cash-payout',
+          redemptionId: row.id,
+          confirmedPaid: true,
+          paymentReference: reference.value.trim()
+        }).then(function () {
+          payMsg('تم تسجيل التحويل لـ ' + (row.email || 'الحساب') + '.', 'good');
+          loadPayouts();
+        }).catch(function (error) {
+          settle.disabled = false;
+          settle.textContent = 'سجّل التحويل';
+          armed = false;
+          var text = (error && error.message) || 'خطأ';
+          payMsg(ERR[text] || ('مش عارف أسجل التحويل: ' + text), 'bad');
+        });
+      });
+
+      wrap.appendChild(who);
+      wrap.appendChild(amount);
+      wrap.appendChild(when);
+      wrap.appendChild(reference);
+      wrap.appendChild(settle);
+      host.appendChild(wrap);
+    });
+  }
+
+  function subMsg(text, kind) {
+    var el = document.getElementById('jc-vipadm-sub-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'jc-vipadm-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function drawSubscriptionRequests(data) {
+    var host = document.getElementById('jc-vipadm-sub-list');
+    if (!host) return;
+    host.innerHTML = '';
+    var rows = (data && Array.isArray(data.requests)) ? data.requests : [];
+    if (!rows.length) {
+      host.innerHTML = '<div class="jc-vipadm-pay-empty">مفيش طلبات اشتراك مستنية دلوقتي.</div>';
+      return;
+    }
+    rows.forEach(function (row) {
+      var wrap = document.createElement('div');
+      wrap.className = 'jc-vipadm-pay-row';
+
+      var who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = (row.email || 'حساب بدون بريد') + (row.displayName ? ' — ' + row.displayName : '');
+
+      var amount = document.createElement('div');
+      amount.className = 'amount';
+      var planLabel = row.plan === 'annual' ? 'سنوي' : row.plan === 'monthly' ? 'شهري' : String(row.plan || '');
+      amount.textContent = Number(row.amountEgp || 0) + ' ج.م • ' + planLabel;
+
+      var when = document.createElement('div');
+      when.className = 'when';
+      when.textContent = 'من ' + (row.senderNumber || '—') + ' • عملية ' + (row.reference || '—')
+        + (row.requestedAt ? ' • ' + new Date(row.requestedAt).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '');
+
+      var approve = document.createElement('button');
+      approve.type = 'button';
+      approve.textContent = 'موافقة';
+      var reject = document.createElement('button');
+      reject.type = 'button';
+      reject.textContent = 'رفض';
+      reject.style.background = 'transparent';
+      reject.style.color = '#ff9a9a';
+      reject.style.border = '1px solid rgba(255,120,120,.4)';
+
+      function act(action, btn, note) {
+        btn.disabled = true;
+        var label = btn.textContent;
+        btn.textContent = 'لحظة...';
+        callAdmin({ action: action, requestId: row.id }).then(function () {
+          subMsg(note, 'good');
+          loadSubscriptionRequests();
+        }).catch(function (error) {
+          btn.disabled = false;
+          btn.textContent = label;
+          subMsg((error && error.message) || 'مش عارف أنفذ الطلب.', 'bad');
+        });
+      }
+
+      approve.addEventListener('click', function () { act('approve-subscription-request', approve, 'تم تفعيل الاشتراك لـ ' + (row.email || 'الحساب') + '.'); });
+      reject.addEventListener('click', function () { act('reject-subscription-request', reject, 'تم رفض الطلب.'); });
+
+      wrap.appendChild(who);
+      wrap.appendChild(amount);
+      wrap.appendChild(when);
+      wrap.appendChild(approve);
+      wrap.appendChild(reject);
+      host.appendChild(wrap);
+    });
+  }
+
+  function loadSubscriptionRequests() {
+    var host = document.getElementById('jc-vipadm-sub-list');
+    if (host && !host.children.length) host.innerHTML = '<div class="jc-vipadm-pay-empty">بجيب الطلبات...</div>';
+    callAdmin({ action: 'list-subscription-requests' }).then(function (data) {
+      drawSubscriptionRequests(data);
+    }).catch(function (error) {
+      var el = document.getElementById('jc-vipadm-sub-list');
+      if (el) el.innerHTML = '<div class="jc-vipadm-pay-empty">مش عارف أجيب طلبات الاشتراك: ' + ((error && error.message) || 'خطأ') + '</div>';
+    });
+  }
+
+  function loadPayouts() {
+    var host = document.getElementById('jc-vipadm-pay-list');
+    if (host && !host.children.length) host.innerHTML = '<div class="jc-vipadm-pay-empty">بجيب الطلبات...</div>';
+    callAdmin({ action: 'list-cash-payouts' }).then(function (data) {
+      drawPayouts(data);
+    }).catch(function (error) {
+      var el = document.getElementById('jc-vipadm-pay-list');
+      if (el) el.innerHTML = '<div class="jc-vipadm-pay-empty">مش عارف أجيب الطلبات: ' + ((error && error.message) || 'خطأ') + '</div>';
+    });
   }
 
   function setEmoji(value) {
@@ -419,19 +690,12 @@
     }
 
     buildEmojis();
-
-    var manualAdd = document.getElementById('jc-vipadm-manual-add');
-    if (manualAdd) {
-      manualAdd.addEventListener('click', function () {
-        var manualName = document.getElementById('jc-vipadm-manual-name');
-        var value = manualName ? manualName.value.trim() : '';
-        if (!value) { msg('اكتب الاسم الأول.', 'bad'); return; }
-        change('grant-vip', value, manualAdd, 'تم. الاسم بقى VIP.', function () { if (manualName) manualName.value = ''; });
-      });
-    }
+    drawPlans();
 
     loadNames();
     loadAccounts();
+    loadSubscriptionRequests();
+    loadPayouts();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

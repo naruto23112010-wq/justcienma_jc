@@ -580,9 +580,8 @@ const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vi
 
 /* ---- سيرفرات VIP ----
    السيرفرات النظيفة مش كلها للكل: الزائر العادي بيشوف أول اتنين، والـ VIP بيشوف
-   الستة. سيرفرات الإعلانات متاحة للكل زي ما هي. القرار بيتاخد من إيميل الحساب
-   المسجل في vip_names جوه Supabase — مش من حاجة في الصفحة — والاختيار نفسه
-   بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
+   الستة. القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
+   والاختيار نفسه بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
 const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
 // The two clean servers a visitor without VIP keeps, in the order he named them.
@@ -607,9 +606,8 @@ function firstAllowedKidsServer() {
   return clean[0] || firstAllowedServer();
 }
 
-// "vip" only when the signed-in account's email is an active row in vip_names.
-// Signed out, offline, or an unreadable table all mean "free", which is the
-// list every visitor had before this split.
+// VIP status comes from the authenticated, account-scoped RPC. A visitor who
+// is signed out, offline, or refused by the RPC keeps the free server list.
 async function resolveServerAccess() {
   vipStatus = "free";
   allowedServers = FREE_CLEAN_SERVERS.concat(AD_SERVERS);
@@ -626,7 +624,8 @@ let vipRow = null;
 
 async function detectVip() {
   try {
-    // One shared answer for the whole site: signed-in email against vip_names.
+    // One authenticated, account-scoped answer for this visitor; no email is
+    // selected from the public VIP list.
     if (window.JCVip && typeof window.JCVip.status === "function") {
       const status = await window.JCVip.status();
       if (status && status.vip) {
@@ -637,17 +636,18 @@ async function detectVip() {
       return;
     }
     if (!customSupabase) return;
-    const { data: { user } } = await customSupabase.auth.getUser();
-    const email = String((user && user.email) || "").trim().toLowerCase();
-    if (!email) return;
-    const { data, error } = await customSupabase.from("vip_names").select("email").eq("active", true);
+    const { data, error } = await customSupabase.rpc("jc_my_vip_status");
     if (error) { console.warn("VIP check failed:", error.message || error); return; }
-    const isVip = (Array.isArray(data) ? data : []).some(row =>
-      String((row && row.email) || "").trim().toLowerCase() === email
-    );
-    if (isVip) {
+    const ownVip = Array.isArray(data) ? data[0] : data;
+    if (ownVip && ownVip.vip === true) {
       vipStatus = "vip";
       allowedServers = ALL_SERVERS.slice();
+      vipRow = {
+        name: String(ownVip.display_name || ownVip.name || "").trim(),
+        display_name: String(ownVip.display_name || ownVip.name || "").trim(),
+        emoji: String(ownVip.emoji || "").trim(),
+        badge: String(ownVip.badge || "VIP")
+      };
     }
   } catch (error) {
     console.warn("VIP check failed:", error && error.message ? error.message : error);

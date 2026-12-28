@@ -17,6 +17,8 @@ const escapeHtml = (value: string) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char] || char);
 
+const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const SENDER_NAME = "Just Cinema";
 const SENDER_EMAIL_FALLBACK = "owner.of.jc@gmail.com";
@@ -109,7 +111,24 @@ Deno.serve(async (req) => {
     if (error) console.error("admin audit write failed", error);
   }
 
-  let body: { action?: string; subject?: string; message?: string; userId?: string; offset?: number; name?: string };
+  let body: {
+    action?: string;
+    subject?: string;
+    message?: string;
+    userId?: string;
+    offset?: number;
+    name?: string;
+    email?: string;
+    displayName?: string;
+    emoji?: string;
+    plan?: string;
+    idempotencyKey?: string;
+    redemptionId?: string;
+    paymentReference?: string;
+    confirmedPaid?: boolean;
+    entryId?: string;
+    reason?: string;
+  };
   try {
     body = await req.json();
   } catch {
@@ -248,16 +267,20 @@ Deno.serve(async (req) => {
   const vipList = async () => {
     const { data, error } = await adminClient
       .from("vip_names")
-      .select("id,name,email,display_name,emoji")
+      .select("id,name,email,display_name,emoji,expires_at")
       .eq("active", true)
       .order("id", { ascending: true });
     if (error) return { error };
-    const vips = (data || []).map((row) => ({
-      name: String(row.name || "").trim(),
-      email: String(row.email || "").trim(),
-      displayName: String(row.display_name || "").trim(),
-      emoji: String(row.emoji || "").trim()
-    }));
+    const now = Date.now();
+    const vips = (data || [])
+      .filter((row) => !row.expires_at || new Date(row.expires_at).getTime() > now)
+      .map((row) => ({
+        name: String(row.name || "").trim(),
+        email: String(row.email || "").trim(),
+        displayName: String(row.display_name || "").trim(),
+        emoji: String(row.emoji || "").trim(),
+        expiresAt: row.expires_at || null,
+      }));
     return { vips, names: vips.map((v) => v.name).filter(Boolean) };
   };
 
@@ -267,48 +290,162 @@ Deno.serve(async (req) => {
     return json({ names: listed.names, vips: listed.vips });
   }
 
-  if (body.action === "grant-vip" || body.action === "revoke-vip") {
-    const name = String(body.name || "").trim().slice(0, 120);
+  if (body.action === "grant-vip") {
+    const userId = String(body.userId || "").trim();
     const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
     const displayName = String(body.displayName || "").trim().slice(0, 60);
     const emoji = Array.from(String(body.emoji || "").trim()).slice(0, 4).join("");
-    if (!name && !email) return json({ error: "empty_name" }, 400);
-    const granting = body.action === "grant-vip";
+    const plan = String(body.plan || "").trim().toLowerCase();
+    const idempotencyKey = String(body.idempotencyKey || "").trim();
+    if (!isUuid(userId)) return json({ error: "user_required" }, 400);
+    if (plan !== "monthly" && plan !== "annual") return json({ error: "plan_required" }, 400);
+    if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
+    if (!displayName) return json({ error: "display_name_required" }, 400);
 
-    // Find the row by email when we have one (that is the stable key), else by name.
-    let existing: { id: number } | null = null;
-    if (email) {
-      const byEmail = await adminClient.from("vip_names").select("id").eq("email", email).limit(1);
-      if (byEmail.error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
-      existing = (byEmail.data || [])[0] || null;
-    }
-    if (!existing && name) {
-      const byName = await adminClient.from("vip_names").select("id").eq("name", name).limit(1);
-      if (byName.error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
-      existing = (byName.data || [])[0] || null;
-    }
+    const { data: targetData, error: targetError } = await adminClient.auth.admin.getUserById(userId);
+    const target = targetData?.user;
+    if (targetError || !target?.email) return json({ error: "account_not_found" }, 404);
+    const targetEmail = String(target.email).trim().toLowerCase();
+    if (email && email !== targetEmail) return json({ error: "account_mismatch" }, 409);
 
-    if (existing) {
-      const patch = granting
-        ? { active: true, name, display_name: displayName || null, emoji: emoji || null, email: email || null }
-        : { active: false, display_name: null, emoji: null };
-      const { error } = await adminClient.from("vip_names").update(patch).eq("id", existing.id);
-      if (error) return json({ error: "تعذر تحديث الـ VIP." }, 503);
-    } else {
-      if (!granting) return json({ error: "not_found" }, 404);
-      const inserted = await adminClient
-        .from("vip_names")
-        .insert({ name, email: email || null, display_name: displayName || null, emoji: emoji || null, active: true })
-        .select("id");
-      if (inserted.error) return json({ error: "تعذر إضافة الـ VIP." }, 503);
-    }
-
-    await writeAudit(granting ? "vip.grant" : "vip.revoke", null, {
-      name, email, displayName, emoji
+    // One Postgres transaction upserts vip_names and appends the subscription
+    // points award. Retries with the same idempotency key cannot award twice.
+    const grant = await adminClient.rpc("jc_grant_subscription", {
+      p_user_id: userId,
+      p_plan: plan,
+      p_source: "admin",
+      p_source_reference: idempotencyKey,
+      p_actor_user_id: authData.user.id,
+      p_display_name: displayName,
+      p_emoji: emoji || null,
     });
+    if (grant.error) {
+      console.error("atomic VIP/points grant failed", { code: grant.error.code || "unknown" });
+      return json({ error: "تعذر إضافة الـ VIP والنقط." }, 503);
+    }
+    const grantResult = grant.data as Record<string, unknown> | null;
+    if (!grantResult || grantResult.ok !== true) {
+      return json({ error: String(grantResult?.error || "vip_grant_failed") }, 400);
+    }
+
+    await writeAudit("vip.grant", userId, {
+      plan,
+      subscriptionId: grantResult.subscription_id,
+      pointsAwarded: grantResult.points_awarded,
+      idempotent: grantResult.idempotent,
+    });
+    const after = await vipList();
+    if (after.error) {
+      return json({
+        ok: true,
+        names: [],
+        vips: [],
+        subscriptionId: grantResult.subscription_id,
+        pointsAwarded: grantResult.points_awarded,
+        balance: grantResult.balance,
+        expiresAt: grantResult.ends_at,
+        idempotent: grantResult.idempotent,
+      });
+    }
+    return json({
+      ok: true,
+      names: after.names,
+      vips: after.vips,
+      subscriptionId: grantResult.subscription_id,
+      pointsAwarded: grantResult.points_awarded,
+      balance: grantResult.balance,
+      expiresAt: grantResult.ends_at,
+      idempotent: grantResult.idempotent,
+    });
+  }
+
+  if (body.action === "revoke-vip") {
+    const name = String(body.name || "").trim().slice(0, 120);
+    const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
+    if (!email) return json({ error: "account_required" }, 400);
+
+    const { data: existing, error: lookupError } = await adminClient
+      .from("vip_names")
+      .select("id")
+      .eq("email", email)
+      .limit(1)
+      .maybeSingle();
+    if (lookupError) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+    if (!existing) return json({ error: "not_found" }, 404);
+
+    const { error: updateError } = await adminClient
+      .from("vip_names")
+      .update({ active: false, display_name: null, emoji: null })
+      .eq("id", existing.id);
+    if (updateError) return json({ error: "تعذر تحديث الـ VIP." }, 503);
+
+    await writeAudit("vip.revoke", null, { name, email });
     const after = await vipList();
     if (after.error) return json({ ok: true, names: [], vips: [] });
     return json({ ok: true, names: after.names, vips: after.vips });
+  }
+
+  if (body.action === "list-cash-payouts") {
+    const { data: rows, error } = await adminClient.rpc("jc_list_pending_cash_redemptions");
+    if (error) return json({ error: "تعذر تحميل مستحقات استرداد النقط." }, 503);
+    const payouts = (rows || []).map((row) => ({
+      id: row.redemption_id,
+      userId: row.user_id,
+      email: row.user_email || null,
+      pointsCost: row.points_cost,
+      amountEgp: row.amount_egp,
+      requestedAt: row.requested_at,
+      status: row.status,
+    }));
+    await writeAudit("points.cash_payouts.list", null, { returned: payouts.length });
+    return json({ payouts });
+  }
+
+  if (body.action === "settle-cash-payout") {
+    const redemptionId = String(body.redemptionId || "").trim();
+    if (!isUuid(redemptionId)) return json({ error: "redemption_id_required" }, 400);
+    if (body.confirmedPaid !== true) return json({ error: "confirm_after_manual_payment" }, 400);
+    const paymentReference = String(body.paymentReference || "").trim().slice(0, 200) || null;
+    const settled = await adminClient.rpc("jc_settle_cash_redemption", {
+      p_redemption_id: redemptionId,
+      p_actor_user_id: authData.user.id,
+      p_payment_reference: paymentReference,
+    });
+    if (settled.error) {
+      console.error("cash redemption settlement failed", { code: settled.error.code || "unknown" });
+      return json({ error: "تعذر تسجيل تسوية الاسترداد." }, 503);
+    }
+    const result = settled.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "settlement_failed") }, 400);
+    await writeAudit("points.cash_payout.settled", typeof result.user_id === "string" ? result.user_id : null, {
+      redemptionId,
+      amountEgp: result.cash_amount_egp,
+      paymentReference,
+    });
+    return json(result);
+  }
+
+  if (body.action === "reverse-points-entry") {
+    const entryId = String(body.entryId || "").trim();
+    const reason = String(body.reason || "").trim().slice(0, 300);
+    if (!isUuid(entryId) || !reason) return json({ error: "entry_and_reason_required" }, 400);
+    const reversed = await adminClient.rpc("jc_reverse_points_entry", {
+      p_entry_id: entryId,
+      p_actor_user_id: authData.user.id,
+      p_reason: reason,
+    });
+    if (reversed.error) {
+      console.error("points entry reversal failed", { code: reversed.error.code || "unknown" });
+      return json({ error: "تعذر عكس حركة النقط." }, 503);
+    }
+    const result = reversed.data as Record<string, unknown> | null;
+    if (!result || result.ok !== true) return json({ error: String(result?.error || "reversal_failed") }, 400);
+    await writeAudit("points.entry.reversed", typeof result.user_id === "string" ? result.user_id : null, {
+      entryId,
+      pointsDelta: result.points_delta,
+      reason,
+    });
+    return json(result);
   }
 
   const subject = String(body.subject || "").trim().slice(0, 120);

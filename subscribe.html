@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JustCinema — اشتراك VIP</title>
+  <meta name="description" content="اشترك في JustCinema VIP بفودافون كاش، واحصل على نقط تتحول لشهر مجاني أو كاش باك." />
+  <meta name="theme-color" content="#100b20" />
+  <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #07060d;
+      --card: #141024;
+      --card2: #1b1530;
+      --accent: #8b5cf6;
+      --accent2: #38bdf8;
+      --gold: #ffd166;
+      --text: #f5f3ff;
+      --muted: #a9a3bd;
+      --border: rgba(255, 255, 255, .1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+      color: var(--text);
+      background: radial-gradient(120% 70% at 50% 0%, #1a1030, #07060d 60%);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .top h1 { font-size: 1.15rem; margin: 0; }
+    .top a { color: var(--text); text-decoration: none; font-size: .84rem; font-weight: 700;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: rgba(255,255,255,.04); }
+    .card { background: linear-gradient(150deg, rgba(139,92,246,.13), rgba(56,189,248,.06));
+      border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card h2 { font-size: .98rem; margin: 0 0 6px; }
+    .card p.hint { margin: 0 0 12px; font-size: .8rem; color: var(--muted); line-height: 1.7; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .sub-plan { display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 12px;
+      border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,.04);
+      color: inherit; font: inherit; cursor: pointer; }
+    .sub-plan strong { font-size: .9rem; }
+    .sub-plan .price { font-size: 1.15rem; font-weight: 900; }
+    .sub-plan small { font-size: .74rem; color: var(--muted); }
+    .sub-plan[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: rgba(139,92,246,.16); }
+    .pay-to { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-top: 14px; padding: 12px; border-radius: 14px; border: 1px dashed rgba(255,209,102,.5); background: rgba(255,209,102,.07); }
+    .pay-to .num { font-size: 1.25rem; font-weight: 900; letter-spacing: .04em; direction: ltr; }
+    .pay-to small { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; }
+    .pay-to button { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    label.field { display: block; margin-top: 12px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+    input[type="text"], input[type="tel"] { width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--card2); color: inherit; font: inherit; font-size: .9rem; }
+    input[dir="ltr"] { text-align: left; }
+    .sub-actions { margin-top: 14px; }
+    .sub-actions button { width: 100%; padding: 12px; border-radius: 12px; border: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 900; font-size: .9rem; cursor: pointer; }
+    .sub-actions button:disabled { opacity: .55; cursor: default; }
+    .sub-msg { margin-top: 10px; font-size: .8rem; min-height: 1em; line-height: 1.6; }
+    .sub-msg.bad { color: #ff9a9a; }
+    .sub-msg.good { color: #5fd38d; }
+    .sub-pending { border: 1px solid rgba(95,211,141,.4); background: rgba(95,211,141,.07); border-radius: 14px; padding: 14px; }
+    .sub-pending-title { font-weight: 900; font-size: .9rem; margin-bottom: 8px; }
+    .sub-pending-row { display: flex; justify-content: space-between; gap: 10px; font-size: .82rem; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .sub-pending-row:last-of-type { border-bottom: 0; }
+    .sub-pending-row span { color: var(--muted); }
+    .sub-pending-when { font-size: .74rem; color: var(--muted); margin-top: 8px; }
+    .sub-pending-note { font-size: .76rem; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+    .sub-gate { border: 1px solid var(--border); background: rgba(255,255,255,.04); border-radius: 14px; padding: 14px; font-size: .84rem; line-height: 1.7; }
+    .sub-gate a { color: var(--accent2); font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>🎬 اشتراك JustCinema VIP</h1>
+      <a href="index.html">الرئيسية</a>
+    </div>
+
+    <section class="card">
+      <h2>١. اختار الخطة</h2>
+      <p class="hint">الدفع بفودافون كاش. المبلغ ثابت لكل خطة، والنقط بتتضاف على حسابك بعد ما نراجع التحويل.</p>
+      <div class="plans" id="sub-plans" role="group" aria-label="خطط الاشتراك"></div>
+
+      <div class="pay-to">
+        <div>
+          <small>حوّل المبلغ على رقم فودافون كاش</small>
+          <div class="num" id="sub-vodafone">01017898364</div>
+        </div>
+        <button type="button" id="sub-copy">انسخ</button>
+      </div>
+    </section>
+
+    <section class="card" id="sub-pending" hidden></section>
+
+    <section class="card" id="sub-form">
+      <h2>٢. سجّل التحويل</h2>
+      <p class="hint">المبلغ المطلوب: <b id="sub-amount">٢٠ ج.م</b> — اكتب الرقم اللي حوّلت منه ورقم العملية اللي ظهر في رسالة فودافون.</p>
+      <form id="sub-form-el" novalidate>
+        <label class="field" for="sub-sender">الرقم اللي حوّلت منه</label>
+        <input id="sub-sender" type="tel" dir="ltr" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" />
+        <label class="field" for="sub-reference">رقم عملية التحويل</label>
+        <input id="sub-reference" type="text" dir="ltr" autocomplete="off" placeholder="مثال: 1234567890" />
+        <div class="sub-actions">
+          <button type="button" id="sub-send">أرسل الطلب</button>
+        </div>
+      </form>
+      <div class="sub-msg" id="sub-msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="sub-gate" hidden>
+      <div class="sub-gate">
+        الاشتراك مرتبط بحسابك، عشان النقط والـ VIP يتسجلوا في مكانهم.
+        <a href="index.html">سجّل الدخول من الرئيسية</a> وبعدها ارجع للصفحة دي.
+      </div>
+    </section>
+  </div>
+
+  <script src="jc-subscribe.js?v=1"></script>
+  <script src="jc-presence.js?v=1" defer></script>
+</body>
+</html>

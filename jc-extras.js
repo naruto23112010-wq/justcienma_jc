@@ -42,39 +42,10 @@
 
   /* --------------------------------------------------------- vip grants */
 
-  /* One call does everything a VIP grant has to do: write the name into
-   * vip_names (the single source of truth), then refresh the badges and the
-   * ticker from that table. Nothing is written twice and nothing is cached
-   * locally, so the badge and the ticker can never disagree.
-   * When a subscription system exists, it calls JC_GRANT_VIP(name). */
-  function vipWrite(name, active) {
-    var n = String(name == null ? '' : name).trim();
-    if (!n) return Promise.reject(new Error('اسم فاضي'));
-    if (!window.fetch) return Promise.reject(new Error('fetch مش متاح'));
-    // The page holds the publishable key only, and vip_names is read-only for
-    // it. A write needs a key handed in by the server, so nothing a visitor can
-    // do grants VIP. Until then this call refuses and writes nothing.
-    var writeKey = window.JC_VIP_WRITE_KEY;
-    if (!writeKey) return Promise.reject(new Error('granting VIP is server-side only'));
-    var url = active
-      ? SUPABASE_URL + '/rest/v1/vip_names'
-      : SUPABASE_URL + '/rest/v1/vip_names?name=eq.' + encodeURIComponent(n);
-    var opts = active
-      ? { method: 'POST',
-          headers: { apikey: writeKey, Authorization: 'Bearer ' + writeKey,
-                     'Content-Type': 'application/json', Prefer: 'return=representation' },
-          body: JSON.stringify([{ name: n, active: true }]) }
-      : { method: 'PATCH',
-          headers: { apikey: writeKey, Authorization: 'Bearer ' + writeKey,
-                     'Content-Type': 'application/json', Prefer: 'return=representation' },
-          body: JSON.stringify({ active: false }) };
-    return fetch(url, opts).then(function (r) {
-      if (!r.ok) throw new Error('vip_names HTTP ' + r.status);
-      return r.json().catch(function () { return []; });
-    }).then(function (rows) {
-      refreshVipUi();
-      return rows;
-    });
+  // Grants and revocations must go through the owner-checked Edge Function.
+  // This browser helper deliberately has no direct vip_names write path.
+  function vipWrite() {
+    return Promise.reject(new Error('granting VIP is server-side only'));
   }
 
   function refreshVipUi() {
@@ -93,10 +64,9 @@
 
   /* ------------------------------------------------------------- badges */
 
-  // The VIP badge comes from the signed-in account's email against vip_names and
-  // nothing else, through the same check the chip and the theme control use. A
-  // visitor who is not signed in, or whose account is not a VIP row, gets no
-  // badge anywhere, whatever their profile is called.
+  // The VIP badge comes from the authenticated own-account check used by the
+  // chip and watch gate. A visitor who is not a VIP gets no badge anywhere,
+  // whatever their viewing profile is called.
   function vipSelf() {
     if (typeof window.JC_VIP_CHECK === 'function') return window.JC_VIP_CHECK();
     return Promise.resolve(null);
@@ -119,7 +89,12 @@
 
   function applyBadges() {
     vipSelf().then(function (vip) {
-      if (!vip) return;                       // not a VIP account: nothing is drawn
+      if (!vip) {
+        Array.prototype.slice.call(document.querySelectorAll('.jc-badge')).forEach(function (badge) {
+          if (badge.parentNode) badge.parentNode.removeChild(badge);
+        });
+        return;
+      }
       // the profile in use by this account, and the account chip in the top bar
       var mine = activeProfileName();
       gateCards().forEach(function (card) {
@@ -220,6 +195,7 @@
   function boot() {
     style();
     applyBadges();
+    window.addEventListener('jc-vip-status-updated', applyBadges);
     loadNotice();
     // the gate rebuilds itself when the page re-renders the cards
     var grid = document.getElementById('jc-gate-grid');
