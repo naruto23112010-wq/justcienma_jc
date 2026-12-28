@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const { data: role, error: roleError } = await userClient.from("admin_roles").select("role").eq("user_id", userId).maybeSingle();
     if (roleError) return reply({ error: "Owner role lookup failed", code: roleError.code }, 500);
     if (role?.role !== "owner") return reply({ error: "Owner access required" }, 403);
-    const cutoff = new Date(Date.now() - 90000).toISOString();
+    const cutoff = new Date(Date.now() - 180000).toISOString();
     const [{ data: active, error: presenceError }, { count: loginEventsTracked, error: loginError }] = await Promise.all([
       admin.from("jc_live_presence").select("session_id,user_id,section,last_seen").gte("last_seen", cutoff).limit(5000),
       admin.from("jc_login_events").select("event_id", { count: "exact", head: true }),
