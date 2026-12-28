@@ -215,6 +215,16 @@ Deno.serve(async (req) => {
         emailUpdates: group.some((user) => user.email_confirmed_at && user.user_metadata?.email_updates === true),
         provider: providers.join(" + "),
         providers,
+        displayName: (() => {
+          for (const user of candidates) {
+            const meta = user.user_metadata || {};
+            for (const key of ["full_name", "name"]) {
+              const value = meta[key];
+              if (typeof value === "string" && value.trim()) return value.trim();
+            }
+          }
+          return null;
+        })(),
         duplicateCount: group.length,
       };
     });
