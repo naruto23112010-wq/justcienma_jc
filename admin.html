@@ -108,8 +108,56 @@
   <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
-  <link rel="stylesheet" href="jc-background-music.css?v=1">\n</head>
+  <link rel="stylesheet" href="jc-background-music.css?v=1">\n
+  <style>
+    /* Owner lock: nothing renders until the admin code is accepted on this device. */
+    html.jc-admin-locked body > *:not(#jc-admin-lock) { display: none !important; }
+    #jc-admin-lock { display: none; }
+    html.jc-admin-locked #jc-admin-lock {
+      display: flex; position: fixed; inset: 0; z-index: 2147483000;
+      align-items: center; justify-content: center; padding: 20px;
+      background: #060608; color: #f8fafc;
+      font-family: system-ui, -apple-system, Tahoma, sans-serif;
+    }
+    .jc-lock-box {
+      width: 100%; max-width: 340px; background: #111216; border: 1px solid rgba(255,255,255,.1);
+      border-radius: 16px; padding: 22px; text-align: center;
+    }
+    .jc-lock-box h2 { margin: 0 0 6px; font-size: 1.05rem; }
+    .jc-lock-box p { margin: 0 0 14px; color: #9ca3af; font-size: .82rem; }
+    .jc-lock-box input {
+      width: 100%; background: #060608; color: #fff; border: 1px solid rgba(255,255,255,.1);
+      padding: 11px 12px; border-radius: 10px; font: inherit; text-align: center;
+    }
+    .jc-lock-box button {
+      width: 100%; margin-top: 10px; background: #ef4444; color: #fff; border: 0;
+      padding: 11px 14px; border-radius: 10px; font: inherit; font-weight: 900; cursor: pointer;
+    }
+    .jc-lock-box button:disabled { opacity: .6; cursor: default; }
+    #jc-admin-lock-msg { min-height: 1.2em; margin-top: 10px; font-size: .82rem; color: #ff7b7b; }
+  </style>
+  <noscript><style>html body > *:not(#jc-admin-lock) { display: none !important; }</style></noscript>
+  <script>
+    /* Runs before the body is parsed so a locked visitor never sees a frame of admin content. */
+    try {
+      if (localStorage.getItem('jc_admin_unlocked') !== '1') {
+        document.documentElement.classList.add('jc-admin-locked');
+      }
+    } catch (e) {
+      document.documentElement.classList.add('jc-admin-locked');
+    }
+  </script>
+</head>
 <body>
+  <div id="jc-admin-lock" role="dialog" aria-modal="true" aria-labelledby="jc-admin-lock-title">
+    <form class="jc-lock-box" id="jc-admin-lock-form" autocomplete="off">
+      <h2 id="jc-admin-lock-title">🔒 لوحة الأونر</h2>
+      <p>اكتب كود الأدمن عشان تفتح الصفحة.</p>
+      <input id="jc-admin-lock-code" type="password" autocomplete="off" placeholder="كود الأدمن" required />
+      <button id="jc-admin-lock-btn" type="submit">فتح</button>
+      <div id="jc-admin-lock-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
   <div class="wrap">
     <header class="top">
       <div class="brand-wrap">
@@ -123,6 +171,7 @@
         <a class="btn owner-only" hidden href="reports.html">البلاغات</a>
         <a class="btn owner-only" hidden href="analytics.html">الإحصائيات</a>
         <a class="btn red" href="index.html">الرئيسية</a>
+        <button class="btn" id="jc-admin-lock-now" type="button" title="اقفل اللوحة على الجهاز ده">اقفل</button>
       </div>
     </header>
 
@@ -784,10 +833,89 @@
       }
     }
 
-    init();
+    window.jcAdminStart = init;
+    // The page stays behind the lock screen until the admin code is accepted on this device.
+    if (!document.documentElement.classList.contains('jc-admin-locked')) init();
   </script>
 <script src="cinema-experience.js" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
   <script src="jc-background-music.js?v=1" defer></script>\n  <script src="jc-vip-admin.js?v=1" defer></script>
+  <script>
+    (function () {
+      var LOCK_KEY = 'jc_admin_unlocked';
+      var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
+      var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+      var form = document.getElementById('jc-admin-lock-form');
+      var input = document.getElementById('jc-admin-lock-code');
+      var button = document.getElementById('jc-admin-lock-btn');
+      var msgEl = document.getElementById('jc-admin-lock-msg');
+      var lockNow = document.getElementById('jc-admin-lock-now');
+      var started = false;
+
+      function setMsg(text) { if (msgEl) msgEl.textContent = text || ''; }
+
+      function startPage() {
+        if (started) return;
+        started = true;
+        if (typeof window.jcAdminStart === 'function') window.jcAdminStart();
+      }
+
+      if (lockNow) {
+        lockNow.addEventListener('click', function () {
+          try { localStorage.removeItem(LOCK_KEY); } catch (e) { /* ignore */ }
+          location.reload();
+        });
+      }
+
+      if (!document.documentElement.classList.contains('jc-admin-locked')) return;
+
+      if (input) { try { input.focus(); } catch (e) { /* ignore */ } }
+      if (!form) return;
+
+      function client() {
+        try {
+          if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.rpc) return supabaseClient;
+        } catch (e) { /* ignore */ }
+        try {
+          if (window.supabase && window.supabase.createClient) {
+            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (e) { /* ignore */ }
+        return null;
+      }
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var code = String((input && input.value) || '').trim();
+        if (!code) { setMsg('اكتب الكود الأول.'); return; }
+        var sb = client();
+        if (!sb) { setMsg('الكود مش متظبط'); return; }
+        if (button) button.disabled = true;
+        setMsg('بنتحقق...');
+        sb.rpc('vip_admin', { p_code: code, p_name: '', p_action: 'check' }).then(function (res) {
+          if (button) button.disabled = false;
+          var out = res && res.data;
+          if (Array.isArray(out)) out = out[0];
+          if (res && res.error) {
+            var text = String(res.error.message || '');
+            setMsg(/could not find the function|PGRST202|does not exist/i.test(text) ? 'الكود مش متظبط' : 'تعذر التحقق، جرب تاني');
+            return;
+          }
+          if (out && out.ok === true) {
+            try { localStorage.setItem(LOCK_KEY, '1'); } catch (e) { /* ignore */ }
+            document.documentElement.classList.remove('jc-admin-locked');
+            setMsg('');
+            startPage();
+            return;
+          }
+          setMsg('الكود غلط.');
+          if (input) { input.value = ''; input.focus(); }
+        }).catch(function () {
+          if (button) button.disabled = false;
+          setMsg('تعذر التحقق، جرب تاني');
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
