@@ -15,11 +15,12 @@
 
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+  var AUTH_KEY = 'sb-mgdsdwtqidkfpugjigrg-auth-token';
   var REWARD_COST = 30;
 
   var clientRef = null;
   var mounted = null;
-  var state = { loading: false, balance: 0, history: [], error: '' };
+  var state = { loading: false, loaded: false, balance: 0, history: [], error: '' };
   var pendingKey = '';
 
   function client() {
@@ -31,6 +32,23 @@
       clientRef.auth.onAuthStateChange(function () { load(); });
     }
     return clientRef;
+  }
+
+  // The page's client can still be restoring its session when this runs, which reads as
+  // zero points. The saved session in storage is available immediately, so prefer it.
+  function storedSession() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      var session = parsed && (parsed.currentSession || parsed);
+      if (!session || !session.access_token) return null;
+      var expiresAt = Number(session.expires_at || 0) * 1000;
+      if (expiresAt && expiresAt - Date.now() < 60000) return null;
+      return session;
+    } catch (error) {
+      return null;
+    }
   }
 
   function uuid() {
@@ -88,6 +106,11 @@
       + '.jc-pts-entry span.delta.minus{color:#ff9a9a}'
       + '.jc-pts-empty{font-size:.76rem;opacity:.7;line-height:1.6}'
       + '.jc-pts-msg{font-size:.76rem;margin-top:8px;min-height:1em;line-height:1.6}'
+      + '.jc-pts-line{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;'
+      + 'border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.08);color:inherit;text-decoration:none;font-size:.84rem}'
+      + '.jc-pts-line b{font-size:1.05rem;font-weight:900;color:#ffd166}'
+      + '.jc-pts-line span{margin-inline-start:auto;font-size:.76rem;opacity:.75}'
+      + '.jc-pts-line-wait{font-size:.78rem;opacity:.7}'
       + '.jc-pts-msg.bad{color:#ff9a9a}'
       + '.jc-pts-msg.good{color:#5fd38d}';
   }
@@ -112,11 +135,25 @@
     return when ? base + ' • ' + when : base;
   }
 
+  // A one-line balance for the account box, so the number is visible without opening a page.
+  function renderLine() {
+    var line = document.querySelector('[data-jc-points-line]');
+    if (!line) return;
+    if (state.loading || !state.loaded) { line.innerHTML = '<span class="jc-pts-line-wait">بجيب رصيد النقط...</span>'; return; }
+    if (state.error) { line.innerHTML = '<a class="jc-pts-line" href="my-profiles.html#jc-points">النقط والمكافآت</a>'; return; }
+    var balance = Number(state.balance || 0);
+    line.innerHTML = '<a class="jc-pts-line" href="my-profiles.html#jc-points">'
+      + '<b>' + arNumber(balance) + '</b>&nbsp;نقطة'
+      + '<span>اعرض مكافآتك</span></a>';
+  }
+
   function render() {
+    renderLine();
+    if (!mounted) return;
     if (!mounted) return;
     var wrap = mounted.querySelector('.jc-pts-body');
     if (!wrap) return;
-    if (state.loading) { wrap.innerHTML = '<div class="jc-pts-empty">بجيب رصيد النقط...</div>'; return; }
+    if (state.loading || !state.loaded) { wrap.innerHTML = '<div class="jc-pts-empty">بجيب رصيد النقط...</div>'; return; }
     if (state.error) { wrap.innerHTML = '<div class="jc-pts-msg bad">' + esc(state.error) + '</div>'; return; }
 
     var balance = Number(state.balance || 0);
@@ -162,15 +199,31 @@
   }
 
   function redeem(reward, button) {
-    var c = client();
-    if (!c) { say('مش عارف أوصل للسيرفر دلوقتي.', 'bad'); return; }
     if (!pendingKey) pendingKey = uuid();
+    var session = storedSession();
+    var tokenPromise = session
+      ? Promise.resolve(session)
+      : (function () {
+          var c = client();
+          if (!c) return Promise.resolve(null);
+          return c.auth.getSession().then(function (res) { return res && res.data && res.data.session; });
+        })();
     if (button) button.disabled = true;
     say('لحظة...');
-    c.rpc('jc_redeem_points', { p_reward: reward, p_idempotency_key: pendingKey }).then(function (res) {
+    tokenPromise.then(function (active) {
+      if (!active || !active.access_token) throw new Error('sign_in_required');
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/jc_redeem_points', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: 'Bearer ' + active.access_token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_reward: reward, p_idempotency_key: pendingKey })
+      }).then(function (response) { return response.json(); });
+    }).then(function (data) {
       if (button) button.disabled = false;
-      if (res.error) throw res.error;
-      var data = res.data || {};
+      data = data || {};
       if (data.ok !== true) {
         var code = String(data.error || '');
         var messages = {
@@ -189,56 +242,61 @@
       say(reward === 'free_month'
         ? 'تم. الشهر اتضاف على حسابك، والـ VIP شغال.'
         : 'تم. طلب الكاش باك اتسجل، والتحويل بيتم بعد المراجعة.', 'good');
+      state.loaded = false;
       load();
     }).catch(function (error) {
       if (button) button.disabled = false;
-      say('مش عارف أنفذ الطلب: ' + ((error && error.message) || 'خطأ'), 'bad');
+      var text = (error && error.message) || 'خطأ';
+      say(text === 'sign_in_required' ? 'سجّل الدخول الأول.' : ('مش عارف أنفذ الطلب: ' + text), 'bad');
     });
   }
 
+  var loadTries = 0;
+
   function load() {
-    var c = client();
-    if (!mounted || !c) return;
-    c.auth.getSession().then(function (res) {
-      var session = res && res.data && res.data.session;
-      if (!session) { mounted.hidden = true; return; }
-      mounted.hidden = false;
-      state.loading = true;
+    var line = document.querySelector('[data-jc-points-line]');
+    if (!mounted && !line) return;
+    var session = storedSession();
+    if (!session) {
+      if (loadTries < 15) {
+        loadTries += 1;
+        setTimeout(load, 400);
+        return;
+      }
+      if (mounted) mounted.hidden = true;
+      if (line) line.hidden = true;
+      return;
+    }
+    loadTries = 0;
+    if (line) line.hidden = false;
+    if (mounted) mounted.hidden = false;
+    if (!state.loaded) { state.loading = true; render(); }
+    fetch(SUPABASE_URL + '/rest/v1/jc_points_overview?select=balance,history', {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + session.access_token }
+    }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (rows) {
+      var row = Array.isArray(rows) ? rows[0] : rows;
+      row = row || {};
+      state.balance = Number(row.balance || 0);
+      state.history = Array.isArray(row.history) ? row.history : [];
+      state.loading = false;
+      state.loaded = true;
+      state.error = '';
       render();
-      return c.from('jc_points_overview').select('balance, history').maybeSingle().then(function (out) {
-        if (out.error) throw out.error;
-        var row = out.data || {};
-        state.balance = Number(row.balance || 0);
-        state.history = Array.isArray(row.history) ? row.history : [];
-        state.loading = false;
-        state.error = '';
-        render();
-      }).catch(function (error) {
-        state.loading = false;
-        state.error = 'مش عارف أقرأ رصيد النقط: ' + ((error && error.message) || 'خطأ');
-        render();
-      });
-    }).catch(function () {
-      mounted.hidden = true;
+    }).catch(function (error) {
+      state.loading = false;
+      state.loaded = true;
+      state.error = 'مش عارف أقرأ رصيد النقط: ' + ((error && error.message) || 'خطأ');
+      render();
     });
   }
 
   function mount() {
     if (mounted) return;
-    var target = document.querySelector('[data-jc-points]');
-    var host = null;
-    if (target) {
-      host = target;
-    } else {
-      var accountArea = document.getElementById('auth-account-area');
-      if (accountArea) {
-        host = document.createElement('div');
-        host.setAttribute('data-jc-points', '');
-        var logout = document.getElementById('auth-logout');
-        if (logout && logout.parentNode === accountArea) accountArea.insertBefore(host, logout);
-        else accountArea.appendChild(host);
-      }
-    }
+    // The full card goes only where a page asks for it; the account box gets the one-line balance.
+    var host = document.querySelector('[data-jc-points]');
     if (!host) return;
 
     var style = document.createElement('style');
@@ -256,6 +314,8 @@
 
   function boot() {
     mount();
+    renderLine();
+    load();
     if (!mounted) {
       // The account box can appear later (the overlay is built by the page), so retry briefly.
       var tries = 0;
@@ -267,7 +327,7 @@
     }
   }
 
-  window.JCPoints = { reload: load };
+  window.JCPoints = { reload: load, state: function () { return state; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
