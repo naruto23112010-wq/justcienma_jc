@@ -510,6 +510,15 @@ html { scroll-padding-bottom: 128px; }
 @media (max-width: 700px) {
   body { padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
 }
+/* The points pill sits in the header row; on a phone the telegram icon makes
+   way for it (the drawer already carries that link). */
+#jc-top-points[hidden]{display:none!important}
+.jc-top-points{color:#ffd166;border-color:rgba(255,209,102,.45);white-space:nowrap;font-weight:800}
+.jc-top-points b{font-weight:900}
+@media (max-width:700px){
+  #top-tg{display:none!important}
+  .jc-top-points{padding:6px 8px!important;font-size:.72rem!important;min-height:38px!important}
+}
 /* --- 4) the drawer carries the controls on phones, styled as drawer rows --- */
 .drawer-mobile-actions { display: grid; gap: 8px; margin: 4px 0 12px; }
 .drawer-mobile-actions[hidden] { display: none !important; }
@@ -652,6 +661,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
         <svg style="width:16px;height:16px;flex:0 0 auto;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
         <span>VIP</span>
       </a>
+      <a class="btn-sm jc-top-points" id="jc-top-points" href="my-profiles.html#jc-points" hidden title="نقطك ومكافآتك" aria-label="نقطك ومكافآتك"><span data-jc-points-top>0</span> نقطة</a>
       <button class="btn-sm sky" id="account-btn" type="button" title="تسجيل الدخول" aria-label="تسجيل الدخول">تسجيل الدخول</button>
     </div>
   </header>
@@ -681,7 +691,6 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
   </div>
 
   <main>
-    <div class="jc-home-points-slot" id="jc-home-points" data-jc-points-home hidden></div>
     <section class="jc-continue-section" id="jc-continue-section" hidden>
       <div class="jc-section-heading">
         <div><span class="jc-eyebrow">YOUR JOURNEY</span><h2>كمّل من حيث وقفت</h2><p>آخر الأعمال اللي فتحتها على البروفايل ده</p></div>
@@ -2154,7 +2163,7 @@ html { overflow-x: clip !important; }
 <script src="jc-resume.js" defer></script>
 <script src="jc-episode-alerts.js" defer></script>
 <script src="jc-presence.js?v=1" defer></script>
-<script src="jc-points.js?v=7" defer></script>
+<script src="jc-points.js?v=8" defer></script>
 <script src="jc-status.js?v=1" defer></script>
 <script src="jc-nudge.js?v=3" defer></script>
 </body>

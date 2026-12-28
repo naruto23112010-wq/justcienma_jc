@@ -145,6 +145,18 @@
 
   // A compact balance for the home page: reads as part of the page, and only
   // exists for a signed-in account.
+  // The header pill: the balance is visible the moment the page opens.
+  function renderTop() {
+    var slots = document.querySelectorAll('[data-jc-points-top]');
+    if (!slots.length) return;
+    var pill = document.getElementById('jc-top-points');
+    if (!state.loaded) { if (pill) pill.hidden = true; return; }
+    Array.prototype.slice.call(slots).forEach(function (slot) {
+      slot.textContent = arNumber(state.balance);
+    });
+    if (pill) pill.hidden = false;
+  }
+
   function renderHome() {
     var strips = document.querySelectorAll('[data-jc-points-home]');
     if (!strips.length) return;
@@ -160,6 +172,7 @@
 
   // A one-line balance for the account box, so the number is visible without opening a page.
   function renderLine() {
+    renderTop();
     renderHome();
     var line = document.querySelector('[data-jc-points-line]');
     if (!line) return;
@@ -290,6 +303,8 @@
       if (mounted) mounted.hidden = true;
       if (line) line.hidden = true;
       Array.prototype.slice.call(document.querySelectorAll('[data-jc-points-home]')).forEach(function (strip) { strip.hidden = true; });
+      var topPill = document.getElementById('jc-top-points');
+      if (topPill) topPill.hidden = true;
       return;
     }
     loadTries = 0;

@@ -174,6 +174,19 @@
         <div class="list" id="custom-media-list"></div>
       </section>
 
+      <section class="panel" id="points-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><h2 style="margin:0;">🎁 نقاط الأعضاء</h2><p class="muted" style="margin:4px 0 0;">الحسابات اللي عندها نقط، ورصيدها من السجل نفسه. أي تغيير بيتكتب في السجل بالسبب.</p></div>
+          <button class="btn" id="points-refresh" type="button">تحديث</button>
+        </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <input id="points-search" type="search" placeholder="ابحث بالبريد الإلكتروني..." autocomplete="off" aria-label="ابحث عن حساب بالبريد" />
+          <input id="points-reason" type="text" maxlength="120" placeholder="سبب التغيير (مطلوب)" aria-label="سبب التغيير" />
+        </div>
+        <div class="muted" id="points-status" role="status" style="margin-top:10px;">اكتب بريد الحساب أو اضغط تحديث لعرض الحسابات اللي عندها نقط.</div>
+        <div class="list" id="points-list"></div>
+      </section>
+
       <section class="panel" id="users-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الحسابات التي تستخدم نفس البريد تظهر مجمّعة في صف واحد، والإعلانات للموافقين فقط.</p></div>
@@ -692,6 +705,93 @@
       usersPage += 1;
       renderAdminUsers();
     };
+
+
+    /* ---- member points ---------------------------------------------------- */
+    let pointsAccounts = [];
+
+    function renderPoints() {
+      const box = document.getElementById('points-list');
+      const status = document.getElementById('points-status');
+      const term = document.getElementById('points-search').value.trim().toLowerCase();
+      const rows = pointsAccounts.filter((u) => (u.pointsBalance || 0) !== 0 || (term && (u.email || '').toLowerCase().includes(term)));
+      const shown = term ? rows.filter((u) => (u.email || '').toLowerCase().includes(term)) : rows;
+      box.replaceChildren();
+      if (!shown.length) {
+        status.textContent = pointsAccounts.length
+          ? 'مفيش حساب مطابق. جرّب بريد تاني.'
+          : 'مفيش حسابات عندها نقط لحد الآن.';
+        return;
+      }
+      for (const user of shown) {
+        const row = document.createElement('div'); row.className = 'row';
+        const info = document.createElement('div');
+        const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
+        const meta = document.createElement('div'); meta.className = 'muted';
+        meta.textContent = `${user.displayName ? '👤 ' + user.displayName + ' • ' : ''}الرصيد الحالي: ${Number(user.pointsBalance || 0).toLocaleString('ar-EG')} نقطة`;
+        info.append(email, meta);
+        const controls = document.createElement('div');
+        controls.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end';
+        const amount = document.createElement('input');
+        amount.type = 'number'; amount.min = '1'; amount.step = '1'; amount.value = '10';
+        amount.style.cssText = 'width:84px;padding:6px 8px;border-radius:9px;border:1px solid var(--border);background:#071326;color:inherit';
+        amount.setAttribute('aria-label', 'عدد النقط');
+        const apply = async (delta, label) => {
+          const reason = document.getElementById('points-reason').value.trim();
+          if (reason.length < 3) { document.getElementById('points-status').textContent = 'اكتب سبب التغيير الأول (٣ حروف على الأقل).'; return; }
+          const idempotencyKey = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+          controls.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          try {
+            await callAdminCommunications({ action: 'add-points', userId: user.id, points: delta, reason, idempotencyKey });
+            document.getElementById('points-status').textContent = `تم: ${label} لـ ${user.email} (${delta > 0 ? '+' : ''}${delta} نقطة). السبب: ${reason}`;
+            await loadPoints();
+          } catch (error) {
+            document.getElementById('points-status').textContent = error.message || 'تعذر تنفيذ التغيير.';
+            controls.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+          }
+        };
+        const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn'; plus.textContent = '+';
+        plus.onclick = () => apply(Number(amount.value) || 0, 'زيادة');
+        const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn'; minus.textContent = '−';
+        minus.onclick = () => apply(-(Number(amount.value) || 0), 'خصم');
+        const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn red'; reset.textContent = 'تصفير';
+        reset.onclick = () => {
+          const balance = Number(user.pointsBalance || 0);
+          if (!balance) { document.getElementById('points-status').textContent = 'الرصيد صفر بالفعل.'; return; }
+          if (!confirm(`تصفير رصيد ${user.email} من ${balance} إلى صفر؟ هيتسجل في السجل كتصفير.`)) return;
+          document.getElementById('points-reason').value = document.getElementById('points-reason').value.trim() || 'تصفير الرصيد';
+          apply(-balance, 'تصفير');
+        };
+        controls.append(amount, plus, minus, reset);
+        row.append(info, controls);
+        box.append(row);
+      }
+      status.textContent = `عرض ${shown.length} حساب. الرصيد مقروء من السجل، وأي تعديل بيضيف قيد جديد بالسبب.`;
+    }
+
+    async function loadPoints() {
+      const status = document.getElementById('points-status');
+      status.textContent = 'بجيب الحسابات...';
+      try {
+        const data = await callAdminCommunications({ action: 'list-users' });
+        pointsAccounts = (Array.isArray(data.users) ? data.users : []).filter((u) => Number(u.pointsBalance || 0) !== 0);
+        renderPoints();
+      } catch (error) {
+        status.textContent = error.message || 'تعذر تحميل النقط.';
+      }
+    }
+
+    document.getElementById('points-refresh').onclick = loadPoints;
+    document.getElementById('points-search').addEventListener('input', () => {
+      if (!pointsAccounts.length) { loadPoints(); return; }
+      renderPoints();
+    });
+    document.getElementById('points-search').addEventListener('change', () => {
+      const term = document.getElementById('points-search').value.trim().toLowerCase();
+      if (!term) return;
+      const exact = pointsAccounts.find((u) => (u.email || '').toLowerCase() === term);
+      if (!exact && !pointsAccounts.length) loadPoints();
+    });
 
     document.getElementById('load-users').onclick = async () => {
       const status = document.getElementById('users-status');
