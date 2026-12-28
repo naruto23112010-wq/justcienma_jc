@@ -2,7 +2,8 @@
  *
  * A small prompt that offers the VIP subscription every few visits, never more.
  * Rules, all of them on purpose:
- *   - counts one visit per browser session (a new tab in the same session does not count twice)
+ *   - counts one visit per tab session: reloads and clicks around the same tab count once,
+ *     while a fresh visit (a new tab, or the site reopened later) counts again
  *   - shows on every Nth visit, N = NUDGE_EVERY below (3 by default)
  *   - never for an account that is already subscribed
  *   - never twice in the same session, and a dismissal keeps it away for that visit
