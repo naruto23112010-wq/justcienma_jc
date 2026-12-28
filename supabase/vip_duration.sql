@@ -348,7 +348,14 @@ begin
   where pg_catalog.lower(v.email) = v_email
   for update;
   if not found then
-    return jsonb_build_object('ok', false, 'error', 'vip_record_not_found');
+    -- A brand-new account has no VIP row yet; create one so a free grant works
+    -- the same way a paid grant does.
+    insert into public.vip_names (name, email, display_name, emoji, active, expires_at)
+    values (
+      coalesce(v_display, pg_catalog.split_part(v_email, '@', 1)),
+      v_email, v_display, v_emoji, true, null
+    )
+    returning * into v_vip;
   end if;
 
   if v_vip.expires_at is not null and v_vip.expires_at > v_now then
@@ -378,6 +385,12 @@ begin
     'subscription_id', v_grant_id, 'points_awarded', 0, 'starts_at', v_start, 'ends_at', v_end);
 end;
 $function$;
+
+-- The free-grant path records source 'admin_gift'; the table's original source
+-- check never allowed it, so widen it or every free grant fails on insert.
+alter table public.jc_subscription_grants drop constraint if exists jc_subscription_grants_source_check;
+alter table public.jc_subscription_grants add constraint jc_subscription_grants_source_check
+  check (source in ('admin', 'admin_gift', 'vodafone_cash', 'points_redemption'));
 
 revoke all on function public.jc_grant_free_subscription(uuid, integer, uuid, uuid, text, text, integer) from public, anon, authenticated;
 grant execute on function public.jc_grant_free_subscription(uuid, integer, uuid, uuid, text, text, integer) to service_role;
