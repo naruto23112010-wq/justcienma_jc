@@ -46,6 +46,7 @@
     .stat-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: #f0f9ff; font-weight: 800; font-size: .86rem; cursor: pointer; }
     .stat-pill.active { background: var(--cyan); color: #041022; border-color: transparent; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    .auth-panel-standalone{padding:16px;border:1px solid rgba(139,92,246,.4);border-radius:18px;background:radial-gradient(circle at 95% 0%,rgba(56,189,248,.12),transparent 38%),linear-gradient(145deg,rgba(83,45,140,.22),rgba(14,15,30,.97) 65%);box-shadow:0 18px 50px rgba(0,0,0,.3)}
     .profile-auth-gate{padding:18px;margin:18px 0;border:1px solid rgba(229,9,20,.38);border-radius:18px;background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(24,24,27,.96) 58%,rgba(10,10,10,.98));box-shadow:0 18px 50px rgba(0,0,0,.28)}
     .google-g-icon{width:23px;height:23px;flex:0 0 23px;display:block}
     .profile-google-main{width:100%;min-height:60px;margin:14px 0 4px;padding:13px 18px!important;display:flex!important;align-items:center;justify-content:center;gap:13px;border:1px solid rgba(255,255,255,.8)!important;border-radius:14px!important;background:#fff!important;color:#303134!important;font-family:Arial,sans-serif!important;font-size:1rem!important;font-weight:700!important;letter-spacing:0!important;box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 1px 0 #fff;transition:transform .18s,box-shadow .18s,background .18s}
@@ -202,11 +203,12 @@
   </div>
 
   <div class="wrap">
-    <section class="panel" id="profile-auth-panel" style="margin-bottom:14px;">
+    <section class="auth-panel-standalone" id="profile-auth-panel" style="margin-bottom:14px;">
       <div class="profile-auth-gate" id="profile-auth-gate">
         <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
         <p id="profile-auth-copy">سجّل دخولك بـ Google أو بالبريد وكلمة السر، وبعدها تقدر تنشئ أكتر من بروفايل مستقل على حسابك.</p>
         <button class="btn sky profile-google-main" id="profile-auth-google" type="button"><svg class="google-g-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.78l-7.63-5.92c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>المتابعة باستخدام Google</span><span class="google-arrow" aria-hidden="true">←</span></button>
+        <button class="btn profile-facebook-main" id="profile-auth-facebook" type="button" style="width:100%;justify-content:center;margin-top:8px;"><svg class="facebook-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M40 20C40 8.95 31.05 0 20 0S0 8.95 0 20c0 9.99 7.31 18.27 16.88 19.77V25.78h-5.08V20h5.08v-4.41c0-5.01 2.99-7.78 7.56-7.78 2.19 0 4.48.39 4.48.39v4.93h-2.52c-2.49 0-3.26 1.54-3.26 3.12V20h5.55l-.89 5.78h-4.66v13.99C32.69 38.27 40 29.99 40 20z"/><path fill="#fff" d="M27.79 25.78 28.68 20h-5.55v-3.75c0-1.58.77-3.12 3.26-3.12h2.52V8.2s-2.29-.39-4.48-.39c-4.57 0-7.56 2.77-7.56 7.78V20h-5.08v5.78h5.08v13.99c1.02.16 2.06.24 3.12.24s2.1-.08 3.12-.24V25.78h4.66z"/></svg><span>المتابعة باستخدام Facebook</span></button>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
         <strong style="display:block;font-size:.86rem;margin:12px 0 8px;color:var(--muted);">أو بالإيميل وكلمة السر</strong>
         <div class="profile-auth-fields" id="profile-auth-fields">
@@ -449,6 +451,8 @@ async function hashProfilePin(pin) {
       }
       document.querySelectorAll('.owner-only').forEach(el => { el.hidden = !isOwner; el.style.display = isOwner ? 'inline-flex' : 'none'; });
       gate.classList.toggle('profile-guest-lock', !signedIn);
+      const facebookBtn = document.getElementById('profile-auth-facebook');
+      if (facebookBtn) facebookBtn.style.display = signedIn ? 'none' : 'inline-flex';
       document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
       document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
       document.getElementById('profile-auth-copy').textContent = signedIn
@@ -641,6 +645,25 @@ async function hashProfilePin(pin) {
       render();
     };
 
+    async function facebookEnabled() {
+      try {
+        const response = await fetch('https://mgdsdwtqidkfpugjigrg.supabase.co/auth/v1/settings', { headers: { apikey: 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0' } });
+        const data = await response.json();
+        return Boolean(data && data.external && data.external.facebook === true);
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function facebookMessage(error) {
+      const text = String((error && error.message) || '');
+      if (/not enabled|unsupported provider|provider is not enabled/i.test(text)) {
+        return 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.';
+      }
+      if (/cancel|denied|access_denied/i.test(text)) return 'اتلغى تسجيل الدخول بفيسبوك.';
+      return 'تعذر بدء تسجيل الدخول بفيسبوك: ' + text;
+    }
+
     document.getElementById('profile-auth-google').onclick = async () => {
       if (!profilesSupabase || profilesUser) return;
       const button = document.getElementById('profile-auth-google');
@@ -654,6 +677,28 @@ async function hashProfilePin(pin) {
         delete button.dataset.loading;
         button.disabled = false;
         status.textContent = 'تعذر بدء تسجيل الدخول: ' + error.message;
+      }
+    };
+    const facebookButton = document.getElementById('profile-auth-facebook');
+    if (facebookButton) facebookButton.onclick = async () => {
+      if (!profilesSupabase || profilesUser) return;
+      const status = document.getElementById('profile-auth-status');
+      if (facebookButton.dataset.loading === '1') return;
+      facebookButton.dataset.loading = '1';
+      facebookButton.disabled = true;
+      status.textContent = 'بنتأكد من تسجيل الدخول بفيسبوك...';
+      if (!(await facebookEnabled())) {
+        delete facebookButton.dataset.loading;
+        facebookButton.disabled = false;
+        status.textContent = 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.';
+        return;
+      }
+      status.textContent = 'جاري تحويلك إلى Facebook...';
+      const { error } = await profilesSupabase.auth.signInWithOAuth({ provider: 'facebook', options: { redirectTo: location.origin + '/my-profiles.html', scopes: 'public_profile email' } });
+      if (error) {
+        delete facebookButton.dataset.loading;
+        facebookButton.disabled = false;
+        status.textContent = facebookMessage(error);
       }
     };
     if (profilesSupabase) {
@@ -735,5 +780,6 @@ async function hashProfilePin(pin) {
 </script>
 <script src="jc-presence.js?v=1" defer></script>
 <script src="jc-points.js?v=6" defer></script>
+<script src="jc-nudge.js?v=3" defer></script>
 </body>
 </html>

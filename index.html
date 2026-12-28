@@ -911,6 +911,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       </div>
       <div id="auth-form-area">
         <button class="btn-sm sky" id="auth-google" type="button" style="width:100%;justify-content:center;margin:18px 0 8px;">🌐 المتابعة باستخدام Google</button>
+        <button class="btn-sm" id="auth-facebook" type="button" style="width:100%;justify-content:center;margin:0 0 8px;background:#1877F2;color:#fff;border-color:transparent;"><svg style="width:18px;height:18px;margin-inline-end:8px;" viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M40 20C40 8.95 31.05 0 20 0S0 8.95 0 20c0 9.99 7.31 18.27 16.88 19.77V25.78h-5.08V20h5.08v-4.41c0-5.01 2.99-7.78 7.56-7.78 2.19 0 4.48.39 4.48.39v4.93h-2.52c-2.49 0-3.26 1.54-3.26 3.12V20h5.55l-.89 5.78h-4.66v13.99C32.69 38.27 40 29.99 40 20z"/></svg>المتابعة باستخدام Facebook</button>
         <p style="margin:10px 0 4px;color:#aaa;text-align:center;font-size:.9rem;">سجّل دخولك بأمان باستخدام حساب Google فقط.</p>
         <a href="subscribe.html" style="display:block;text-align:center;margin:10px 0 0;font-size:.85rem;color:#7dd3fc;text-decoration:none;">مش عندك VIP؟ اشترك بفودافون كاش من هنا</a>
       </div>
@@ -1120,6 +1121,36 @@ html { overflow-x: clip !important; }
     document.getElementById('account-btn').onclick = () => { authOverlay.classList.add('open'); showAuthMessage(''); };
     document.getElementById('auth-close').onclick = () => authOverlay.classList.remove('open');
     authOverlay.onclick = (e) => { if (e.target === authOverlay) authOverlay.classList.remove('open'); };
+    document.getElementById('auth-facebook').onclick = async () => {
+      const button = document.getElementById('auth-facebook');
+      if (!supabaseClient || button.dataset.loading === '1') return;
+      button.dataset.loading = '1';
+      button.disabled = true;
+      showAuthMessage('بنتأكد من تسجيل الدخول بفيسبوك...');
+      const enabled = await (async () => {
+        try {
+          const response = await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_ANON_KEY } });
+          const data = await response.json();
+          return Boolean(data && data.external && data.external.facebook === true);
+        } catch (error) { return false; }
+      })();
+      if (!enabled) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        showAuthMessage('تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.', true);
+        return;
+      }
+      showAuthMessage('جاري تحويلك إلى Facebook...');
+      const { error } = await supabaseClient.auth.signInWithOAuth({ provider: 'facebook', options: { redirectTo: location.origin + '/index.html', scopes: 'public_profile email' } });
+      if (error) {
+        delete button.dataset.loading;
+        button.disabled = false;
+        const text = String(error.message || '');
+        showAuthMessage(/not enabled|unsupported provider|provider is not enabled/i.test(text)
+          ? 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.'
+          : ('تعذر بدء تسجيل الدخول بفيسبوك: ' + text), true);
+      }
+    };
     document.getElementById('auth-google').onclick = async () => {
       const googleButton = document.getElementById('auth-google');
       if (!supabaseClient) return showAuthMessage('خدمة الحسابات غير متاحة حاليًا.', true);
@@ -2124,5 +2155,6 @@ html { overflow-x: clip !important; }
 <script src="jc-presence.js?v=1" defer></script>
 <script src="jc-points.js?v=6" defer></script>
 <script src="jc-status.js?v=1" defer></script>
+<script src="jc-nudge.js?v=3" defer></script>
 </body>
 </html>
