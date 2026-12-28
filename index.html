@@ -1247,12 +1247,28 @@ html { overflow-x: clip !important; }
         // Phones get the smaller backdrop, and the swap waits for the image to
         // decode so the hero never flashes black between slides.
         const url = path ? (window.innerWidth <= 700 ? 'https://image.tmdb.org/t/p/w780' : BACKDROP) + path : '';
+        // A slide whose artwork cannot be fetched (blocked CDN, offline, a
+        // missing path) used to leave the whole hero blank. Now it falls back to
+        // the poster, and then to a designed gradient, so the slide always reads
+        // as a slide instead of an empty panel.
+        const posterUrl = it.poster_path ? 'https://image.tmdb.org/t/p/w500' + it.poster_path : '';
+        const paint = (u) => { backdrop.style.backgroundImage = `url("${u}")`; backdrop.classList.remove('jc-hero-fallback'); };
+        // Removing the property (rather than setting it to none) lets the
+        // stylesheet's own gradient take over: cinema-premium.css only paints
+        // .jc-hero-image while it has no inline background-image.
+        const fallback = () => { backdrop.style.removeProperty('background-image'); backdrop.classList.add('jc-hero-fallback'); };
         if (!url) {
-          backdrop.style.backgroundImage = 'none';
+          fallback();
         } else {
           const preload = new Image();
-          preload.onload = () => { backdrop.style.backgroundImage = `url("${url}")`; };
-          preload.onerror = () => { backdrop.style.backgroundImage = 'none'; };
+          preload.onload = () => paint(url);
+          preload.onerror = () => {
+            if (!posterUrl || posterUrl === url) { fallback(); return; }
+            const second = new Image();
+            second.onload = () => paint(posterUrl);
+            second.onerror = fallback;
+            second.src = posterUrl;
+          };
           preload.src = url;
         }
       }

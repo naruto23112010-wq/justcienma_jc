@@ -34,23 +34,25 @@
 
   function css() {
     return ''
-      + '.jc-vipchip{position:fixed;z-index:2147482000;inset-inline-start:14px;bottom:18px;'
-      + 'display:none;align-items:center;gap:8px;max-width:min(64vw,320px);'
-      + 'padding:7px 12px;border-radius:999px;'
-      + 'background:rgba(8,8,12,.86);border:1px solid rgba(251,191,36,.55);'
-      + 'box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(10px);'
-      + '-webkit-backdrop-filter:blur(10px);'
-      + "font-family:system-ui,-apple-system,Tahoma,sans-serif;pointer-events:none;"
-      + 'opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .28s ease}'
-      + '.jc-vipchip.jc-vipchip-on{display:inline-flex;opacity:1;transform:none}'
+      // Its own row under the top bar, not floating over the page: it takes space
+      // in the layout, so it cannot sit on top of a card at any width.
+      + '.jc-vipchip-row{display:none;justify-content:center;padding:8px 12px 4px}'
+      + '.jc-vipchip-row.jc-vipchip-on{display:flex}'
+      + '.jc-vipchip{position:relative;display:inline-flex;align-items:center;gap:8px;'
+      + 'max-width:min(86vw,340px);padding:6px 12px;border-radius:999px;'
+      + 'background:linear-gradient(180deg,rgba(251,191,36,.16),rgba(8,8,12,.92));'
+      + 'border:1px solid rgba(251,191,36,.6);'
+      + 'box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(251,191,36,.12) inset;'
+      + "font-family:system-ui,-apple-system,Tahoma,sans-serif;"
+      + 'opacity:0;transform:translateY(-4px);transition:opacity .28s ease,transform .28s ease}'
+      + '.jc-vipchip-row.jc-vipchip-on .jc-vipchip{opacity:1;transform:none}'
       + '.jc-vipchip-name{color:#fdf7e3;font-weight:800;font-size:.8rem;line-height:1.2;'
       + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       + '.jc-vipchip-mark{flex:0 0 auto;padding:2px 7px;border-radius:999px;'
       + 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;'
       + 'font-size:.62rem;font-weight:900;letter-spacing:.4px}'
       + '.jc-vipchip-emoji{font-size:.95rem;line-height:1}'
-      // above the dock on a phone, and clear of the very bottom edge
-      + '@media (max-width:760px){.jc-vipchip{inset-inline-start:12px;bottom:84px;max-width:min(72vw,300px)}}'
+      + '@media (max-width:420px){.jc-vipchip{max-width:92vw;padding:6px 10px}}'
       + '@media (prefers-reduced-motion: reduce){.jc-vipchip{transition:none}}';
   }
 
@@ -62,8 +64,26 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  // Where it sits: straight after the top bar (and after the VIP strip when that
+  // is on the page), so it reads as part of the header and pushes the page down
+  // instead of covering it.
+  function slot() {
+    var row = document.getElementById('jc-vipchip-row');
+    if (row) return row;
+    row = document.createElement('div');
+    row.className = 'jc-vipchip-row';
+    row.id = 'jc-vipchip-row';
+    var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
+    var ticker = document.getElementById('jc-vip');
+    if (ticker && ticker.parentNode) ticker.parentNode.insertBefore(row, ticker.nextSibling);
+    else if (topbar && topbar.parentNode) topbar.parentNode.insertBefore(row, topbar.nextSibling);
+    else if (document.body) document.body.insertBefore(row, document.body.firstChild);
+    return row;
+  }
+
   function show(vip) {
     injectStyle();
+    var row = slot();
     var chip = document.getElementById('jc-vipchip');
     if (!chip) {
       chip = document.createElement('div');
@@ -71,7 +91,7 @@
       chip.id = 'jc-vipchip';
       chip.setAttribute('role', 'status');
       chip.setAttribute('aria-label', 'حساب VIP');
-      document.body.appendChild(chip);
+      row.appendChild(chip);
     }
     chip.innerHTML = '';
     var emoji = String(vip.emoji || '').trim();
@@ -89,7 +109,7 @@
     mark.className = 'jc-vipchip-mark';
     mark.textContent = 'VIP';
     chip.appendChild(mark);
-    requestAnimationFrame(function () { chip.classList.add('jc-vipchip-on'); });
+    requestAnimationFrame(function () { row.classList.add('jc-vipchip-on'); });
   }
 
   function cached() {

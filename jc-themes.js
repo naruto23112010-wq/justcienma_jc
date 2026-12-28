@@ -310,7 +310,7 @@
     return ''
       + '.jc-theme{position:relative;display:inline-flex;flex:0 0 auto}'
       // a 40px touch target with a smaller visible disc inside it
-      + '.jc-theme-trigger{display:inline-flex;align-items:center;justify-content:center;'
+      + '.jc-theme-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;'
       + 'width:40px;height:40px;padding:0;border:0;background:transparent;cursor:pointer;flex:0 0 auto}'
       + '.jc-theme-trigger::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;'
       + 'border:1px solid var(--border);background:var(--card);transition:border-color .18s ease}'
