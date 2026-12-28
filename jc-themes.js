@@ -315,8 +315,14 @@
       + '.jc-theme-trigger::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;'
       + 'border:1px solid var(--border);background:var(--card);transition:border-color .18s ease}'
       + '.jc-theme-trigger:hover::before{border-color:var(--accent)}'
-      + '.jc-theme-dot{position:relative;width:15px;height:15px;border-radius:50%;background:var(--accent);'
-      + 'box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;flex:0 0 auto}'
+      + '.jc-theme-ico{position:relative;z-index:1;font-size:16px;line-height:1;display:block}'
+      + '.jc-theme-dot{display:none}'
+      + '.jc-theme-drawer{display:block;width:100%;margin:0}'
+      + '.jc-theme-drawer .jc-theme-trigger{width:100%;height:auto;min-height:46px;justify-content:flex-start;gap:9px;'
+      + 'padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);'
+      + 'color:var(--text);font-size:.92rem;font-weight:800}'
+      + '.jc-theme-drawer .jc-theme-trigger::before{display:none}'
+      + '.jc-theme-drawer .jc-theme-label{position:relative;z-index:1}'
       + '.jc-theme-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
       + '.jc-theme-panel{position:fixed;z-index:2147483100;width:min(330px,calc(100vw - 20px));'
       + 'background:var(--card,#15161c);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(255,255,255,.12));'
@@ -449,6 +455,11 @@
     if (document.getElementById('jc-theme')) return;
     var bar = document.querySelector('.top-actions') || document.querySelector('.jc-watch-topbar .row');
     if (!bar) return;
+    // On a phone the header is already full: the theme control lives in the
+    // drawer as a labelled row instead of a bare circle on a second row.
+    var drawer = document.querySelector('.drawer');
+    var phone = false;
+    try { phone = window.matchMedia('(max-width: 700px)').matches; } catch (error) { phone = false; }
 
     var wrap = document.createElement('span');
     wrap.className = 'jc-theme';
@@ -462,10 +473,27 @@
     trigger.setAttribute('aria-expanded', 'false');
     trigger.title = 'ثيم الموقع';
     trigger.setAttribute('aria-label', 'ثيم الموقع');
+    var ico = document.createElement('span');
+    ico.className = 'jc-theme-ico';
+    ico.setAttribute('aria-hidden', 'true');
+    ico.textContent = '\uD83C\uDFA8';
+    trigger.appendChild(ico);
     var dot = document.createElement('span');
     dot.className = 'jc-theme-dot';
     dot.setAttribute('aria-hidden', 'true');
     trigger.appendChild(dot);
+
+    if (phone && drawer) {
+      wrap.classList.add('jc-theme-drawer');
+      var rowLabel = document.createElement('span');
+      rowLabel.className = 'jc-theme-label';
+      rowLabel.textContent = 'ثيم الموقع';
+      trigger.appendChild(rowLabel);
+      var tgLink = drawer.querySelector('#drawer-tg');
+      drawer.insertBefore(wrap, tgLink || null);
+    } else {
+      bar.appendChild(wrap);
+    }
 
     var panel = document.createElement('div');
     panel.className = 'jc-theme-panel';
@@ -690,7 +718,6 @@
     panel.appendChild(listView);
     panel.appendChild(pickerView);
     wrap.appendChild(trigger);
-    bar.appendChild(wrap);
     // the panel lives on body: the top bar is a glass bar with its own stacking
     // context, and a fixed child of it would be clipped and mispositioned
     document.body.appendChild(panel);

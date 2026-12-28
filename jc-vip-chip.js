@@ -61,6 +61,18 @@
     return row;
   }
 
+  // "Adham (VIP)" next to a chip that already says VIP reads twice, and the
+  // suffix can arrive in styled letters; NFKC turns those back into plain text
+  // before the comparison.
+  function stripVipSuffix(raw) {
+    var text = String(raw || '').trim();
+    return text.replace(/\s*[\(\[]\s*([^\)\]]{1,12})\s*[\)\]]\s*$/, function (match, inner) {
+      var plain = inner;
+      try { if (typeof plain.normalize === 'function') plain = plain.normalize('NFKC'); } catch (error) { /* keep as is */ }
+      return /^vip$/i.test(String(plain).trim()) ? '' : match;
+    }).trim();
+  }
+
   function show(vip) {
     injectStyle();
     var row = slot();
@@ -83,7 +95,9 @@
     }
     var name = document.createElement('span');
     name.className = 'jc-vipchip-name';
-    name.textContent = String(vip.display_name || vip.name || '').trim();
+    // The chip already carries the VIP mark, so a display name that ends in
+    // "(VIP)" would read twice; keep the name and let the mark say the rest.
+    name.textContent = stripVipSuffix(String(vip.display_name || vip.name || ''));
     chip.appendChild(name);
     var mark = document.createElement('span');
     mark.className = 'jc-vipchip-mark';
