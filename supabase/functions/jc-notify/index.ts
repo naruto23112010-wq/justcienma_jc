@@ -14,8 +14,12 @@ const BOT_TOKEN = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim();
 const CHAT_ID = (Deno.env.get("TELEGRAM_CHAT_ID") || "").trim();
 
 const PLAN_LABEL: Record<string, string> = {
-  monthly: "شهري",
-  annual: "سنوي",
+  monthly: "شهري (٣٠ يوم)",
+  q3: "٣ شهور (٩٠ يوم)",
+  h6: "٦ شهور (١٨٠ يوم)",
+  m10: "١٠ شهور (٣٠٠ يوم)",
+  annual: "سنوي (خطة قديمة)",
+  free_month: "شهر مجاني",
 };
 
 function json(body: unknown, status = 200) {

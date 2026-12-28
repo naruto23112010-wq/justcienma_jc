@@ -151,7 +151,9 @@
 
   var PLANS = [
     { code: 'monthly', label: 'شهري', price: 20, points: 10, days: 30, note: '٢٠ ج.م — ١٠ نقط' },
-    { code: 'annual', label: 'سنوي', price: 240, points: 50, days: 365, note: '٢٤٠ ج.م — ٥٠ نقط' },
+    { code: 'q3', label: '٣ شهور', price: 50, points: 25, days: 90, note: '٥٠ ج.م — ٢٥ نقطة' },
+    { code: 'h6', label: '٦ شهور', price: 90, points: 40, days: 180, note: '٩٠ ج.م — ٤٠ نقطة' },
+    { code: 'm10', label: '١٠ شهور', price: 140, points: 60, days: 300, note: '١٤٠ ج.م — ٦٠ نقطة' },
     { code: 'free', label: 'مجاني', price: 0, points: 0, days: 30, note: 'بدون دفع وبدون نقط' }
   ];
   var giftAccount = null;
@@ -675,7 +677,7 @@
 
       var amount = document.createElement('div');
       amount.className = 'amount';
-      var planLabel = row.plan === 'annual' ? 'سنوي' : row.plan === 'monthly' ? 'شهري' : String(row.plan || '');
+      var planLabel = ({ monthly: 'شهري', q3: '٣ شهور', h6: '٦ شهور', m10: '١٠ شهور', annual: 'سنوي (قديم)', free_month: 'شهر مجاني' })[row.plan] || String(row.plan || '');
       amount.textContent = Number(row.amountEgp || 0) + ' ج.م • ' + planLabel;
 
       var when = document.createElement('div');

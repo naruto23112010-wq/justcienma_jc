@@ -15,10 +15,15 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   var VODAFONE_NUMBER = '01017898364';
+  // The ladder. The server enforces the same price and points per plan, so a
+  // tampered page can only pick a plan, never a cheaper one.
   var PLANS = {
-    monthly: { label: 'شهري', price: 20, points: 10, note: 'شهر واحد' },
-    annual: { label: 'سنوي', price: 240, points: 50, note: '١٢ شهر' }
+    monthly: { label: 'شهري', price: 20, points: 10, days: 30, note: '٣٠ يوم' },
+    q3: { label: '٣ شهور', price: 50, points: 25, days: 90, note: '٩٠ يوم' },
+    h6: { label: '٦ شهور', price: 90, points: 40, days: 180, note: '١٨٠ يوم' },
+    m10: { label: '١٠ شهور', price: 140, points: 60, days: 300, note: '٣٠٠ يوم' }
   };
+  var CHEAPEST_PER_MONTH = 'm10';
 
   // Each entry is a tap that lands somewhere real.
   // ussd is only set where the provider's own documentation states the code:
@@ -244,9 +249,15 @@
       b.className = 'sub-plan';
       b.setAttribute('data-plan', code);
       b.setAttribute('aria-pressed', code === plan ? 'true' : 'false');
-      b.innerHTML = '<strong>' + p.label + '</strong>'
+      var perMonth = p.price / (p.days / 30);
+      var monthlyRate = PLANS.monthly.price;
+      var saving = Math.round((1 - perMonth / monthlyRate) * 100);
+      b.innerHTML = (code === CHEAPEST_PER_MONTH ? '<span class="sub-plan-badge">أرخص شهريًا</span>' : '')
+        + '<strong>' + p.label + '</strong>'
         + '<span class="price">' + ar(p.price) + ' ج.م</span>'
-        + '<small>' + p.note + ' • ' + ar(p.points) + ' نقطة</small>';
+        + '<small>' + p.note + ' • ' + ar(p.points) + ' نقطة</small>'
+        + '<small class="sub-plan-rate">' + ar(Math.round(perMonth)) + ' ج.م/شهر'
+        + (saving > 0 ? ' • توفير ' + ar(saving) + '٪' : '') + '</small>';
       b.addEventListener('click', function () {
         plan = code;
         Array.prototype.slice.call(host.querySelectorAll('[data-plan]')).forEach(function (other) {

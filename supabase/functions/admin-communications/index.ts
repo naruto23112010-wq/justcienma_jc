@@ -337,7 +337,10 @@ Deno.serve(async (req) => {
     const days = body.days == null || body.days === "" ? null : Number(body.days);
     if (days !== null && (!Number.isInteger(days) || days < 1 || days > 3650)) return json({ error: "invalid_days" }, 400);
     if (!isUuid(userId)) return json({ error: "user_required" }, 400);
-    if (plan !== "monthly" && plan !== "annual") return json({ error: "plan_required" }, 400);
+    // The ladder the site sells. Price and points come from the database function,
+    // never from the browser, so this only decides whether the plan exists.
+    const PLAN_CODES = ["monthly", "q3", "h6", "m10"];
+    if (!PLAN_CODES.includes(plan)) return json({ error: "plan_required" }, 400);
     if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
     if (!displayName) return json({ error: "display_name_required" }, 400);
 

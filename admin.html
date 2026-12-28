@@ -179,9 +179,15 @@
           <div><h2 style="margin:0;">🎁 نقاط الأعضاء</h2><p class="muted" style="margin:4px 0 0;">الحسابات اللي عندها نقط، ورصيدها من السجل نفسه. أي تغيير بيتكتب في السجل بالسبب.</p></div>
           <button class="btn" id="points-refresh" type="button">تحديث</button>
         </div>
-        <div class="form-grid" style="margin-top:12px;">
-          <input id="points-search" type="search" placeholder="ابحث بالبريد الإلكتروني..." autocomplete="off" aria-label="ابحث عن حساب بالبريد" />
-          <input id="points-reason" type="text" maxlength="120" placeholder="سبب التغيير (مطلوب)" aria-label="سبب التغيير" />
+        <div style="margin-top:14px;display:grid;gap:10px;">
+          <label style="display:grid;gap:6px;font-size:.9rem;font-weight:800;">١. دوّر على الحساب بالإيميل
+            <input id="points-search" type="search" placeholder="اكتب الإيميل هنا" autocomplete="off"
+              style="min-height:48px;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid var(--border);background:#071326;color:inherit;" />
+          </label>
+          <label style="display:grid;gap:6px;font-size:.9rem;font-weight:800;">٢. اكتب سبب التغيير (إلزامي — بيتسجل في السجل)
+            <input id="points-reason" type="text" maxlength="120" placeholder="مثال: تعويض عن مشكلة، أو مكافأة مسابقة"
+              style="min-height:48px;padding:12px 14px;font-size:1rem;border-radius:12px;border:1px solid rgba(255,209,102,.5);background:#071326;color:inherit;" />
+          </label>
         </div>
         <div class="muted" id="points-status" role="status" style="margin-top:10px;">اكتب بريد الحساب أو اضغط تحديث لعرض الحسابات اللي عندها نقط.</div>
         <div class="list" id="points-list"></div>
@@ -728,8 +734,11 @@
         const info = document.createElement('div');
         const email = document.createElement('strong'); email.textContent = user.email || 'بريد غير متاح';
         const meta = document.createElement('div'); meta.className = 'muted';
-        meta.textContent = `${user.displayName ? '👤 ' + user.displayName + ' • ' : ''}الرصيد الحالي: ${Number(user.pointsBalance || 0).toLocaleString('ar-EG')} نقطة`;
-        info.append(email, meta);
+        meta.textContent = user.displayName ? '👤 ' + user.displayName : '';
+        const balanceLine = document.createElement('div');
+        balanceLine.style.cssText = 'margin-top:4px;font-size:1.02rem;font-weight:900;color:#ffd166';
+        balanceLine.textContent = `الرصيد الحالي: ${Number(user.pointsBalance || 0).toLocaleString('ar-EG')} نقطة`;
+        info.append(email, meta, balanceLine);
         const controls = document.createElement('div');
         controls.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end';
         const amount = document.createElement('input');
@@ -750,11 +759,15 @@
             controls.querySelectorAll('button').forEach((b) => { b.disabled = false; });
           }
         };
-        const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn'; plus.textContent = '+';
+        amount.style.cssText = 'width:92px;min-height:44px;padding:10px 10px;font-size:1rem;border-radius:10px;border:1px solid var(--border);background:#071326;color:inherit';
+        const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn';
+        plus.textContent = 'زوّد +'; plus.style.cssText = 'min-height:44px;padding:10px 16px;font-size:.92rem;font-weight:800';
         plus.onclick = () => apply(Number(amount.value) || 0, 'زيادة');
-        const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn'; minus.textContent = '−';
+        const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn';
+        minus.textContent = 'قلّل −'; minus.style.cssText = 'min-height:44px;padding:10px 16px;font-size:.92rem;font-weight:800';
         minus.onclick = () => apply(-(Number(amount.value) || 0), 'خصم');
-        const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn red'; reset.textContent = 'تصفير';
+        const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn red';
+        reset.textContent = 'صفّر الرصيد'; reset.style.cssText = 'min-height:44px;padding:10px 16px;font-size:.92rem;font-weight:800';
         reset.onclick = () => {
           const balance = Number(user.pointsBalance || 0);
           if (!balance) { document.getElementById('points-status').textContent = 'الرصيد صفر بالفعل.'; return; }
@@ -925,6 +938,6 @@
 <script src="cinema-experience.js" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
   <script src="jc-background-music.js?v=1" defer></script>
-  <script src="jc-vip-admin.js?v=1" defer></script>
+  <script src="jc-vip-admin.js?v=9" defer></script>
 </body>
 </html>

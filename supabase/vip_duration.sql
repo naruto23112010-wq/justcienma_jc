@@ -52,14 +52,15 @@ begin
     return jsonb_build_object('ok', false, 'error', 'invalid_source');
   end if;
   if v_plan = 'monthly' then
-    v_price := 20;
-    v_points := 10;
-    v_duration := interval '1 month';
-  elsif v_plan = 'annual' then
-    v_price := 240;
-    v_points := 50;
-    v_duration := interval '12 months';
+    v_price := 20;  v_points := 10;  v_duration := interval '30 days';
+  elsif v_plan = 'q3' then
+    v_price := 50;  v_points := 25;  v_duration := interval '90 days';
+  elsif v_plan = 'h6' then
+    v_price := 90;  v_points := 40;  v_duration := interval '180 days';
+  elsif v_plan = 'm10' then
+    v_price := 140; v_points := 60;  v_duration := interval '300 days';
   else
+    -- The annual plan is retired: existing rows keep running, new grants cannot use it.
     return jsonb_build_object('ok', false, 'error', 'invalid_plan');
   end if;
   -- An owner can say "this one gets N days"; the plan still decides price and points.

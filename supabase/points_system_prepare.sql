@@ -69,7 +69,7 @@ grant execute on function public.jc_my_vip_status() to authenticated;
 create table if not exists public.jc_subscription_grants (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  plan_code text not null check (plan_code in ('monthly', 'annual', 'free_month')),
+  plan_code text not null check (plan_code in ('monthly', 'q3', 'h6', 'm10', 'annual', 'free_month')),
   source text not null check (source in ('admin', 'admin_gift', 'vodafone_cash', 'points_redemption')),
   source_reference text not null check (pg_catalog.char_length(pg_catalog.btrim(source_reference)) between 1 and 160),
   list_price_egp integer not null check (list_price_egp >= 0),
