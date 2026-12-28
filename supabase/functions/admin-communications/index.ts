@@ -17,72 +17,42 @@ const escapeHtml = (value: string) =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char] || char);
 
-let gmailAccessToken = "";
-let gmailAccessTokenExpiresAt = 0;
+const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
+const SENDER_NAME = "Just Cinema";
+const SENDER_EMAIL_FALLBACK = "owner.of.jc@gmail.com";
 
-async function getGmailAccessToken() {
-  if (gmailAccessToken && Date.now() < gmailAccessTokenExpiresAt - 60_000) return gmailAccessToken;
-  const clientId = Deno.env.get("GOOGLE_CLIENT_ID");
-  const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
-  const refreshToken = Deno.env.get("GOOGLE_REFRESH_TOKEN");
-  if (!clientId || !clientSecret || !refreshToken) {
-    throw new Error("Gmail is not configured. Add the Google OAuth secrets in Supabase.");
-  }
-  const response = await fetch("https://oauth2.googleapis.com/token", {
+function brevoSender(): { apiKey: string; senderEmail: string } {
+  const apiKey = Deno.env.get("BREVO_API_KEY");
+  const senderEmail = Deno.env.get("BREVO_SENDER_EMAIL") || SENDER_EMAIL_FALLBACK;
+  if (!apiKey) throw new Error("مفتاح Brevo غير مضبوط في إعدادات Supabase.");
+  if (!senderEmail || /[\r\n]/.test(senderEmail)) throw new Error("عنوان المرسل غير مضبوط في إعدادات Supabase.");
+  return { apiKey, senderEmail };
+}
+
+async function sendBrevoMessage(to: string, subject: string, message: string) {
+  if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("Invalid email header.");
+  const { apiKey, senderEmail } = brevoSender();
+  const html = '<div dir="rtl" style="font-family:system-ui,Segoe UI,Tahoma,sans-serif;font-size:15px;line-height:1.8;color:#111">'
+    + escapeHtml(message).replace(/\n/g, "<br>")
+    + "</div>";
+  const response = await fetch(BREVO_ENDPOINT, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-      grant_type: "refresh_token",
+    headers: { "api-key": apiKey, "Content-Type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: SENDER_NAME, email: senderEmail },
+      to: [{ email: to }],
+      subject,
+      textContent: message,
+      htmlContent: html,
     }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.access_token) {
-    console.error("Google token refresh failed", { status: response.status, error: result.error || "unknown" });
-    throw new Error("تعذر الاتصال بحساب Gmail. راجع إعدادات Google OAuth في Supabase.");
-  }
-  gmailAccessToken = result.access_token;
-  gmailAccessTokenExpiresAt = Date.now() + Math.max(60, Number(result.expires_in) || 3600) * 1000;
-  return gmailAccessToken;
-}
-
-function base64Url(value: string) {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-async function sendGmailMessage(to: string, subject: string, message: string) {
-  const from = Deno.env.get("GOOGLE_SENDER_EMAIL");
-  if (!from || /[\r\n]/.test(from)) throw new Error("عنوان Gmail المرسل غير مضبوط في إعدادات Supabase.");
-  if (/[\r\n]/.test(to) || /[\r\n]/.test(subject)) throw new Error("Invalid email header.");
-  const mime = [
-    `From: "Just Cinema" <${from}>`,
-    `To: ${to}`,
-    `Subject: =?UTF-8?B?${btoa(String.fromCharCode(...new TextEncoder().encode(subject)))}?=`,
-    "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    btoa(String.fromCharCode(...new TextEncoder().encode(message))),
-  ].join("\r\n");
-  const accessToken = await getGmailAccessToken();
-  const response = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ raw: base64Url(mime) }),
-  });
   if (!response.ok) {
-    const providerError = await response.json().catch(() => ({}));
-    console.error("Gmail send failed", { status: response.status, reason: providerError.error?.status || "unknown" });
-    throw new Error(response.status === 401 ? "انتهت صلاحية ربط Gmail. جدّد الاتصال بحساب Google." : "رفض Gmail إرسال الرسالة. راجع صلاحيات الإرسال وحالة الحساب.");
+    const detail = `${result.code || response.status} ${result.message || ""}`.trim().slice(0, 200);
+    console.error("Brevo send failed", { status: response.status, code: result.code || "unknown" });
+    throw new Error(`رفض Brevo إرسال الرسالة: ${detail}`);
   }
-  return await response.json().catch(() => ({}));
+  return result;
 }
 
 Deno.serve(async (req) => {
@@ -345,19 +315,19 @@ Deno.serve(async (req) => {
   const message = String(body.message || "").trim().slice(0, 1500);
   if (body.action === "send-individual") {
     if (!body.userId || !subject || !message) return json({ error: "User, subject and message are required." }, 400);
-    if (!Deno.env.get("GOOGLE_CLIENT_ID") || !Deno.env.get("GOOGLE_CLIENT_SECRET") || !Deno.env.get("GOOGLE_REFRESH_TOKEN") || !Deno.env.get("GOOGLE_SENDER_EMAIL")) {
-      return json({ error: "إرسال Gmail غير مُعد بعد. أضف إعدادات Google OAuth في Supabase أولًا." }, 503);
+    if (!Deno.env.get("BREVO_API_KEY")) {
+      return json({ error: "إرسال البريد غير مُعد بعد. أضف مفتاح Brevo في إعدادات Supabase أولًا." }, 503);
     }
     const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.userId);
     if (targetError || !target.user?.email || !target.user.email_confirmed_at) return json({ error: "Confirmed recipient not found." }, 404);
     try {
-      await sendGmailMessage(target.user.email, subject, message);
+      await sendBrevoMessage(target.user.email, subject, message);
       await writeAudit("email.individual", body.userId, { status: "sent", subject });
-      return json({ sent: true, provider: "gmail" });
+      return json({ sent: true, provider: "brevo" });
     } catch (error) {
-      console.error("individual Gmail delivery failed", error);
-      await writeAudit("email.individual", body.userId, { status: "failed", subject });
-      return json({ error: error instanceof Error ? error.message : "تعذر إرسال الرسالة عبر Gmail." }, 502);
+      console.error("individual Brevo delivery failed", error);
+      await writeAudit("email.individual", body.userId, { status: "failed", subject, error: error instanceof Error ? error.message.slice(0, 300) : "unknown" });
+      return json({ error: error instanceof Error ? error.message : "تعذر إرسال الرسالة عبر Brevo." }, 502);
     }
   }
 
@@ -365,8 +335,8 @@ Deno.serve(async (req) => {
     if (!(await loadUsers())) return json({ error: "Could not load user accounts." }, 500);
     if (usersTruncated) return json({ error: "Recipient list exceeds the safe 10,000-account limit. No announcement was sent." }, 503);
     if (!subject || !message) return json({ error: "Subject and message are required." }, 400);
-    if (!Deno.env.get("GOOGLE_CLIENT_ID") || !Deno.env.get("GOOGLE_CLIENT_SECRET") || !Deno.env.get("GOOGLE_REFRESH_TOKEN") || !Deno.env.get("GOOGLE_SENDER_EMAIL")) {
-      return json({ error: "إرسال Gmail غير مُعد بعد. أضف إعدادات Google OAuth في Supabase أولًا." }, 503);
+    if (!Deno.env.get("BREVO_API_KEY")) {
+      return json({ error: "إرسال البريد غير مُعد بعد. أضف مفتاح Brevo في إعدادات Supabase أولًا." }, 503);
     }
 
     const recipientsByEmail = new Map<string, (typeof users)[number]>();
@@ -387,10 +357,10 @@ Deno.serve(async (req) => {
       const batch = recipients.slice(i, i + 5);
       const results = await Promise.all(batch.map(async (user) => {
         try {
-          await sendGmailMessage(user.email || "", subject, message + "\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.");
+          await sendBrevoMessage(user.email || "", subject, message + "\n\nيمكنك إيقاف تحديثات البريد من إعدادات حسابك على JustCinema.");
           return { user, ok: true };
         } catch (error) {
-          console.error("announcement Gmail delivery failed", { status: "failed", reason: error instanceof Error ? error.message : "unknown" });
+          console.error("announcement Brevo delivery failed", { status: "failed", reason: error instanceof Error ? error.message : "unknown" });
           return { user, ok: false };
         }
       }));
@@ -402,7 +372,7 @@ Deno.serve(async (req) => {
       sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), subject,
       status: failed ? (sent ? "partial" : "failed") : "sent",
     });
-    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset, provider: "gmail" });
+    return json({ sent, failed, remaining: Math.max(0, allRecipients.length - nextOffset), nextOffset, provider: "brevo" });
   }
 
   return json({ error: "Unknown action." }, 400);
