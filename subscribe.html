@@ -46,6 +46,17 @@
     .sub-plan .price { font-size: 1.15rem; font-weight: 900; }
     .sub-plan small { font-size: .74rem; color: var(--muted); }
     .sub-plan[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: rgba(139,92,246,.16); }
+    .pay-methods { display: grid; gap: 8px; margin: 4px 0 14px; }
+    .pay-method { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255,255,255,.035); }
+    .pay-method b { display: block; font-size: .84rem; }
+    .pay-method small { display: block; font-size: .73rem; color: var(--muted); margin-top: 2px; }
+    .pay-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+    .pay-dot.vodafone { background: #e60000; }
+    .pay-dot.instapay { background: #7c3aed; }
+    .pay-dot.etisalat { background: #16a34a; }
+    .pay-dot.orange { background: #ff7900; }
+    .pay-dot.we { background: #8b5cf6; }
     .pay-to { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       margin-top: 14px; padding: 12px; border-radius: 14px; border: 1px dashed rgba(255,209,102,.5); background: rgba(255,209,102,.07); }
     .pay-to .num { font-size: 1.25rem; font-weight: 900; letter-spacing: .04em; direction: ltr; }
@@ -86,9 +97,36 @@
       <p class="hint">الدفع بفودافون كاش. المبلغ ثابت لكل خطة، والنقط بتتضاف على حسابك بعد ما نراجع التحويل.</p>
       <div class="plans" id="sub-plans" role="group" aria-label="خطط الاشتراك"></div>
 
+    </section>
+
+    <section class="card">
+      <h2>٢. طرق الدفع</h2>
+      <p class="hint">كل الطرق دي توصل لنفس المحفظة. اختار اللي أسهل لك، وحوّل مبلغ الخطة بالظبط.</p>
+      <div class="pay-methods">
+        <div class="pay-method">
+          <span class="pay-dot vodafone"></span>
+          <div><b>فودافون كاش</b><small>من تطبيق أنا فودافون أو أي فرع</small></div>
+        </div>
+        <div class="pay-method">
+          <span class="pay-dot instapay"></span>
+          <div><b>إنستاباي</b><small>من حسابك البنكي للمحفظة</small></div>
+        </div>
+        <div class="pay-method">
+          <span class="pay-dot etisalat"></span>
+          <div><b>اتصالات money</b><small>تحويل لمحفظة فودافون كاش</small></div>
+        </div>
+        <div class="pay-method">
+          <span class="pay-dot orange"></span>
+          <div><b>أورنج كاش</b><small>تحويل لمحفظة فودافون كاش</small></div>
+        </div>
+        <div class="pay-method">
+          <span class="pay-dot we"></span>
+          <div><b>WE Pay</b><small>تحويل لمحفظة فودافون كاش</small></div>
+        </div>
+      </div>
       <div class="pay-to">
         <div>
-          <small>حوّل المبلغ على رقم فودافون كاش</small>
+          <small>المحفظة اللي بيوصل عليها التحويل</small>
           <div class="num" id="sub-vodafone">01017898364</div>
         </div>
         <button type="button" id="sub-copy">انسخ</button>
@@ -98,7 +136,7 @@
     <section class="card" id="sub-pending" hidden></section>
 
     <section class="card" id="sub-form">
-      <h2>٢. سجّل التحويل</h2>
+      <h2>٣. سجّل التحويل</h2>
       <p class="hint">المبلغ المطلوب: <b id="sub-amount">٢٠ ج.م</b> — اكتب الرقم اللي حوّلت منه ورقم العملية اللي ظهر في رسالة فودافون.</p>
       <form id="sub-form-el" novalidate>
         <label class="field" for="sub-sender">الرقم اللي حوّلت منه</label>
