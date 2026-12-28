@@ -76,6 +76,9 @@
   }
 
   function render(names) {
+    // a refresh replaces the strip instead of stacking a second one
+    var old = document.getElementById('jc-vip');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     if (!names || !names.length) return;
     injectStyle();
     var parts = strip();
@@ -108,6 +111,10 @@
       })
       .catch(function () { /* no table, no strip, no noise */ });
   }
+
+  // Anything that grants a VIP calls this to re-read the table, so the strip
+  // always shows exactly what vip_names holds.
+  window.JC_VIP_REFRESH = load;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
