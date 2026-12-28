@@ -32,6 +32,8 @@
     {
       key: 'vodafone',
       name: 'فودافون كاش',
+      short: 'فودافون',
+      mark: 'assets/brands/vodafone.svg',
       dot: 'vodafone',
       sub: 'من تطبيق أنا فودافون أو أي فرع',
       ussd: '*9*7#',
@@ -46,6 +48,8 @@
     {
       key: 'instapay',
       name: 'إنستاباي',
+      short: 'إنستاباي',
+      mark: 'assets/brands/instapay.png',
       dot: 'instapay',
       sub: 'من حسابك البنكي للمحفظة',
       ussd: '',
@@ -60,6 +64,8 @@
     {
       key: 'etisalat',
       name: 'اتصالات money',
+      short: 'اتصالات',
+      mark: 'assets/brands/etisalat.svg',
       dot: 'etisalat',
       sub: 'تحويل لمحفظة فودافون كاش',
       ussd: '*777*1#',
@@ -74,6 +80,8 @@
     {
       key: 'orange',
       name: 'أورنج كاش',
+      short: 'أورنج',
+      mark: 'assets/brands/orange.svg',
       dot: 'orange',
       sub: 'تحويل لمحفظة فودافون كاش',
       ussd: '*7115#',
@@ -88,6 +96,9 @@
     {
       key: 'we',
       name: 'WE Pay',
+      short: 'WE Pay',
+      badge: 'WE',
+      colour: '#7c3aed',
       dot: 'we',
       sub: 'تحويل لمحفظة فودافون كاش',
       ussd: '*7*2#',
@@ -137,21 +148,25 @@
       btn.type = 'button';
       btn.className = 'pay-method';
       btn.setAttribute('data-method', method.key);
-      var dot = document.createElement('span');
-      dot.className = 'pay-dot ' + method.dot;
-      var text = document.createElement('div');
-      var title = document.createElement('b');
-      title.textContent = method.name;
-      var sub = document.createElement('small');
-      sub.textContent = method.sub;
-      text.appendChild(title);
-      text.appendChild(sub);
-      var go = document.createElement('span');
-      go.className = 'pay-go';
-      go.textContent = '‹';
-      btn.appendChild(dot);
-      btn.appendChild(text);
-      btn.appendChild(go);
+      btn.setAttribute('aria-label', method.name);
+      if (method.mark) {
+        var img = document.createElement('img');
+        img.className = 'pay-mark';
+        img.src = method.mark;
+        img.alt = '';
+        img.loading = 'lazy';
+        btn.appendChild(img);
+      } else {
+        var badge = document.createElement('span');
+        badge.className = 'pay-badge';
+        badge.style.background = method.colour || '#8b5cf6';
+        badge.textContent = method.badge || 'WE';
+        btn.appendChild(badge);
+      }
+      var name = document.createElement('span');
+      name.className = 'pay-name';
+      name.textContent = method.short || method.name;
+      btn.appendChild(name);
       btn.addEventListener('click', function () { openSheet(method); });
       host.appendChild(btn);
     });

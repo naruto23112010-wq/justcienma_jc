@@ -46,12 +46,21 @@
     .sub-plan .price { font-size: 1.15rem; font-weight: 900; }
     .sub-plan small { font-size: .74rem; color: var(--muted); }
     .sub-plan[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: rgba(139,92,246,.16); }
-    .pay-methods { display: grid; gap: 8px; margin: 4px 0 14px; }
-    .pay-method { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: rgba(255,255,255,.035); width: 100%;
-      text-align: start; color: inherit; font: inherit; cursor: pointer; }
-    .pay-method:hover, .pay-method:focus-visible { border-color: var(--accent); background: rgba(139,92,246,.12); }
-    .pay-method .pay-go { margin-inline-start: auto; color: var(--muted); font-size: .9rem; }
+    .pay-methods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 2px 0 10px; }
+    .pay-method { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px;
+      padding: 8px 4px 7px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.04); color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+    .pay-method:hover, .pay-method:focus-visible { border-color: var(--accent); background: rgba(139,92,246,.14); }
+    .pay-method .pay-mark { width: 22px; height: 22px; object-fit: contain; display: block; }
+    .pay-method .pay-badge { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center;
+      justify-content: center; font-size: .58rem; font-weight: 900; color: #fff; letter-spacing: -.02em; }
+    .pay-method .pay-name { font-size: .64rem; line-height: 1.2; text-align: center; color: var(--muted);
+      overflow-wrap: anywhere; }
+    @media (max-width: 400px) {
+      .pay-method { padding: 7px 3px 6px; }
+      .pay-method .pay-name { font-size: .58rem; }
+      .pay-method .pay-mark, .pay-method .pay-badge { width: 20px; height: 20px; }
+    }
     .pay-sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
     .pay-sheet[hidden] { display: none; }
     .pay-sheet-backdrop { position: absolute; inset: 0; background: rgba(3,3,10,.72); backdrop-filter: blur(3px); }
@@ -117,6 +126,8 @@
       <a href="index.html">الرئيسية</a>
     </div>
 
+    <div data-jc-vip-status-card hidden></div>
+
     <section class="card">
       <h2>١. اختار الخطة</h2>
       <p class="hint">الدفع بفودافون كاش. المبلغ ثابت لكل خطة، والنقط بتتضاف على حسابك بعد ما نراجع التحويل.</p>
@@ -181,7 +192,8 @@
     </div>
   </div>
 
-  <script src="jc-subscribe.js?v=1"></script>
+  <script src="jc-status.js?v=1" defer></script>
+  <script src="jc-subscribe.js?v=2"></script>
   <script src="jc-presence.js?v=1" defer></script>
 </body>
 </html>

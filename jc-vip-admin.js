@@ -40,7 +40,9 @@
     payout_not_pending: 'الطلب ده مش مستني تحويل.',
     redemption_not_found: 'الطلب مش موجود.',
     invalid_points: 'عدد النقط مش صحيح.',
-    invalid_months: 'عدد الشهور لازم يكون من ١ إلى ٢٤.',
+    invalid_months: 'عدد الشهور مش صحيح.',
+    invalid_days: 'المدة لازم تكون من ١ إلى ٣٦٥٠ يوم.',
+    invalid_duration: 'حدد مدة للاشتراك.',
     reason_required: 'اكتب سبب المنح.',
     vip_record_not_found: 'مفيش سجل VIP على الحساب ده. امنحه VIP الأول.'
   };
@@ -148,9 +150,9 @@
   var grantKey = '';
 
   var PLANS = [
-    { code: 'monthly', label: 'شهري', price: 20, points: 10, note: '٢٠ ج.م — ١٠ نقط' },
-    { code: 'annual', label: 'سنوي', price: 240, points: 50, note: '٢٤٠ ج.م — ٥٠ نقط' },
-    { code: 'free', label: 'مجاني', price: 0, points: 0, note: 'بدون دفع وبدون نقط' }
+    { code: 'monthly', label: 'شهري', price: 20, points: 10, days: 30, note: '٢٠ ج.م — ١٠ نقط' },
+    { code: 'annual', label: 'سنوي', price: 240, points: 50, days: 365, note: '٢٤٠ ج.م — ٥٠ نقط' },
+    { code: 'free', label: 'مجاني', price: 0, points: 0, days: 30, note: 'بدون دفع وبدون نقط' }
   ];
   var giftAccount = null;
 
@@ -192,8 +194,9 @@
       + '  <div class="jc-vipadm-preview" id="jc-vipadm-preview" hidden></div>'
       + '  <div class="jc-vipadm-label" id="jc-vipadm-plan-label">نوع الاشتراك</div>'
       + '  <div class="jc-vipadm-plans" id="jc-vipadm-plans" role="group" aria-labelledby="jc-vipadm-plan-label"></div>'
-      + '  <div class="jc-vipadm-row" id="jc-vipadm-months-row" hidden>'
-      + '    <input id="jc-vipadm-months" type="number" min="1" max="24" step="1" value="1" inputmode="numeric" aria-label="عدد الشهور">'
+      + '  <label class="jc-vipadm-label" for="jc-vipadm-days">المدة بالأيام</label>'
+      + '  <div class="jc-vipadm-row">'
+      + '    <input id="jc-vipadm-days" type="number" min="1" max="3650" step="1" value="30" inputmode="numeric" aria-label="المدة بالأيام">'
       + '  </div>'
       + '  <div class="jc-vipadm-row">'
       + '    <button type="button" id="jc-vipadm-add">منح VIP</button>'
@@ -423,11 +426,13 @@
     if (!grantKey) grantKey = newKey();
     if (btn) btn.disabled = true;
     msg('لحظة...');
+    var days = parseInt((document.getElementById('jc-vipadm-days') || {}).value, 10);
+    if (!Number.isInteger(days) || days < 1 || days > 3650) { msg('اكتب مدة صحيحة بالأيام (١ إلى ٣٦٥٠).', 'bad'); if (btn) btn.disabled = false; return; }
     var payload = selectedPlan === 'free'
       ? {
           action: 'grant-free-subscription',
           userId: selectedAccount.id,
-          months: Math.max(1, Math.min(24, parseInt((document.getElementById('jc-vipadm-months') || {}).value, 10) || 1)),
+          days: days,
           idempotencyKey: grantKey,
           displayName: typed,
           emoji: selectedEmoji
@@ -437,6 +442,7 @@
           userId: selectedAccount.id,
           email: selectedAccount.email || '',
           plan: selectedPlan,
+          days: days,
           idempotencyKey: grantKey,
           displayName: typed,
           emoji: selectedEmoji
@@ -477,8 +483,8 @@
         Array.prototype.slice.call(host.querySelectorAll('[data-plan]')).forEach(function (other) {
           other.setAttribute('aria-pressed', other.getAttribute('data-plan') === selectedPlan ? 'true' : 'false');
         });
-        var months = document.getElementById('jc-vipadm-months-row');
-        if (months) months.hidden = selectedPlan !== 'free';
+        var daysEl = document.getElementById('jc-vipadm-days');
+        if (daysEl && plan.days) daysEl.value = String(plan.days);
       });
       host.appendChild(b);
     });

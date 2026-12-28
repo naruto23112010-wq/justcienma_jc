@@ -298,6 +298,8 @@ Deno.serve(async (req) => {
     const emoji = Array.from(String(body.emoji || "").trim()).slice(0, 4).join("");
     const plan = String(body.plan || "").trim().toLowerCase();
     const idempotencyKey = String(body.idempotencyKey || "").trim();
+    const days = body.days == null || body.days === "" ? null : Number(body.days);
+    if (days !== null && (!Number.isInteger(days) || days < 1 || days > 3650)) return json({ error: "invalid_days" }, 400);
     if (!isUuid(userId)) return json({ error: "user_required" }, 400);
     if (plan !== "monthly" && plan !== "annual") return json({ error: "plan_required" }, 400);
     if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
@@ -319,6 +321,7 @@ Deno.serve(async (req) => {
       p_actor_user_id: authData.user.id,
       p_display_name: displayName,
       p_emoji: emoji || null,
+      p_days: days,
     });
     if (grant.error) {
       console.error("atomic VIP/points grant failed", { code: grant.error.code || "unknown" });
@@ -392,17 +395,21 @@ Deno.serve(async (req) => {
 
   if (body.action === "grant-free-subscription") {
     const userId = String(body.userId || "").trim();
-    const months = Number(body.months);
+    const days = body.days == null || body.days === "" ? null : Number(body.days);
+    const months = body.months == null || body.months === "" ? null : Number(body.months);
     const idempotencyKey = String(body.idempotencyKey || "").trim();
     const displayName = String(body.displayName || "").trim().slice(0, 60);
     const emoji = Array.from(String(body.emoji || "").trim()).slice(0, 4).join("");
     if (!isUuid(userId)) return json({ error: "user_required" }, 400);
-    if (!Number.isInteger(months) || months < 1 || months > 24) return json({ error: "invalid_months" }, 400);
+    if (days === null && months === null) return json({ error: "invalid_duration" }, 400);
+    if (days !== null && (!Number.isInteger(days) || days < 1 || days > 3650)) return json({ error: "invalid_days" }, 400);
+    if (months !== null && (!Number.isInteger(months) || months < 1 || months > 120)) return json({ error: "invalid_months" }, 400);
     if (!isUuid(idempotencyKey)) return json({ error: "idempotency_key_required" }, 400);
 
     const granted = await adminClient.rpc("jc_grant_free_subscription", {
       p_user_id: userId,
       p_months: months,
+      p_days: days,
       p_idempotency_key: idempotencyKey,
       p_actor_user_id: authData.user.id,
       p_display_name: displayName || null,
@@ -414,7 +421,7 @@ Deno.serve(async (req) => {
     }
     const result = granted.data as Record<string, unknown> | null;
     if (!result || result.ok !== true) return json({ error: String(result?.error || "free_grant_failed") }, 400);
-    await writeAudit("subscription.free_grant", userId, { months, subscriptionId: result.subscription_id, idempotent: result.idempotent });
+    await writeAudit("subscription.free_grant", userId, { days, months, subscriptionId: result.subscription_id, idempotent: result.idempotent });
     return json(result);
   }
 
