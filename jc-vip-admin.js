@@ -445,9 +445,11 @@
       if (btn) btn.disabled = false;
       grantKey = '';
       drawList(data);
-      var points = data && data.pointsAwarded != null ? Number(data.pointsAwarded) : 0;
+      var points = data && (data.pointsAwarded != null ? data.pointsAwarded : data.points_awarded) != null
+        ? Number(data.pointsAwarded != null ? data.pointsAwarded : data.points_awarded) : 0;
       var balance = data && data.balance != null ? Number(data.balance) : null;
-      var until = data && data.endsAt ? ' لحد ' + new Date(data.endsAt).toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      var endsAt = data && (data.endsAt || data.ends_at);
+      var until = endsAt ? ' لحد ' + new Date(endsAt).toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
       msg('تم. الحساب بقى VIP' + until + (points ? ' واتضاف له ' + points + ' نقط' : '')
         + (balance != null ? ' (الرصيد بقى ' + balance + ' نقطة)' : '') + '.', 'good');
       clearPick();
