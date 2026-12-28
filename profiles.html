@@ -134,6 +134,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn" href="index.html">← الرئيسية</a>
         <a class="btn" href="my-profiles.html">بروفايلاتي</a>
+        <a class="btn owner-only" href="admin.html" hidden style="display:none">الأدمن</a>
         <a class="btn" href="reports.html">البلاغات</a>
       </div>
     </div>
@@ -707,15 +708,33 @@
       updateProfileAccess();
       render();
     };
+    // The admin link is for the owner only: it appears after the role check, never before.
+    function applyProfilesOwnerVisibility(isOwner) {
+      document.querySelectorAll('.owner-only').forEach((el) => {
+        el.hidden = !isOwner;
+        el.style.display = isOwner ? 'inline-flex' : 'none';
+      });
+    }
+    async function refreshProfilesOwner() {
+      if (!profilesSupabase || !profilesUser) { applyProfilesOwnerVisibility(false); return; }
+      try {
+        const { data } = await profilesSupabase.from('admin_roles').select('role').eq('user_id', profilesUser.id).maybeSingle();
+        applyProfilesOwnerVisibility(data?.role === 'owner');
+      } catch (error) {
+        applyProfilesOwnerVisibility(false);
+      }
+    }
     if (profilesSupabase) {
       profilesSupabase.auth.onAuthStateChange((event,session) => {
         profilesUser = session?.user || null;
         updateProfileAccess();
+        refreshProfilesOwner();
         render();
       });
       profilesSupabase.auth.getSession().then(({data}) => {
         profilesUser = data.session?.user || null;
         updateProfileAccess();
+        refreshProfilesOwner();
         render();
       });
     } else {
