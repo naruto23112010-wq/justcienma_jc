@@ -83,7 +83,7 @@
     }
     var name = document.createElement('span');
     name.className = 'jc-vipchip-name';
-    name.textContent = String(vip.displayName || vip.name || '').trim();
+    name.textContent = String(vip.display_name || vip.displayName || vip.name || '').trim();
     chip.appendChild(name);
     var mark = document.createElement('span');
     mark.className = 'jc-vipchip-mark';
