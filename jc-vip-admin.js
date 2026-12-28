@@ -12,6 +12,16 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
 
+  // The admin code is typed by him. Once the database has accepted it, it is
+  // remembered on this device only, so he does not retype it every time.
+  var CODE_KEY = 'jc_vip_code_v1';
+  function savedCode() {
+    try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; }
+  }
+  function saveCode(c) {
+    try { if (c) localStorage.setItem(CODE_KEY, c); else localStorage.removeItem(CODE_KEY); } catch (e) { /* ignore */ }
+  }
+
   var client = null;
   function sb() {
     if (client) return client;
@@ -36,6 +46,8 @@
       + 'background:var(--accent,#2a6df4);color:#fff;font-weight:800;font-size:.82rem;cursor:pointer}'
       + '.jc-vipadm button.ghost{background:transparent;color:inherit}'
       + '.jc-vipadm button:disabled{opacity:.55;cursor:default}'
+      + '.jc-vipadm-forget{font-size:.74rem;margin:-2px 0 8px}'
+      + '.jc-vipadm-forget a{color:inherit;opacity:.65;text-decoration:underline}'
       + '.jc-vipadm-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}'
       + '.jc-vipadm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;border-radius:999px;'
       + 'background:var(--surface,#1d1d1d);border:1px solid var(--border,#2a2a2a);font-size:.8rem;font-weight:700}'
@@ -67,6 +79,7 @@
       + '  <input id="jc-vipadm-name" type="text" autocomplete="off" placeholder="اسم العضو">'
       + '  <button type="button" id="jc-vipadm-add">أضف VIP</button>'
       + '</div>'
+      + '<div class="jc-vipadm-forget"><a href="#" id="jc-vipadm-forget">نسيت الكود</a></div>'
       + '<div class="jc-vipadm-list" id="jc-vipadm-list"></div>'
       + '<div class="jc-vipadm-msg" id="jc-vipadm-msg"></div>';
     return wrap;
@@ -128,6 +141,7 @@
       if (res.error) { msg('خطأ من قاعدة البيانات: ' + res.error.message, 'bad'); return; }
       var out = res.data || {};
       if (out.ok) {
+        saveCode(code);
         var nameEl = document.getElementById('jc-vipadm-name');
         if (action === 'grant' && nameEl) nameEl.value = '';
         msg(action === 'grant' ? 'تم. الاسم بقى VIP.' : 'تم. الاسم اتشال من الـ VIP.', 'good');
@@ -150,6 +164,19 @@
     var p = panel();
     var main = document.querySelector('main') || document.body;
     if (main.firstChild) main.insertBefore(p, main.firstChild); else main.appendChild(p);
+
+    var codeEl = document.getElementById('jc-vipadm-code');
+    if (codeEl && !codeEl.value) codeEl.value = savedCode();
+
+    var forget = document.getElementById('jc-vipadm-forget');
+    if (forget) {
+      forget.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        saveCode('');
+        if (codeEl) codeEl.value = '';
+        msg('الكود اتشال من الجهاز ده.', 'good');
+      });
+    }
 
     var addBtn = document.getElementById('jc-vipadm-add');
     if (addBtn) {
