@@ -1,22 +1,15 @@
-/* JustCinema extras: private profiles, VIP badges, and the announcement bar.
+/* JustCinema extras: VIP badges and the announcement bar.
  *
- * Additive on purpose. Nothing here edits an existing component: the profile
- * picker is already built by the page, so this only reads it, hides what the
- * visitor hid, marks what is locked, and adds a small manager for the two
- * states. Badges are appended next to names. The notice is its own strip,
- * stacked above the ticker so the two never overlap.
+ * Additive on purpose. Nothing here edits an existing component: badges are
+ * appended next to names, and the notice is its own strip, stacked above the
+ * ticker so the two never overlap.
  */
 (function () {
   'use strict';
 
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
-  var LIST_KEY = 'jc_profiles_list_v1';
 
-  function readList() {
-    try { var l = JSON.parse(localStorage.getItem(LIST_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
-  }
-  function writeList(list) { try { localStorage.setItem(LIST_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ } }
   function norm(s) { return String(s || '').trim().toLowerCase(); }
 
   function style() {
@@ -27,16 +20,6 @@
       + '.jc-badge{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;'
       + 'font-size:.62rem;font-weight:900;letter-spacing:.4px;background:linear-gradient(120deg,var(--gold),#f59e0b);'
       + 'color:#1a1205;vertical-align:middle}'
-      + '.jc-lock{display:inline-block;margin-inline-start:6px;font-size:.72rem;opacity:.85}'
-      + '.jc-prof-manage{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;'
-      + 'border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:800;cursor:pointer}'
-      + '.jc-prof-panel{position:fixed;inset:auto 12px 24px 12px;z-index:9999;background:var(--surface);color:var(--text);'
-      + 'border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);max-height:70vh;overflow:auto}'
-      + '.jc-prof-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}'
-      + '.jc-prof-row:last-child{border-bottom:0}'
-      + '.jc-prof-row button{margin-inline-start:6px;padding:6px 10px;border-radius:9px;border:1px solid var(--border);'
-      + 'background:var(--card);color:var(--text);font-size:.76rem;cursor:pointer}'
-      + '.jc-prof-note{margin:8px 0 0;font-size:.72rem;opacity:.75;line-height:1.5}'
       + '.jc-notice{position:relative;display:none;align-items:center;justify-content:center;gap:10px;'
       + 'padding:9px 40px 9px 14px;font-size:.82rem;font-weight:700;text-align:center;'
       + 'background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff;border-bottom:1px solid var(--border)}'
@@ -50,96 +33,11 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* ---------------------------------------------------- private profiles */
+  /* ------------------------------------------------------- profile gate */
 
   function gateCards() {
     var grid = document.getElementById('jc-gate-grid');
     return grid ? Array.prototype.slice.call(grid.querySelectorAll('[data-gate-profile]')) : [];
-  }
-
-  function cardName(card) {
-    var s = card.querySelector('strong');
-    return s ? s.textContent.trim() : '';
-  }
-
-  function applyHiddenAndLocks() {
-    var list = readList();
-    gateCards().forEach(function (card) {
-      var name = cardName(card);
-      var p = list.find(function (x) { return norm(x.name) === norm(name); });
-      if (!p) return;
-      if (p.hidden) { card.style.display = 'none'; return; }
-      if ((p.pin || p.pinHash) && !card.querySelector('.jc-lock')) {
-        var lock = document.createElement('span');
-        lock.className = 'jc-lock';
-        lock.textContent = '🔒';
-        lock.title = 'بروفايل مقفول';
-        (card.querySelector('strong') || card).appendChild(lock);
-      }
-    });
-  }
-
-  function manager() {
-    var actions = document.querySelector('#jc-profile-gate .gate-actions');
-    if (!actions || document.getElementById('jc-prof-manage')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'jc-prof-manage';
-    btn.className = 'jc-prof-manage';
-    btn.textContent = '⚙️ خصوصية البروفايلات';
-    btn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      openPanel();
-    });
-    actions.appendChild(btn);
-  }
-
-  function openPanel() {
-    var old = document.getElementById('jc-prof-panel');
-    if (old) { old.remove(); return; }
-    var list = readList();
-    var panel = document.createElement('div');
-    panel.className = 'jc-prof-panel';
-    panel.id = 'jc-prof-panel';
-    if (!list.length) {
-      panel.textContent = 'مفيش بروفايلات لسه.';
-    }
-    list.forEach(function (p, i) {
-      var row = document.createElement('div');
-      row.className = 'jc-prof-row';
-      var label = document.createElement('span');
-      label.textContent = p.name + (p.hidden ? ' (مخفي)' : '') + ((p.pin || p.pinHash) ? ' 🔒' : '');
-      var tools = document.createElement('span');
-      var lockBtn = document.createElement('button');
-      lockBtn.type = 'button';
-      lockBtn.textContent = (p.pin || p.pinHash) ? 'شيل الكود' : 'كود ٤ أرقام';
-      lockBtn.addEventListener('click', function () {
-        if (p.pin || p.pinHash) { delete p.pin; delete p.pinHash; }
-        else {
-          var pin = prompt('اكتب ٤ أرقام لبروفايل ' + p.name + ':') || '';
-          if (!/^\d{4}$/.test(pin)) { alert('لازم ٤ أرقام بالظبط.'); return; }
-          p.pin = pin;
-        }
-        list[i] = p; writeList(list); openPanel(); openPanel(); applyHiddenAndLocks();
-      });
-      var hideBtn = document.createElement('button');
-      hideBtn.type = 'button';
-      hideBtn.textContent = p.hidden ? 'أظهر' : 'اخفي';
-      hideBtn.addEventListener('click', function () {
-        p.hidden = !p.hidden;
-        list[i] = p; writeList(list); openPanel(); openPanel(); applyHiddenAndLocks();
-      });
-      tools.appendChild(lockBtn);
-      tools.appendChild(hideBtn);
-      row.appendChild(label);
-      row.appendChild(tools);
-      panel.appendChild(row);
-    });
-    var note = document.createElement('p');
-    note.className = 'jc-prof-note';
-    note.textContent = 'الـ VIP بيتحدد من جدول vip_names نفسه. الشارة وشريط الأسماء بيقروا من نفس الجدول، فالاسم بيظهر لكل الزوار.';
-    panel.appendChild(note);
-    document.body.appendChild(panel);
   }
 
   /* --------------------------------------------------------- vip grants */
@@ -321,14 +219,12 @@
 
   function boot() {
     style();
-    manager();
-    applyHiddenAndLocks();
     applyBadges();
     loadNotice();
-    // the gate rebuilds itself when the visitor manages profiles
+    // the gate rebuilds itself when the page re-renders the cards
     var grid = document.getElementById('jc-gate-grid');
     if (grid && window.MutationObserver) {
-      var mo = new MutationObserver(function () { applyHiddenAndLocks(); applyBadges(); });
+      var mo = new MutationObserver(function () { applyBadges(); });
       mo.observe(grid, { childList: true });
     }
   }
