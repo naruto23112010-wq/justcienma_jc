@@ -44,14 +44,18 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
 <section class="panel" id="jc-party-checking"><p class="muted">بنتأكد من حسابك...</p></section>
 
 <section class="panel gate hidden" id="jc-party-gate">
-  <h1>🍿 المشاهدة الجماعية لأعضاء <span class="badge">VIP</span></h1>
-  <p class="muted">الغرف الجماعية فيها مشغل مشترك وشات وعداد بداية واحد للكل، وهي متاحة لأعضاء VIP بس. سجّل دخولك بحساب VIP أو كلّم صاحب الموقع يفعّل عضويتك.</p>
-  <p class="muted"><a href="index.html">ارجع للرئيسية</a> أو <a href="profiles.html">سجّل دخولك من صفحة البروفايلات</a>.</p>
+  <h1>🍿 انضم لغرفة <span class="badge">VIP</span></h1>
+  <p class="muted">عمل الغرف الجماعية متاح لأعضاء VIP. لكن لو صاحبك بعتلك كود غرفة أو رابطها، تقدر تدخل وتتفرج وتتكلم معاهم عادي، من غير عضوية.</p>
+  <div class="row" style="margin-top:12px">
+    <input id="jc-party-gate-code" maxlength="8" placeholder="كود الغرفة" aria-label="كود الغرفة">
+    <button id="jc-party-gate-join" type="button">انضم</button>
+  </div>
+  <p class="muted" style="margin-top:12px">عايز تعمل غرفة بنفسك؟ <a href="profiles.html">سجّل دخولك بحساب VIP</a> أو كلّم صاحب الموقع يفعّل عضويتك.</p>
 </section>
 
 <section class="panel hidden" id="jc-party-lobby">
   <h1>🍿 مشاهدة جماعية</h1>
-  <p class="muted" id="jc-party-lobby-copy">اعمل غرفة وابعت رابطها لأصحابك: هتشوفوا نفس العمل، تتكلموا في شات واحد، وتبدأوا مع بعض بعداد واحد.</p>
+  <p class="muted" id="jc-party-lobby-copy">اعمل غرفة وابعت رابطها لأصحابك، حتى اللي مش VIP: الغرفة بتفتح على نفس العمل، فيها شات واحد، وعداد 30 ثانية بيبدأ لوحده عشان كلكم تدوسوا تشغيل في نفس اللحظة. كل واحد يختار سيرفره براحته في أي وقت.</p>
   <div class="row" style="margin-top:12px">
     <button class="gold" id="jc-party-create" type="button">اعمل غرفة جديدة</button>
   </div>
@@ -135,17 +139,32 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
     if (event.key === 'Enter') { event.preventDefault(); document.getElementById('jc-party-join').click(); }
   });
 
+  document.getElementById('jc-party-gate-join').addEventListener('click', function () {
+    var code = String(document.getElementById('jc-party-gate-code').value || '').trim().toUpperCase();
+    if (!code) { say('اكتب كود الغرفة الأول.'); return; }
+    openRoom(code, false);
+  });
+
+  document.getElementById('jc-party-gate-code').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); document.getElementById('jc-party-gate-join').click(); }
+  });
+
   (async function boot() {
     var vip = { vip: false };
     try { vip = await window.JCVip.status(); } catch (error) { /* treated as not VIP */ }
     checking.classList.add('hidden');
-    if (!vip || !vip.vip) {
-      gate.classList.remove('hidden');
-      return;
-    }
+
+    // Joining is open to anyone with the link or the code: a VIP sends the room
+    // to friends who are not VIP, and they watch and talk like everyone else.
     var roomCode = String(params.get('room') || '').trim().toUpperCase();
     if (roomCode) {
       openRoom(roomCode, false);
+      return;
+    }
+
+    // Only creating a room needs VIP.
+    if (!vip || !vip.vip) {
+      gate.classList.remove('hidden');
       return;
     }
     lobby.classList.remove('hidden');

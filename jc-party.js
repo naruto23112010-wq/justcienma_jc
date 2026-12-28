@@ -59,6 +59,11 @@
       + '.jcparty-clock.ready strong{color:#fde68a}'
       + '.jcparty-clock span{font-size:.78rem;color:#c7d5ea;line-height:1.5}'
       + '.jcparty-controls{display:flex;flex-wrap:wrap;gap:8px}'
+      + '.jcparty-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;'
+      + 'border:0;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;'
+      + 'font:inherit;font-size:.95rem;font-weight:950;cursor:pointer}'
+      + '.jcparty-play.live{box-shadow:0 0 0 3px rgba(251,191,36,.35);animation:jcpartyPulse 1.6s ease-in-out infinite}'
+      + '@keyframes jcpartyPulse{0%,100%{box-shadow:0 0 0 3px rgba(251,191,36,.25)}50%{box-shadow:0 0 0 8px rgba(251,191,36,.12)}}'
       + '.jcparty-note{margin:0;font-size:.72rem;color:#9aabc3;line-height:1.6}'
       + '.jcparty-chat{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0;'
       + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55)}'
@@ -161,6 +166,7 @@
       + '      <div class="jcparty-title" data-title>مستنيين صاحب الغرفة يختار العمل...</div>'
       + '      <div class="jcparty-frame"><div class="jcparty-placeholder" data-placeholder>المشغل هيظهر هنا لما الغرفة تبدأ.</div></div>'
       + '      <div class="jcparty-servers" data-servers hidden></div>'
+      + '      <button class="jcparty-play" type="button" data-play>▶ شغّل المشغل</button>'
       + '      <div class="jcparty-clock" data-clock><strong data-clock-value>--:--</strong><span data-clock-copy>لسه مفيش ميعاد بداية.</span></div>'
       + '      <div class="jcparty-controls" data-controls hidden>'
       + '        <button class="jcparty-btn gold" type="button" data-start-30>ابدأ بعد 30 ثانية</button>'
@@ -188,6 +194,7 @@
     var clockValue = root.querySelector('[data-clock-value]');
     var clockCopy = root.querySelector('[data-clock-copy]');
     var controlsEl = root.querySelector('[data-controls]');
+    var playEl = root.querySelector('[data-play]');
     var messagesEl = root.querySelector('[data-messages]');
     var form = root.querySelector('[data-form]');
     var input = root.querySelector('[data-input]');
@@ -285,18 +292,19 @@
         clockCopy.textContent = 'كلنا هندوس تشغيل مع بعض لما العداد يخلص.';
       } else {
         clockEl.classList.add('ready');
-        clockValue.textContent = 'ابدأ';
-        clockCopy.textContent = 'دوس تشغيل جوه المشغل دلوقتي. اتأخرت؟ اضغط على السيرفر تاني عشان يعيد التحميل.';
+        clockValue.textContent = 'دوس تشغيل';
+        clockCopy.textContent = 'العداد خلص. دوس على الزر الدهبي تحت عشان يفتح مشغلك، وبعدها شغّل من جوه المشغل.';
+        playEl.classList.add('live');
+        playEl.textContent = state.loadedServer ? '↻ افتح المشغل تاني' : '▶ شغّل دلوقتي';
+        return;
       }
+      playEl.classList.remove('live');
+      playEl.textContent = state.loadedServer ? '↻ افتح المشغل تاني' : '▶ شغّل المشغل';
     }
 
     var ticker = setInterval(function () {
       renderClock();
       var left = state.startAt ? state.startAt - Date.now() : -1;
-      if (state.startAt && left <= 0 && !state.firedAt) {
-        state.firedAt = true;
-        if (state.title && state.title.id) loadServer(state.server);
-      }
       if (left > 0) state.firedAt = false;
     }, 250);
 
@@ -422,12 +430,16 @@
       addMessage('sys', '', 'البداية بعد 30 ثانية.');
     });
 
+    playEl.addEventListener('click', function () {
+      if (!state.title || !state.title.id) return;
+      loadServer(state.server);
+    });
+
     root.querySelector('[data-start-now]').addEventListener('click', function () {
       state.startAt = Date.now();
       state.firedAt = false;
       renderClock();
       channel.send({ type: 'broadcast', event: 'start', payload: { startAt: state.startAt, server: state.server } });
-      if (state.title && state.title.id) loadServer(state.server);
     });
 
     root.querySelector('[data-cancel]').addEventListener('click', function () {
@@ -447,6 +459,11 @@
     });
 
     if (state.title && state.title.id) renderTitle();
+
+    /* The room opens paused with the countdown already running: everyone sees
+       the same thirty seconds, then each person presses play on their own
+       player. Nothing here starts or pauses anyone else's video. */
+    if (state.host && !state.startAt) state.startAt = Date.now() + 30000;
     renderClock();
     membersEl.textContent = '1 في الغرفة';
 
