@@ -1,0 +1,114 @@
+/* JustCinema VIP ticker.
+ *
+ * Reads the approved VIP names from Supabase and scrolls them right to left in a
+ * strip under the top bar. If the table is empty, missing, or the request fails,
+ * nothing renders: no strip, no gap, no error.
+ *
+ * The table it expects is in supabase/vip_names.sql in this repo.
+ */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
+  var SPEED_PX_PER_SEC = 42;   // slow enough to read a name twice over
+
+  function css() {
+    return ''
+      + '.jc-vip{position:relative;overflow:hidden;display:none;'
+      + 'background:linear-gradient(90deg,var(--card),var(--surface));'
+      + 'border-bottom:1px solid var(--border);height:34px;align-items:center}'
+      + '.jc-vip.jc-vip-on{display:flex}'
+      + '.jc-vip-track{display:inline-flex;align-items:center;gap:26px;white-space:nowrap;'
+      + 'will-change:transform;animation:jc-vip-scroll linear infinite;padding-left:100%}'
+      + '.jc-vip-name{color:var(--gold);font-weight:800;font-size:.82rem;letter-spacing:.2px}'
+      + '.jc-vip-sep{color:var(--cyan);font-size:.7rem;opacity:.8}'
+      + '@keyframes jc-vip-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}'
+      + '@media (prefers-reduced-motion: reduce){.jc-vip-track{animation:none;padding-left:12px}}'
+      + '@media (max-width:640px){.jc-vip{height:30px}.jc-vip-name{font-size:.76rem}}';
+  }
+
+  function injectStyle() {
+    if (document.getElementById('jc-vip-style')) return;
+    var st = document.createElement('style');
+    st.id = 'jc-vip-style';
+    st.textContent = css();
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function strip() {
+    var bar = document.createElement('div');
+    bar.className = 'jc-vip';
+    bar.id = 'jc-vip';
+    bar.setAttribute('aria-label', 'أسماء الـ VIP');
+    var track = document.createElement('div');
+    track.className = 'jc-vip-track';
+    bar.appendChild(track);
+    return { bar: bar, track: track };
+  }
+
+  function fill(track, names) {
+    track.innerHTML = '';
+    names.forEach(function (n, i) {
+      if (i) {
+        var sep = document.createElement('span');
+        sep.className = 'jc-vip-sep';
+        sep.textContent = '✦';
+        track.appendChild(sep);
+      }
+      var span = document.createElement('span');
+      span.className = 'jc-vip-name';
+      span.textContent = n;
+      track.appendChild(span);
+    });
+  }
+
+  function place(bar) {
+    var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
+    if (topbar && topbar.parentNode) {
+      topbar.parentNode.insertBefore(bar, topbar.nextSibling);
+      return true;
+    }
+    var body = document.body;
+    if (!body) return false;
+    body.insertBefore(bar, body.firstChild);
+    return true;
+  }
+
+  function render(names) {
+    if (!names || !names.length) return;
+    injectStyle();
+    var parts = strip();
+    fill(parts.track, names);
+    if (!place(parts.bar)) return;
+    parts.bar.classList.add('jc-vip-on');
+    // one pass of the whole track, timed so the speed stays readable
+    requestAnimationFrame(function () {
+      var width = parts.track.scrollWidth || 600;
+      var secs = Math.max(12, Math.round(width / SPEED_PX_PER_SEC));
+      parts.track.style.animationDuration = secs + 's';
+    });
+  }
+
+  function load() {
+    // A page can hand the names in directly (used by the local preview).
+    if (Array.isArray(window.JC_VIP_DEMO)) { render(window.JC_VIP_DEMO); return; }
+    if (!window.fetch) return;
+    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name&active=eq.true&order=id.asc', {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+      }
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var names = (Array.isArray(rows) ? rows : [])
+          .map(function (r) { return r && r.name ? String(r.name).trim() : ''; })
+          .filter(Boolean);
+        render(names);
+      })
+      .catch(function () { /* no table, no strip, no noise */ });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
