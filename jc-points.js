@@ -111,6 +111,14 @@
       + '.jc-pts-line b{font-size:1.05rem;font-weight:900;color:#ffd166}'
       + '.jc-pts-line span{margin-inline-start:auto;font-size:.76rem;opacity:.75}'
       + '.jc-pts-line-wait{font-size:.78rem;opacity:.7}'
+      + '.jc-home-points{display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:8px 12px;'
+      + 'border-radius:999px;border:1px solid rgba(255,209,102,.38);background:rgba(255,209,102,.08);'
+      + 'color:inherit;text-decoration:none;font-size:.82rem;font-weight:700;line-height:1;max-width:100%;'
+           + 'white-space:nowrap;flex-wrap:nowrap;width:fit-content}'
+      + '.jc-home-points .ic{font-size:.95rem}'
+      + '.jc-home-points b{font-size:1rem;font-weight:900;color:#ffd166}'
+      + '.jc-home-points .go{margin-inline-start:2px;font-size:.76rem;opacity:.8;white-space:nowrap}'
+      + '@media(max-width:520px){.jc-home-points{font-size:.78rem;padding:7px 10px}.jc-home-points .go{font-size:.72rem}}'
       + '.jc-pts-msg.bad{color:#ff9a9a}'
       + '.jc-pts-msg.good{color:#5fd38d}';
   }
@@ -135,8 +143,24 @@
     return when ? base + ' • ' + when : base;
   }
 
+  // A compact balance for the home page: reads as part of the page, and only
+  // exists for a signed-in account.
+  function renderHome() {
+    var strips = document.querySelectorAll('[data-jc-points-home]');
+    if (!strips.length) return;
+    Array.prototype.slice.call(strips).forEach(function (strip) {
+      if (!state.loaded) { strip.hidden = true; return; }
+      strip.hidden = false;
+      strip.innerHTML = '<a class="jc-home-points" href="my-profiles.html#jc-points">'
+        + '<span class="ic" aria-hidden="true">⭐</span>'
+        + '<span><b>' + arNumber(state.balance) + '</b> نقطة</span>'
+        + '<span class="go">مكافآتك ←</span></a>';
+    });
+  }
+
   // A one-line balance for the account box, so the number is visible without opening a page.
   function renderLine() {
+    renderHome();
     var line = document.querySelector('[data-jc-points-line]');
     if (!line) return;
     if (state.loading || !state.loaded) { line.innerHTML = '<span class="jc-pts-line-wait">بجيب رصيد النقط...</span>'; return; }
@@ -265,6 +289,7 @@
       }
       if (mounted) mounted.hidden = true;
       if (line) line.hidden = true;
+      Array.prototype.slice.call(document.querySelectorAll('[data-jc-points-home]')).forEach(function (strip) { strip.hidden = true; });
       return;
     }
     loadTries = 0;
@@ -293,15 +318,25 @@
     });
   }
 
+  var styleInjected = false;
+
+  // The home strip and the account-box line need these styles too, and neither of
+  // them mounts the full card, so the stylesheet goes in on its own.
+  function ensureStyle() {
+    if (styleInjected) return;
+    styleInjected = true;
+    var style = document.createElement('style');
+    style.textContent = css();
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function mount() {
     if (mounted) return;
     // The full card goes only where a page asks for it; the account box gets the one-line balance.
     var host = document.querySelector('[data-jc-points]');
     if (!host) return;
 
-    var style = document.createElement('style');
-    style.textContent = css();
-    (document.head || document.documentElement).appendChild(style);
+    ensureStyle();
 
     var card = document.createElement('section');
     card.className = 'jc-pts';
@@ -313,6 +348,7 @@
   }
 
   function boot() {
+    ensureStyle();
     mount();
     renderLine();
     load();
