@@ -7,7 +7,9 @@
  * is moved.
  *
  * The picker is one small panel: a curated set of palettes, each shown as a
- * swatch of its own colours, and a custom colour with a real colour input. Every
+ * swatch of its own colours, and a custom colour picked inside the panel itself
+ * (hue strip plus a saturation/brightness area drawn in the site's own style, so
+ * no browser colour dialog ever opens). Every
  * palette is checked for contrast before it ships: body text on its background,
  * muted text on cards, white on the accent used by buttons, the light cyan that
  * carries dark text, and the gold badge. See tools/theme-contrast.mjs.
@@ -172,6 +174,34 @@
     return best;
   }
 
+  function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, h = 0;
+    if (d) {
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: max === 0 ? 0 : d / max, v: max };
+  }
+
+  function hsvToHex(h, s, v) {
+    h = ((h % 360) + 360) % 360;
+    s = clamp(s, 0, 1); v = clamp(v, 0, 1);
+    var c = v * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = v - c;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+  }
+
   // An accent that is visible on `card` and still readable under white text.
   function pickAccent(h, s, card) {
     var candidates = [];
@@ -289,9 +319,10 @@
       + '.jc-theme-panel{position:fixed;z-index:2147483100;width:min(330px,calc(100vw - 20px));'
       + 'background:var(--card,#15161c);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(255,255,255,.12));'
       + 'border-radius:18px;padding:14px;box-shadow:0 22px 60px rgba(0,0,0,.55);'
-      + 'font-family:system-ui,-apple-system,Tahoma,sans-serif;max-height:min(70vh,520px);overflow:auto}'
+      + 'font-family:system-ui,-apple-system,Tahoma,sans-serif;max-height:min(82vh,620px);overflow:auto}'
       + '.jc-theme-panel[hidden]{display:none}'
-      + '.jc-theme-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}'
+      + '.jc-theme-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;'
+      + 'position:sticky;top:0;z-index:3;background:var(--card,#191126);padding-bottom:8px}'
       + '.jc-theme-head strong{font-size:.9rem}'
       + '.jc-theme-close{width:28px;height:28px;border-radius:9px;border:1px solid var(--border);'
       + 'background:transparent;color:inherit;font-size:.9rem;line-height:1;cursor:pointer}'
@@ -310,19 +341,35 @@
       + '.jc-theme-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
       + '.jc-theme-check{opacity:0;font-size:.8rem;color:var(--accent)}'
       + '.jc-theme-card[aria-pressed="true"] .jc-theme-check{opacity:1}'
-      + '.jc-theme-custom{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;'
-      + 'border-top:1px solid var(--border)}'
-      + '.jc-theme-custom-text{flex:1 1 auto;min-width:0}'
-      + '.jc-theme-custom-text b{display:block;font-size:.8rem}'
-      + '.jc-theme-custom-text span{display:block;font-size:.7rem;opacity:.65;margin-top:2px}'
-      + '.jc-theme-color{position:relative;width:44px;height:44px;border-radius:12px;flex:0 0 auto;'
-      + 'border:1px solid var(--border);background:conic-gradient(#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef,#ef4444);'
-      + 'cursor:pointer;overflow:hidden;padding:0}'
-      + '.jc-theme-color input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);'
-      + 'border:0;padding:0;background:transparent;cursor:pointer;opacity:0}'
-      + '.jc-theme-color::after{content:"";position:absolute;inset:9px;border-radius:8px;'
-      + 'background:var(--jc-custom-preview,#38bdf8);box-shadow:0 0 0 2px rgba(0,0,0,.35)}'
-      + '.jc-theme-note{margin:10px 0 0;font-size:.68rem;opacity:.6;line-height:1.6}';
+      + '.jc-theme-view[hidden]{display:none}'
+      + '.jc-theme-custom{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}'
+      + '.jc-theme-custom:first-child{margin-top:0;padding-top:0;border-top:0}'
+      + '.jc-theme-custom-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}'
+      + '.jc-theme-back{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 10px;'
+      + 'border-radius:9px;border:1px solid var(--border);background:transparent;color:inherit;'
+      + "font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}"
+      + '.jc-theme-back:hover{border-color:var(--accent)}'
+      + '.jc-theme-custom-head b{flex:1 1 auto;font-size:.86rem}'
+      + '.jc-theme-custom-head b{font-size:.8rem}'
+      + '.jc-theme-hex{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;opacity:.7;direction:ltr}'
+      + '.jc-theme-sv{position:relative;height:clamp(150px,26vh,190px);border-radius:12px;border:1px solid var(--border);'
+      + 'cursor:crosshair;touch-action:none;'
+      + 'background-image:linear-gradient(to top,#000,rgba(0,0,0,0)),'
+      + 'linear-gradient(to right,#fff,hsl(var(--jc-hue,200),100%,50%))}'
+      + '.jc-theme-hue{position:relative;height:14px;margin-top:10px;border-radius:999px;border:1px solid var(--border);'
+      + 'cursor:pointer;touch-action:none;'
+      + 'background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%)}'
+      + '.jc-theme-thumb{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid #fff;'
+      + 'box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.45);transform:translate(-50%,-50%);pointer-events:none}'
+      + '.jc-theme-hue .jc-theme-thumb{width:12px;height:12px}'
+      + '.jc-theme-apply-row{display:flex;align-items:center;gap:10px;margin-top:12px}'
+      + '.jc-theme-preview{width:34px;height:34px;border-radius:10px;flex:0 0 auto;border:1px solid var(--border);background:#38bdf8}'
+      + '.jc-theme-apply{flex:1 1 auto;min-height:38px;padding:8px 14px;border-radius:10px;border:0;background:var(--accent);'
+      + 'color:#fff;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}'
+      + '.jc-theme-apply:active{transform:translateY(1px)}'
+      + '.jc-theme-sv:focus-visible,.jc-theme-hue:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
+      + '.jc-theme-note{margin:10px 0 0;font-size:.68rem;opacity:.6;line-height:1.6}'
+      + '.jc-theme-custom .jc-theme-note{margin-bottom:2px}';
   }
 
   function apply(theme) {
@@ -447,39 +494,171 @@
       cards[name] = card;
     }
 
-    var customRow = document.createElement('div');
-    customRow.className = 'jc-theme-custom';
-    var customText = document.createElement('div');
-    customText.className = 'jc-theme-custom-text';
-    var customTitle = document.createElement('b');
-    customTitle.textContent = CUSTOM_LABEL;
-    var customHint = document.createElement('span');
-    customHint.textContent = 'أي لون، والموقع يبني منه الطاقم كله';
-    customText.appendChild(customTitle);
-    customText.appendChild(customHint);
+    var custom = (function () {
+      var start = savedColor() || '#38bdf8';
+      var startRgb = hexToRgb(start) || { r: 56, g: 189, b: 248 };
+      var hsv = rgbToHsv(startRgb.r, startRgb.g, startRgb.b);
 
-    var colorWrap = document.createElement('label');
-    colorWrap.className = 'jc-theme-color';
-    colorWrap.title = 'اختار لون';
-    var color = document.createElement('input');
-    color.type = 'color';
-    color.id = 'jc-theme-color';
-    color.setAttribute('aria-label', 'لون مخصص');
-    color.value = savedColor() || '#38bdf8';
-    colorWrap.appendChild(color);
-    colorWrap.style.setProperty('--jc-custom-preview', color.value);
+      var section = document.createElement('div');
+      section.className = 'jc-theme-custom';
 
-    customRow.appendChild(customText);
-    customRow.appendChild(colorWrap);
+      var headRow = document.createElement('div');
+      headRow.className = 'jc-theme-custom-head';
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'jc-theme-back';
+      back.id = 'jc-theme-back';
+      back.setAttribute('aria-label', 'رجوع لقائمة الثيمات');
+      back.textContent = '\u203A رجوع';
+      var customTitle = document.createElement('b');
+      customTitle.textContent = CUSTOM_LABEL;
+      var hexLabel = document.createElement('span');
+      hexLabel.className = 'jc-theme-hex';
+      hexLabel.id = 'jc-theme-hex';
+      headRow.appendChild(back);
+      headRow.appendChild(customTitle);
+      headRow.appendChild(hexLabel);
+
+      var sv = document.createElement('div');
+      sv.className = 'jc-theme-sv';
+      sv.id = 'jc-theme-sv';
+      sv.tabIndex = 0;
+      sv.setAttribute('role', 'slider');
+      sv.setAttribute('aria-label', 'درجة اللون وسطوعه');
+      var svThumb = document.createElement('span');
+      svThumb.className = 'jc-theme-thumb';
+      sv.appendChild(svThumb);
+
+      var hue = document.createElement('div');
+      hue.className = 'jc-theme-hue';
+      hue.id = 'jc-theme-hue';
+      hue.tabIndex = 0;
+      hue.setAttribute('role', 'slider');
+      hue.setAttribute('aria-label', 'درجة اللون');
+      var hueThumb = document.createElement('span');
+      hueThumb.className = 'jc-theme-thumb';
+      hue.appendChild(hueThumb);
+
+      var applyRow = document.createElement('div');
+      applyRow.className = 'jc-theme-apply-row';
+      var preview = document.createElement('span');
+      preview.className = 'jc-theme-preview';
+      preview.id = 'jc-theme-preview';
+      var applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.className = 'jc-theme-apply';
+      applyBtn.id = 'jc-theme-apply';
+      applyBtn.textContent = 'طبّق اللون';
+      applyRow.appendChild(preview);
+      applyRow.appendChild(applyBtn);
+
+      section.appendChild(headRow);
+      section.appendChild(sv);
+      section.appendChild(hue);
+      section.appendChild(applyRow);
+
+      function hex() { return hsvToHex(hsv.h, hsv.s, hsv.v); }
+
+      function paint() {
+        var value = hex();
+        sv.style.setProperty('--jc-hue', String(Math.round(hsv.h)));
+        svThumb.style.left = (hsv.s * 100) + '%';
+        svThumb.style.top = ((1 - hsv.v) * 100) + '%';
+        svThumb.style.background = value;
+        hueThumb.style.left = (hsv.h / 360 * 100) + '%';
+        hueThumb.style.background = hsvToHex(hsv.h, 1, 1);
+        preview.style.background = value;
+        hexLabel.textContent = value.toUpperCase();
+        sv.setAttribute('aria-valuetext', value.toUpperCase());
+        hue.setAttribute('aria-valuetext', Math.round(hsv.h) + '°');
+      }
+
+      function setHex(value) {
+        var c = hexToRgb(value);
+        if (!c) return;
+        hsv = rgbToHsv(c.r, c.g, c.b);
+        paint();
+      }
+
+      function fromPointer(ev, el, withY) {
+        var r = el.getBoundingClientRect();
+        var x = clamp((ev.clientX - r.left) / (r.width || 1), 0, 1);
+        var y = clamp((ev.clientY - r.top) / (r.height || 1), 0, 1);
+        if (withY) { hsv.s = x; hsv.v = 1 - y; } else { hsv.h = x * 360; }
+        paint();
+      }
+
+      function bindDrag(el, withY) {
+        var active = false;
+        el.addEventListener('pointerdown', function (ev) {
+          active = true;
+          try { el.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+          fromPointer(ev, el, withY);
+          ev.preventDefault();
+        });
+        el.addEventListener('pointermove', function (ev) {
+          if (!active) return;
+          fromPointer(ev, el, withY);
+          ev.preventDefault();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (name) {
+          el.addEventListener(name, function () { active = false; });
+        });
+      }
+
+      bindDrag(sv, true);
+      bindDrag(hue, false);
+
+      sv.addEventListener('keydown', function (ev) {
+        var step = ev.shiftKey ? 0.1 : 0.02;
+        if (ev.key === 'ArrowLeft') hsv.s = clamp(hsv.s - step, 0, 1);
+        else if (ev.key === 'ArrowRight') hsv.s = clamp(hsv.s + step, 0, 1);
+        else if (ev.key === 'ArrowUp') hsv.v = clamp(hsv.v + step, 0, 1);
+        else if (ev.key === 'ArrowDown') hsv.v = clamp(hsv.v - step, 0, 1);
+        else return;
+        ev.preventDefault();
+        paint();
+      });
+      hue.addEventListener('keydown', function (ev) {
+        var step = ev.shiftKey ? 20 : 4;
+        if (ev.key === 'ArrowLeft') hsv.h = (hsv.h - step + 360) % 360;
+        else if (ev.key === 'ArrowRight') hsv.h = (hsv.h + step) % 360;
+        else return;
+        ev.preventDefault();
+        paint();
+      });
+
+      applyBtn.addEventListener('click', function () {
+        var value = hex();
+        applyCustom(value);
+        save('custom', value);
+        markActive('custom');
+        syncSwatches();
+      });
+
+      paint();
+      return { section: section, hex: hex, setHex: setHex, back: back };
+    })();
 
     var note = document.createElement('p');
     note.className = 'jc-theme-note';
     note.textContent = 'كل ثيم بيغيّر ألوان الموقع كلها، والنصوص والأزرار بتفضل مقروءة.';
 
+    var listView = document.createElement('div');
+    listView.className = 'jc-theme-view';
+    listView.id = 'jc-theme-view-list';
+    var pickerView = document.createElement('div');
+    pickerView.className = 'jc-theme-view';
+    pickerView.id = 'jc-theme-view-picker';
+    pickerView.hidden = true;
+
+    listView.appendChild(grid);
+    listView.appendChild(note);
+    pickerView.appendChild(custom.section);
+
     panel.appendChild(head);
-    panel.appendChild(grid);
-    panel.appendChild(customRow);
-    panel.appendChild(note);
+    panel.appendChild(listView);
+    panel.appendChild(pickerView);
     wrap.appendChild(trigger);
     bar.appendChild(wrap);
     // the panel lives on body: the top bar is a glass bar with its own stacking
@@ -494,7 +673,7 @@
     var customSw = document.createElement('span');
     customSw.className = 'jc-theme-swatch';
     customSw.id = 'jc-theme-custom-swatch';
-    customSw.style.setProperty('--sw-bg', color.value);
+    customSw.style.setProperty('--sw-bg', custom.hex());
     customSw.style.setProperty('--sw-surface', 'rgba(0,0,0,.35)');
     customSw.style.setProperty('--sw-accent', '#ffffff');
     var customName = document.createElement('span');
@@ -506,13 +685,22 @@
     customCard.appendChild(customSw);
     customCard.appendChild(customName);
     customCard.appendChild(customCheck);
-    customCard.addEventListener('click', function () {
-      var hex = color.value || savedColor() || '#38bdf8';
-      applyCustom(hex);
-      save('custom', hex);
-      markActive('custom');
-      syncSwatches();
-    });
+    customCard.addEventListener('click', openPicker);
+    custom.back.addEventListener('click', closePicker);
+
+    function openPicker() {
+      listView.hidden = true;
+      pickerView.hidden = false;
+      placePanel();
+      try { custom.back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+
+    function closePicker() {
+      pickerView.hidden = true;
+      listView.hidden = false;
+      placePanel();
+      try { customCard.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
     grid.appendChild(customCard);
     cards.custom = customCard;
 
@@ -527,8 +715,7 @@
     function syncSwatches() {
       var accent = currentAccent();
       dot.style.background = accent;
-      customSw.style.setProperty('--sw-bg', color.value);
-      colorWrap.style.setProperty('--jc-custom-preview', color.value);
+      customSw.style.setProperty('--sw-bg', custom.hex());
     }
 
     function placePanel() {
@@ -550,6 +737,10 @@
 
     function openPanel() {
       trigger.setAttribute('aria-expanded', 'true');
+      pickerView.hidden = true;
+      listView.hidden = false;
+      var stored = savedColor();
+      if (stored) custom.setHex(stored);
       markActive(saved());
       placePanel();
       try { close.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
@@ -569,17 +760,6 @@
     document.addEventListener('click', function () { if (!panel.hidden) closePanel(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !panel.hidden) closePanel(); });
     window.addEventListener('resize', function () { if (!panel.hidden) placePanel(); });
-
-    color.addEventListener('input', function () {
-      applyCustom(color.value);
-      save('custom', color.value);
-      markActive('custom');
-    });
-    color.addEventListener('change', function () {
-      applyCustom(color.value);
-      save('custom', color.value);
-      markActive('custom');
-    });
 
     markActive(saved());
   }
