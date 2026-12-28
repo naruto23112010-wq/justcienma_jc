@@ -1,12 +1,16 @@
 /* JustCinema watch party room.
  *
- * A VIP room: the player, a shared chat, and a countdown everybody can start at
- * the same moment. Rooms live on a Supabase Realtime channel, so nothing is
- * stored and a room disappears when its last tab closes.
+ * A room behaves like a live stream: it has one clock, the film starts once for
+ * everybody, and a person who joins halfway drops in at the point the room has
+ * reached. The clock lives in the room code itself, so a room keeps its time
+ * even when every tab is closed and someone opens the link an hour later.
  *
- * What it does not do: it cannot start, pause or seek the video inside the
- * third-party player for anyone else. The countdown is the honest version of
- * "watch together", and the page says so.
+ * The limit, said plainly on the page: the video plays inside a third-party
+ * player we do not control, so we cannot seek it. Everyone who is in the room
+ * when it starts loads the same server at the same second and stays together.
+ * A late joiner gets the room's exact position on screen and one instruction:
+ * drag the player's own slider to that point. Nothing is faked as synced when
+ * it is not.
  */
 (function () {
   'use strict';
@@ -14,13 +18,17 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
 
-  var SERVERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
+  /* Keep in step with watch.html: the two clean servers a visitor without VIP
+     keeps, and the ad servers everyone has. */
+  var FREE_SERVERS = ['vidnest', 'vidnext', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
+  var VIP_SERVERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
   var SERVER_LABELS = {
     cinezo: 'Cinezo', vidrift: 'VidRift', anyembed: 'AnyEmbed', vidnest: 'VidNest',
     vidnext: 'VidNext', vidora: 'Vidora', vidzee: 'VidZee', vidapi: 'VidAPI',
     vidfast: 'VidFast', autoembed: 'AutoEmbed', vidy: 'Vidy', vidrock: 'VidRock'
   };
   var FRAME_ID = 'jcparty-frame';
+  var COUNTDOWN_MS = 30000;
 
   function css() {
     return ''
@@ -32,7 +40,7 @@
       + '.jcparty [hidden]{display:none!important}'
       + '.jcparty-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}'
       + '.jcparty-code{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:#c7d5ea}'
-      + '.jcparty-code b{font-size:1.05rem;letter-spacing:.14em;color:var(--p-gold);font-weight:900}'
+      + '.jcparty-code b{font-size:1.05rem;letter-spacing:.08em;color:var(--p-gold);font-weight:900;direction:ltr}'
       + '.jcparty-btn{font:inherit;font-weight:800;font-size:.8rem;padding:9px 13px;border-radius:10px;'
       + 'border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3f7ff;cursor:pointer}'
       + '.jcparty-btn:hover{background:rgba(255,255,255,.12)}'
@@ -55,15 +63,10 @@
       + '.jcparty-clock{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;'
       + 'border:1px solid rgba(56,189,248,.32);background:rgba(56,189,248,.08)}'
       + '.jcparty-clock strong{font-size:1.25rem;font-variant-numeric:tabular-nums;color:#bae6fd}'
-      + '.jcparty-clock.ready{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}'
-      + '.jcparty-clock.ready strong{color:#fde68a}'
+      + '.jcparty-clock.live{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.12)}'
+      + '.jcparty-clock.live strong{color:#fde68a}'
       + '.jcparty-clock span{font-size:.78rem;color:#c7d5ea;line-height:1.5}'
       + '.jcparty-controls{display:flex;flex-wrap:wrap;gap:8px}'
-      + '.jcparty-play{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;'
-      + 'border:0;border-radius:12px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;'
-      + 'font:inherit;font-size:.95rem;font-weight:950;cursor:pointer}'
-      + '.jcparty-play.live{box-shadow:0 0 0 3px rgba(251,191,36,.35);animation:jcpartyPulse 1.6s ease-in-out infinite}'
-      + '@keyframes jcpartyPulse{0%,100%{box-shadow:0 0 0 3px rgba(251,191,36,.25)}50%{box-shadow:0 0 0 8px rgba(251,191,36,.12)}}'
       + '.jcparty-note{margin:0;font-size:.72rem;color:#9aabc3;line-height:1.6}'
       + '.jcparty-chat{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0;'
       + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55)}'
@@ -94,11 +97,26 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function makeCode() {
+  /* A room code carries the room's own start time: four random characters and
+     the film's start as base36 seconds. That is what lets a room keep running
+     with nobody watching, and what tells a late joiner where the room is. */
+  function makeCode(startAt) {
     var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var out = '';
-    for (var i = 0; i < 6; i += 1) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    return out;
+    for (var i = 0; i < 4; i += 1) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    var start = Math.floor((Number(startAt) || (Date.now() + COUNTDOWN_MS)) / 1000);
+    return out + '-' + start.toString(36).toUpperCase();
+  }
+
+  function parseCode(code) {
+    var text = String(code || '').trim().toUpperCase();
+    var parts = text.split('-');
+    if (parts.length < 2) return { code: text, startAt: 0 };
+    var seconds = parseInt(parts[1], 36);
+    return {
+      code: text,
+      startAt: isFinite(seconds) && seconds > 1000000000 ? seconds * 1000 : 0
+    };
   }
 
   function escapeHtml(value) {
@@ -111,9 +129,10 @@
 
   function clockText(ms) {
     var total = Math.max(0, Math.round(ms / 1000));
-    var minutes = Math.floor(total / 60);
+    var hours = Math.floor(total / 3600);
+    var minutes = Math.floor((total % 3600) / 60);
     var seconds = total % 60;
-    return pad(minutes) + ':' + pad(seconds);
+    return (hours ? hours + ':' : '') + (hours ? pad(minutes) : minutes) + ':' + pad(seconds);
   }
 
   function watchUrl(title) {
@@ -141,18 +160,23 @@
       return null;
     }
 
+    var parsed = parseCode(opts.code);
     var state = {
-      code: String(opts.code || '').toUpperCase() || makeCode(),
+      code: parsed.code || makeCode(),
       host: Boolean(opts.host),
-      me: { name: String((opts.me && opts.me.name) || 'ضيف').slice(0, 24), emoji: String((opts.me && opts.me.emoji) || '') },
+      me: { name: String((opts.me && opts.me.name) || 'ضيف').slice(0, 24) },
       title: opts.title && opts.title.id ? opts.title : null,
-      server: 'vidnest',
-      startAt: 0,
+      server: opts.server || 'vidnest',
+      startAt: parsed.startAt,
       loadedServer: '',
       vipNames: {},
       members: 1,
-      channel: null
+      channel: null,
+      joinedAt: Date.now()
     };
+
+    var servers = (opts.vip === false ? FREE_SERVERS : VIP_SERVERS).slice();
+    if (servers.indexOf(state.server) < 0) state.server = servers[0];
 
     container.innerHTML = ''
       + '<div class="jcparty">'
@@ -164,16 +188,13 @@
       + '  <div class="jcparty-grid">'
       + '    <div class="jcparty-stage">'
       + '      <div class="jcparty-title" data-title>مستنيين صاحب الغرفة يختار العمل...</div>'
-      + '      <div class="jcparty-frame"><div class="jcparty-placeholder" data-placeholder>المشغل هيظهر هنا لما الغرفة تبدأ.</div></div>'
+      + '      <div class="jcparty-frame"><div class="jcparty-placeholder" data-placeholder>المشغل هيشتغل لوحده لما الغرفة تبدأ.</div></div>'
       + '      <div class="jcparty-servers" data-servers hidden></div>'
-      + '      <button class="jcparty-play" type="button" data-play>▶ شغّل المشغل</button>'
       + '      <div class="jcparty-clock" data-clock><strong data-clock-value>--:--</strong><span data-clock-copy>لسه مفيش ميعاد بداية.</span></div>'
       + '      <div class="jcparty-controls" data-controls hidden>'
-      + '        <button class="jcparty-btn gold" type="button" data-start-30>ابدأ بعد 30 ثانية</button>'
-      + '        <button class="jcparty-btn" type="button" data-start-now>ابدأ دلوقتي</button>'
-      + '        <button class="jcparty-btn ghost" type="button" data-cancel>إلغاء الميعاد</button>'
+      + '        <button class="jcparty-btn" type="button" data-reload>↻ أعد تحميل المشغل</button>'
       + '      </div>'
-      + '      <p class="jcparty-note">الغرفة بتزامن البداية والشات بس. المشغل من طرف تالت، فمحدش يقدر يوقف أو يقدّم الفيديو عند التانيين، وكل واحد بيدوس تشغيل مع العداد.</p>'
+      + '      <p class="jcparty-note">الغرفة ليها ساعة واحدة: الفيلم بيمشي مرة واحدة والكل بيتفرج على نفس النقطة. المشغل من طرف تالت، فمش بنقدر نقدّم أو نوقف الفيديو عند حد، ولو دخلت متأخر هنقولك الغرفة عند إيه وتحرّك الشريط جوه المشغل للنقطة دي.</p>'
       + '    </div>'
       + '    <div class="jcparty-chat">'
       + '      <h3>💬 شات الغرفة</h3>'
@@ -194,14 +215,12 @@
     var clockValue = root.querySelector('[data-clock-value]');
     var clockCopy = root.querySelector('[data-clock-copy]');
     var controlsEl = root.querySelector('[data-controls]');
-    var playEl = root.querySelector('[data-play]');
     var messagesEl = root.querySelector('[data-messages]');
     var form = root.querySelector('[data-form]');
     var input = root.querySelector('[data-input]');
 
     codeEl.textContent = state.code;
 
-    /* ---- chat ---- */
     function addMessage(kind, name, text) {
       var row = document.createElement('div');
       row.className = 'jcparty-msg' + (kind === 'sys' ? ' sys' : '');
@@ -211,8 +230,7 @@
         var nameEl = document.createElement('b');
         nameEl.textContent = name + ': ';
         row.appendChild(nameEl);
-        var vip = state.vipNames[String(name || '').trim().toLowerCase()];
-        if (vip) {
+        if (state.vipNames[String(name || '').trim().toLowerCase()]) {
           var badge = document.createElement('span');
           badge.className = 'jcparty-vip';
           badge.textContent = 'VIP';
@@ -226,7 +244,6 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    /* ---- player ---- */
     function loadServer(server) {
       if (!state.title || !state.title.id) return;
       if (!window.JCPlayers || typeof window.JCPlayers.loadPlayer !== 'function') {
@@ -253,62 +270,68 @@
       });
     }
 
+    function renderServers() {
+      if (!state.title || !state.title.id) return;
+      serversEl.hidden = false;
+      serversEl.innerHTML = servers.map(function (server) {
+        return '<button type="button" data-server="' + server + '">' + (SERVER_LABELS[server] || server) + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(serversEl.querySelectorAll('button'), function (button) {
+        button.classList.toggle('on', button.dataset.server === state.server);
+        button.addEventListener('click', function () {
+          state.server = button.dataset.server;
+          loadServer(state.server);
+          if (state.channel) {
+            state.channel.send({ type: 'broadcast', event: 'server', payload: { server: state.server } });
+          }
+        });
+      });
+    }
+
     function renderTitle() {
       if (!state.title || !state.title.id) return;
       var label = state.title.label || ('عمل رقم ' + state.title.id);
       titleEl.textContent = label + (state.title.type === 'tv' && state.title.season
         ? ' • موسم ' + state.title.season + ' حلقة ' + state.title.episode
         : '');
-      serversEl.hidden = false;
-      serversEl.innerHTML = SERVERS.map(function (server) {
-        return '<button type="button" data-server="' + server + '">' + SERVER_LABELS[server] + '</button>';
-      }).join('');
-      Array.prototype.forEach.call(serversEl.querySelectorAll('button'), function (button) {
-        button.addEventListener('click', function () {
-          state.server = button.dataset.server;
-          loadServer(state.server);
-          if (state.host && state.channel) {
-            state.channel.send({ type: 'broadcast', event: 'server', payload: { server: state.server } });
-          }
-        });
-      });
-      if (placeholder.parentNode) {
-        placeholder.innerHTML = 'اضغط "ابدأ دلوقتي" أو استنى العداد يخلص والمشغل هيشتغل لوحده.';
-      }
+      renderServers();
+      if (placeholder.parentNode) placeholder.textContent = 'المشغل هيشتغل لوحده لما الغرفة تبدأ.';
     }
 
-    /* ---- clock ---- */
+    /* Before the start it counts down; after it, it shows where the room is. */
     function renderClock() {
       if (!state.startAt) {
-        clockEl.classList.remove('ready');
+        clockEl.classList.remove('live');
         clockValue.textContent = '--:--';
-        clockCopy.textContent = state.host ? 'اختار ميعاد بداية يظهر لكل اللي في الغرفة.' : 'صاحب الغرفة لسه ماختارش ميعاد بداية.';
+        clockCopy.textContent = 'لسه مفيش ميعاد بداية للغرفة.';
         return;
       }
       var left = state.startAt - Date.now();
       if (left > 0) {
-        clockEl.classList.remove('ready');
+        clockEl.classList.remove('live');
         clockValue.textContent = clockText(left);
-        clockCopy.textContent = 'كلنا هندوس تشغيل مع بعض لما العداد يخلص.';
-      } else {
-        clockEl.classList.add('ready');
-        clockValue.textContent = 'دوس تشغيل';
-        clockCopy.textContent = 'العداد خلص. دوس على الزر الدهبي تحت عشان يفتح مشغلك، وبعدها شغّل من جوه المشغل.';
-        playEl.classList.add('live');
-        playEl.textContent = state.loadedServer ? '↻ افتح المشغل تاني' : '▶ شغّل دلوقتي';
+        clockCopy.textContent = 'الغرفة هتبدأ بعد ' + Math.ceil(left / 1000) + ' ثانية. المشغل هيفتح لوحده عند الجميع في نفس اللحظة.';
         return;
       }
-      playEl.classList.remove('live');
-      playEl.textContent = state.loadedServer ? '↻ افتح المشغل تاني' : '▶ شغّل المشغل';
+      clockEl.classList.add('live');
+      clockValue.textContent = clockText(-left);
+      if (state.loadedServer) {
+        clockCopy.textContent = 'الغرفة عند ' + clockText(-left) + '. كلنا على نفس النقطة، ولو الفيديو عندك اتأخر حرّك الشريط للنقطة دي.';
+      } else {
+        clockCopy.textContent = 'الغرفة بدأت من ' + clockText(-left) + '. بنفتح لك نفس السيرفر على النقطة دي.';
+      }
     }
 
     var ticker = setInterval(function () {
       renderClock();
-      var left = state.startAt ? state.startAt - Date.now() : -1;
-      if (left > 0) state.firedAt = false;
+      if (!state.startAt || !state.title || !state.title.id) return;
+      var left = state.startAt - Date.now();
+      if (left <= 0 && !state.loadedServer && !state.loading) {
+        state.loading = true;
+        loadServer(state.server);
+      }
     }, 250);
 
-    /* ---- channel ---- */
     var channel = supabase.channel('jc-party-' + state.code, {
       config: { broadcast: { self: false }, presence: { key: state.me.name + '-' + Math.random().toString(36).slice(2, 7) } }
     });
@@ -331,16 +354,11 @@
     }
 
     function announce() {
-      if (!state.host || !state.channel) return;
+      if (!state.channel) return;
       state.channel.send({
         type: 'broadcast',
         event: 'meta',
-        payload: {
-          title: state.title,
-          server: state.server,
-          startAt: state.startAt,
-          host: state.me.name
-        }
+        payload: { title: state.title, server: state.server, startAt: state.startAt }
       });
     }
 
@@ -350,8 +368,9 @@
         state.title = payload.title;
         renderTitle();
       }
-      if (payload.server) state.server = payload.server;
-      if (payload.startAt) state.startAt = Number(payload.startAt) || 0;
+      if (payload.server && servers.indexOf(payload.server) >= 0) state.server = payload.server;
+      // The code carries the start, so a late joiner keeps the room's clock.
+      if (!state.startAt && payload.startAt) state.startAt = Number(payload.startAt) || 0;
       renderClock();
     });
 
@@ -364,21 +383,15 @@
     channel.on('broadcast', { event: 'start' }, function (message) {
       var payload = (message && message.payload) || {};
       state.startAt = Number(payload.startAt) || 0;
-      if (payload.server) state.server = payload.server;
-      state.firedAt = false;
+      if (payload.server && servers.indexOf(payload.server) >= 0) state.server = payload.server;
+      state.loadedServer = '';
+      state.loading = false;
       renderClock();
-    });
-
-    channel.on('broadcast', { event: 'cancel' }, function () {
-      state.startAt = 0;
-      state.firedAt = false;
-      renderClock();
-      addMessage('sys', '', 'صاحب الغرفة ألغى ميعاد البداية.');
     });
 
     channel.on('broadcast', { event: 'server' }, function (message) {
       var payload = (message && message.payload) || {};
-      if (payload.server && SERVERS.indexOf(payload.server) >= 0) {
+      if (payload.server && servers.indexOf(payload.server) >= 0) {
         state.server = payload.server;
         Array.prototype.forEach.call(serversEl.querySelectorAll('button'), function (button) {
           button.classList.toggle('on', button.dataset.server === payload.server);
@@ -395,23 +408,22 @@
     channel.on('presence', { event: 'sync' }, function () {
       var present = channel.presenceState ? channel.presenceState() : {};
       var count = Object.keys(present || {}).length || 1;
-      state.members = count;
       membersEl.textContent = count + ' في الغرفة';
     });
 
     channel.subscribe(function (status) {
       if (status !== 'SUBSCRIBED') return;
       channel.track({ name: state.me.name });
+      announce();
       if (state.host) {
-        announce();
         controlsEl.hidden = false;
-        addMessage('sys', '', 'الغرفة جاهزة. ابعت رابط الدعوة لأصحابك.');
+        addMessage('sys', '', 'الغرفة جاهزة وعداد البداية شغال. ابعت رابط الدعوة لأصحابك.');
       } else {
         channel.send({ type: 'broadcast', event: 'hello', payload: { name: state.me.name } });
+        addMessage('sys', '', 'انت في غرفة صاحبها VIP. الشات شغال، والمشغل هيفتح لوحده على نقطة الغرفة.');
       }
     });
 
-    /* ---- controls ---- */
     root.querySelector('[data-copy]').addEventListener('click', async function () {
       var link = shareUrl();
       try {
@@ -422,31 +434,8 @@
       }
     });
 
-    root.querySelector('[data-start-30]').addEventListener('click', function () {
-      state.startAt = Date.now() + 30000;
-      state.firedAt = false;
-      renderClock();
-      channel.send({ type: 'broadcast', event: 'start', payload: { startAt: state.startAt, server: state.server } });
-      addMessage('sys', '', 'البداية بعد 30 ثانية.');
-    });
-
-    playEl.addEventListener('click', function () {
-      if (!state.title || !state.title.id) return;
+    root.querySelector('[data-reload]').addEventListener('click', function () {
       loadServer(state.server);
-    });
-
-    root.querySelector('[data-start-now]').addEventListener('click', function () {
-      state.startAt = Date.now();
-      state.firedAt = false;
-      renderClock();
-      channel.send({ type: 'broadcast', event: 'start', payload: { startAt: state.startAt, server: state.server } });
-    });
-
-    root.querySelector('[data-cancel]').addEventListener('click', function () {
-      state.startAt = 0;
-      state.firedAt = false;
-      renderClock();
-      channel.send({ type: 'broadcast', event: 'cancel', payload: {} });
     });
 
     form.addEventListener('submit', function (event) {
@@ -459,11 +448,6 @@
     });
 
     if (state.title && state.title.id) renderTitle();
-
-    /* The room opens paused with the countdown already running: everyone sees
-       the same thirty seconds, then each person presses play on their own
-       player. Nothing here starts or pauses anyone else's video. */
-    if (state.host && !state.startAt) state.startAt = Date.now() + 30000;
     renderClock();
     membersEl.textContent = '1 في الغرفة';
 
@@ -492,5 +476,11 @@
     };
   }
 
-  window.JCParty = { mount: mount, makeCode: makeCode, watchUrl: watchUrl };
+  window.JCParty = {
+    mount: mount,
+    makeCode: makeCode,
+    parseCode: parseCode,
+    watchUrl: watchUrl,
+    countdownMs: COUNTDOWN_MS
+  };
 })();

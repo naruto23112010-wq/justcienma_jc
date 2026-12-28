@@ -108,6 +108,8 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
     return 'ضيف';
   }
 
+  var vipState = { vip: false };
+
   function openRoom(code, isHost) {
     lobby.classList.add('hidden');
     roomHost.innerHTML = '';
@@ -119,14 +121,18 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
       code: code,
       host: isHost,
       title: readTitle(),
-      me: { name: profileName(), emoji: '' }
+      me: { name: profileName(), emoji: '' },
+      // A visitor without VIP can join and watch, but only sees the servers
+      // their own account is entitled to.
+      vip: Boolean(vipState && vipState.vip)
     });
     if (room && isHost) say('الغرفة جاهزة. انسخ رابط الدعوة وابعته لأصحابك.');
     return room;
   }
 
   document.getElementById('jc-party-create').addEventListener('click', function () {
-    openRoom(window.JCParty.makeCode(), true);
+    // The room's clock starts 30 seconds from now, and the code carries it.
+    openRoom(window.JCParty.makeCode(Date.now() + window.JCParty.countdownMs), true);
   });
 
   document.getElementById('jc-party-join').addEventListener('click', function () {
@@ -150,8 +156,8 @@ button.ghost{background:transparent;color:#dbe6f5;border:1px solid rgba(255,255,
   });
 
   (async function boot() {
-    var vip = { vip: false };
-    try { vip = await window.JCVip.status(); } catch (error) { /* treated as not VIP */ }
+    try { vipState = await window.JCVip.status(); } catch (error) { vipState = { vip: false }; }
+    var vip = vipState;
     checking.classList.add('hidden');
 
     // Joining is open to anyone with the link or the code: a VIP sends the room
