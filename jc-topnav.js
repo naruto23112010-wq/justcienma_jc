@@ -21,7 +21,8 @@
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.6V12l3.2 2"/>',
     flag: '<path d="M6 4v16"/><path d="M6 4.8h11l-1.7 4 1.7 4H6"/>',
     chart: '<path d="M4 20h16"/><path d="M7.5 20V12"/><path d="M12 20V6.5"/><path d="M16.5 20v-5"/>',
-    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1"/>'
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1"/>',
+    vip: '<path d="M3.5 8.5 7.6 12 12 6.4 16.4 12l4.1-3.5-1.6 9.6H5.1z"/>'
   };
 
   var ICONS = {
@@ -30,7 +31,8 @@
     'profiles.html': SVG.clock,
     'reports.html': SVG.flag,
     'analytics.html': SVG.chart,
-    'admin.html': SVG.gear
+    'admin.html': SVG.gear,
+    'subscribe.html': SVG.vip
   };
 
   function fileOf(href) {

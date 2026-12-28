@@ -103,13 +103,13 @@
   function loadPending(c) {
     return c.auth.getSession().then(function (res) {
       var session = res && res.data && res.data.session;
+      // Signed out: the plans and the number stay visible. Sign-in is only
+      // needed at the moment the request is sent.
       if (!session) {
-        var gate = $('sub-gate');
-        if (gate) gate.hidden = false;
-        var form = $('sub-form');
-        if (form) form.hidden = true;
-        var pending = $('sub-pending');
-        if (pending) pending.hidden = true;
+        var pendingOut = $('sub-pending');
+        if (pendingOut) pendingOut.hidden = true;
+        var formOut = $('sub-form');
+        if (formOut) formOut.hidden = false;
         return;
       }
       var gate = $('sub-gate');
@@ -129,6 +129,17 @@
   }
 
   function submit(button) {
+    var c = client();
+    if (!c || busy) return;
+    c.auth.getSession().then(function (res) {
+      if (res && res.data && res.data.session) { doSubmit(button); return; }
+      var gate = $('sub-gate');
+      if (gate) gate.hidden = false;
+      say('سجّل الدخول الأول عشان الطلب يتسجل على حسابك، وبعدها ابعت نفس البيانات.', 'bad');
+    }).catch(function () { doSubmit(button); });
+  }
+
+  function doSubmit(button) {
     var c = client();
     if (!c || busy) return;
     var raw = ($('sub-sender') && $('sub-sender').value || '').replace(/[^0-9]/g, '');

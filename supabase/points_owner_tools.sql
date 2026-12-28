@@ -78,7 +78,7 @@ begin
   on conflict (user_id, source_reference) do nothing
   returning id into v_entry_id;
 
-  select pg_catalog.coalesce(pg_catalog.sum(l.points_delta), 0)::integer
+  select coalesce(sum(l.points_delta), 0)::integer
     into v_balance
   from public.jc_points_ledger as l
   where l.user_id = p_user_id;
