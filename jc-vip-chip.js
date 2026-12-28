@@ -16,6 +16,7 @@
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   var ACTIVE_KEY = 'ac_active_profile_v1';
   var LIST_KEY = 'jc_profiles_list_v1';
+  var CACHE_KEY = 'jc_vip_row_v1';
 
   function norm(s) { return String(s || '').trim().toLowerCase(); }
 
@@ -91,21 +92,63 @@
     requestAnimationFrame(function () { chip.classList.add('jc-vipchip-on'); });
   }
 
-  function load() {
+  function cached() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function remember(row) {
+    try {
+      if (row) localStorage.setItem(CACHE_KEY, JSON.stringify(row));
+      else localStorage.removeItem(CACHE_KEY);
+    } catch (e) { /* ignore */ }
+  }
+
+  // The signed-in account's email, when this browser holds a Supabase session.
+  function accountEmail() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('sb-') !== 0 || k.indexOf('auth-token') === -1) continue;
+        var raw = JSON.parse(localStorage.getItem(k) || 'null');
+        var sess = raw && (raw.currentSession || raw);
+        var email = sess && sess.user && sess.user.email;
+        if (email) return String(email).trim().toLowerCase();
+      }
+    } catch (e) { /* ignore */ }
+    return '';
+  }
+
+  // One answer for "is this visitor a VIP?", shared by the chip and the theme
+  // control. The signed-in account's email decides when there is one; otherwise
+  // the profile in use on this browser is matched against the same rows.
+  function check() {
+    if (window.__jcVipPromise) return window.__jcVipPromise;
+    var email = accountEmail();
     var mine = norm(currentName());
-    if (!mine) return;
-    if (!window.fetch) return;
-    fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji&active=eq.true', {
+    if (!email && !mine) { remember(null); return Promise.resolve(null); }
+    if (!window.fetch) return Promise.resolve(cached());
+    window.__jcVipPromise = fetch(SUPABASE_URL + '/rest/v1/vip_names?select=name,email,display_name,emoji&active=eq.true', {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }
     }).then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
         var hit = null;
         (Array.isArray(rows) ? rows : []).forEach(function (row) {
           if (hit) return;
-          if (norm(row && row.name) === mine || norm(row && row.display_name) === mine) hit = row;
+          if (email && norm(row && row.email) === email) hit = row;
+          else if (!email && mine && (norm(row && row.name) === mine || norm(row && row.display_name) === mine)) hit = row;
         });
-        if (hit) show(hit);
+        remember(hit);
+        return hit;
       })
+      .catch(function () { return cached(); });
+    return window.__jcVipPromise;
+  }
+
+  window.JC_VIP_CHECK = check;
+  window.JC_VIP_CACHED = cached;
+
+  function load() {
+    check().then(function (vip) { if (vip) show(vip); })
       .catch(function () { /* no table, no chip, no noise */ });
   }
 

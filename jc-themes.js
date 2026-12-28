@@ -309,12 +309,14 @@
   function uiCss() {
     return ''
       + '.jc-theme{position:relative;display:inline-flex;flex:0 0 auto}'
-      + '.jc-theme-trigger{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 11px;'
-      + 'border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);'
-      + 'font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}'
-      + '.jc-theme-trigger:hover{border-color:var(--accent)}'
-      + '.jc-theme-dot{width:14px;height:14px;border-radius:50%;background:var(--accent);'
-      + 'box-shadow:0 0 0 2px rgba(255,255,255,.16) inset;flex:0 0 auto}'
+      // a 40px touch target with a smaller visible disc inside it
+      + '.jc-theme-trigger{display:inline-flex;align-items:center;justify-content:center;'
+      + 'width:40px;height:40px;padding:0;border:0;background:transparent;cursor:pointer;flex:0 0 auto}'
+      + '.jc-theme-trigger::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;'
+      + 'border:1px solid var(--border);background:var(--card);transition:border-color .18s ease}'
+      + '.jc-theme-trigger:hover::before{border-color:var(--accent)}'
+      + '.jc-theme-dot{position:relative;width:15px;height:15px;border-radius:50%;background:var(--accent);'
+      + 'box-shadow:0 0 0 2px rgba(255,255,255,.18) inset;flex:0 0 auto}'
       + '.jc-theme-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
       + '.jc-theme-panel{position:fixed;z-index:2147483100;width:min(330px,calc(100vw - 20px));'
       + 'background:var(--card,#15161c);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(255,255,255,.12));'
@@ -383,11 +385,29 @@
     root.setAttribute('data-jc-theme', theme);
   }
 
-  // before the body exists: decide the palette now
-  (function bootPalette() {
+  // The picker is a VIP feature. The verdict is cached by the VIP check (the same
+  // one the VIP chip uses), so a VIP gets their saved palette before the body
+  // paints; everyone else keeps the site's own look and never sees a control.
+  var VIP_KEY = 'jc_vip_row_v1';
+
+  function vipCached() {
+    try { return JSON.parse(localStorage.getItem(VIP_KEY) || 'null'); } catch (e) { return null; }
+  }
+
+  function vipCheck() {
+    if (typeof window.JC_VIP_CHECK === 'function') return window.JC_VIP_CHECK();
+    return Promise.resolve(vipCached());
+  }
+
+  function applySaved() {
     var t = saved();
     if (t === 'custom') { applyCustom(savedColor()); return; }
     document.documentElement.setAttribute('data-jc-theme', t);
+  }
+
+  (function bootPalette() {
+    if (!vipCached()) return;
+    applySaved();
   })();
 
   function injectStyle() {
@@ -415,6 +435,16 @@
   }
 
   function mount() {
+    vipCheck().then(function (vip) {
+      if (!vip) return;                 // not a VIP: no trigger, no panel, nothing to open
+      applySaved();
+      buildUi();
+      window.JC_APPLY_THEME = apply;
+      window.JC_APPLY_COLOR = applyCustom;
+    });
+  }
+
+  function buildUi() {
     injectStyle();
     if (document.getElementById('jc-theme')) return;
     var bar = document.querySelector('.top-actions') || document.querySelector('.jc-watch-topbar .row');
@@ -431,12 +461,11 @@
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.title = 'ثيم الموقع';
+    trigger.setAttribute('aria-label', 'ثيم الموقع');
     var dot = document.createElement('span');
     dot.className = 'jc-theme-dot';
-    var label = document.createElement('span');
-    label.textContent = 'الثيم';
+    dot.setAttribute('aria-hidden', 'true');
     trigger.appendChild(dot);
-    trigger.appendChild(label);
 
     var panel = document.createElement('div');
     panel.className = 'jc-theme-panel';
@@ -768,9 +797,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 
+  // palettes and the contrast maths stay readable for the check in tools/;
+  // the apply functions only exist once the VIP check has passed.
   window.JC_THEMES = THEMES;
-  window.JC_APPLY_THEME = apply;
-  window.JC_APPLY_COLOR = applyCustom;
   window.JC_PALETTE = palette;
   window.JC_CONTRAST = contrast;
 })();
