@@ -52,6 +52,7 @@
     .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
     .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
     .profile-auth-status{margin-top:8px;font-size:.82rem;color:#7dd3fc}
+    .profile-auth-forgot{background:transparent;border-color:rgba(56,189,248,.35);color:#7dd3fc;font-size:.82rem}
     .profile-guest-lock{opacity:.7;filter:saturate(.6)}
     @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}}
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
@@ -168,7 +169,7 @@
         <div class="profile-auth-fields" id="profile-auth-fields">
           <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
           <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button></div>
+          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn profile-auth-forgot" id="profile-auth-forgot" type="button">نسيت كلمة السر؟</button></div>
         </div>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
       </div>
@@ -691,6 +692,16 @@
       profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
+    };
+    document.getElementById('profile-auth-forgot').onclick = async () => {
+      const status = document.getElementById('profile-auth-status');
+      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
+      const email = document.getElementById('profile-auth-email').value.trim();
+      if (!email) { status.textContent = 'اكتب بريدك في الخانة الأول، وبعدين اضغط «نسيت كلمة السر؟».'; document.getElementById('profile-auth-email').focus(); return; }
+      status.textContent = 'بنبعتلك لينك إعادة تعيين كلمة السر...';
+      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset-password.html' });
+      if (error) { status.textContent = 'مش قادرين نبعت اللينك دلوقتي: ' + error.message; return; }
+      status.textContent = 'لو البريد ده متسجل عندنا، هتلاقي رسالة فيها لينك إعادة تعيين كلمة السر. راجع الوارد والسبام.';
     };
     document.getElementById('profile-auth-submit').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
