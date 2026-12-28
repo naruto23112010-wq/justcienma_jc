@@ -20,14 +20,14 @@
       + 'border-bottom:1px solid var(--border);height:34px;align-items:center}'
       + '.jc-vip.jc-vip-on{display:flex}'
       + '.jc-vip-track{display:inline-flex;align-items:center;gap:46px;white-space:nowrap;'
-      + 'will-change:transform;animation:jc-vip-scroll linear infinite;padding-left:100%}'
+      + 'will-change:transform;animation:jc-vip-scroll linear infinite;padding-inline-start:0}'
       + '.jc-vip-name{color:var(--gold);font-weight:800;font-size:.82rem;letter-spacing:.2px;'
       + 'display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border-radius:999px;'
       + 'background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);'
       + 'white-space:nowrap;line-height:1.5;flex:0 0 auto;max-width:70vw;overflow:hidden;text-overflow:ellipsis}'
       + '.jc-vip-sep{color:var(--cyan);font-size:.7rem;opacity:.75;margin:0 4px;flex:0 0 auto}'
-      + '@keyframes jc-vip-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}'
-      + '@media (prefers-reduced-motion: reduce){.jc-vip-track{animation:none;padding-left:12px}}'
+      + '@keyframes jc-vip-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
+      + '@media (prefers-reduced-motion: reduce){.jc-vip-track{animation:none;padding-inline-start:12px}}'
       + '@media (max-width:640px){.jc-vip{height:34px}.jc-vip-track{gap:34px}.jc-vip-name{font-size:.76rem;padding:2px 10px}}';
   }
 
@@ -53,16 +53,33 @@
   // A VIP row can carry a name the owner chose for this strip plus an emoji;
   // both replace the account name here. Plain strings still work (the local
   // preview and any older row without the custom columns).
+  function plain(text) {
+    var out = String(text || '');
+    try { if (typeof out.normalize === 'function') out = out.normalize('NFKC'); } catch (error) { /* keep */ }
+    return out;
+  }
+
+  function stripVipSuffix(raw) {
+    return String(raw || '').trim().replace(/\s*[\(\[]\s*([^\)\]]{1,12})\s*[\)\]]\s*$/, function (match, inner) {
+      return /^vip$/i.test(plain(inner).trim()) ? '' : match;
+    }).trim();
+  }
+
   function label(row) {
-    if (typeof row === 'string') return String(row).trim();
-    var name = String((row && (row.display_name || row.name)) || '').trim();
+    if (typeof row === 'string') return stripVipSuffix(row);
+    var name = stripVipSuffix((row && (row.display_name || row.name)) || '');
     var emoji = String((row && row.emoji) || '').trim();
     return (emoji ? emoji + ' ' : '') + name;
   }
 
   function fill(track, rows) {
     track.innerHTML = '';
-    rows.forEach(function (row, i) {
+    // Two passes of the same list: the animation travels exactly one copy, so
+    // the loop is seamless and every name leaves the left edge before the
+    // first one comes back on the right.
+    var pass = rows.concat(rows);
+    pass.forEach(function (row, i) {
+      var second = i >= rows.length;
       var text = label(row);
       if (!text) return;
       if (track.childNodes.length) {
@@ -74,6 +91,7 @@
       }
       var span = document.createElement('span');
       span.className = 'jc-vip-name';
+      if (second) span.setAttribute('aria-hidden', 'true');
       span.textContent = text;
       track.appendChild(span);
     });
@@ -103,7 +121,7 @@
     parts.bar.classList.add('jc-vip-on');
     // one pass of the whole track, timed so the speed stays readable
     requestAnimationFrame(function () {
-      var width = parts.track.scrollWidth || 600;
+      var width = (parts.track.scrollWidth || 600) / 2;
       var secs = Math.max(12, Math.round(width / SPEED_PX_PER_SEC));
       parts.track.style.animationDuration = secs + 's';
     });

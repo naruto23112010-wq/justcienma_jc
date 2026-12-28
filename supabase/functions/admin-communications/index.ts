@@ -218,6 +218,20 @@ Deno.serve(async (req) => {
         duplicateCount: group.length,
       };
     });
+    // Balances come from the ledger itself through one SQL aggregate, so the
+    // members table always agrees with the points card.
+    const balanceIds = publicUsers.flatMap((user) => user.accountIds);
+    const balances = new Map<string, number>();
+    if (balanceIds.length) {
+      const { data: rows, error: balanceError } = await adminClient.rpc("jc_members_balances", { p_ids: balanceIds });
+      if (balanceError) console.error("members balance lookup failed", { code: balanceError.code || "unknown", message: balanceError.message });
+      for (const row of (rows || []) as Array<{ user_id: string; balance: number }>) {
+        balances.set(String(row.user_id), Number(row.balance || 0));
+      }
+    }
+    for (const user of publicUsers) {
+      user.pointsBalance = user.accountIds.reduce((sum, id) => sum + (balances.get(String(id)) || 0), 0);
+    }
     await writeAudit("users.list", null, { returned: publicUsers.length, groupedAccounts: users.length - publicUsers.length, truncated: usersTruncated });
     return json({
       users: publicUsers,
@@ -225,6 +239,28 @@ Deno.serve(async (req) => {
       rawAccountCount: users.length,
       truncated: usersTruncated,
     });
+  }
+
+  if (body.action === "ban-member" || body.action === "unban-member") {
+    const ids = Array.isArray(body.userIds)
+      ? body.userIds.map((value: unknown) => String(value || "").trim()).filter(isUuid)
+      : [String(body.userId || "").trim()].filter(isUuid);
+    if (!ids.length) return json({ error: "user_required" }, 400);
+    const banning = body.action === "ban-member";
+    // A ban that never lifts, expressed in GoTrue's own terms.
+    const banDuration = banning ? "876000h" : "none";
+    for (const id of ids) {
+      const { error: banError } = await adminClient.auth.admin.updateUserById(id, { ban_duration: banDuration });
+      if (banError) {
+        console.error("ban update failed", { code: banError.code || "unknown", banning });
+        return json({ error: banning ? "تعذر حظر الحساب." : "تعذر فك الحظر." }, 503);
+      }
+      // Drop the refresh tokens too, so a signed-in tab cannot mint a new token.
+      const { error: sessionError } = await adminClient.from("sessions").delete().eq("user_id", id);
+      if (sessionError) console.error("session purge failed", { code: sessionError.code || "unknown" });
+    }
+    await writeAudit(banning ? "member.ban" : "member.unban", ids[0], { accounts: ids.length });
+    return json({ ok: true, banned: banning, accounts: ids.length });
   }
 
   if (body.action === "list-email-log") {

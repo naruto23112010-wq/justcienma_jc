@@ -628,10 +628,45 @@
         const created = user.createdAt ? new Date(user.createdAt).toLocaleDateString('ar-EG') : 'غير معروف';
         const lastLogin = user.lastSignInAt ? new Date(user.lastSignInAt).toLocaleDateString('ar-EG') : 'لم يسجل دخولًا بعد';
         const state = user.status === 'banned' ? 'محظور مؤقتًا' : user.status === 'active' ? 'نشط • بريد مؤكد' : 'بانتظار تأكيد البريد';
+        const person = document.createElement('div');
+        person.textContent = user.displayName ? `👤 ${user.displayName}` : '👤 بدون اسم ظاهر';
+        const balance = document.createElement('div'); balance.className = 'muted';
+        balance.textContent = `🎁 ${Number(user.pointsBalance || 0).toLocaleString('ar-EG')} نقطة`;
         meta.textContent = `${user.provider || 'حساب'} • ${state}${user.duplicateCount > 1 ? ` • ${user.duplicateCount} حسابات مجمّعة` : ''} • التسجيل: ${created} • آخر دخول: ${lastLogin} • ${user.emailUpdates ? 'موافق على التحديثات' : 'غير مشترك'}`;
-        info.append(email, meta);
+        info.append(email, person, balance, meta);
         const badge = document.createElement('span'); badge.className = 'btn'; badge.textContent = user.status === 'banned' ? 'محظور' : user.status === 'active' ? 'نشط' : 'غير مؤكد';
-        row.append(info, badge); box.append(row);
+        const banButton = document.createElement('button');
+        banButton.type = 'button';
+        banButton.className = 'btn red';
+        const banned = user.status === 'banned';
+        banButton.textContent = banned ? 'فك الحظر' : 'حظر';
+        banButton.title = banned ? 'يرجع للحساب إنه يدخل الموقع تاني' : 'يمنع الحساب من الدخول ومن تجديد الجلسة';
+        banButton.onclick = async () => {
+          const question = banned
+            ? `فك الحظر عن ${user.email}؟`
+            : `حظر ${user.email}؟ مش هيقدر يدخل الموقع ولا يجدد الجلسة، وتقدر ترجع تفك الحظر من نفس القائمة.`;
+          if (!confirm(question)) return;
+          banButton.disabled = true;
+          const label = banButton.textContent;
+          banButton.textContent = 'لحظة...';
+          try {
+            await callAdminCommunications({
+              action: banned ? 'unban-member' : 'ban-member',
+              userIds: user.accountIds && user.accountIds.length ? user.accountIds : [user.id],
+            });
+            user.status = banned ? 'active' : 'banned';
+            renderAdminUsers();
+            document.getElementById('users-status').textContent = banned ? `تم فك الحظر عن ${user.email}.` : `تم حظر ${user.email}. الجلسة المفتوحة عندو بتبطل خلال ساعة على الأكثر.`;
+          } catch (error) {
+            banButton.disabled = false;
+            banButton.textContent = label;
+            document.getElementById('users-status').textContent = error.message || 'تعذر تنفيذ الحظر.';
+          }
+        };
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end';
+        actions.append(badge, banButton);
+        row.append(info, actions); box.append(row);
       }
       const optedIn = adminUsers.filter((u) => u.emailUpdates && u.confirmed).length;
       const from = filtered.length ? startIndex + 1 : 0;
