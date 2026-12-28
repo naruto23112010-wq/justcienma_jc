@@ -20,6 +20,87 @@
     annual: { label: 'سنوي', price: 240, points: 50, note: '١٢ شهر' }
   };
 
+  // Each entry is a tap that lands somewhere real.
+  // ussd is only set where the provider's own documentation states the code:
+  // Vodafone web.vodafone.com.eg/ar/money-transfer (*9*7# money transfer),
+  // Etisalat etisalat.com.eg etisalat money (*777*1# تحويل الفلوس),
+  // Orange orange.eg/ar/help/short-numbers (*7115# إدارة محفظة اورنچ كاش),
+  // WE te.eg/personal/we-pay (*7*2# تحويل الأموال).
+  // InstaPay has no published USSD and no verified app deep link, so its action
+  // is copy the number and the steps carry the rest.
+  var METHODS = [
+    {
+      key: 'vodafone',
+      name: 'فودافون كاش',
+      dot: 'vodafone',
+      sub: 'من تطبيق أنا فودافون أو أي فرع',
+      ussd: '*9*7#',
+      steps: [
+        'اطلب *9*7# من خط فودافون، أو افتح تطبيق أنا فودافون واختار تحويل أموال.',
+        'اختار خدمة تحويل الأموال.',
+        'اكتب رقم المحفظة 01017898364.',
+        'اكتب المبلغ بالظبط زي ما هو مكتوب في الخطة.',
+        'أكّد بالرقم السري، واحتفظ برقم العملية من الرسالة.'
+      ]
+    },
+    {
+      key: 'instapay',
+      name: 'إنستاباي',
+      dot: 'instapay',
+      sub: 'من حسابك البنكي للمحفظة',
+      ussd: '',
+      steps: [
+        'افتح تطبيق إنستاباي وسجّل دخولك بحسابك البنكي.',
+        'اختار تحويل، وبعدها التحويل لمحفظة إلكترونية.',
+        'اختار فودافون كاش واكتب رقم المحفظة 01017898364.',
+        'اكتب المبلغ، وراجع البيانات، وأكّد التحويل.',
+        'انسخ رقم العملية من الإيصال عشان تكتبه في الفورم تحت.'
+      ]
+    },
+    {
+      key: 'etisalat',
+      name: 'اتصالات money',
+      dot: 'etisalat',
+      sub: 'تحويل لمحفظة فودافون كاش',
+      ussd: '*777*1#',
+      steps: [
+        'اطلب *777*1# من خط اتصالات، أو افتح تطبيق etisalat money.',
+        'اختار تحويل الأموال.',
+        'اكتب رقم المحفظة 01017898364.',
+        'اكتب المبلغ وأكّد بالرقم السري.',
+        'احتفظ برقم العملية من الرسالة.'
+      ]
+    },
+    {
+      key: 'orange',
+      name: 'أورنج كاش',
+      dot: 'orange',
+      sub: 'تحويل لمحفظة فودافون كاش',
+      ussd: '*7115#',
+      steps: [
+        'اطلب *7115# من خط أورنج، أو افتح تطبيق أورنج.',
+        'اختار إدارة المحفظة، وبعدها تحويل الأموال.',
+        'اكتب رقم المحفظة 01017898364.',
+        'اكتب المبلغ وأكّد بالرقم السري.',
+        'احتفظ برقم العملية من الرسالة.'
+      ]
+    },
+    {
+      key: 'we',
+      name: 'WE Pay',
+      dot: 'we',
+      sub: 'تحويل لمحفظة فودافون كاش',
+      ussd: '*7*2#',
+      steps: [
+        'اطلب *7*2# من خط WE، أو افتح تطبيق WE Pay.',
+        'اختار تحويل الأموال.',
+        'اكتب رقم المحفظة 01017898364.',
+        'اكتب المبلغ وأكّد.',
+        'احتفظ برقم العملية من الرسالة.'
+      ]
+    }
+  ];
+
   var clientRef = null;
   var plan = 'monthly';
   var busy = false;
@@ -45,6 +126,96 @@
     if (!el) return;
     el.textContent = text || '';
     el.className = 'sub-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function drawMethods() {
+    var host = $('sub-methods');
+    if (!host) return;
+    host.innerHTML = '';
+    METHODS.forEach(function (method) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pay-method';
+      btn.setAttribute('data-method', method.key);
+      var dot = document.createElement('span');
+      dot.className = 'pay-dot ' + method.dot;
+      var text = document.createElement('div');
+      var title = document.createElement('b');
+      title.textContent = method.name;
+      var sub = document.createElement('small');
+      sub.textContent = method.sub;
+      text.appendChild(title);
+      text.appendChild(sub);
+      var go = document.createElement('span');
+      go.className = 'pay-go';
+      go.textContent = '‹';
+      btn.appendChild(dot);
+      btn.appendChild(text);
+      btn.appendChild(go);
+      btn.addEventListener('click', function () { openSheet(method); });
+      host.appendChild(btn);
+    });
+  }
+
+  var sheetOpener = null;
+
+  function openSheet(method) {
+    var sheet = $('pay-sheet');
+    if (!sheet) return;
+    sheetOpener = document.activeElement;
+    $('pay-sheet-title').textContent = method.name;
+    $('pay-sheet-sub').textContent = method.sub + ' — المبلغ بالظبط زي ما هو في الخطة.';
+    $('pay-sheet-wallet').textContent = VODAFONE_NUMBER;
+    var steps = $('pay-sheet-steps');
+    steps.innerHTML = '';
+    method.steps.forEach(function (step) {
+      var li = document.createElement('li');
+      li.textContent = step;
+      steps.appendChild(li);
+    });
+    var primary = $('pay-sheet-primary');
+    var copy = $('pay-sheet-copy');
+    var msg = $('pay-sheet-msg');
+    if (msg) msg.textContent = '';
+    if (method.ussd) {
+      // tel: with the code pre-filled; # must be percent-encoded or the link breaks.
+      primary.textContent = 'افتح ' + method.ussd;
+      primary.onclick = function () {
+        window.location.href = 'tel:' + encodeURIComponent(method.ussd);
+      };
+      copy.hidden = false;
+    } else {
+      primary.textContent = 'انسخ رقم المحفظة';
+      primary.onclick = function () { copyNumber(msg); };
+      copy.hidden = true;
+    }
+    sheet.hidden = false;
+    try { primary.focus(); } catch (error) { /* ignore */ }
+  }
+
+  function copyNumber(msgEl) {
+    var target = msgEl || $('pay-sheet-msg');
+    function done() { if (target) target.textContent = 'اتنسخ الرقم. الصقه في التطبيق.'; }
+    try {
+      navigator.clipboard.writeText(VODAFONE_NUMBER).then(done).catch(function () { fallbackCopy(); done(); });
+    } catch (error) { fallbackCopy(); done(); }
+    function fallbackCopy() {
+      var field = document.createElement('textarea');
+      field.value = VODAFONE_NUMBER;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      try { document.execCommand('copy'); } catch (error) { /* the number is on screen anyway */ }
+      document.body.removeChild(field);
+    }
+  }
+
+  function closeSheet() {
+    var sheet = $('pay-sheet');
+    if (sheet) sheet.hidden = true;
+    if (sheetOpener && sheetOpener.focus) { try { sheetOpener.focus(); } catch (error) { /* ignore */ } }
   }
 
   function drawPlans() {
@@ -188,6 +359,15 @@
   function boot() {
     var c = client();
     drawPlans();
+    drawMethods();
+    Array.prototype.slice.call(document.querySelectorAll('[data-sheet-close]')).forEach(function (el) {
+      el.addEventListener('click', closeSheet);
+    });
+    var sheetCopy = $('pay-sheet-copy');
+    if (sheetCopy) sheetCopy.addEventListener('click', function () { copyNumber($('pay-sheet-msg')); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeSheet();
+    });
     var formEl = $('sub-form-el');
     if (formEl) formEl.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -197,11 +377,9 @@
     if (send) send.addEventListener('click', function () { submit(send); });
     var copy = $('sub-copy');
     if (copy) copy.addEventListener('click', function () {
-      try {
-        navigator.clipboard.writeText(VODAFONE_NUMBER);
-        copy.textContent = 'اتنسخ';
-        setTimeout(function () { copy.textContent = 'انسخ'; }, 2000);
-      } catch (error) { /* the number is on screen anyway */ }
+      copyNumber(null);
+      copy.textContent = 'اتنسخ';
+      setTimeout(function () { copy.textContent = 'انسخ'; }, 2000);
     });
     if (!c) { say('مش عارف أوصل للسيرفر دلوقتي. حدّث الصفحة.', 'bad'); return; }
     loadPending(c).catch(function (error) {

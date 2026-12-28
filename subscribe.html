@@ -47,8 +47,33 @@
     .sub-plan small { font-size: .74rem; color: var(--muted); }
     .sub-plan[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: rgba(139,92,246,.16); }
     .pay-methods { display: grid; gap: 8px; margin: 4px 0 14px; }
-    .pay-method { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: rgba(255,255,255,.035); }
+    .pay-method { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255,255,255,.035); width: 100%;
+      text-align: start; color: inherit; font: inherit; cursor: pointer; }
+    .pay-method:hover, .pay-method:focus-visible { border-color: var(--accent); background: rgba(139,92,246,.12); }
+    .pay-method .pay-go { margin-inline-start: auto; color: var(--muted); font-size: .9rem; }
+    .pay-sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+    .pay-sheet[hidden] { display: none; }
+    .pay-sheet-backdrop { position: absolute; inset: 0; background: rgba(3,3,10,.72); backdrop-filter: blur(3px); }
+    .pay-sheet-card { position: relative; width: 100%; max-width: 520px; margin: 0 8px 8px; padding: 16px;
+      border-radius: 18px; border: 1px solid var(--border); background: linear-gradient(150deg, #171233, #0c0a18);
+      box-shadow: 0 -18px 40px rgba(0,0,0,.45); }
+    .pay-sheet-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .pay-sheet-sub { margin: 0 0 12px; font-size: .78rem; color: var(--muted); line-height: 1.6; }
+    .pay-sheet-close { position: absolute; inset-inline-end: 12px; top: 12px; width: 30px; height: 30px;
+      border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,.06); color: inherit; cursor: pointer; }
+    .pay-sheet-card h3, .pay-sheet-sub { padding-inline-end: 40px; }
+    .pay-sheet-number { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255,209,102,.5); background: rgba(255,209,102,.07); }
+    .pay-sheet-number span { font-size: .74rem; color: var(--muted); }
+    .pay-sheet-number b { font-size: 1.1rem; letter-spacing: .04em; }
+    .pay-sheet-steps { margin: 12px 0; padding-inline-start: 18px; display: grid; gap: 7px; font-size: .82rem; line-height: 1.6; }
+    .pay-sheet-actions { display: grid; gap: 8px; }
+    .pay-sheet-primary { padding: 12px; border-radius: 12px; border: 0; color: #fff; font-weight: 900; font-size: .9rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); cursor: pointer; text-align: center; text-decoration: none; }
+    .pay-sheet-copy { padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,.05); color: inherit; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+    .pay-sheet-msg { margin-top: 8px; font-size: .76rem; min-height: 1em; color: #5fd38d; }
     .pay-method b { display: block; font-size: .84rem; }
     .pay-method small { display: block; font-size: .73rem; color: var(--muted); margin-top: 2px; }
     .pay-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
@@ -102,28 +127,7 @@
     <section class="card">
       <h2>٢. طرق الدفع</h2>
       <p class="hint">كل الطرق دي توصل لنفس المحفظة. اختار اللي أسهل لك، وحوّل مبلغ الخطة بالظبط.</p>
-      <div class="pay-methods">
-        <div class="pay-method">
-          <span class="pay-dot vodafone"></span>
-          <div><b>فودافون كاش</b><small>من تطبيق أنا فودافون أو أي فرع</small></div>
-        </div>
-        <div class="pay-method">
-          <span class="pay-dot instapay"></span>
-          <div><b>إنستاباي</b><small>من حسابك البنكي للمحفظة</small></div>
-        </div>
-        <div class="pay-method">
-          <span class="pay-dot etisalat"></span>
-          <div><b>اتصالات money</b><small>تحويل لمحفظة فودافون كاش</small></div>
-        </div>
-        <div class="pay-method">
-          <span class="pay-dot orange"></span>
-          <div><b>أورنج كاش</b><small>تحويل لمحفظة فودافون كاش</small></div>
-        </div>
-        <div class="pay-method">
-          <span class="pay-dot we"></span>
-          <div><b>WE Pay</b><small>تحويل لمحفظة فودافون كاش</small></div>
-        </div>
-      </div>
+      <div class="pay-methods" id="sub-methods" role="group" aria-label="طرق الدفع"></div>
       <div class="pay-to">
         <div>
           <small>المحفظة اللي بيوصل عليها التحويل</small>
@@ -156,6 +160,25 @@
         <a href="index.html">سجّل الدخول من الرئيسية</a> وبعدها ارجع للصفحة دي.
       </div>
     </section>
+  </div>
+
+  <div class="pay-sheet" id="pay-sheet" hidden>
+    <div class="pay-sheet-backdrop" data-sheet-close></div>
+    <div class="pay-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pay-sheet-title">
+      <button type="button" class="pay-sheet-close" data-sheet-close aria-label="إغلاق">✕</button>
+      <h3 id="pay-sheet-title"></h3>
+      <p class="pay-sheet-sub" id="pay-sheet-sub"></p>
+      <div class="pay-sheet-number">
+        <span>المحفظة</span>
+        <b id="pay-sheet-wallet" dir="ltr">01017898364</b>
+      </div>
+      <ol class="pay-sheet-steps" id="pay-sheet-steps"></ol>
+      <div class="pay-sheet-actions">
+        <button type="button" class="pay-sheet-primary" id="pay-sheet-primary">انسخ الرقم</button>
+        <button type="button" class="pay-sheet-copy" id="pay-sheet-copy">انسخ رقم المحفظة</button>
+      </div>
+      <div class="pay-sheet-msg" id="pay-sheet-msg" role="status" aria-live="polite"></div>
+    </div>
   </div>
 
   <script src="jc-subscribe.js?v=1"></script>
