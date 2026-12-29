@@ -405,6 +405,7 @@
   function canUseTheme(theme, isVip) {
     if (theme === 'dark') return true;
     if (isVip || vipCached()) return true;
+    if (window.JCStore && window.JCStore.state && window.JCStore.state().vip) return true;
     return Boolean(window.JCStore && window.JCStore.isOwned && window.JCStore.isOwned('theme', theme));
   }
 
