@@ -69,7 +69,10 @@
       if (!data || !data.frames || !data.frames.length) return false;
       data.frames.forEach(function (row) {
         if (!row || !row.id) return;
-        var cur = byId(row.id);
+        var cur = null;
+        for (var i = 0; i < FRAMES.length; i++) {
+          if (FRAMES[i].id === row.id) { cur = FRAMES[i]; break; }
+        }
         if (cur) {
           if (row.label) cur.label = row.label;
           if (row.tier) cur.tier = row.tier;
@@ -452,6 +455,7 @@
     im.className = 'jc-band';
     im.alt = '';
     im.decoding = 'async';
+    im.loading = 'lazy';
     im.src = frame.art;
     im.addEventListener('error', function () {
       if (pic.parentNode) pic.remove();
@@ -480,6 +484,7 @@
       im.src = o.sprite;
       im.alt = '';
       im.decoding = 'async';
+      im.loading = 'lazy';
       im.style.left = (o.x == null ? 50 : o.x) + '%';
       im.style.top = (o.y == null ? 50 : o.y) + '%';
       im.style.width = (o.size || 26) + '%';
