@@ -54,6 +54,12 @@
     });
   }
 
+  // Plain digits for the day counts and the tallies: in this font the Arabic-Indic
+  // five is a small circle, which reads as a zero (١٥ looks like ١٠).
+  function num(value) {
+    return String(Number(value || 0));
+  }
+
   function arNumber(value) {
     try { return Number(value || 0).toLocaleString('ar-EG'); } catch (error) { return String(value || 0); }
   }
@@ -129,8 +135,8 @@
       + '.jc-ref-copy{font-size:.76rem;opacity:.75;line-height:1.6;margin:0 0 10px}'
       + '.jc-ref-row{display:flex;gap:8px;align-items:center}'
       + '.jc-ref-row input{flex:1 1 auto;min-width:0;padding:9px 11px;border-radius:10px;'
-      + 'border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:inherit;font-size:.7rem;'
-      + 'letter-spacing:-.01em;direction:ltr;text-align:left}'
+      + 'border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);color:inherit;font-size:.64rem;'
+      + 'letter-spacing:0;direction:ltr;text-align:left}'
       + '.jc-ref-code{font-size:.74rem;opacity:.75;margin:8px 0 0}'
       + '.jc-ref-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:#ffd166;direction:ltr;display:inline-block}'
       + '.jc-ref-row button{padding:9px 12px;border-radius:10px;border:0;white-space:nowrap;'
@@ -157,6 +163,7 @@
     var qualified = Number(state.qualified || 0);
     var target = Number(state.target || 2);
     var filled = Math.min(qualified, target);
+    var extra = Math.max(qualified - target, 0);
     var dots = '';
     for (var i = 0; i < target; i += 1) dots += '<span class="jc-ref-dot' + (i < filled ? ' on' : '') + '"></span>';
     var left = Math.max(target - qualified, 0);
@@ -169,14 +176,17 @@
       + '</div>'
       + '<div class="jc-ref-code">كودك: <b>' + esc(state.code) + '</b></div>'
       + '<div class="jc-ref-progress">' + dots + '</div>'
-      + '<div class="jc-ref-count" style="margin-bottom:6px">عندك ' + arNumber(qualified) + ' من ' + arNumber(target) + '</div>'
+      + '<div class="jc-ref-count" style="margin-bottom:6px">عندك ' + arNumber(filled) + ' من ' + arNumber(target) + '</div>'
       + (state.rewarded
-        ? '<div class="jc-ref-msg good">🎉 خدت المكافأة: ' + arNumber(state.rewardDays) + ' يوم VIP مجانًا'
+        ? '<div class="jc-ref-msg good">🎉 خدت المكافأة: ' + num(state.rewardDays) + ' يوم VIP مجانًا'
           + (state.rewardEndsAt ? ' لحد ' + esc(arDate(state.rewardEndsAt)) : '') + '.</div>'
-        : '<div class="jc-ref-line">فاضل ' + arNumber(left) + ' ' + (left === 1 ? 'مشترك' : 'مشتركين')
-          + ' على ' + arNumber(state.rewardDays) + ' يوم VIP مجانًا.</div>')
+        : '<div class="jc-ref-line">فاضل ' + num(left) + ' ' + (left === 1 ? 'مشترك' : 'مشتركين')
+          + ' على ' + num(state.rewardDays) + ' يوم VIP مجانًا.</div>')
+      + (extra > 0
+        ? '<div class="jc-ref-line">و' + num(extra) + ' كمان سجلوا بعد ما خدت المكافأة.</div>'
+        : '')
       + (Number(state.pending) > 0
-        ? '<div class="jc-ref-line">' + arNumber(state.pending) + ' سجلوا بلينكك ولسه ما دفعوش.</div>'
+        ? '<div class="jc-ref-line">' + num(state.pending) + ' سجلوا بلينكك ولسه ما دفعوش.</div>'
         : '')
       + '<div class="jc-ref-status" role="status" aria-live="polite"></div>';
 
@@ -284,7 +294,7 @@
     card.className = 'jc-ref';
     card.innerHTML = '<div class="jc-ref-head"><div class="jc-ref-title">🎟️ ادعو صحابك</div></div>'
       + '<div class="jc-ref-copy">ابعت لينكك لأصحابك. كل صاحب يسجل من اللينك ويدفع اشتراكه بيتحسبلك، '
-      + 'ولما توصل اتنين بنضيفلك ١٥ يوم VIP على حسابك.</div>'
+      + 'ولما توصل اتنين بنضيفلك 15 يوم VIP على حسابك.</div>'
       + '<div class="jc-ref-body"><div class="jc-ref-empty">بجيب لينك الدعوة...</div></div>';
     host.hidden = true;
     host.appendChild(card);
