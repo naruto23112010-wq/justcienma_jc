@@ -488,7 +488,9 @@
   function boot() {
     var gate = $('jc-vip-gate');
     var app = $('jc-lists-app');
+    var checking = $('jc-lists-checking');
     window.JCVipSpace.isVip().then(function (vip) {
+      if (checking) checking.hidden = true;
       if (!vip) {
         if (gate) gate.hidden = false;
         if (app) app.hidden = true;
@@ -528,6 +530,7 @@
         sheet.addEventListener('click', function (event) { if (event.target === sheet) closeSheet(); });
       });
     }).catch(function () {
+      if (checking) checking.hidden = true;
       if (gate) gate.hidden = false;
     });
   }

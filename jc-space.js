@@ -263,9 +263,24 @@
     }
   });
 
+  /* VIP is whatever the account's own row says. window.JC_VIP_CHECK is the
+     shared check jc-vip-chip.js publishes; a page that does not load that
+     script still has to answer the same question, so the account RPC is the
+     fallback. Reading a missing check as "not VIP" turned a VIP away. */
   function isVip() {
     if (typeof window.JC_VIP_CHECK === 'function') {
-      return Promise.resolve(window.JC_VIP_CHECK()).catch(function () { return false; });
+      return Promise.resolve(window.JC_VIP_CHECK())
+        .then(function (row) { return Boolean(row); })
+        .catch(function () { return accountIsVip(); });
+    }
+    return accountIsVip();
+  }
+
+  function accountIsVip() {
+    if (window.JCVip && typeof window.JCVip.status === 'function') {
+      return Promise.resolve(window.JCVip.status())
+        .then(function (status) { return Boolean(status && status.vip); })
+        .catch(function () { return false; });
     }
     return Promise.resolve(false);
   }
