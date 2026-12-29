@@ -100,13 +100,48 @@
     try { localStorage.removeItem(REF_KEY); } catch (error) { /* nothing to clean */ }
   }
 
+  // A code typed by hand on the signup form is also kept on the account's own
+  // metadata, so an account confirmed on another device still carries it.
+  function metadataCode(session) {
+    try {
+      var user = session && session.user;
+      return String((user && user.user_metadata && user.user_metadata.ref_code) || '').trim().toUpperCase();
+    } catch (error) { return ''; }
+  }
+
+  // The database answers once per account: a code already recorded comes back as a
+  // plain success, not an error. That answer is remembered for the device so the
+  // same account does not ask again on every page.
+  function doneKey(session) {
+    var id = session && session.user && session.user.id;
+    return id ? 'jc_ref_done:' + id : '';
+  }
+
+  function claimSettled(session) {
+    var key = doneKey(session);
+    if (!key) return false;
+    try { return localStorage.getItem(key) === '1'; } catch (error) { return false; }
+  }
+
+  function settle(session) {
+    var key = doneKey(session);
+    if (!key) return;
+    try { localStorage.setItem(key, '1'); } catch (error) { /* nothing to remember */ }
+  }
+
+  function announce(detail) {
+    try { document.dispatchEvent(new CustomEvent('jc:referral-claimed', { detail: detail })); } catch (error) { /* no listeners */ }
+  }
+
   // 2. Once there is a session, record the inviter. The database refuses a self
   // referral, an unknown code, an old account, and a second account on the same
   // email; those answers are final, so the code is dropped either way.
   function claim(session) {
     if (claimTried) return Promise.resolve();
-    var code = pendingCode();
-    if (!code || !session) return Promise.resolve();
+    if (!session) return Promise.resolve();
+    var code = pendingCode() || metadataCode(session);
+    if (!code) return Promise.resolve();
+    if (claimSettled(session)) { announce({ ok: true, status: '', settled: true }); return Promise.resolve(); }
     claimTried = true;
     return fetch(SUPABASE_URL + '/rest/v1/rpc/jc_referral_claim', {
       method: 'POST',
@@ -118,9 +153,17 @@
       body: JSON.stringify({ p_code: code })
     }).then(function (response) {
       return response.json().then(function (data) {
-        if (response.ok && data && data.ok === true) forgetCode();
-        else if (data && ['self_referral', 'invalid_code', 'account_too_old', 'already_counted', 'account_email_missing'].indexOf(data.error) >= 0) forgetCode();
-        else claimTried = false; // a network hiccup: try again on the next load
+        if (response.ok && data && data.ok === true) {
+          forgetCode();
+          settle(session);
+          announce({ ok: true, status: data.status || '', idempotent: data.idempotent === true });
+        } else if (data && ['self_referral', 'invalid_code', 'account_too_old', 'already_counted', 'account_email_missing'].indexOf(data.error) >= 0) {
+          forgetCode();
+          settle(session);
+          announce({ ok: false, error: data.error });
+        } else {
+          claimTried = false; // a network hiccup: try again on the next load
+        }
       });
     }).catch(function () { claimTried = false; });
   }
@@ -238,11 +281,20 @@
       return;
     }
     loadTries = 0;
-    claim(session);
-    if (!mounted) return;
-    mounted.hidden = false;
-    if (!state.loaded) { state.loading = true; render(); }
-    fetch(SUPABASE_URL + '/rest/v1/rpc/jc_my_referral', {
+    if (mounted) {
+      mounted.hidden = false;
+      if (!state.loaded) { state.loading = true; render(); }
+    }
+    // The counter is read after the claim answers, so a code recorded on this load
+    // is already in it.
+    claim(session).then(refreshCounter);
+  }
+
+  function refreshCounter() {
+    var session = storedSession();
+    if (!session) return Promise.resolve();
+    if (!mounted) return Promise.resolve();
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/jc_my_referral', {
       method: 'POST',
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -305,16 +357,14 @@
   function boot() {
     capture();
     ensureStyle();
-    mount();
-    var session = storedSession();
-    if (session) claim(session);
-    load();
+    mount(); // loads the card, or leaves it for the retry below
     if (!mounted) {
       var tries = 0;
       var timer = setInterval(function () {
         tries += 1;
         mount();
-        if (mounted || tries > 20) clearInterval(timer);
+        if (mounted) { load(); clearInterval(timer); }
+        else if (tries > 20) clearInterval(timer);
       }, 500);
     }
   }

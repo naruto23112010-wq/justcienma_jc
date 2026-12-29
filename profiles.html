@@ -51,6 +51,12 @@
     .profile-auth-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     .profile-auth-fields input{min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text)}
     .profile-auth-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+    .profile-auth-ref{grid-column:1/-1;display:grid;gap:6px;padding:10px 11px;border:1px dashed rgba(255,209,102,.45);border-radius:11px;background:rgba(255,209,102,.06)}
+    .profile-auth-ref label{font-size:.78rem;font-weight:800;color:#ffd166}
+    .profile-auth-ref input{min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:#071326;color:var(--text);letter-spacing:.1em;text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:left}
+    .profile-auth-ref-msg{font-size:.75rem;line-height:1.6;color:var(--muted)}
+    .profile-auth-ref-msg.good{color:#5fd38d}
+    .profile-auth-ref-msg.bad{color:#ff9a9a}
     .facebook-icon{width:23px;height:23px;flex:0 0 23px;display:block}
     .profile-facebook-main{display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:52px;border:1px solid rgba(255,255,255,.18)!important;background:#1877F2!important;color:#fff!important;font-weight:800;border-radius:14px!important}
     .profile-facebook-main:hover{filter:brightness(1.08)}
@@ -158,6 +164,11 @@
         <div class="profile-auth-fields" id="profile-auth-fields">
           <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
           <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
+          <div class="profile-auth-ref" id="profile-auth-ref-wrap" hidden>
+            <label for="profile-auth-ref">عندك كود دعوة؟ (اختياري)</label>
+            <input id="profile-auth-ref" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="مثال: K7M2QPX4">
+            <div class="profile-auth-ref-msg" id="profile-auth-ref-msg" role="status" aria-live="polite"></div>
+          </div>
           <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn" id="profile-auth-switch" type="button">إنشاء حساب</button><button class="btn profile-auth-forgot" id="profile-auth-forgot" type="button">نسيت كلمة السر؟</button></div>
         </div>
         <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
@@ -703,10 +714,89 @@
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
     let profileAuthMode = 'login';
+
+    // ---- Invite code typed by hand -------------------------------------------
+    // The signup form carries an optional invite code. It goes through the same
+    // door as a ?ref= link: the code is checked before the account is created, kept
+    // in storage and on the account's own metadata, and recorded by
+    // jc_referral_claim() once there is a session. A link that brought the visitor
+    // in wins over anything typed here.
+    const REF_KEY = 'jc_ref_code';
+    const REF_ERRORS = {
+      invalid_code: 'الكود ده مش موجود. راجع الكود مع صاحبك واكتبه تاني.',
+      self_referral: 'الكود ده بتاعك انت، مينفعش تدعو نفسك.',
+      account_too_old: 'الكود بيتسجل لحساب عمره أقل من 30 يوم، وحسابك أقدم من كده.',
+      already: 'الكود متسجل على حسابك قبل كده.',
+      code_required: ''
+    };
+    function normalizeRef(value) { return String(value || '').replace(/\s+/g, '').toUpperCase(); }
+    function storedRef() { try { return normalizeRef(localStorage.getItem(REF_KEY)); } catch (error) { return ''; } }
+    function refInput() { return document.getElementById('profile-auth-ref'); }
+    function refNote(text, kind) {
+      const el = document.getElementById('profile-auth-ref-msg');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'profile-auth-ref-msg' + (kind ? ' ' + kind : '');
+    }
+    function syncRefField() {
+      const wrap = document.getElementById('profile-auth-ref-wrap');
+      const input = refInput();
+      if (wrap) wrap.hidden = profileAuthMode !== 'signup';
+      const linkCode = storedRef();
+      if (!input) return;
+      if (linkCode) {
+        input.value = linkCode;
+        input.readOnly = true;
+        refNote('الكود جاي من اللينك اللي دخلت منه، وهو اللي هيتحسب.', 'good');
+      } else if (input.readOnly) {
+        input.readOnly = false;
+        input.value = '';
+        refNote('', '');
+      }
+    }
+    // Signing up with Google or Facebook leaves the page, so a typed code is kept
+    // where the claim can still find it after the redirect.
+    function rememberTypedRef() {
+      if (profileAuthMode !== 'signup') return;
+      const input = refInput();
+      const typed = normalizeRef(input && input.value);
+      if (!typed) return;
+      try { if (!localStorage.getItem(REF_KEY)) localStorage.setItem(REF_KEY, typed); } catch (error) { /* the field is still on screen */ }
+    }
+    async function checkRef(code) {
+      try {
+        const response = await fetch('https://mgdsdwtqidkfpugjigrg.supabase.co/rest/v1/rpc/jc_referral_check', {
+          method: 'POST',
+          headers: { apikey: 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: code })
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return (await response.json()) || {};
+      } catch (error) {
+        return { ok: false, error: 'network' };
+      }
+    }
+    if (refInput()) {
+      refInput().addEventListener('input', () => { refInput().value = normalizeRef(refInput().value); });
+      // Early answer while signing up, so a wrong code shows before the button is pressed.
+      refInput().addEventListener('change', async () => {
+        if (profileAuthMode !== 'signup') return;
+        const typed = normalizeRef(refInput().value);
+        if (!typed || storedRef()) { refNote('', ''); return; }
+        refNote('بنتأكد من الكود...');
+        const check = await checkRef(typed);
+        if (check.ok === true && check.valid === true) refNote('الكود صح ✓', 'good');
+        else refNote(REF_ERRORS[String(check.error || 'network')]
+          || 'مش قادرين نتأكد من الكود دلوقتي. جرّب تاني.', 'bad');
+      });
+    }
+    syncRefField();
+
     document.getElementById('profile-auth-switch').onclick = () => {
       profileAuthMode = profileAuthMode === 'login' ? 'signup' : 'login';
       document.getElementById('profile-auth-submit').textContent = profileAuthMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب';
       document.getElementById('profile-auth-switch').textContent = profileAuthMode === 'login' ? 'إنشاء حساب' : 'عندي حساب بالفعل';
+      syncRefField();
     };
     document.getElementById('profile-auth-forgot').onclick = async () => {
       const status = document.getElementById('profile-auth-status');
@@ -743,6 +833,7 @@
       if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
       if (button.disabled) return;
       button.disabled = true;
+      rememberTypedRef();
       status.textContent = 'جاري تحويلك إلى Google...';
       const { error } = await profilesSupabase.auth.signInWithOAuth({
         provider: 'google',
@@ -762,6 +853,7 @@
         status.textContent = 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.';
         return;
       }
+      rememberTypedRef();
       status.textContent = 'جاري تحويلك إلى Facebook...';
       const { error } = await profilesSupabase.auth.signInWithOAuth({
         provider: 'facebook',
@@ -778,10 +870,25 @@
       const email = document.getElementById('profile-auth-email').value.trim();
       const password = document.getElementById('profile-auth-password').value;
       if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
-      // A visitor who arrived through an invite link carries the code in storage;
-      // it is stored on the account itself so it survives email confirmation.
+      // The invite code: the link the visitor arrived through wins, then the code
+      // typed in the field. A code that does not exist stops the signup here.
       let refCode = '';
-      try { refCode = String(localStorage.getItem('jc_ref_code') || '').trim(); } catch (error) { refCode = ''; }
+      if (profileAuthMode === 'signup') {
+        const linkCode = storedRef();
+        const typed = normalizeRef(refInput() && refInput().value);
+        refCode = linkCode || typed;
+        if (!linkCode && typed) {
+          const check = await checkRef(typed);
+          if (check.ok !== true || check.valid !== true) {
+            refNote(REF_ERRORS[String(check.error || 'network')]
+              || 'مش قادرين نتأكد من الكود دلوقتي. جرّب تاني، أو امسح الخانة لو مش عايز كود.', 'bad');
+            if (refInput()) refInput().focus();
+            return;
+          }
+          refNote('الكود صح، وهيتسجل على حسابك.', 'good');
+          try { localStorage.setItem(REF_KEY, typed); } catch (error) { /* the metadata below carries it too */ }
+        }
+      }
       const result = profileAuthMode === 'signup'
         ? await profilesSupabase.auth.signUp(refCode ? {email, password, options: {data: {ref_code: refCode}}} : {email, password})
         : await profilesSupabase.auth.signInWithPassword({email,password});
@@ -791,6 +898,7 @@
       status.textContent = 'تم تسجيل الدخول بنجاح.';
       updateProfileAccess();
       render();
+      if (window.JCReferrals && window.JCReferrals.reload) window.JCReferrals.reload();
     };
     // The admin link is for the owner only: it appears after the role check, never before.
     function applyProfilesOwnerVisibility(isOwner) {
@@ -814,6 +922,7 @@
         updateProfileAccess();
         refreshProfilesOwner();
         render();
+        if (session && window.JCReferrals && window.JCReferrals.reload) window.JCReferrals.reload();
       });
       profilesSupabase.auth.getSession().then(({data}) => {
         profilesUser = data.session?.user || null;
@@ -834,7 +943,7 @@
   <script src="jc-background-music.js?v=1" defer></script>
 <script src="jc-vip-chip.js" defer></script>
 <script src="jc-topnav.js" defer></script>
-<script src="jc-referrals.js?v=1" defer></script>
+<script src="jc-referrals.js?v=2" defer></script>
 <script src="jc-presence.js?v=1" defer></script>
 <script src="jc-nudge.js?v=3" defer></script>
 </body>

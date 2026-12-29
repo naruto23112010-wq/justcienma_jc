@@ -144,6 +144,121 @@
     el.className = 'sub-msg' + (kind ? ' ' + kind : '');
   }
 
+  // ---- Invite code typed by hand ---------------------------------------------
+  // Same door as a ?ref= link: the code is checked before the transfer request is
+  // sent, then recorded by jc_referral_claim() with all its guards. A code already
+  // on the account comes back as a plain success, never an error, and a link that
+  // brought the visitor in wins over anything typed here.
+  var REF_KEY = 'jc_ref_code';
+  var REF_ERRORS = {
+    invalid_code: 'الكود ده مش موجود. راجع الكود مع صاحبك واكتبه تاني.',
+    self_referral: 'الكود ده بتاعك انت، مينفعش تدعو نفسك.',
+    account_too_old: 'الكود بيتسجل لحساب عمره أقل من 30 يوم، وحسابك أقدم من كده.',
+    already_counted: 'الكود متسجل على حسابك بالفعل.',
+    account_email_missing: 'مش قادرين نقرا بريد حسابك.'
+  };
+  var refState = { code: '', saved: false, checked: false };
+
+  function normalizeRef(value) { return String(value || '').replace(/\s+/g, '').toUpperCase(); }
+  function storedRef() { try { return normalizeRef(localStorage.getItem(REF_KEY)); } catch (error) { return ''; } }
+  function refInput() { return $('sub-ref-code'); }
+  function refNote(text, kind) {
+    var el = $('sub-ref-msg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'sub-ref-msg' + (kind ? ' ' + kind : '');
+  }
+  function inviteValue() {
+    var link = storedRef();
+    if (link) return link;
+    var input = refInput();
+    return normalizeRef(input && input.value);
+  }
+  function refHeaders(session) {
+    var headers = { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+    if (session) headers.Authorization = 'Bearer ' + session.access_token;
+    return headers;
+  }
+  function checkRef(code) {
+    var c = client();
+    var ready = (c && c.auth && c.auth.getSession) ? c.auth.getSession() : Promise.resolve(null);
+    return ready.then(function (res) {
+      var session = res && res.data && res.data.session;
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/jc_referral_check', {
+        method: 'POST',
+        headers: refHeaders(session),
+        body: JSON.stringify({ p_code: code })
+      }).then(function (response) { return response.json(); });
+    }).catch(function () { return { ok: false, error: 'network' }; });
+  }
+  // Early answer while the visitor is still on the field, so a wrong code is caught
+  // before they pay.
+  function validateTyped() {
+    var el = refInput();
+    if (!el) return Promise.resolve();
+    var code = normalizeRef(el.value);
+    el.value = code;
+    if (!code) { refState.code = ''; refState.saved = false; refState.checked = false; refNote('', ''); return Promise.resolve(); }
+    if (code === refState.code && refState.checked) return Promise.resolve();
+    refNote('بنتأكد من الكود...');
+    return checkRef(code).then(function (data) {
+      data = data || {};
+      refState.code = code;
+      refState.checked = true;
+      if (data.ok === true && data.valid === true) {
+        refState.saved = data.already === true;
+        refNote(data.already ? 'الكود متسجل على حسابك بالفعل ✓' : 'الكود صح ✓', 'good');
+      } else {
+        refState.saved = false;
+        var reason = String(data.error || 'network');
+        refNote(REF_ERRORS[reason] || 'مش قادرين نتأكد من الكود دلوقتي. جرّب تاني.', 'bad');
+      }
+    });
+  }
+  function recordInvite() {
+    var code = inviteValue();
+    if (!code || refState.saved) return Promise.resolve({ ok: true, skipped: true });
+    var c = client();
+    if (!c || !c.auth || !c.auth.getSession) return Promise.resolve({ ok: true, skipped: true });
+    return c.auth.getSession().then(function (res) {
+      var session = res && res.data && res.data.session;
+      if (!session) return { ok: true, skipped: true }; // the sign-in gate already stopped the request
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/jc_referral_claim', {
+        method: 'POST',
+        headers: refHeaders(session),
+        body: JSON.stringify({ p_code: code })
+      }).then(function (response) { return response.json(); }).then(function (data) {
+        data = data || {};
+        if (data.ok === true || data.error === 'already_counted') {
+          refState.code = code;
+          refState.saved = true;
+          refState.checked = true;
+          refNote('اتسجل كود الدعوة ' + code + ' ✓', 'good');
+          try { localStorage.removeItem(REF_KEY); } catch (error) { /* nothing to clear */ }
+          return { ok: true };
+        }
+        if (['invalid_code', 'self_referral', 'account_too_old', 'account_email_missing'].indexOf(data.error) >= 0) {
+          refState.saved = false;
+          return { ok: false, error: data.error };
+        }
+        return { ok: false, error: 'network' };
+      });
+    }).catch(function () { return { ok: false, error: 'network' }; });
+  }
+  // The card claims a ?ref= link by itself once there is a session; this is how the
+  // field learns that it happened.
+  function onReferralClaimed(event) {
+    var detail = (event && event.detail) || {};
+    if (detail.ok === true) {
+      var code = storedRef() || refState.code;
+      refState.saved = true;
+      if (code) refNote('اتسجل كود الدعوة ' + code + ' ✓', 'good');
+      return;
+    }
+    var reason = String(detail.error || '');
+    if (REF_ERRORS[reason]) refNote(REF_ERRORS[reason], 'bad');
+  }
+
   function drawMethods() {
     var host = $('sub-methods');
     if (!host) return;
@@ -349,7 +464,28 @@
     busy = true;
     if (button) button.disabled = true;
     say('بنسجل الطلب...');
-    c.rpc('jc_create_subscription_request', {
+    // The invite code is recorded before the request goes in, so an approved payment
+    // counts for whoever invited this account. A code that does not exist stops the
+    // request here instead of being dropped silently.
+    recordInvite().then(function (invite) {
+      if (invite && invite.ok === false) {
+        var reason = String(invite.error || '');
+        refNote(REF_ERRORS[reason] || 'مش قادرين نتأكد من كود الدعوة دلوقتي. جرّب تاني.', 'bad');
+        say('كود الدعوة مش متسجل، فمش بعتنا الطلب. صحّح الكود أو امسح الخانة وجرّب تاني.', 'bad');
+        busy = false;
+        if (button) button.disabled = false;
+        return;
+      }
+      return createRequest(c, sender, reference, button);
+    }).catch(function (error) {
+      busy = false;
+      if (button) button.disabled = false;
+      say('مش عارف أسجل الطلب: ' + ((error && error.message) || 'خطأ'), 'bad');
+    });
+  }
+
+  function createRequest(c, sender, reference, button) {
+    return c.rpc('jc_create_subscription_request', {
       p_plan: plan,
       p_amount_egp: PLANS[plan].price,
       p_sender_number: sender,
@@ -374,8 +510,6 @@
       }
       say('تم. طلبك اتسجل ومستني المراجعة.', 'good');
       return loadPending(c);
-    }).catch(function (error) {
-      say('مش عارف أسجل الطلب: ' + ((error && error.message) || 'خطأ'), 'bad');
     }).then(function () {
       busy = false;
       if (button) button.disabled = false;
@@ -386,6 +520,18 @@
     var c = client();
     drawPlans();
     drawMethods();
+    var refEl = refInput();
+    if (refEl) {
+      var link = storedRef();
+      if (link) {
+        refEl.value = link;
+        refEl.readOnly = true;
+        refNote('الكود جاي من اللينك اللي دخلت منه، وهو اللي هيتحسب.', 'good');
+      }
+      refEl.addEventListener('input', function () { refEl.value = normalizeRef(refEl.value); });
+      refEl.addEventListener('change', function () { validateTyped(); });
+    }
+    document.addEventListener('jc:referral-claimed', onReferralClaimed);
     Array.prototype.slice.call(document.querySelectorAll('[data-sheet-close]')).forEach(function (el) {
       el.addEventListener('click', closeSheet);
     });

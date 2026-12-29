@@ -127,6 +127,11 @@
     .sub-pending-note { font-size: .76rem; color: var(--muted); margin-top: 8px; line-height: 1.7; }
     .sub-gate { border: 1px solid var(--border); background: rgba(255,255,255,.04); border-radius: 14px; padding: 14px; font-size: .84rem; line-height: 1.7; }
     .sub-gate a { color: var(--accent2); font-weight: 800; }
+    #sub-ref-code { letter-spacing: .1em; text-transform: uppercase; direction: ltr; text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sub-ref-msg { margin-top: 8px; font-size: .78rem; line-height: 1.6; color: var(--muted); }
+    .sub-ref-msg.bad { color: #ff9a9a; }
+    .sub-ref-msg.good { color: #5fd38d; }
   </style>
 </head>
 <body>
@@ -142,7 +147,15 @@
       <h2>١. اختار الخطة</h2>
       <p class="hint">الدفع بفودافون كاش. المبلغ ثابت لكل خطة، والنقط بتتضاف على حسابك بعد ما نراجع التحويل.</p>
       <div class="plans" id="sub-plans" role="group" aria-label="خطط الاشتراك"></div>
+      <div data-jc-referrals id="sub-referrals"></div>
+    </section>
 
+    <section class="card" id="sub-ref">
+      <h2>عندك كود دعوة؟ (اختياري)</h2>
+      <p class="hint">لو صاحبك بعتلك كود دعوة، اكتبه هنا قبل ما تحوّل. الكود بيتربط بحسابك، ولما طلبك يتوافق عليه بيتحسب لصاحبك.</p>
+      <label class="field" for="sub-ref-code">كود الدعوة</label>
+      <input id="sub-ref-code" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="مثال: K7M2QPX4" />
+      <div class="sub-ref-msg" id="sub-ref-msg" role="status" aria-live="polite"></div>
     </section>
 
     <section class="card">
@@ -209,8 +222,8 @@
   </div>
 
   <script src="jc-status.js?v=1" defer></script>
-  <script src="jc-subscribe.js?v=6"></script>
-  <script src="jc-referrals.js?v=1" defer></script>
+  <script src="jc-subscribe.js?v=7"></script>
+  <script src="jc-referrals.js?v=2" defer></script>
   <script src="jc-presence.js?v=1" defer></script>
 </body>
 </html>
