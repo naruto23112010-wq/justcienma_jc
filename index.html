@@ -2196,5 +2196,58 @@ html { overflow-x: clip !important; }
   .topbar .top-actions #jc-top-points{min-height:44px!important;display:inline-flex!important;align-items:center!important}
 }
 </style>
+<style id="jc-topbar-fit">
+/* Every header control fits on one row on a small phone: the brand keeps its
+   mark only, and the buttons become icons. Nothing scrolls, nothing hides. */
+@media (max-width:430px){
+  header.topbar,.topbar{gap:5px!important;padding-inline:6px!important}
+  .topbar .top-right-brand{flex:0 0 auto!important;gap:5px!important}
+  .topbar .top-right-brand .brand-stack{gap:0!important}
+  .topbar .top-right-brand .brand{display:none!important}
+  .topbar .top-right-brand .watch-sub{display:none!important}
+  .topbar .top-right-brand .jc-brand-mark{width:24px!important;height:24px!important}
+  .topbar .top-right-brand #menu-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-height:34px!important}
+  .topbar .top-actions{
+    display:flex!important;flex-wrap:nowrap!important;overflow:visible!important;
+    flex:1 1 auto!important;min-width:0!important;gap:4px!important;justify-content:flex-end!important;
+  }
+  .topbar .top-actions>*{
+    flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;
+    padding:0!important;margin:0!important;border-radius:10px!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    font-size:0!important;line-height:1!important;
+  }
+  .topbar .top-actions>#account-btn,
+  .topbar .top-actions>#jc-guide-launcher{
+    flex:0 0 34px!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important;
+  }
+  .topbar .top-actions>.btn-sm,
+  .topbar .top-actions>.icon-btn{
+    height:34px!important;min-height:34px!important;max-height:34px!important;padding:0!important;
+    font-size:0!important;letter-spacing:0!important;gap:0!important;
+  }
+  .topbar .top-actions>#account-btn,
+  .topbar .top-actions>#jc-guide-launcher{font-size:0!important;letter-spacing:0!important}
+  .topbar .top-actions>*::before{font-size:15px!important;line-height:1}
+  .topbar .top-actions>#account-btn::before{content:"\1F464"}
+  .topbar .top-actions>#jc-guide-launcher::before{content:"\1F3AC"}
+  .topbar .top-actions>#party-link::before{content:"\1F37F"}
+  .topbar .top-actions>#lang-btn{font-size:.72rem!important;font-weight:900!important}
+  .topbar .top-actions>#lang-btn::before{content:none}
+  .topbar .top-actions>#subscribe-link{color:#ffd166!important}
+  .topbar .top-actions>#subscribe-link span{display:none!important}
+  .topbar .top-actions>#subscribe-link svg{width:16px!important;height:16px!important}
+  .topbar .top-actions>#jc-top-points{flex:0 0 auto!important;width:auto!important;min-width:34px!important;
+    max-width:none!important;padding:0 6px!important;font-size:.62rem!important;gap:3px!important}
+  .topbar .top-actions>#jc-top-points b,
+  .topbar .top-actions>#jc-top-points [data-jc-points-top]{font-size:.74rem!important;font-weight:900!important;line-height:1!important}
+  .topbar .top-actions>#jc-theme{flex:0 0 34px!important;width:34px!important}
+  .topbar .top-actions>#jc-theme .jc-theme-trigger{width:34px!important;height:34px!important}
+  .topbar .top-actions>#jc-theme .jc-theme-trigger::before{width:30px!important;height:30px!important}
+  .topbar .top-actions>#jc-theme .jc-theme-ico{font-size:14px!important}
+}
+</style>
 </body>
 </html>
