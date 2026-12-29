@@ -2139,7 +2139,8 @@ html { overflow-x: clip !important; }
           loadHome();
         };
       });
-      if (sessionStorage.getItem('jc_profile_selected_session') !== '1') {
+      const forcePick = /(?:^|[?&])pick=1(?:&|$)/.test(location.search);
+      if (forcePick || sessionStorage.getItem('jc_profile_selected_session') !== '1') {
         gate.classList.add('is-open');
         document.body.style.overflow = 'hidden';
       } else {

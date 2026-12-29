@@ -83,6 +83,8 @@
     @media(max-width:560px){.profile-top-actions{width:100%;justify-content:stretch}.profile-top-actions>a{flex:1;text-align:center}.profile-auth-top-wrap{width:100%;display:grid;grid-template-columns:1fr}.profile-auth-top{width:100%}.profile-auth-top-status{text-align:center}}
     .profile-guest-lock{opacity:.7;filter:saturate(.6)}
     @media(max-width:560px){.profile-auth-fields{grid-template-columns:1fr}.profile-auth-actions{display:grid;grid-template-columns:1fr 1fr}.profile-auth-actions button:first-child{grid-column:1/-1}.profile-create-head{align-items:stretch}.profile-create-head .btn{width:100%;justify-content:center}.hero-banner{min-height:180px}.wrap{padding:12px 10px 90px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p-card{padding:10px 7px}.p-card .btn{font-size:.72rem;padding:7px 8px}}
+    .jc-back-picker{display:inline-flex;align-items:center;gap:7px;margin:14px 0 0;padding:9px 14px;border-radius:11px;border:1px solid rgba(167,139,250,.3);background:rgba(139,92,246,.1);color:#c4b5fd;text-decoration:none;font:800 .82rem system-ui,Tahoma,sans-serif}
+    .jc-back-picker:hover{background:rgba(139,92,246,.2)}
     .profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 14px; }
     .p-card { background:linear-gradient(155deg,#202020,#111);border:1px solid var(--border);border-radius:16px;padding:15px;text-align:center;display:grid;gap:10px;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s }.p-card:hover{transform:translateY(-4px);border-color:rgba(229,9,20,.7);box-shadow:0 16px 38px #0008}
     .p-card.active { border-color:#e50914;box-shadow:0 0 0 1px #e5091444 }
@@ -284,6 +286,7 @@
           <div class="wizard-status" id="wizard-status" role="status"></div>
         </section>
       </div>
+      <a class="jc-back-picker" href="index.html?pick=1">→ رجوع لشاشة «مين بيتفرج؟»</a>
       <div class="profiles-grid" id="profiles-grid"></div>
     </section>
   </div>
@@ -475,7 +478,6 @@ async function hashProfilePin(pin) {
           <div class="profile-monogram" aria-label="${esc(p.name)}">${esc(avatarInitial(p.name))}</div>
           <strong>${esc(p.name)}</strong>
           <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn ${active?.name === p.name ? 'sky' : ''}" data-pick="${i}" type="button">${active?.name === p.name ? 'نشط' : 'اختيار'}</button>
             ${p.isKids ? '<span class="btn" aria-label="بروفايل أطفال ثابت">🔒 ثابت</span>' : `
               <button class="btn" data-edit="${i}" type="button">تعديل</button>
               ${list.length > 1 ? `<button class="btn" data-del="${i}" type="button">حذف</button>` : ''}
@@ -484,7 +486,6 @@ async function hashProfilePin(pin) {
         </div>
       `).join('');
 
-      grid.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => setActive(list[Number(b.dataset.pick)]); });
       grid.querySelectorAll('[data-edit]').forEach((b) => { b.disabled=!profilesUser; b.onclick=()=>openWizard(list[Number(b.dataset.edit)]); });
       grid.querySelectorAll('[data-del]').forEach((b) => {
         b.disabled = !profilesUser;

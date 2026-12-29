@@ -16,19 +16,26 @@
   var FRAMES = [
     /* free for every profile */
     { id: 'silver', label: 'فضي', tier: 'free', price: 0 },
-    { id: 'crown', label: 'الملك', tier: 'free', price: 0, mark: '👑' },
-    { id: 'princess', label: 'الأميرة', tier: 'free', price: 0, mark: '✨' },
-    { id: 'neon', label: 'نيون', tier: 'free', price: 0 },
+    { id: 'crown', label: 'الملك', tier: 'free', price: 0, mark: '♛' },
     /* VIP only */
     { id: 'gold', label: 'ذهبي VIP', tier: 'vip', price: 0 },
-    { id: 'fire', label: 'نار VIP', tier: 'vip', price: 0, mark: '🔥' },
+    { id: 'princess', label: 'الأميرة VIP', tier: 'vip', price: 0, mark: '✦' },
+    { id: 'neon', label: 'نيون VIP', tier: 'vip', price: 0 },
+    { id: 'fire', label: 'نار VIP', tier: 'vip', price: 0 },
     { id: 'emerald', label: 'زمرد VIP', tier: 'vip', price: 0 },
     /* bought with points in the store */
-    { id: 'snow', label: 'تلج', tier: 'points', price: 300, mark: '❄️' },
-    { id: 'galaxy', label: 'مجرة', tier: 'points', price: 500, mark: '⭐' },
-    { id: 'rainbow', label: 'قوس قزح', tier: 'points', price: 400 },
-    { id: 'sakura', label: 'ساكورا', tier: 'points', price: 450, mark: '🌸' }
+    { id: 'snow', label: 'تلج', tier: 'points', price: 20 },
+    { id: 'sakura', label: 'ساكورا', tier: 'points', price: 30 },
+    { id: 'rainbow', label: 'قوس قزح', tier: 'points', price: 40 },
+    { id: 'galaxy', label: 'مجرة', tier: 'points', price: 60 }
   ];
+
+  var FX = {
+    snow: { count: 8, glyph: '❄' },
+    fire: { count: 6, glyph: '✹' },
+    sakura: { count: 8, petal: true },
+    galaxy: { count: 6, glyph: '✦' }
+  };
 
   var DEFAULT_FREE = 'silver';
   var DEFAULT_VIP = 'gold';
@@ -99,33 +106,45 @@
   function css() {
     return ''
       + '@keyframes jcFrSpin{to{transform:rotate(360deg)}}'
-      + '@keyframes jcFrPulse{0%,100%{box-shadow:0 0 8px 1px var(--fr-glow)}50%{box-shadow:0 0 18px 5px var(--fr-glow)}}'
+      + '@keyframes jcFrPulse{0%,100%{box-shadow:0 0 7px 1px var(--fr-glow)}50%{box-shadow:0 0 16px 4px var(--fr-glow)}}'
       + '@keyframes jcFrBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}'
+      + '@keyframes jcHue{to{filter:hue-rotate(360deg)}}'
+      + '@keyframes jcFall{0%{top:-14%;opacity:0;transform:translateX(0) rotate(0)}12%{opacity:1}80%{opacity:1}100%{top:100%;opacity:0;transform:translateX(4px) rotate(240deg)}}'
+      + '@keyframes jcRise{0%{bottom:-14%;opacity:0;transform:scale(.5)}25%{opacity:.95}100%{bottom:96%;opacity:0;transform:scale(1.25)}}'
       + '.jc-frame{display:inline-grid;place-items:center;border-radius:50%;padding:4px;position:relative;'
       + 'max-width:100%;vertical-align:middle;isolation:isolate}'
       + '.jc-frame>*{display:block!important;border-radius:50%!important;border:0!important;object-fit:cover;margin:0!important}'
-      + '.jc-frame::after{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:14px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75);'
-      + 'line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));animation:jcFrBob 2.6s ease-in-out infinite;pointer-events:none}'
-      + '.jc-frame-silver{--fr-glow:rgba(226,232,240,.5);background:conic-gradient(from 0deg,#e2e8f0,#94a3b8,#f8fafc,#cbd5e1,#e2e8f0);animation:jcFrSpin 5.5s linear infinite}'
-      + '.jc-frame-crown{--fr-glow:rgba(253,224,71,.6);background:conic-gradient(from 0deg,#fde68a,#f59e0b,#fef3c7,#d97706,#fde68a);animation:jcFrSpin 5s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
-      + '.jc-frame-crown::after{content:"♛"}'
-      + '.jc-frame-princess{--fr-glow:rgba(244,114,182,.6);background:conic-gradient(from 0deg,#f9a8d4,#fbcfe8,#ec4899,#f9a8d4);animation:jcFrSpin 4.4s linear infinite,jcFrPulse 2.2s ease-in-out infinite}'
-      + '.jc-frame-princess::after{content:"✦"}'
-      + '.jc-frame-neon{--fr-glow:rgba(34,211,238,.65);background:conic-gradient(from 0deg,#22d3ee,#a855f7,#f0abfc,#22d3ee);animation:jcFrSpin 2.4s linear infinite,jcFrPulse 1.6s ease-in-out infinite}'
-      + '.jc-frame-gold{--fr-glow:rgba(251,191,36,.5);background:conic-gradient(from 0deg,#fbbf24,#fde68a,#f59e0b,#fbbf24);animation:jcFrSpin 3.6s linear infinite}'
-      + '.jc-frame-fire{--fr-glow:rgba(249,115,22,.7);background:conic-gradient(from 0deg,#f97316,#facc15,#ef4444,#fb923c,#f97316);animation:jcFrSpin 1.9s linear infinite,jcFrPulse 1.2s ease-in-out infinite}'
-      + '.jc-frame-fire::after{content:"✹"}'
-      + '.jc-frame-emerald{--fr-glow:rgba(52,211,153,.6);background:conic-gradient(from 0deg,#34d399,#a7f3d0,#059669,#34d399);animation:jcFrSpin 3.2s linear infinite,jcFrPulse 2s ease-in-out infinite}'
-      + '.jc-frame-snow{--fr-glow:rgba(125,211,252,.6);background:conic-gradient(from 0deg,#bae6fd,#e0f2fe,#38bdf8,#bae6fd);animation:jcFrSpin 7s linear infinite,jcFrPulse 3s ease-in-out infinite}'
-      + '.jc-frame-snow::after{content:"❄"}'
-      + '.jc-frame-galaxy{--fr-glow:rgba(139,92,246,.65);background:conic-gradient(from 0deg,#8b5cf6,#22d3ee,#f472b6,#8b5cf6);animation:jcFrSpin 6s linear infinite,jcFrPulse 2.6s ease-in-out infinite}'
-      + '.jc-frame-galaxy::after{content:"★"}'
-      + '.jc-frame-rainbow{--fr-glow:rgba(168,85,247,.6);background:conic-gradient(from 0deg,#ef4444,#f59e0b,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444);animation:jcFrSpin 4s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
-      + '.jc-frame-sakura{--fr-glow:rgba(251,207,232,.6);background:conic-gradient(from 0deg,#fbcfe8,#f9a8d4,#fff1f2,#f472b6,#fbcfe8);animation:jcFrSpin 6.5s linear infinite,jcFrPulse 2.8s ease-in-out infinite}'
-      + '.jc-frame-sakura::after{content:"✿"}'
+      + '.jc-frame::after{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:14px;'
+      + 'line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);'
+      + 'animation:jcFrBob 2.6s ease-in-out infinite;pointer-events:none;z-index:5}'
+      + '.jc-frame-crown::after{content:"♛";color:#fde68a;font-size:16px}'
+      + '.jc-frame-princess::after{content:"✦";color:#fbcfe8}'
+      /* moving effects layer, clipped to the circle */
+      + '.jc-fx{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:4}'
+      + '.jc-fx i{position:absolute;display:block;font-style:normal;line-height:1;'
+      + 'animation-timing-function:linear;animation-iteration-count:infinite}'
+      + '.jc-fx i.fall{animation-name:jcFall}'
+      + '.jc-fx i.rise{animation-name:jcRise}'
+      + '.jc-fx i.flake{color:#eaf6ff;text-shadow:0 0 5px rgba(125,211,252,.9)}'
+      + '.jc-fx i.flame{color:#fb923c;text-shadow:0 0 6px rgba(249,115,22,.95)}'
+      + '.jc-fx i.star{color:#e9d5ff;text-shadow:0 0 5px rgba(167,139,250,.9)}'
+      + '.jc-fx i.petal{width:6px;height:5px;border-radius:62% 0 62% 0;'
+      + 'background:linear-gradient(140deg,#fce7f3,#f472b6);box-shadow:0 0 5px rgba(244,114,182,.65)}'
+      /* palettes */
+      + '.jc-frame-silver{--fr-glow:rgba(226,232,240,.45);background:conic-gradient(from 0deg,#f8fafc,#94a3b8,#e2e8f0,#64748b,#f8fafc);animation:jcFrSpin 6s linear infinite}'
+      + '.jc-frame-crown{--fr-glow:rgba(253,224,71,.55);background:conic-gradient(from 0deg,#fde68a,#d97706,#fef9c3,#b45309,#fde68a);animation:jcFrSpin 5s linear infinite,jcFrPulse 2.6s ease-in-out infinite}'
+      + '.jc-frame-gold{--fr-glow:rgba(251,191,36,.5);background:conic-gradient(from 0deg,#fbbf24,#fef3c7,#d97706,#fbbf24);animation:jcFrSpin 3.6s linear infinite}'
+      + '.jc-frame-princess{--fr-glow:rgba(244,114,182,.55);background:conic-gradient(from 0deg,#fbcfe8,#f472b6,#fff1f2,#ec4899,#fbcfe8);animation:jcFrSpin 4.6s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
+      + '.jc-frame-neon{--fr-glow:rgba(34,211,238,.6);background:conic-gradient(from 0deg,#22d3ee,#7c3aed,#f0abfc,#0891b2,#22d3ee);animation:jcFrSpin 2.6s linear infinite,jcFrPulse 1.8s ease-in-out infinite}'
+      + '.jc-frame-fire{--fr-glow:rgba(249,115,22,.65);background:conic-gradient(from 0deg,#ea580c,#f59e0b,#dc2626,#fb923c,#ea580c);animation:jcFrSpin 2.2s linear infinite,jcFrPulse 1.4s ease-in-out infinite}'
+      + '.jc-frame-emerald{--fr-glow:rgba(16,185,129,.55);background:conic-gradient(from 0deg,#10b981,#6ee7b7,#047857,#34d399,#10b981);animation:jcFrSpin 3.4s linear infinite,jcFrPulse 2.2s ease-in-out infinite}'
+      + '.jc-frame-snow{--fr-glow:rgba(125,211,252,.55);background:conic-gradient(from 0deg,#e0f2fe,#7dd3fc,#38bdf8,#bae6fd,#e0f2fe);animation:jcFrSpin 8s linear infinite,jcFrPulse 3.2s ease-in-out infinite}'
+      + '.jc-frame-galaxy{--fr-glow:rgba(139,92,246,.6);background:conic-gradient(from 0deg,#6d28d9,#22d3ee,#db2777,#312e81,#6d28d9);animation:jcFrSpin 6.5s linear infinite,jcFrPulse 2.8s ease-in-out infinite}'
+      + '.jc-frame-rainbow{--fr-glow:rgba(168,85,247,.55);background:conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444);animation:jcFrSpin 6s linear infinite,jcHue 4s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
+      + '.jc-frame-sakura{--fr-glow:rgba(251,207,232,.55);background:conic-gradient(from 0deg,#fff1f2,#fbcfe8,#f472b6,#fce7f3,#fff1f2);animation:jcFrSpin 7s linear infinite,jcFrPulse 3s ease-in-out infinite}'
       + '.dock-thumb.jc-frame{padding:2px;overflow:hidden!important}'
       + '.dock-thumb.jc-frame img{width:100%!important;height:100%!important;border-radius:50%!important;border:0!important;object-fit:cover}'
-      + '@media (prefers-reduced-motion: reduce){.jc-frame,.jc-frame::after{animation:none!important}}'
+      + '@media (prefers-reduced-motion: reduce){.jc-frame,.jc-frame::after,.jc-fx i{animation:none!important}}'
       + '#' + PANEL_ID + '{margin:16px 0 6px;padding:14px;border:1px solid rgba(251,191,36,.28);border-radius:16px;'
       + 'background:linear-gradient(160deg,rgba(30,26,16,.85),rgba(14,15,24,.9))}'
       + '#' + PANEL_ID + ' h3{margin:0 0 4px;font-size:.95rem;color:#ffd166;font-weight:900}'
@@ -149,19 +168,44 @@
     document.head.appendChild(st);
   }
 
+  function buildFx(frame, wrap) {
+    var spec = FX[frame.id];
+    var old = wrap.querySelector('.jc-fx');
+    if (old) old.remove();
+    if (!spec) return;
+    var layer = document.createElement('span');
+    layer.className = 'jc-fx';
+    for (var i = 0; i < spec.count; i++) {
+      var dot = document.createElement('i');
+      if (spec.petal) dot.className = 'petal fall';
+      else dot.className = (frame.id === 'fire' ? 'flame rise' : (frame.id === 'galaxy' ? 'star fall' : 'flake fall'));
+      if (!spec.petal) dot.textContent = spec.glyph;
+      dot.style.left = (8 + Math.random() * 80).toFixed(1) + '%';
+      dot.style.fontSize = (7 + Math.random() * 4).toFixed(1) + 'px';
+      dot.style.animationDuration = ((frame.id === 'fire' ? 1.6 : 3.2) + Math.random() * 2.4).toFixed(2) + 's';
+      dot.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
+      layer.appendChild(dot);
+    }
+    wrap.appendChild(layer);
+  }
+
   function frameAvatar(el, frame) {
     if (!el || !el.parentNode) return;
     if (el.id === 'dock-avatar') {
       var thumb = el.parentElement;
-      if (thumb) thumb.className = thumb.className.replace(/\bjc-frame\b|\bjc-frame-[a-z]+\b/g, '').trim() + ' jc-frame jc-frame-' + frame.id;
+      if (thumb) {
+        thumb.className = thumb.className.replace(/\bjc-frame\b|\bjc-frame-[a-z]+\b/g, '').trim() + ' jc-frame jc-frame-' + frame.id;
+        buildFx(frame, thumb);
+      }
       return;
     }
     var outer = el.closest ? el.closest('.jc-frame') : null;
-    if (outer) { outer.className = 'jc-frame jc-frame-' + frame.id; return; }
+    if (outer) { outer.className = 'jc-frame jc-frame-' + frame.id; buildFx(frame, outer); return; }
     var wrap = document.createElement('span');
     wrap.className = 'jc-frame jc-frame-' + frame.id;
     el.parentNode.insertBefore(wrap, el);
     wrap.appendChild(el);
+    buildFx(frame, wrap);
   }
 
   function cardOf(el) {
@@ -207,7 +251,7 @@
     var panel = document.createElement('section');
     panel.id = PANEL_ID;
     panel.innerHTML = '<h3>🖼 فريمات البروفايل</h3>'
-      + '<p>فريم متحرك حوالين صورتك، بيظهر في شاشة «مين بيتفرج؟» وعلى كارت البروفايل. أربع فريمات مجانية للكل، وفريمات VIP، والباقي بيتفتح في المتجر بالنقط.</p>'
+      + '<p>فريم متحرك حوالين صورتك، بيظهر في شاشة «مين بيتفرج؟» وعلى كارت البروفايل. فريمين مجانيين للكل، وفريمات VIP، والباقي بيتفتح في المتجر بالنقط.</p>'
       + '<div class="jc-fr-grid" id="jc-fr-grid"></div>';
     var grid = panel.querySelector('#jc-fr-grid');
     var own = ownProfileName();
@@ -227,6 +271,7 @@
       img.style.height = '52px';
       img.style.borderRadius = '50%';
       preview.appendChild(img);
+      buildFx(frame, preview);
       var label = document.createElement('span');
       label.className = 'jc-fr-name';
       label.textContent = frame.label;
