@@ -110,18 +110,23 @@
     return has('frame', frame.id);
   }
   async function purchase(type, id) {
-    var c = client();
-    var s = await session();
-    if (!s || !s.user) return { ok: false, error: 'sign_in_required' };
-    if (!state.available) return { ok: false, error: 'store_unavailable' };
-    var result = await c.rpc('jc_store_purchase', {
-      p_item_type: type, p_item_id: id, p_idempotency_key: uuid()
-    });
-    if (result.error) return { ok: false, error: String(result.error.message || 'purchase_failed') };
-    var data = result.data || {};
-    if (data.ok !== true) return data;
-    await load();
-    return data;
+    try {
+      var c = client();
+      var s = await session();
+      if (!s || !s.user) return { ok: false, error: 'sign_in_required' };
+      if (!state.available) return { ok: false, error: 'store_unavailable' };
+      var result = await c.rpc('jc_store_purchase', {
+        p_item_type: type, p_item_id: id, p_idempotency_key: uuid()
+      });
+      if (result.error) return { ok: false, error: String(result.error.message || 'purchase_failed') };
+      var data = result.data || {};
+      if (data.ok !== true) return data;
+      loading = null;
+      await load();
+      return data;
+    } catch (error) {
+      return { ok: false, error: String(error && error.message || 'purchase_failed') };
+    }
   }
   async function applyTheme(id) {
     if (!canUseTheme(id) || !window.JC_THEMES_STORE) return false;
@@ -218,7 +223,9 @@
       ? '<span class="jc-store-theme-preview" style="--p-bg:'+bg+';--p-surface:'+surface+';--p-accent:'+accent+'"></span>'
       : '<span class="jc-store-frame-preview" style="--p-bg:'+bg+';--p-mid:'+surface+';--p-accent:'+accent+'"><i></i></span>';
     var action = included || owned ? 'apply' : (locked && price > 0 ? 'buy' : 'locked');
-    var label = included || owned ? 'تفعيل' : (action === 'buy' ? 'شراء بالنقاط' : 'مقفول');
+    if (action === 'buy' && !state.signedIn) action = 'signin';
+    else if (action === 'buy' && !state.available) action = 'locked';
+    var label = included || owned ? 'تفعيل' : (action === 'buy' ? 'شراء بالنقاط' : (action === 'signin' ? 'سجّل الدخول' : (state.available ? 'مقفول' : 'قريبًا')));
     var meta = type === 'theme' ? price + ' نقطة' : (price ? price + ' نقطة' : 'عضوية VIP');
     return '<article class="jc-store-card" data-item-type="'+type+'" data-item-id="'+id+'">'
       + '<div class="jc-store-art">'+preview+'<span class="jc-store-kind">'+(type === 'theme' ? 'THEME' : 'PROFILE')+'</span></div>'
@@ -235,6 +242,7 @@
     var action = button.getAttribute('data-store-action');
     var type = button.getAttribute('data-type');
     var id = button.getAttribute('data-id');
+    if (action === 'signin') { window.location.href = 'my-profiles.html'; return; }
     if (action === 'preview') {
       if (type === 'theme' && window.JC_THEMES_STORE) window.JC_THEMES_STORE.preview(id);
       var status = document.getElementById('jc-store-status');
