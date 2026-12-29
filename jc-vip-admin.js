@@ -114,6 +114,19 @@
       + 'background:var(--accent,#2a6df4);color:#fff;font-size:.68rem;font-weight:800}'
       + '.jc-vipadm-count{font-size:.74rem;opacity:.6;margin:6px 0 0}'
       + '.jc-vipadm-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}'
+      + '.jc-vipadm-ticker{display:grid;gap:7px;margin-top:8px}'
+      + '.jc-vipadm-trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;'
+      + 'border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.03)}'
+      + '.jc-vipadm-trow span{font-weight:800;font-size:.86rem;color:var(--text)}'
+      + '.jc-vipadm-trow.is-off span{opacity:.5}'
+      + '.jc-vipadm-switch{position:relative;flex:0 0 auto;box-sizing:border-box;width:46px!important;min-width:46px!important;'
+      + 'max-width:46px!important;height:26px!important;min-height:26px!important;max-height:26px!important;padding:0!important;border-radius:999px;border:1px solid var(--border);'
+      + 'background:rgba(255,255,255,.08);cursor:pointer;transition:background .18s,border-color .18s}'
+      + '.jc-vipadm-switch::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;'
+      + 'background:#fff;transition:transform .18s}'
+      + '.jc-vipadm-switch[aria-checked="true"]{background:linear-gradient(135deg,#ffd166,#e0a92e);border-color:#ffd166}'
+      + '.jc-vipadm-switch[aria-checked="true"]::after{transform:translateX(-20px)}'
+      + '[dir="rtl"] .jc-vipadm-switch[aria-checked="true"]::after{transform:translateX(-20px)}'
       + '.jc-vipadm-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px 5px 11px;border-radius:999px;'
       + 'background:var(--surface,#1d1d1d);border:1px solid var(--border,#2a2a2a);font-size:.8rem;font-weight:700}'
       + '.jc-vipadm-chip button{padding:0 7px;border-radius:999px;background:transparent;color:#ff6b6b;'
@@ -205,6 +218,13 @@
       + '  </div>'
       + '</div>'
       + '<div class="jc-vipadm-list" id="jc-vipadm-list"></div>'
+      + '<h3>📜 شريط الأسماء المتحرك</h3>'
+      + '<p class="hint">اختار مين يظهر في الشريط اللي بيلف تحت التوب بار. اللي مش مختار مش هيظهر خالص، ولو مفيش ولا اسم مختار الشريط بيختفي.</p>'
+      + '<div class="jc-vipadm-row">'
+      + '  <button type="button" id="jc-ticker-all">الكل</button>'
+      + '  <button type="button" id="jc-ticker-none">مفيش</button>'
+      + '</div>'
+      + '<div class="jc-vipadm-ticker" id="jc-ticker-list"></div>'
       + '<div class="jc-vipadm-msg" id="jc-vipadm-msg"></div>'
       + '<div class="jc-vipadm-pay">'
       + '  <h3>🎁 منح نقط لحساب</h3>'
@@ -291,6 +311,81 @@
       chip.appendChild(label);
       chip.appendChild(x);
       host.appendChild(chip);
+    });
+  }
+
+  // ---- شريط الأسماء: مين يظهر ومين لأ ----
+  var tickerRows = [];
+
+  function tickerRefreshSite() {
+    try { if (typeof window.JC_VIP_REFRESH === 'function') window.JC_VIP_REFRESH(); } catch (error) { /* ignore */ }
+  }
+
+  function drawTicker(rows) {
+    var host = document.getElementById('jc-ticker-list');
+    if (!host) return;
+    host.innerHTML = '';
+    tickerRows = Array.isArray(rows) ? rows : [];
+    if (!tickerRows.length) {
+      host.textContent = 'مفيش أسماء VIP مسجلة دلوقتي.';
+      return;
+    }
+    tickerRows.forEach(function (row) {
+      var line = document.createElement('div');
+      line.className = 'jc-vipadm-trow' + (row.ticker ? '' : ' is-off');
+      var name = document.createElement('span');
+      name.textContent = row.name;
+      var sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'jc-vipadm-switch';
+      sw.setAttribute('role', 'switch');
+      sw.setAttribute('aria-checked', row.ticker ? 'true' : 'false');
+      sw.setAttribute('aria-label', 'إظهار ' + row.name + ' في الشريط');
+      sw.addEventListener('click', function () {
+        var next = sw.getAttribute('aria-checked') !== 'true';
+        sw.disabled = true;
+        setTicker(row.name, next).then(function () {
+          sw.setAttribute('aria-checked', next ? 'true' : 'false');
+          line.classList.toggle('is-off', !next);
+        }).finally(function () { sw.disabled = false; });
+      });
+      line.appendChild(name);
+      line.appendChild(sw);
+      host.appendChild(line);
+    });
+  }
+
+  function setTicker(name, visible) {
+    var c = sb();
+    if (!c || !c.rpc) return Promise.reject(new Error('no client'));
+    return c.rpc('jc_admin_ticker_set', { p_name: name, p_ticker: !!visible }).then(function (res) {
+      if (res.error) throw res.error;
+      if (res.data && res.data.error) throw new Error(res.data.error);
+      tickerRefreshSite();
+    });
+  }
+
+  function setTickerAll(visible) {
+    var c = sb();
+    if (!c || !c.rpc) return Promise.reject(new Error('no client'));
+    return c.rpc('jc_admin_ticker_set_all', { p_ticker: !!visible }).then(function (res) {
+      if (res.error) throw res.error;
+      if (res.data && res.data.error) throw new Error(res.data.error);
+      tickerRefreshSite();
+      return loadTicker();
+    });
+  }
+
+  function loadTicker() {
+    var c = sb();
+    if (!c || !c.rpc) { drawTicker([]); return Promise.resolve(); }
+    return c.rpc('jc_admin_ticker_list').then(function (res) {
+      if (res.error) throw res.error;
+      var data = res.data;
+      if (data && data.error) throw new Error(data.error);
+      drawTicker(Array.isArray(data) ? data : []);
+    }).catch(function (error) {
+      msg('مش عارف أقرأ قايمة الشريط: ' + ((error && error.message) || 'خطأ'), 'bad');
     });
   }
 
@@ -826,6 +921,11 @@
     if (giftSend) giftSend.addEventListener('click', function () { sendGift(giftSend); });
 
     loadNames();
+    loadTicker();
+    var allBtn = document.getElementById('jc-ticker-all');
+    if (allBtn) allBtn.addEventListener('click', function () { allBtn.disabled = true; setTickerAll(true).finally(function () { allBtn.disabled = false; }); });
+    var noneBtn = document.getElementById('jc-ticker-none');
+    if (noneBtn) noneBtn.addEventListener('click', function () { noneBtn.disabled = true; setTickerAll(false).finally(function () { noneBtn.disabled = false; }); });
     loadAccounts();
     loadSubscriptionRequests();
     loadPayouts();

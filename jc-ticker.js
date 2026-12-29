@@ -161,14 +161,16 @@
       return fetch(url, { headers: headers }).then(function (r) { return r.ok ? r.json() : null; });
     }
     // The public view is the safe source; until it exists, read the base table the same way.
-    rowsFrom(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge&order=name.asc')
+    rowsFrom(SUPABASE_URL + '/rest/v1/jc_vip_names_public?select=name,display_name,emoji,badge,ticker&order=name.asc')
       .then(function (rows) {
         if (Array.isArray(rows)) return rows;
         return rowsFrom(SUPABASE_URL + '/rest/v1/vip_names?select=name,display_name,emoji,active&active=eq.true&order=name.asc')
           .then(function (fallback) { return Array.isArray(fallback) ? fallback : []; });
       })
       .then(function (rows) {
-        render((Array.isArray(rows) ? rows : []).filter(function (r) { return label(r); }));
+        // only the names the owner ticked in the admin panel; an explicit false
+        // hides the name, and no names at all means no strip
+        render((Array.isArray(rows) ? rows : []).filter(function (r) { return label(r) && r.ticker !== false; }));
       })
       .catch(function () { /* no table, no strip, no noise */ });
   }
