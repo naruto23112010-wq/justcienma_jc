@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>إحصائياتي وشاراتي — JustCinema</title>
+<meta name="description" content="إحصائيات مشاهدة حقيقية من حسابك، سجل تفاعلي، شارات وإنجازات، تقرير شهري قابل للمشاركة، وعجلة تختار لك فيلم." />
+<meta name="theme-color" content="#0b0b0f" />
+<style>
+  :root{--bg:#07080d;--card:#12151f;--border:rgba(255,255,255,.12);--text:#f4f6fb;--muted:#93a0b5;--gold:#fbbf24;--red:#e50914;--green:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(229,9,20,.16),transparent 55%),var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 12px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .head a{color:var(--muted);text-decoration:none;font-weight:800;font-size:.82rem}
+  .head strong{font-size:.95rem}
+  h1{font-size:1.2rem;margin:6px 0 4px;display:flex;align-items:center;gap:8px}
+  .sub{color:var(--muted);font-size:.8rem;margin:0 0 14px;line-height:1.7}
+  .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:1 0 auto;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);
+    color:var(--text);font:900 .8rem system-ui,Tahoma,sans-serif;cursor:pointer;min-height:44px;white-space:nowrap}
+  .tabs button[aria-pressed="true"]{border-color:var(--gold);background:rgba(251,191,36,.16);color:var(--gold)}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+  .panel-head h2{font-size:.98rem;margin:0}
+  .jc-btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);
+    font:800 .78rem system-ui,Tahoma,sans-serif;padding:10px 13px;border-radius:11px;cursor:pointer;min-height:40px}
+  .jc-btn.primary{background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;border:0;font-weight:900}
+  .jc-btn.ghost{background:transparent}
+  .jc-empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
+  #jc-stats-status{min-height:1.1em;font-size:.74rem;color:var(--muted);margin:10px 0 0}
+  #jc-stats-status[data-tone="bad"]{color:#fca5a5}
+  #jc-stats-status[data-tone="good"]{color:var(--green)}
+
+  #jc-vip-gate{padding:20px 16px;border:1px solid rgba(251,191,36,.35);border-radius:18px;text-align:center;
+    background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.14),transparent 60%),linear-gradient(160deg,#191408,#0b0d14)}
+  #jc-vip-gate h2{margin:0 0 6px;font-size:1.05rem;color:var(--gold)}
+  #jc-vip-gate p{margin:0 auto 14px;max-width:340px;font-size:.82rem;line-height:1.8;color:var(--muted)}
+  #jc-vip-gate a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;
+    border-radius:12px;background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font-weight:900;text-decoration:none}
+
+  /* stats */
+  .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .tile{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:13px 14px}
+  .tile b{display:block;font-size:1.5rem;font-weight:900;line-height:1.1;color:#fff}
+  .tile small{display:block;font-size:.72rem;color:var(--muted);margin-top:4px}
+  .tile.gold{border-color:rgba(251,191,36,.4);background:linear-gradient(150deg,rgba(251,191,36,.14),rgba(18,21,31,.9))}
+  .tile.gold b{color:var(--gold)}
+  .block{border:1px solid var(--border);border-radius:16px;background:var(--card);padding:13px 14px;margin-bottom:10px}
+  .block h3{margin:0 0 10px;font-size:.86rem;font-weight:900;color:#e7ecf5}
+  .bar{display:grid;gap:6px;margin-bottom:9px}
+  .bar .row{display:flex;justify-content:space-between;font-size:.76rem;color:#dbe2ee}
+  .bar .track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar .fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fbbf24,#e50914)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.05);font-size:.74rem;color:#e6ebf4}
+  .chip b{color:var(--gold);font-weight:900}
+  .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mini{border:1px solid var(--border);border-radius:13px;padding:10px 11px;background:rgba(255,255,255,.03)}
+  .mini b{display:block;font-size:1.05rem;color:#fff}
+  .mini small{font-size:.7rem;color:var(--muted)}
+  .note{font-size:.72rem;color:var(--muted);line-height:1.7;margin:8px 0 0}
+
+  /* history */
+  .filters{display:grid;gap:8px;margin-bottom:12px}
+  .filter-row{display:flex;gap:6px;flex-wrap:wrap}
+  .filter-row button{padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);
+    color:#dbe2ee;font:800 .74rem system-ui,Tahoma,sans-serif;cursor:pointer;min-height:38px}
+  .filter-row button[aria-pressed="true"]{border-color:var(--gold);background:rgba(251,191,36,.16);color:var(--gold)}
+  #jc-h-search{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.05);
+    color:var(--text);font:600 .82rem system-ui,Tahoma,sans-serif;min-height:44px}
+  #jc-h-search::placeholder{color:#77839a}
+  .h-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--border);border-radius:14px;
+    background:var(--card);margin-bottom:8px;text-decoration:none;color:var(--text)}
+  .h-row img,.h-row .ph{width:46px;height:68px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:linear-gradient(140deg,#7f1d1d,#1f2937)}
+  .h-body{min-width:0;flex:1}
+  .h-body strong{display:block;font-size:.84rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-body small{display:block;font-size:.7rem;color:var(--muted);margin-top:3px}
+  .h-flag{font-size:.64rem;padding:3px 8px;border-radius:999px;background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.3);white-space:nowrap}
+  .h-flag.plan{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+
+  /* badges */
+  .badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .badge{border:1px solid var(--border);border-radius:15px;padding:12px 11px;background:var(--card);text-align:center}
+  .badge.on{border-color:rgba(251,191,36,.55);background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(18,21,31,.95));
+    box-shadow:0 0 18px rgba(251,191,36,.12)}
+  .badge .ic{font-size:1.5rem;line-height:1;display:block;margin-bottom:6px;filter:grayscale(1);opacity:.45}
+  .badge.on .ic{filter:none;opacity:1}
+  .badge strong{display:block;font-size:.8rem;font-weight:900;color:#eef2f9}
+  .badge small{display:block;font-size:.66rem;color:var(--muted);margin-top:4px;line-height:1.5;min-height:2em}
+  .badge .prog{height:5px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+  .badge .prog i{display:block;height:100%;background:linear-gradient(90deg,#fbbf24,#e0a92e)}
+  .badge .cnt{font-size:.62rem;color:#a8b3c6;margin-top:5px;display:block}
+
+  /* roulette */
+  #jc-wheel-wrap{display:grid;place-items:center;padding:6px 0 2px;position:relative}
+  #jc-wheel{width:300px;height:300px;max-width:82vw;max-height:82vw}
+  .wheel-pin{position:absolute;top:-2px;font-size:1.2rem;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+  .roulette-controls{display:grid;gap:9px;margin-bottom:12px}
+  select#jc-wheel-source{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);
+    background:#11141d;color:var(--text);font:800 .8rem system-ui,Tahoma,sans-serif;min-height:44px}
+  #jc-wheel-result{margin-top:12px}
+  .win{display:flex;gap:12px;align-items:center;border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:12px;
+    background:linear-gradient(150deg,rgba(251,191,36,.14),rgba(18,21,31,.95))}
+  .win img,.win .ph{width:60px;height:88px;border-radius:10px;object-fit:cover;background:linear-gradient(140deg,#7f1d1d,#1f2937)}
+  .win .w-body{min-width:0;flex:1}
+  .win strong{display:block;font-size:.92rem;font-weight:900}
+  .win small{display:block;font-size:.72rem;color:var(--muted);margin:4px 0 8px}
+  .win a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:11px;
+    background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font-weight:900;text-decoration:none;font-size:.78rem}
+
+  /* report */
+  .month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .month-nav strong{font-size:.92rem}
+  .month-nav button{width:40px;height:40px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.05);
+    color:var(--text);font-size:1rem;cursor:pointer}
+  .report-card{border:1px solid rgba(251,191,36,.35);border-radius:18px;padding:16px;
+    background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.16),transparent 62%),linear-gradient(160deg,#1a1408,#0b0d14)}
+  .report-card .rc-top{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-bottom:10px}
+  .report-card h2{margin:0 0 12px;font-size:1.05rem;color:var(--gold)}
+  .report-card .rc-big{font-size:2rem;font-weight:900;line-height:1}
+  .report-card .rc-big small{font-size:.74rem;color:var(--muted);font-weight:700;display:block;margin-top:5px}
+  .report-card .rc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+  .report-card .rc-grid div{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px;text-align:center;background:rgba(0,0,0,.25)}
+  .report-card .rc-grid b{display:block;font-size:1rem;color:#fff}
+  .report-card .rc-grid small{font-size:.62rem;color:var(--muted)}
+  .report-card .rc-line{font-size:.78rem;color:#e6ebf4;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+  .report-card .rc-line span:last-child{color:var(--gold);font-weight:800}
+  .report-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .report-actions .jc-btn{flex:1 1 140px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <a href="index.html">→ رجوع للرئيسية</a>
+    <strong>JustCinema</strong>
+  </div>
+  <h1>📊 إحصائياتي وشاراتي</h1>
+  <p class="sub">أرقام حقيقية من سجل مشاهدتك على حسابك وعلى الجهاز، سجل تفاعلي، شارات، تقرير شهري تقدر تشاركه، وعجلة تختار لك.</p>
+
+  <section id="jc-vip-gate" hidden>
+    <h2>الميزة دي لـ VIP</h2>
+    <p>الإحصائيات المتقدمة، السجل التفاعلي، الشارات، التقرير الشهري القابل للمشاركة، وعجلة الأفلام — كلها لمشتركي VIP.</p>
+    <a href="subscribe.html">اشترك في VIP</a>
+  </section>
+
+  <p class="sub" id="jc-stats-checking">بنتحقق من حسابك…</p>
+
+  <div id="jc-stats-app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="stats" aria-pressed="true">إحصائيات</button>
+      <button type="button" data-tab="history" aria-pressed="false">السجل</button>
+      <button type="button" data-tab="badges" aria-pressed="false">الشارات</button>
+      <button type="button" data-tab="wheel" aria-pressed="false">العجلة</button>
+    </div>
+
+    <section id="jc-panel-stats">
+      <div id="jc-stats-body"></div>
+      <div class="block" style="margin-top:10px">
+        <h3>تقرير الشهر</h3>
+        <p class="note" style="margin:0 0 10px">تقرير عن شهر كامل، تنزّله صورة أو تشاركه لينك يفتح لأي حد.</p>
+        <button class="jc-btn primary" id="jc-open-report" type="button" style="width:100%">📤 اعمل تقرير الشهر</button>
+      </div>
+    </section>
+
+    <section id="jc-panel-history" hidden>
+      <div class="filters">
+        <div class="filter-row" id="jc-type-filter">
+          <button type="button" data-type="all" aria-pressed="true">الكل</button>
+          <button type="button" data-type="movie" aria-pressed="false">أفلام</button>
+          <button type="button" data-type="tv" aria-pressed="false">مسلسلات</button>
+        </div>
+        <div class="filter-row" id="jc-flag-filter">
+          <button type="button" data-flag="all" aria-pressed="true">كل السجل</button>
+          <button type="button" data-flag="watched" aria-pressed="false">شاهدته</button>
+          <button type="button" data-flag="pending" aria-pressed="false">لسه</button>
+        </div>
+        <input id="jc-h-search" type="search" placeholder="دوّر على اسم عمل…" autocomplete="off" />
+      </div>
+      <div id="jc-history-list"></div>
+    </section>
+
+    <section id="jc-panel-badges" hidden>
+      <div class="panel-head">
+        <h2>شاراتك</h2>
+        <span class="chip" id="jc-badge-count">—</span>
+      </div>
+      <div class="badges" id="jc-badges-grid"></div>
+      <p class="note">الشارات بتتحسب من نشاطك الحقيقي: عدد الأعمال، الأيام المتواصلة، الأنواع، والماراثون.</p>
+    </section>
+
+    <section id="jc-panel-wheel" hidden>
+      <div class="roulette-controls">
+        <label class="sub" for="jc-wheel-source" style="margin:0">العجلة تختار من:</label>
+        <select id="jc-wheel-source"></select>
+      </div>
+      <div id="jc-wheel-wrap">
+        <div class="wheel-pin">▼</div>
+        <canvas id="jc-wheel" width="600" height="600"></canvas>
+      </div>
+      <button class="jc-btn primary" id="jc-spin" type="button" style="width:100%;margin-top:10px">🎡 لف العجلة</button>
+      <div id="jc-wheel-result"></div>
+      <p class="note">العجلة بتاخد لغاية ١٢ عمل من المصدر اللي تختاره، وبتوقف على واحد تقدر تفتحه على طول.</p>
+    </section>
+
+    <section id="jc-panel-report" hidden>
+      <div class="panel-head">
+        <h2>تقرير الشهر</h2>
+        <button class="jc-btn ghost" id="jc-close-report" type="button">رجوع</button>
+      </div>
+      <div class="month-nav">
+        <button type="button" id="jc-month-prev" aria-label="الشهر اللي فات">‹</button>
+        <strong id="jc-month-label">—</strong>
+        <button type="button" id="jc-month-next" aria-label="الشهر اللي بعده">›</button>
+      </div>
+      <div id="jc-report-card"></div>
+      <div class="report-actions">
+        <button class="jc-btn primary" id="jc-report-image" type="button">⬇️ نزّل الصورة</button>
+        <button class="jc-btn" id="jc-report-link" type="button">🔗 انسخ لينك التقرير</button>
+      </div>
+    </section>
+
+    <p id="jc-stats-status" role="status"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jc-vip.js"></script>
+<script src="jc-vip-chip.js?v=3"></script>
+<script src="jc-space.js"></script>
+<script src="jc-history.js"></script>
+<script src="jc-stats.js"></script>
+</body>
+</html>
