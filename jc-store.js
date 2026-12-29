@@ -213,7 +213,10 @@
       neon: ['#0e7490','#22d3ee','#a855f7'], fire: ['#7f1d1d','#ea580c','#fde68a'],
       emerald: ['#065f46','#10b981','#d1fae5'], snow: ['#0369a1','#7dd3fc','#f0f9ff'],
       flowers: ['#9f1239','#fb7185','#fff1f2'], rainbow: ['#7c3aed','#f97316','#22c55e'],
-      galaxy: ['#1e1b4b','#6d28d9','#22d3ee']
+      galaxy: ['#1e1b4b','#6d28d9','#22d3ee'], ringglow: ['#334155','#94a3b8','#f8fafc'],
+      retro: ['#334155','#94a3b8','#f8fafc'], suits: ['#111827','#f87171','#ffffff'],
+      cloud: ['#bae6fd','#ffffff','#60a5fa'], ice: ['#0e7490','#cffafe','#ffffff'],
+      smoke: ['#7c2d12','#ea580c','#fbbf24'], glitter: ['#64748b','#f8fafc','#e2e8f0']
     };
     return map[id] || ['#25233f','#8b5cf6','#c4b5fd'];
   }
