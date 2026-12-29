@@ -132,6 +132,7 @@
 
   function entryLabel(entry) {
     var base = LABELS[entry.entry_type] || 'حركة نقط';
+    if (entry.entry_type === 'adjustment' && entry.details && entry.details.reason === 'store_purchase') base = 'شراء من المتجر';
     if (entry.entry_type === 'subscription_award' && entry.plan_code) {
       base += entry.plan_code === 'annual' ? ' — اشتراك سنوي' : entry.plan_code === 'monthly' ? ' — اشتراك شهري' : '';
     }
