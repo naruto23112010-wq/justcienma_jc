@@ -136,7 +136,7 @@ create unique index if not exists subscription_requests_grant_uidx
 create table if not exists public.jc_point_redemptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  reward_type text not null check (reward_type in ('free_month', 'cashback_20_egp')),
+  reward_type text not null check (reward_type in ('free_month', 'cashback_10_egp', 'cashback_20_egp')),
   points_cost smallint not null default 30 check (points_cost = 30),
   cash_amount_egp integer not null,
   status text not null check (status in ('applied', 'pending_payout', 'settled', 'cancelled')),
@@ -148,11 +148,12 @@ create table if not exists public.jc_point_redemptions (
   settlement_reference text check (settlement_reference is null or pg_catalog.char_length(settlement_reference) <= 200),
   constraint jc_point_redemptions_reward_status_check check (
     (reward_type = 'free_month' and cash_amount_egp = 0 and status in ('applied', 'cancelled'))
+    or (reward_type = 'cashback_10_egp' and cash_amount_egp = 10 and status in ('pending_payout', 'settled', 'cancelled'))
     or (reward_type = 'cashback_20_egp' and cash_amount_egp = 20 and status in ('pending_payout', 'settled', 'cancelled'))
   ),
   constraint jc_point_redemptions_subscription_check check (
     (reward_type = 'free_month' and subscription_grant_id is not null)
-    or (reward_type = 'cashback_20_egp' and subscription_grant_id is null)
+    or (reward_type in ('cashback_10_egp', 'cashback_20_egp') and subscription_grant_id is null)
   ),
   constraint jc_point_redemptions_settlement_check check (
     (status = 'settled' and settled_at is not null and settled_by is not null)
@@ -547,7 +548,7 @@ begin
   if p_idempotency_key is null then
     return jsonb_build_object('ok', false, 'error', 'idempotency_key_required');
   end if;
-  if v_reward not in ('free_month', 'cashback_20_egp') then
+  if v_reward not in ('free_month', 'cashback_10_egp', 'cashback_20_egp') then
     return jsonb_build_object('ok', false, 'error', 'invalid_reward');
   end if;
 
@@ -647,7 +648,7 @@ begin
     insert into public.jc_point_redemptions (
       id, user_id, reward_type, points_cost, cash_amount_egp, status, idempotency_key
     ) values (
-      v_redemption_id, v_user_id, 'cashback_20_egp', 30, 20, 'pending_payout', p_idempotency_key
+      v_redemption_id, v_user_id, 'cashback_10_egp', 30, 10, 'pending_payout', p_idempotency_key
     );
 
     insert into public.jc_points_ledger (
@@ -655,7 +656,7 @@ begin
     ) values (
       v_user_id, 'redemption', -30, v_redemption_id,
       'redemption:' || v_redemption_id::text,
-      jsonb_build_object('reward_type', 'cashback_20_egp', 'cash_amount_egp', 20, 'status', 'pending_payout')
+      jsonb_build_object('reward_type', 'cashback_10_egp', 'cash_amount_egp', 10, 'status', 'pending_payout')
     );
   end if;
 
@@ -667,8 +668,8 @@ begin
     'redemption_id', v_redemption_id,
     'reward_type', v_reward,
     'points_cost', 30,
-    'cash_amount_egp', case when v_reward = 'cashback_20_egp' then 20 else 0 end,
-    'status', case when v_reward = 'cashback_20_egp' then 'pending_payout' else 'applied' end,
+    'cash_amount_egp', case when v_reward = 'cashback_10_egp' then 10 else 0 end,
+    'status', case when v_reward = 'cashback_10_egp' then 'pending_payout' else 'applied' end,
     'balance', v_balance
   );
 end;
@@ -983,7 +984,7 @@ as $function$
   select r.id, r.user_id, u.email, r.points_cost, r.cash_amount_egp, r.requested_at, r.status
   from public.jc_point_redemptions as r
   left join auth.users as u on u.id = r.user_id
-  where r.reward_type = 'cashback_20_egp'
+  where r.reward_type in ('cashback_10_egp', 'cashback_20_egp')
     and r.status = 'pending_payout'
   order by r.requested_at asc, r.id asc;
 $function$;
@@ -1025,7 +1026,7 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'error', 'redemption_not_found');
   end if;
-  if v_redemption.reward_type <> 'cashback_20_egp' then
+  if v_redemption.reward_type not in ('cashback_10_egp', 'cashback_20_egp') then
     return jsonb_build_object('ok', false, 'error', 'not_cashback');
   end if;
   if v_redemption.status = 'settled' then
@@ -1116,7 +1117,7 @@ begin
     if not found then
       return jsonb_build_object('ok', false, 'error', 'redemption_not_found');
     end if;
-    if v_redemption.reward_type = 'cashback_20_egp' then
+    if v_redemption.reward_type in ('cashback_10_egp', 'cashback_20_egp') then
       if v_redemption.status = 'settled' then
         return jsonb_build_object('ok', false, 'error', 'payout_already_settled');
       end if;

@@ -137,7 +137,8 @@
     }
     if (entry.entry_type === 'redemption') {
       if (entry.reward_type === 'free_month') base = 'شهر مجاني';
-      else if (entry.reward_type === 'cashback_20_egp') base = 'كاش باك ٢٠ ج.م';
+      else if (entry.reward_type === 'cashback_10_egp') base = 'كاش باك ١٠ ج.م';
+      else if (entry.reward_type === 'cashback_20_egp') base = 'كاش باك ٢٠ ج.م (قديم)';
     }
     var when = arDate(entry.created_at);
     return when ? base + ' • ' + when : base;
@@ -205,9 +206,9 @@
       + '    <button type="button" data-reward="free_month"' + (canRedeem ? '' : ' disabled') + '>' + arNumber(REWARD_COST) + ' نقطة</button>'
       + '  </div>'
       + '  <div class="jc-pts-reward">'
-      + '    <strong>كاش باك ٢٠ ج.م</strong>'
+      + '    <strong>كاش باك ١٠ ج.م</strong>'
       + '    <small>بيتسجل طلب، والتحويل بيتم بعد المراجعة.</small>'
-      + '    <button type="button" data-reward="cashback_20_egp"' + (canRedeem ? '' : ' disabled') + '>' + arNumber(REWARD_COST) + ' نقطة</button>'
+      + '    <button type="button" data-reward="cashback_10_egp"' + (canRedeem ? '' : ' disabled') + '>' + arNumber(REWARD_COST) + ' نقطة</button>'
       + '  </div>'
       + '</div>'
       + (canRedeem ? '' : '<div class="jc-pts-empty">محتاج ' + arNumber(REWARD_COST) + ' نقطة عشان تستبدل. كل اشتراك بيضيف نقط.</div>')
