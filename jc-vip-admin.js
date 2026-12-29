@@ -119,6 +119,7 @@
       + 'border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.03)}'
       + '.jc-vipadm-trow span{font-weight:800;font-size:.86rem;color:var(--text)}'
       + '.jc-vipadm-trow.is-off span{opacity:.5}'
+      + '.jc-vipadm-tacc{display:block;margin-top:2px;font-size:.68rem;font-weight:600;color:var(--muted)}'
       + '.jc-vipadm-switch{position:relative;flex:0 0 auto;box-sizing:border-box;width:46px!important;min-width:46px!important;'
       + 'max-width:46px!important;height:26px!important;min-height:26px!important;max-height:26px!important;padding:0!important;border-radius:999px;border:1px solid var(--border);'
       + 'background:rgba(255,255,255,.08);cursor:pointer;transition:background .18s,border-color .18s}'
@@ -335,6 +336,12 @@
       line.className = 'jc-vipadm-trow' + (row.ticker ? '' : ' is-off');
       var name = document.createElement('span');
       name.textContent = row.name;
+      if (row.account && row.account !== row.name) {
+        var acc = document.createElement('small');
+        acc.className = 'jc-vipadm-tacc';
+        acc.textContent = 'الحساب: ' + row.account;
+        name.appendChild(acc);
+      }
       var sw = document.createElement('button');
       sw.type = 'button';
       sw.className = 'jc-vipadm-switch';
