@@ -1544,6 +1544,12 @@ html { overflow-x: clip !important; }
       ['studio-banners','studio-grid','provider-banners','provider-grid'].forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=false;});
       const discovery = document.querySelector('.jc-discovery-strip'); if (discovery) discovery.hidden = false;
       loadCustomMedia();
+      // Every row says it is loading straight away: a slow TMDB answer used to
+      // leave the home page as blank gaps with nothing in them at all.
+      ['foryou-grid','top10-grid','nowplaying-grid','egypt-grid','popular-movies-grid','toprated-grid','ongoing-grid','arabic-grid'].forEach((id) => {
+        const grid = document.getElementById(id);
+        if (grid && !grid.querySelector('.card,.tv-card')) grid.innerHTML = '<div class="err-box">بيتم التحميل...</div>';
+      });
       const tLang = lang === 'ar' ? 'ar-SA' : 'en-US';
       const today = new Date().toISOString().slice(0, 10);
       const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
@@ -2147,6 +2153,10 @@ html { overflow-x: clip !important; }
       if (forcePick || sessionStorage.getItem('jc_profile_selected_session') !== '1') {
         gate.classList.add('is-open');
         document.body.style.overflow = 'hidden';
+        // The page behind the picker still fills: the gate is a cover, not a
+        // reason for the home page to stay empty until someone taps a profile.
+        applyAvatar();
+        loadHome();
       } else {
         applyAvatar();
         loadHome();
@@ -2162,7 +2172,7 @@ html { overflow-x: clip !important; }
   <script src="jc-social-prompt.js?v=20261227d" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
   <script src="jc-ads.js?v=1" defer></script>
-  <script src="jc-ticker.js?v=4" defer></script>
+  <script src="jc-ticker.js?v=5" defer></script>
   <script src="jc-extras.js?v=1" defer></script>
   <script src="jc-background-music.js?v=1" defer></script>
 <script src="jc-vip-chip.js?v=3" defer></script>
