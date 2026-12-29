@@ -10,7 +10,7 @@
   'use strict';
 
   var KEY = 'jc_frames_v1';
-  var MANIFEST_URL = 'frames/manifest.json?v=6';
+  var MANIFEST_URL = 'frames/manifest.json?v=7';
   var GLYPHS = { star: '✦', flake: '❄', flame: '✹', heart: '♥', petal: '' };
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
@@ -81,6 +81,7 @@
           cur.glow = row.glow || null;
           cur.particles = row.particles || null;
           cur.ornaments = row.ornaments || null;
+          cur.animate = row.animate === false ? false : true;
           cur.hole = typeof row.hole === 'number' ? row.hole : null;
           cur.holeX = typeof row.holeX === 'number' ? row.holeX : 0.5;
           cur.holeY = typeof row.holeY === 'number' ? row.holeY : 0.5;
@@ -91,6 +92,7 @@
             price: typeof row.price === 'number' ? row.price : 0,
             art: row.art || null, glow: row.glow || null,
             particles: row.particles || null, ornaments: row.ornaments || null,
+            animate: row.animate === false ? false : true,
             hole: typeof row.hole === 'number' ? row.hole : null,
             holeX: typeof row.holeX === 'number' ? row.holeX : 0.5,
             holeY: typeof row.holeY === 'number' ? row.holeY : 0.5,
@@ -475,6 +477,7 @@
     pic.appendChild(im);
     wrap.insertBefore(pic, wrap.firstChild);
     var haloA = (typeof frame.halo === 'number') ? frame.halo : null;
+    if (frame.animate === false) haloA = 0;
     if (frame.glow && haloA !== 0) {
       var halo = document.createElement('span');
       halo.className = 'jc-glowpulse';
@@ -522,8 +525,10 @@
     wrap.className = 'jc-frame jc-frame-' + frame.id;
     if (frame.art) buildArt(frame, wrap);
     else wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
-    buildOrnaments(frame, wrap);
-    buildParticles(frame, wrap);
+    if (frame.animate !== false) {
+      buildOrnaments(frame, wrap);
+      buildParticles(frame, wrap);
+    }
   }
 
   /* Supplied artwork carries its own opening. Scaling the art by a shared

@@ -401,7 +401,8 @@
    "halo": 0.55,
    "hole": 0.466,
    "holeX": 0.499,
-   "holeY": 0.518
+   "holeY": 0.518,
+   "animate": false
   },
   {
    "id": "phoenixred",
@@ -449,7 +450,8 @@
    "halo": 0.55,
    "hole": 0.714,
    "holeX": 0.516,
-   "holeY": 0.498
+   "holeY": 0.498,
+   "animate": false
   },
   {
    "id": "ink",
@@ -464,7 +466,8 @@
    "halo": 0,
    "hole": 0.614,
    "holeX": 0.508,
-   "holeY": 0.462
+   "holeY": 0.462,
+   "animate": false
   },
   {
    "id": "floral",
@@ -479,7 +482,8 @@
    "halo": 0,
    "hole": 0.906,
    "holeX": 0.48,
-   "holeY": 0.532
+   "holeY": 0.532,
+   "animate": false
   },
   {
    "id": "bowheart",
@@ -494,7 +498,8 @@
    "halo": 0,
    "hole": 0.77,
    "holeX": 0.5,
-   "holeY": 0.5
+   "holeY": 0.5,
+   "animate": false
   },
   {
    "id": "filigree",
@@ -542,7 +547,8 @@
    "halo": 0.55,
    "hole": 0.688,
    "holeX": 0.5,
-   "holeY": 0.5
+   "holeY": 0.5,
+   "animate": false
   },
   {
    "id": "firedragon",
@@ -590,7 +596,8 @@
    "halo": 0.55,
    "hole": 0.624,
    "holeX": 0.534,
-   "holeY": 0.494
+   "holeY": 0.494,
+   "animate": false
   },
   {
    "id": "phoenixblue",
@@ -638,7 +645,8 @@
    "halo": 0.55,
    "hole": 0.628,
    "holeX": 0.529,
-   "holeY": 0.501
+   "holeY": 0.501,
+   "animate": false
   },
   {
    "id": "ringglow",
@@ -686,7 +694,8 @@
    "halo": 0.55,
    "hole": 0.766,
    "holeX": 0.505,
-   "holeY": 0.501
+   "holeY": 0.501,
+   "animate": false
   },
   {
    "id": "retro",
@@ -701,7 +710,8 @@
    "halo": 0,
    "hole": 0.446,
    "holeX": 0.5,
-   "holeY": 0.5
+   "holeY": 0.5,
+   "animate": false
   },
   {
    "id": "suits",
@@ -716,7 +726,8 @@
    "halo": 0,
    "hole": 0.446,
    "holeX": 0.5,
-   "holeY": 0.5
+   "holeY": 0.5,
+   "animate": false
   },
   {
    "id": "cloud",
@@ -731,7 +742,8 @@
    "halo": 0,
    "hole": 0.446,
    "holeX": 0.5,
-   "holeY": 0.5
+   "holeY": 0.5,
+   "animate": false
   },
   {
    "id": "ice",
@@ -779,7 +791,8 @@
    "halo": 0.55,
    "hole": 0.572,
    "holeX": 0.493,
-   "holeY": 0.508
+   "holeY": 0.508,
+   "animate": false
   },
   {
    "id": "smoke",
@@ -827,7 +840,8 @@
    "halo": 0.55,
    "hole": 0.596,
    "holeX": 0.509,
-   "holeY": 0.489
+   "holeY": 0.489,
+   "animate": false
   },
   {
    "id": "glitter",
@@ -842,7 +856,8 @@
    "halo": 0,
    "hole": 0.7,
    "holeX": 0.5,
-   "holeY": 0.45
+   "holeY": 0.45,
+   "animate": false
   }
  ]
 }
