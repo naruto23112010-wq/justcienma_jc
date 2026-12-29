@@ -1,9 +1,10 @@
 /* JustCinema — animated avatar frames.
  *
- * Premium decorations around the profile picture: a band, real ornaments built
- * from layered elements, and a particle layer. The avatar itself never moves and
- * ornaments stay outside the photo. Two frames are free for every profile, some
- * are VIP, the rest carry a price in points for the store.
+ * Each frame is drawn as SVG artwork around the profile picture: a banded ring
+ * with multi-stop gradients, a bevel with a rim light, an inner shadow, a soft
+ * outer glow and a specular sweep, plus themed ornaments and depth particles.
+ * The photo itself never moves or animates. Two frames are free for every
+ * profile, some are VIP, the rest carry a price in points for the store.
  */
 (function () {
   'use strict';
@@ -11,6 +12,7 @@
   var KEY = 'jc_frames_v1';
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
+  var uid = 0;
 
   var FRAMES = [
     { id: 'silver', label: 'فضي', tier: 'free', price: 0 },
@@ -26,16 +28,29 @@
     { id: 'galaxy', label: 'المجرة', tier: 'points', price: 60 }
   ];
 
-  var DEFAULT_FREE = 'silver';
-  var DEFAULT_VIP = 'gold';
+  /* per-frame palette: [dark, mid, light, accent, glow] */
+  var PALETTE = {
+    silver: ['#4b5563', '#cbd5e1', '#ffffff', '#94a3b8', 'rgba(226,232,240,.55)'],
+    king: ['#7c2d12', '#f59e0b', '#fff7cc', '#fde68a', 'rgba(253,224,71,.6)'],
+    gold: ['#7c2d12', '#f59e0b', '#fff7cc', '#fcd34d', 'rgba(251,191,36,.6)'],
+    princess: ['#9d174d', '#f9a8d4', '#fff1f2', '#fbcfe8', 'rgba(244,114,182,.6)'],
+    neon: ['#0e7490', '#22d3ee', '#f0abfc', '#a855f7', 'rgba(34,211,238,.7)'],
+    fire: ['#7f1d1d', '#ea580c', '#fde68a', '#fbbf24', 'rgba(249,115,22,.75)'],
+    emerald: ['#065f46', '#10b981', '#d1fae5', '#6ee7b7', 'rgba(16,185,129,.65)'],
+    snow: ['#0369a1', '#7dd3fc', '#f0f9ff', '#e0f2fe', 'rgba(125,211,252,.65)'],
+    flowers: ['#9f1239', '#fb7185', '#fff1f2', '#fecdd3', 'rgba(251,113,133,.6)'],
+    rainbow: ['#7c3aed', '#f97316', '#facc15', '#22c55e', 'rgba(168,85,247,.6)'],
+    galaxy: ['#1e1b4b', '#6d28d9', '#22d3ee', '#c4b5fd', 'rgba(139,92,246,.7)']
+  };
 
   var PARTICLES = {
-    snow: { count: 9, cls: 'flake fall', glyph: '❄' },
-    fire: { count: 7, cls: 'flame rise', glyph: '✹' },
-    fireEmber: { count: 5, cls: 'ember rise' },
-    flowers: { count: 7, cls: 'petal fall' },
-    princess: { count: 5, cls: 'heart rise', glyph: '♥' },
-    galaxy: { count: 7, cls: 'star fall', glyph: '✦' }
+    snow: { n: 10, glyph: '❄', cls: 'flake', size: [7, 13] },
+    fire: { n: 8, glyph: '✹', cls: 'flame', size: [8, 14] },
+    flowers: { n: 8, cls: 'petal', size: [6, 11] },
+    princess: { n: 6, glyph: '♥', cls: 'heart', size: [7, 12] },
+    galaxy: { n: 9, glyph: '✦', cls: 'star', size: [6, 12] },
+    gold: { n: 4, glyph: '✦', cls: 'star', size: [5, 8] },
+    king: { n: 4, glyph: '✦', cls: 'star', size: [5, 8] }
   };
 
   function read() {
@@ -84,129 +99,232 @@
     return null;
   }
 
+  /* ---------- artwork ---------- */
+
+  function ringPos(deg, radius) {
+    var r = (deg - 90) * Math.PI / 180;
+    return [50 + radius * Math.cos(r), 50 + radius * Math.sin(r)];
+  }
+
+  function crownOrnament() {
+    return '<g class="jc-orn jc-crown">'
+      + '<path d="M36 12.6 L38.6 3.4 L44.8 8.4 L50 1.4 L55.2 8.4 L61.4 3.4 L64 12.6 Z" fill="url(#gGold)" stroke="rgba(120,53,15,.55)" stroke-width=".7"/>'
+      + '<rect x="35.4" y="12.4" width="29.2" height="4" rx="2" fill="url(#gGold)"/>'
+      + '<circle cx="50" cy="6.4" r="1.5" fill="#fff8dc"/>'
+      + '<circle cx="40.4" cy="11" r="1.15" fill="#fff8dc" opacity=".9"/>'
+      + '<circle cx="59.6" cy="11" r="1.15" fill="#fff8dc" opacity=".9"/>'
+      + '</g>';
+  }
+
+  function flowerOrnament(x, y, delay, scale) {
+    var petals = '';
+    for (var k = 0; k < 5; k++) {
+      petals += '<ellipse cx="0" cy="-4.6" rx="2.5" ry="4.2" fill="url(#gPetal)" transform="rotate(' + (k * 72) + ')"/>';
+    }
+    return '<g class="jc-orn" transform="translate(' + x + ',' + y + ') scale(' + scale + ')">'
+      + '<g class="jc-flower" style="animation-delay:' + delay + 's">' + petals
+      + '<circle cx="0" cy="0" r="1.9" fill="url(#gGold)"/></g></g>';
+  }
+
+  function snowflakeOrnament(x, y, delay, scale) {
+    var arms = '';
+    for (var k = 0; k < 6; k++) {
+      arms += '<g transform="rotate(' + (k * 60) + ')">'
+        + '<line x1="0" y1="0" x2="0" y2="-6" stroke="#eaf7ff" stroke-width="1.1" stroke-linecap="round"/>'
+        + '<line x1="0" y1="-3.6" x2="-1.8" y2="-5.2" stroke="#eaf7ff" stroke-width=".9" stroke-linecap="round"/>'
+        + '<line x1="0" y1="-3.6" x2="1.8" y2="-5.2" stroke="#eaf7ff" stroke-width=".9" stroke-linecap="round"/>'
+        + '</g>';
+    }
+    return '<g class="jc-orn jc-frost" style="animation-delay:' + delay + 's" transform="translate(' + x + ',' + y + ') scale(' + scale + ')">'
+      + arms + '<circle cx="0" cy="0" r="1.1" fill="#fff"/></g>';
+  }
+
+  function gemOrnament(x, y, delay, scale) {
+    return '<g class="jc-orn" transform="translate(' + x + ',' + y + ') scale(' + (scale || 1) + ')"><g class="jc-gem" style="animation-delay:' + delay + 's">'
+      + '<path d="M0 -5 L3.6 0 L0 5 L-3.6 0 Z" fill="url(#gGem)" stroke="rgba(255,255,255,.75)" stroke-width=".6"/>'
+      + '<path d="M0 -5 L1.2 0 L0 5 L-1.2 0 Z" fill="rgba(255,255,255,.5)"/></g></g>';
+  }
+
+  function faceOrnament(x, y) {
+    return '<g class="jc-orn" transform="translate(' + x + ',' + y + ')"><g class="jc-face">'
+      + '<circle r="8" fill="url(#gFace)"/>'
+      + '<circle cx="-2.6" cy="-1.6" r="1.05" fill="#3b2a06"/>'
+      + '<circle cx="2.6" cy="-1.6" r="1.05" fill="#3b2a06"/>'
+      + '<path d="M-3.4 2.4 Q0 5.6 3.4 2.4" fill="none" stroke="#3b2a06" stroke-width="1.1" stroke-linecap="round"/>'
+      + '</g></g>';
+  }
+
+  function starOrnament(x, y, delay, scale) {
+    return '<g class="jc-orn jc-star" style="animation-delay:' + delay + 's" transform="translate(' + x + ',' + y + ') scale(' + scale + ')">'
+      + '<path d="M0 -4.6 L1.15 -1.15 L4.6 0 L1.15 1.15 L0 4.6 L-1.15 1.15 L-4.6 0 L-1.15 -1.15 Z" fill="#fff"/></g>';
+  }
+
+  function ornamentsFor(id) {
+    var out = '';
+    if (id === 'king') {
+      out += crownOrnament();
+      out += starOrnament.apply(null, ringPos(140, 44).concat(['.2s', 1.5]));
+      out += starOrnament.apply(null, ringPos(220, 44).concat(['.9s', 1.1]));
+    }
+    if (id === 'flowers') {
+      [45, 135, 225, 315].forEach(function (deg, i) {
+        var p = ringPos(deg, 44);
+        out += flowerOrnament(p[0].toFixed(1), p[1].toFixed(1), (i * 0.45).toFixed(2), 1.25);
+      });
+    }
+    if (id === 'snow') {
+      [0, 60, 120, 180, 240, 300].forEach(function (deg, i) {
+        var p = ringPos(deg, 44);
+        out += snowflakeOrnament(p[0].toFixed(1), p[1].toFixed(1), (i * 0.35).toFixed(2), 1.15);
+      });
+    }
+    if (id === 'emerald') {
+      [0, 90, 180, 270].forEach(function (deg, i) {
+        var p = ringPos(deg, 43.5);
+        out += gemOrnament(p[0].toFixed(1), p[1].toFixed(1), (i * 0.5).toFixed(2), 1.2);
+      });
+    }
+    if (id === 'princess') {
+      var fp = ringPos(225, 43);
+      out += faceOrnament(fp[0].toFixed(1), fp[1].toFixed(1));
+    }
+    if (id === 'galaxy') {
+      [20, 95, 165, 250, 320].forEach(function (deg, i) {
+        var p = ringPos(deg, 43);
+        out += starOrnament(p[0].toFixed(1), p[1].toFixed(1), (i * 0.4).toFixed(2), 1);
+      });
+      out += '<path class="jc-shoot" d="M14 22 L30 30" stroke="url(#gShoot)" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    return out;
+  }
+
+  function svgFor(id) {
+    var p = PALETTE[id] || PALETTE.silver;
+    var u = 'jc' + (++uid);
+    var rainbow = id === 'rainbow';
+    var bandGradient = rainbow
+      ? '<linearGradient id="band' + u + '" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="#ef4444"/><stop offset=".18" stop-color="#f97316"/>'
+        + '<stop offset=".36" stop-color="#facc15"/><stop offset=".54" stop-color="#22c55e"/>'
+        + '<stop offset=".72" stop-color="#3b82f6"/><stop offset=".88" stop-color="#a855f7"/>'
+        + '<stop offset="1" stop-color="#ef4444"/></linearGradient>'
+      : '<linearGradient id="band' + u + '" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="' + p[2] + '"/>'
+        + '<stop offset=".13" stop-color="' + p[1] + '"/>'
+        + '<stop offset=".27" stop-color="' + p[2] + '"/>'
+        + '<stop offset=".45" stop-color="' + p[1] + '"/>'
+        + '<stop offset=".74" stop-color="' + p[1] + '"/>'
+        + '<stop offset=".92" stop-color="' + p[0] + '"/>'
+        + '<stop offset="1" stop-color="' + p[1] + '"/></linearGradient>';
+
+    return '<svg class="jc-svg" viewBox="0 0 100 100" aria-hidden="true">'
+      + '<defs>'
+      + bandGradient
+      + '<linearGradient id="bev' + u + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#ffffff" stop-opacity=".6"/>'
+      + '<stop offset=".3" stop-color="#ffffff" stop-opacity=".1"/>'
+      + '<stop offset=".55" stop-color="#000000" stop-opacity=".04"/>'
+      + '<stop offset=".8" stop-color="#000000" stop-opacity=".2"/>'
+      + '<stop offset="1" stop-color="#000000" stop-opacity=".42"/></linearGradient>'
+      + '<radialGradient id="glow' + u + '" cx="50%" cy="50%" r="50%">'
+      + '<stop offset=".72" stop-color="' + p[4] + '" stop-opacity="0"/>'
+      + '<stop offset=".9" stop-color="' + p[4] + '" stop-opacity=".85"/>'
+      + '<stop offset="1" stop-color="' + p[4] + '" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="shn' + u + '" x1="0" y1="0" x2="1" y2="0">'
+      + '<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+      + '<stop offset=".5" stop-color="#fff" stop-opacity=".85"/>'
+      + '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="rim' + u + '" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="#fff" stop-opacity=".95"/>'
+      + '<stop offset=".4" stop-color="#fff" stop-opacity=".18"/>'
+      + '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+      + '<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#fef3c7"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>'
+      + '<linearGradient id="gPetal" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#fff1f2"/><stop offset=".55" stop-color="#fda4af"/><stop offset="1" stop-color="#fb7185"/></linearGradient>'
+      + '<linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="#a7f3d0"/><stop offset=".5" stop-color="#10b981"/><stop offset="1" stop-color="#065f46"/></linearGradient>'
+      + '<radialGradient id="gFace" cx="35%" cy="30%" r="75%">'
+      + '<stop offset="0" stop-color="#fef9c3"/><stop offset=".7" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient>'
+      + '<linearGradient id="gShoot" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>'
+      + '<mask id="ring' + u + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">'
+      + '<rect x="0" y="0" width="100" height="100" fill="#fff"/>'
+      + '<circle cx="50" cy="50" r="37.4" fill="#000"/></mask>'
+      + '<filter id="soft' + u + '" x="-30%" y="-30%" width="160%" height="160%">'
+      + '<feGaussianBlur stdDeviation="1.1"/></filter>'
+      + '</defs>'
+      /* outer glow */
+      + '<circle class="jc-glow" cx="50" cy="50" r="50" fill="url(#glow' + u + ')"/>'
+      /* band */
+      + '<g class="jc-band' + (rainbow ? ' jc-hue' : '') + '">'
+      + '<g mask="url(#ring' + u + ')">'
+      + '<circle cx="50" cy="50" r="50" fill="url(#band' + u + ')"/>'
+      + '<circle cx="50" cy="50" r="50" fill="url(#bev' + u + ')" opacity=".26"/>'
+      + '<ellipse cx="23.5" cy="23" rx="11.5" ry="6.2" fill="#ffffff" opacity=".2" transform="rotate(-40 23.5 23)"/>'
+      + '<ellipse cx="76" cy="76.5" rx="9" ry="5" fill="#ffffff" opacity=".1" transform="rotate(-40 76 76.5)"/>'
+      + '</g>'
+      + '</g>'
+      /* rim light arc + inner shadow */
+      + '<circle cx="50" cy="50" r="49.2" fill="none" stroke="url(#rim' + u + ')" stroke-width="1.6" opacity=".9"/>'
+      + '<circle cx="50" cy="50" r="49.7" fill="none" stroke="' + p[2] + '" stroke-width="1" opacity=".85"/>'
+      + '<circle cx="50" cy="50" r="38.3" fill="none" stroke="' + p[0] + '" stroke-width="1.1" opacity=".7"/>'
+      + '<circle cx="50" cy="50" r="46.4" fill="none" stroke="#ffffff" stroke-width="3.2" opacity=".26"'
+      + ' stroke-dasharray="52 240" stroke-linecap="round" transform="rotate(-42 50 50)"/>'
+      + '<circle cx="50" cy="50" r="37.6" fill="none" stroke="#05070d" stroke-width="2.4" opacity=".55" filter="url(#soft' + u + ')"/>'
+      + '<circle cx="50" cy="50" r="36.6" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".14"/>'
+      /* ornaments */
+      + ornamentsFor(id)
+      + '</svg>';
+  }
+
+  /* ---------- styles ---------- */
+
   function css() {
     return ''
-      /* ---- motion ---- */
-      + '@keyframes jcGlow{0%,100%{box-shadow:0 0 8px 1px var(--fr-glow)}50%{box-shadow:0 0 20px 5px var(--fr-glow)}}'
-      + '@keyframes jcShine{0%,52%{transform:translateX(-140%) rotate(10deg)}82%,100%{transform:translateX(140%) rotate(10deg)}}'
-      + '@keyframes jcFall{0%{top:-14%;opacity:0;transform:rotate(0)}12%{opacity:1}80%{opacity:1}100%{top:104%;opacity:0;transform:rotate(260deg)}}'
-      + '@keyframes jcRise{0%{bottom:-14%;opacity:0;transform:scale(.5)}22%{opacity:.95}100%{bottom:100%;opacity:0;transform:scale(1.25)}}'
-      + '@keyframes jcCrownBob{0%,100%{transform:translate(-50%,-52%) rotate(-3deg)}50%{transform:translate(-50%,-62%) rotate(3deg)}}'
-      + '@keyframes jcBloom{0%,100%{transform:translate(-50%,-50%) scale(.78) rotate(-10deg)}50%{transform:translate(-50%,-50%) scale(1.08) rotate(10deg)}}'
-      + '@keyframes jcFaceBob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-2px) rotate(8deg)}}'
-      + '@keyframes jcTwinkle{0%,100%{opacity:.3;transform:scale(.75)}50%{opacity:1;transform:scale(1.1)}}'
+      + '@keyframes jcGlowPulse{0%,100%{opacity:.45}50%{opacity:.9}}'
+      + '@keyframes jcSweep{0%,58%{transform:translateX(-40px)}86%,100%{transform:translateX(140px)}}'
       + '@keyframes jcHue{to{filter:hue-rotate(360deg)}}'
-      + '@keyframes jcNebula{0%,100%{opacity:.4;transform:scale(.96)}50%{opacity:.8;transform:scale(1.06)}}'
-      + '@keyframes jcShoot{0%{opacity:0;transform:translate(0,0) rotate(40deg) scaleX(.3)}14%{opacity:1}46%{opacity:1;transform:translate(60%,60%) rotate(40deg) scaleX(1)}60%,100%{opacity:0;transform:translate(60%,60%) rotate(40deg) scaleX(.3)}}'
-      + '@keyframes jcArc{0%,100%{opacity:.3}50%{opacity:.95}}'
-      /* ---- frame: padded box, band behind the photo ---- */
-      + '.jc-frame{position:relative;display:inline-grid;place-items:center;border-radius:50%;padding:11%;'
-      + 'aspect-ratio:1;isolation:isolate;vertical-align:middle;max-width:100%;box-sizing:border-box}'
-      + '.jc-band{position:absolute;inset:0;border-radius:50%;background:var(--fr-band);'
-      + 'box-shadow:0 0 14px var(--fr-glow),inset 0 0 6px rgba(255,255,255,.35);z-index:0}'
-      + '.jc-band::after{content:"";position:absolute;inset:0;border-radius:50%;'
-      + 'box-shadow:inset 0 0 0 1.5px var(--fr-edge,rgba(255,255,255,.6));opacity:.75}'
+      + '@keyframes jcCrown{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.6px) rotate(2deg)}}'
+      + '@keyframes jcBloom{0%,100%{transform:scale(.82) rotate(-8deg)}50%{transform:scale(1.08) rotate(8deg)}}'
+      + '@keyframes jcTwinkle{0%,100%{opacity:.35}50%{opacity:1}}'
+      + '@keyframes jcFaceBob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-1.4px) rotate(8deg)}}'
+      + '@keyframes jcShoot{0%{opacity:0}12%{opacity:1}46%{opacity:1;transform:translate(16px,10px)}60%,100%{opacity:0;transform:translate(16px,10px)}}'
+      + '@keyframes jcFall{0%{top:-12%;opacity:0}14%{opacity:1}82%{opacity:1}100%{top:104%;opacity:0}}'
+      + '@keyframes jcRise{0%{bottom:-12%;opacity:0}24%{opacity:.95}100%{bottom:100%;opacity:0}}'
+      /* frame box */
+      + '.jc-frame{position:relative;display:inline-grid;place-items:center;aspect-ratio:1;isolation:isolate;'
+      + 'vertical-align:middle;max-width:100%;width:var(--fr-size,100%)}'
       + '.jc-frame>img,.jc-frame>.profile-monogram{position:relative;z-index:2;display:block!important;'
-      + 'width:100%!important;height:100%!important;border-radius:50%!important;border:0!important;'
-      + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important}'
-      + '.jc-shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;z-index:3;pointer-events:none}'
-      + '.jc-shine::before{content:"";position:absolute;top:-40%;bottom:-40%;width:46%;left:0;'
-      + 'background:linear-gradient(115deg,transparent,rgba(255,255,255,.9),transparent);'
-      + 'animation:jcShine 3.8s ease-in-out infinite}'
-      /* particles ride the ring only, never the face */
-      + '.jc-fx{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:4;'
-      + '-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 58%,#000 60%);'
-      + 'mask:radial-gradient(circle at 50% 50%,transparent 0 58%,#000 60%)}'
-      + '.jc-fx>*{position:absolute;display:block;line-height:1;font-style:normal;'
-      + 'animation-timing-function:linear;animation-iteration-count:infinite}'
+      + 'width:73%!important;height:73%!important;border-radius:50%!important;border:0!important;'
+      + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important;'
+      + 'box-shadow:0 3px 8px rgba(0,0,0,.55)}'
+      + '.jc-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}'
+      + '.jc-svg .jc-glow{animation:jcGlowPulse 3.4s ease-in-out infinite}'
+      + '.jc-svg .jc-sweep{animation:jcSweep 4.6s ease-in-out infinite}'
+      + '.jc-svg .jc-hue{animation:jcHue 6s linear infinite}'
+      + '.jc-svg .jc-crown{animation:jcCrown 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}'
+      + '.jc-svg .jc-flower{animation:jcBloom 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}'
+      + '.jc-svg .jc-frost{animation:jcTwinkle 3.2s ease-in-out infinite}'
+      + '.jc-svg .jc-gem{animation:jcTwinkle 3.4s ease-in-out infinite}'
+      + '.jc-svg .jc-star{animation:jcTwinkle 2.6s ease-in-out infinite}'
+      + '.jc-svg .jc-face{animation:jcFaceBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}'
+      + '.jc-svg .jc-shoot{animation:jcShoot 5s ease-in-out infinite}'
+      /* depth particles: near ones big and sharp, far ones small and blurred */
+      + '.jc-fx{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:3;'
+      + '-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 60%,#000 63%);'
+      + 'mask:radial-gradient(circle at 50% 50%,transparent 0 60%,#000 63%)}'
+      + '.jc-fx>*{position:absolute;display:block;line-height:1;animation-timing-function:linear;animation-iteration-count:infinite}'
       + '.jc-fx>.fall{animation-name:jcFall}'
       + '.jc-fx>.rise{animation-name:jcRise}'
-      + '.jc-fx>.flake{color:#f2fbff;text-shadow:0 0 6px rgba(125,211,252,.95)}'
-      + '.jc-fx>.flame{color:#fdba74;text-shadow:0 0 8px rgba(249,115,22,1)}'
-      + '.jc-fx>.ember{width:3px;height:3px;border-radius:50%;background:#fbbf24;box-shadow:0 0 7px rgba(251,146,60,1)}'
-      + '.jc-fx>.star{color:#ede9fe;text-shadow:0 0 7px rgba(196,181,253,1)}'
-      + '.jc-fx>.heart{color:#fda4af;text-shadow:0 0 7px rgba(244,114,182,1)}'
-      + '.jc-fx>.petal{width:9%;height:7%;border-radius:62% 0 62% 0;'
-      + 'background:linear-gradient(140deg,#fce7f3,#fb7185);box-shadow:0 0 6px rgba(251,113,133,.85)}'
-      /* ---- ornaments: centred on the ring, half in / half out, clear of the face ---- */
-      + '.jc-orn{position:absolute;inset:0;pointer-events:none;z-index:5}'
-      + '.jc-orn>*{position:absolute;transform:translate(-50%,-50%)}'
-      + '.jc-crown{left:50%;top:0;width:34%;height:27%;animation:jcCrownBob 3s ease-in-out infinite;'
-      + 'filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}'
-      + '.jc-crown::before{content:"";position:absolute;inset:0;'
-      + 'background:linear-gradient(180deg,#fef3c7,#fbbf24 45%,#b45309);'
-      + 'clip-path:polygon(0 100%,2% 32%,24% 64%,50% 4%,76% 64%,98% 32%,100% 100%)}'
-      + '.jc-crown::after{content:"";position:absolute;left:6%;right:6%;bottom:-12%;height:14%;border-radius:2px;'
-      + 'background:linear-gradient(180deg,#fde68a,#b45309)}'
-      + '.jc-spark{width:20%;height:20%;background:radial-gradient(circle,#fff 0 16%,rgba(253,230,138,.9) 22%,transparent 62%);'
-      + 'animation:jcTwinkle 2.4s ease-in-out infinite}'
-      + '.jc-spark.s1{left:50%;top:100%}'
-      + '.jc-spark.s2{left:100%;top:50%;animation-delay:.9s}'
-      + '.jc-flower{width:28%;height:28%;animation:jcBloom 3.6s ease-in-out infinite;animation-delay:var(--d,0s);'
-      + 'filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}'
-      + '.jc-petal{position:absolute;left:50%;top:50%;width:42%;height:56%;margin:-28% 0 0 -21%;'
-      + 'border-radius:60% 60% 55% 55%/72% 72% 38% 38%;'
-      + 'background:linear-gradient(160deg,#fff1f2,#fda4af 55%,#fb7185);transform-origin:50% 100%}'
-      + '.jc-flower-core{position:absolute;left:50%;top:50%;width:24%;height:24%;margin:-12% 0 0 -12%;'
-      + 'border-radius:50%;background:radial-gradient(circle,#fff7cc,#fbbf24)}'
-      + '.jc-frost{width:15%;height:15%;animation:jcTwinkle 3.2s ease-in-out infinite}'
-      + '.jc-frost::before{content:"";position:absolute;inset:0;background:#eaf7ff;'
-      + 'clip-path:polygon(44% 0,56% 0,56% 44%,88% 12%,96% 22%,64% 52%,100% 44%,100% 56%,64% 64%,96% 88%,88% 96%,56% 66%,56% 100%,44% 100%,44% 66%,12% 96%,4% 88%,36% 64%,0 56%,0 44%,36% 52%,4% 22%,12% 12%,44% 44%)}'
-      + '.jc-gem{width:14%;height:14%;transform:translate(-50%,-50%) rotate(45deg);border-radius:3px;'
-      + 'background:linear-gradient(135deg,#a7f3d0,#059669 55%,#065f46);'
-      + 'box-shadow:0 0 10px rgba(16,185,129,.95),inset 0 0 6px rgba(255,255,255,.75);'
-      + 'animation:jcTwinkle 3.4s ease-in-out infinite}'
-      + '.jc-face{left:16%;top:84%;width:30%;height:30%;border-radius:50%;'
-      + 'background:radial-gradient(circle at 34% 30%,#fef3c7,#fbbf24 70%);'
-      + 'box-shadow:0 0 12px rgba(251,191,36,.9);animation:jcFaceBob 2.6s ease-in-out infinite}'
-      + '.jc-face::before{content:"";position:absolute;top:30%;left:26%;width:13%;height:13%;border-radius:50%;'
-      + 'background:#3b2a06;box-shadow:150% 0 0 #3b2a06}'
-      + '.jc-face::after{content:"";position:absolute;top:52%;left:26%;width:48%;height:26%;'
-      + 'border-bottom:2px solid #3b2a06;border-radius:0 0 60% 60%}'
-      + '.jc-shoot{left:12%;top:14%;width:34%;height:2px;border-radius:2px;'
-      + 'background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 8px #fff;'
-      + 'animation:jcShoot 4.6s ease-in-out infinite;transform-origin:0 50%}'
-      + '.jc-nebula{inset:-6%;border-radius:50%;transform:none;z-index:0;'
-      + 'background:radial-gradient(circle at 30% 30%,rgba(139,92,246,.55),transparent 55%),'
-      + 'radial-gradient(circle at 70% 70%,rgba(34,211,238,.45),transparent 55%);'
-      + 'animation:jcNebula 5.2s ease-in-out infinite}'
-      + '.jc-neon-arc{inset:-3%;border-radius:50%;border:2px solid rgba(34,211,238,.95);transform:none;'
-      + 'clip-path:polygon(0 0,100% 0,100% 30%,0 30%);filter:drop-shadow(0 0 6px rgba(34,211,238,1));'
-      + 'animation:jcArc 2.4s ease-in-out infinite}'
-      /* ---- bands (colours only; filters stay off the photo) ---- */
-      + '.jc-frame-silver{--fr-glow:rgba(226,232,240,.5);--fr-edge:rgba(255,255,255,.8);'
-      + '--fr-band:linear-gradient(135deg,#f8fafc,#94a3b8 26%,#e2e8f0 46%,#64748b 68%,#f1f5f9)}'
-      + '.jc-frame-king{--fr-glow:rgba(253,224,71,.6);--fr-edge:#fde68a;'
-      + '--fr-band:linear-gradient(135deg,#fde68a,#f59e0b 28%,#fff7cc 48%,#d97706 70%,#fbbf24)}'
-      + '.jc-frame-gold{--fr-glow:rgba(251,191,36,.55);--fr-edge:#fcd34d;'
-      + '--fr-band:linear-gradient(135deg,#fde68a,#f59e0b 30%,#fff7cc 50%,#d97706 72%,#fbbf24)}'
-      + '.jc-frame-princess{--fr-glow:rgba(244,114,182,.55);--fr-edge:#fbcfe8;'
-      + '--fr-band:linear-gradient(135deg,#fff1f2,#f9a8d4 32%,#f472b6 56%,#fce7f3)}'
-      + '.jc-frame-neon{--fr-glow:rgba(34,211,238,.7);--fr-edge:#67e8f9;'
-      + '--fr-band:linear-gradient(135deg,#22d3ee,#a855f7 46%,#f0abfc 62%,#0891b2)}'
-      + '.jc-frame-fire{--fr-glow:rgba(249,115,22,.75);--fr-edge:#fdba74;'
-      + '--fr-band:linear-gradient(180deg,#fbbf24,#ea580c 46%,#7f1d1d)}'
-      + '.jc-frame-emerald{--fr-glow:rgba(16,185,129,.6);--fr-edge:#6ee7b7;'
-      + '--fr-band:linear-gradient(135deg,#a7f3d0,#059669 40%,#d1fae5 56%,#047857)}'
-      + '.jc-frame-snow{--fr-glow:rgba(125,211,252,.6);--fr-edge:#bae6fd;'
-      + '--fr-band:linear-gradient(135deg,#f0f9ff,#7dd3fc 42%,#e0f2fe 58%,#38bdf8)}'
-      + '.jc-frame-flowers{--fr-glow:rgba(251,113,133,.55);--fr-edge:#fecdd3;'
-      + '--fr-band:linear-gradient(135deg,#fff1f2,#fda4af 40%,#fb7185 62%,#fecdd3)}'
-      + '.jc-frame-rainbow{--fr-glow:rgba(168,85,247,.55);--fr-edge:#f0abfc;'
-      + '--fr-band:conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444)}'
-      + '.jc-frame-galaxy{--fr-glow:rgba(139,92,246,.65);--fr-edge:#c4b5fd;'
-      + '--fr-band:linear-gradient(135deg,#312e81,#6d28d9 34%,#22d3ee 58%,#1e1b4b)}'
-      /* per-frame motion on the band only */
-      + '.jc-frame-rainbow>.jc-band{animation:jcHue 5s linear infinite}'
-      + '.jc-frame-rainbow>.jc-band::before{content:"";position:absolute;inset:0;border-radius:50%;'
-      + 'background:radial-gradient(circle,rgba(255,255,255,.18),transparent 60%)}'
-      + '.jc-frame-neon>.jc-band,.jc-frame-fire>.jc-band,.jc-frame-gold>.jc-band,.jc-frame-princess>.jc-band,'
-      + '.jc-frame-emerald>.jc-band,.jc-frame-snow>.jc-band,.jc-frame-galaxy>.jc-band,.jc-frame-king>.jc-band'
-      + '{animation:jcGlow 2.8s ease-in-out infinite}'
-      + '.dock-thumb.jc-frame{padding:2px;overflow:hidden!important}'
-      + '.dock-thumb.jc-frame img{width:100%!important;height:100%!important;border-radius:50%!important;border:0!important;object-fit:cover}'
-      + '@media (prefers-reduced-motion: reduce){.jc-frame *,.jc-frame *::before,.jc-frame *::after{animation:none!important}}'
-      /* ---- gallery ---- */
+      + '.jc-fx>.flake{color:#f4fcff;text-shadow:0 0 6px rgba(125,211,252,.95)}'
+      + '.jc-fx>.flame{color:#fdba74;text-shadow:0 0 9px rgba(249,115,22,1)}'
+      + '.jc-fx>.star{color:#f5f3ff;text-shadow:0 0 7px rgba(196,181,253,1)}'
+      + '.jc-fx>.heart{color:#fecdd3;text-shadow:0 0 7px rgba(244,114,182,1)}'
+      + '.jc-fx>.petal{width:8%;height:6%;border-radius:62% 0 62% 0;'
+      + 'background:linear-gradient(140deg,#fff1f2,#fb7185);box-shadow:0 0 6px rgba(251,113,133,.85)}'
+      + '.jc-fx>.far{filter:blur(1px);opacity:.55}'
+      /* gallery */
       + '#' + PANEL_ID + '{margin:16px 0 6px;padding:14px;border:1px solid rgba(251,191,36,.28);border-radius:16px;'
       + 'background:linear-gradient(160deg,rgba(30,26,16,.85),rgba(14,15,24,.9))}'
       + '#' + PANEL_ID + ' h3{margin:0 0 4px;font-size:.95rem;color:#ffd166;font-weight:900}'
@@ -219,7 +337,8 @@
       + '#' + PANEL_ID + ' .jc-fr-price{font:900 .64rem system-ui,Tahoma,sans-serif;padding:1px 7px;border-radius:999px}'
       + '#' + PANEL_ID + ' .jc-fr-price.free{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}'
       + '#' + PANEL_ID + ' .jc-fr-price.vip{background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}'
-      + '#' + PANEL_ID + ' .jc-fr-price.paid{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}';
+      + '#' + PANEL_ID + ' .jc-fr-price.paid{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}'
+      + '@media (prefers-reduced-motion: reduce){.jc-svg *,.jc-fx *{animation:none!important}}';
   }
 
   function injectStyle() {
@@ -230,131 +349,67 @@
     document.head.appendChild(st);
   }
 
-  function el(cls, style) {
-    var d = document.createElement('span');
-    d.className = cls;
-    if (style) d.setAttribute('style', style);
-    return d;
-  }
+  /* ---------- mounting ---------- */
 
   function buildParticles(frame, wrap) {
     var old = wrap.querySelector('.jc-fx');
     if (old) old.remove();
     var spec = PARTICLES[frame.id];
-    var extra = frame.id === 'fire' ? PARTICLES.fireEmber : null;
-    if (!spec && !extra) return;
-    var layer = el('jc-fx');
-    [spec, extra].forEach(function (s) {
-      if (!s) return;
-      for (var i = 0; i < s.count; i++) {
-        var dot = el(s.cls);
-        if (s.glyph) dot.textContent = s.glyph;
-        dot.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
-        dot.style.fontSize = (9 + Math.random() * 6).toFixed(1) + 'px';
-        var base = s.cls.indexOf('rise') > 0 ? 1.6 : 3.2;
-        dot.style.animationDuration = (base + Math.random() * 2.4).toFixed(2) + 's';
-        dot.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
-        layer.appendChild(dot);
-      }
-    });
+    if (!spec) return;
+    var layer = document.createElement('span');
+    layer.className = 'jc-fx';
+    for (var i = 0; i < spec.n; i++) {
+      var far = i % 3 === 2;
+      var dot = document.createElement('span');
+      dot.className = (spec.cls === 'petal' ? 'petal' : spec.cls) + ' ' + (frame.id === 'fire' ? 'rise' : 'fall') + (far ? ' far' : '');
+      if (spec.glyph) dot.textContent = spec.glyph;
+      var size = spec.size[0] + Math.random() * (spec.size[1] - spec.size[0]);
+      dot.style.fontSize = size.toFixed(1) + 'px';
+      dot.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
+      dot.style.animationDuration = ((frame.id === 'fire' ? 1.8 : 3.4) + Math.random() * 2.6).toFixed(2) + 's';
+      dot.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
+      layer.appendChild(dot);
+    }
     wrap.appendChild(layer);
   }
 
-  function onRing(orn, node, deg, extraStyle) {
-    var rad = (deg - 90) * Math.PI / 180;
-    var x = 50 + 44 * Math.cos(rad);
-    var y = 50 + 44 * Math.sin(rad);
-    node.style.left = x.toFixed(1) + '%';
-    node.style.top = y.toFixed(1) + '%';
-    if (extraStyle) node.setAttribute('style', node.getAttribute('style') + ';' + extraStyle);
-    orn.appendChild(node);
-    return node;
-  }
-
-  function buildOrnaments(frame, wrap) {
-    ['jc-orn', 'jc-shine', 'jc-ring2'].forEach(function (cls) {
-      var old = wrap.querySelector('.' + cls);
-      if (old) old.remove();
-    });
-    var id = frame.id;
-    var band = wrap.querySelector('.jc-band');
-    if (!band) {
-      band = el('jc-band');
-      wrap.insertBefore(band, wrap.firstChild);
-    }
-    if (id === 'gold' || id === 'silver' || id === 'king' || id === 'emerald') {
-      wrap.appendChild(el('jc-shine'));
-    }
-    var orn = el('jc-orn');
-
-    if (id === 'king') {
-      orn.appendChild(el('jc-crown'));
-      orn.appendChild(el('jc-spark s1'));
-      onRing(orn, el('jc-spark s2'), 150);
-    }
-    if (id === 'flowers') {
-      [45, 135, 225, 315].forEach(function (deg, i) {
-        var f = el('jc-flower', '--d:' + (i * 0.4).toFixed(2) + 's');
-        for (var k = 0; k < 5; k++) f.appendChild(el('jc-petal', 'transform:rotate(' + (k * 72) + 'deg)'));
-        f.appendChild(el('jc-flower-core'));
-        onRing(orn, f, deg);
-      });
-    }
-    if (id === 'snow') {
-      [0, 60, 120, 180, 240, 300].forEach(function (deg, i) {
-        onRing(orn, el('jc-frost', 'animation-delay:' + (i * 0.3).toFixed(1) + 's'), deg);
-      });
-    }
-    if (id === 'emerald') {
-      [0, 90, 180, 270].forEach(function (deg, i) {
-        onRing(orn, el('jc-gem', 'animation-delay:' + (i * 0.5).toFixed(1) + 's'), deg);
-      });
-    }
-    if (id === 'princess') onRing(orn, el('jc-face'), 225);
-    if (id === 'galaxy') {
-      orn.appendChild(el('jc-nebula'));
-      orn.appendChild(el('jc-shoot'));
-    }
-    if (id === 'neon') orn.appendChild(el('jc-neon-arc'));
-
-    if (orn.childNodes.length) wrap.appendChild(orn);
+  function paintFrame(frame, wrap) {
+    var oldSvg = wrap.querySelector('.jc-svg');
+    if (oldSvg) oldSvg.remove();
+    var oldFx = wrap.querySelector('.jc-fx');
+    if (oldFx) oldFx.remove();
+    wrap.className = 'jc-frame jc-frame-' + frame.id;
+    wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
+    buildParticles(frame, wrap);
   }
 
   function frameAvatar(avatar, frame) {
     if (!avatar || !avatar.parentNode) return;
-    if (avatar.id === 'dock-avatar') {
-      var thumb = avatar.parentElement;
-      if (!thumb) return;
-      thumb.className = thumb.className.replace(/\bjc-frame\b|\bjc-frame-[a-z]+\b/g, '').trim() + ' jc-frame jc-frame-' + frame.id;
-      buildParticles(frame, thumb);
-      buildOrnaments(frame, thumb);
-      return;
-    }
     var wrap = avatar.closest ? avatar.closest('.jc-frame') : null;
     if (!wrap) {
+      var size = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || 64);
       wrap = document.createElement('span');
       wrap.className = 'jc-frame';
+      wrap.style.setProperty('--fr-size', size + 'px');
       avatar.parentNode.insertBefore(wrap, avatar);
       wrap.appendChild(avatar);
     }
-    wrap.className = 'jc-frame jc-frame-' + frame.id;
-    buildOrnaments(frame, wrap);
-    buildParticles(frame, wrap);
+    paintFrame(frame, wrap);
   }
 
-  function cardOf(el2) {
-    var node = el2;
-    for (var i = 0; i < 4 && node; i++) {
-      node = node.parentElement;
-      if (!node) return null;
-      if (node.classList && (node.classList.contains('gate-profile') || node.classList.contains('p-card'))) return node;
+  function cardOf(node) {
+    var n = node;
+    for (var i = 0; i < 4 && n; i++) {
+      n = n.parentElement;
+      if (!n) return null;
+      if (n.classList && (n.classList.contains('gate-profile') || n.classList.contains('p-card'))) return n;
     }
     return null;
   }
 
   function frameFor(name, isVip) {
     var own = ownProfileName();
-    var fallback = (isVip && samePerson(name, own)) ? DEFAULT_VIP : DEFAULT_FREE;
+    var fallback = (isVip && samePerson(name, own)) ? 'gold' : 'silver';
     var chosen = chosenFor(name);
     if (chosen && allowed(chosen, isVip)) return chosen;
     return byId(fallback);
@@ -396,16 +451,15 @@
       btn.className = 'jc-fr-opt';
       btn.setAttribute('aria-pressed', current.id === frame.id ? 'true' : 'false');
       var preview = document.createElement('span');
-      preview.className = 'jc-frame jc-frame-' + frame.id;
+      preview.className = 'jc-frame';
       var img = document.createElement('img');
       img.src = 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=' + encodeURIComponent(own || 'JustCinema');
       img.alt = '';
-      img.style.width = '56px';
-      img.style.height = '56px';
-      img.style.borderRadius = '50%';
+      img.style.width = '60px';
+      img.style.height = '60px';
+      preview.style.setProperty('--fr-size', '68px');
       preview.appendChild(img);
-      buildParticles(frame, preview);
-      buildOrnaments(frame, preview);
+      paintFrame(frame, preview);
       var label = document.createElement('span');
       label.className = 'jc-fr-name';
       label.textContent = frame.label;
