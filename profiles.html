@@ -154,27 +154,6 @@
   </div>
 
   <div class="wrap">
-    <section class="panel" id="profile-auth-panel">
-      <div class="profile-auth-gate" id="profile-auth-gate">
-        <strong id="profile-auth-title">سجّل دخولك عشان تنشئ بروفايل</strong>
-        <p id="profile-auth-copy">المشاهدة والتصفح متاحين كضيف. البروفايلات محتاجة حساب جوجل أو فيسبوك، والحسابات القديمة بالإيميل لسه تقدر تدخل من تحت.</p>
-        <button class="btn sky" id="profile-auth-google" type="button" style="width:100%;justify-content:center;">🌐 المتابعة باستخدام Google</button>
-        <button class="btn profile-facebook-main" id="profile-auth-facebook" type="button" style="width:100%;justify-content:center;margin-top:8px;"><svg class="facebook-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M40 20C40 8.95 31.05 0 20 0S0 8.95 0 20c0 9.99 7.31 18.27 16.88 19.77V25.78h-5.08V20h5.08v-4.41c0-5.01 2.99-7.78 7.56-7.78 2.19 0 4.48.39 4.48.39v4.93h-2.52c-2.49 0-3.26 1.54-3.26 3.12V20h5.55l-.89 5.78h-4.66v13.99C32.69 38.27 40 29.99 40 20z"/><path fill="#fff" d="M27.79 25.78 28.68 20h-5.55v-3.75c0-1.58.77-3.12 3.26-3.12h2.52V8.2s-2.29-.39-4.48-.39c-4.57 0-7.56 2.77-7.56 7.78V20h-5.08v5.78h5.08v13.99c1.02.16 2.06.24 3.12.24s2.1-.08 3.12-.24V25.78h4.66z"/></svg><span>المتابعة باستخدام Facebook</span></button>
-        <div class="profile-auth-ref" id="profile-auth-ref-wrap">
-          <label for="profile-auth-ref">عندك كود دعوة؟ اكتبه هنا قبل ما تعمل حساب (اختياري)</label>
-          <input id="profile-auth-ref" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="مثال: K7M2QPX4">
-          <div class="profile-auth-ref-msg" id="profile-auth-ref-msg" role="status" aria-live="polite"></div>
-        </div>
-        <strong style="display:block;font-size:.84rem;margin:12px 0 8px;color:var(--muted);">عندك حساب قديم بالإيميل؟ سجّل دخولك من هنا</strong>
-        <div class="profile-auth-fields" id="profile-auth-fields">
-          <input id="profile-auth-email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-          <input id="profile-auth-password" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">
-          <div class="profile-auth-actions"><button class="btn sky" id="profile-auth-submit" type="button">تسجيل الدخول</button><button class="btn profile-auth-forgot" id="profile-auth-forgot" type="button">نسيت كلمة السر؟</button></div>
-        </div>
-        <div class="profile-auth-status" id="profile-auth-status" role="status"></div>
-      </div>
-    </section>
-
     <div class="stats-row">
       <button class="stat-pill active" data-tab="history" type="button">🕒 السجل <span id="cnt-history">0</span></button>
       <button class="stat-pill" data-tab="favorites" type="button">♡ المفضلة <span id="cnt-favorites">0</span></button>
@@ -553,17 +532,11 @@
     };
 
     function updateProfileAccess() {
-      const gate = document.getElementById('profile-auth-gate');
-      const status = document.getElementById('profile-auth-status');
+      // No account card on this page: signing in happens on my-profiles.html and in
+      // the header. Only the owner links and the (hidden) profile panel follow the session.
       const signedIn = Boolean(profilesUser);
-      gate.classList.toggle('profile-guest-lock', !signedIn);
-      const facebookBtn = document.getElementById('profile-auth-facebook');
-      if (facebookBtn) facebookBtn.style.display = signedIn ? 'none' : 'inline-flex';
-      document.getElementById('create-profile-open').style.display = signedIn ? 'inline-flex' : 'none';
-      document.getElementById('profile-auth-title').textContent = signedIn ? 'إدارة بروفايلات حسابك' : 'سجّل دخولك عشان تنشئ بروفايل';
-      document.getElementById('profile-auth-copy').textContent = signedIn ? 'حسابك متصل. تقدر تضيف بروفايلات وتعدّلها.' : 'التصفح والمشاهدة متاحين كضيف. إنشاء البروفايلات وتغيير صورها أو حذفها يحتاج حساب جوجل أو فيسبوك. الحسابات القديمة بالإيميل لسه تقدر تدخل من تحت.';
-      document.getElementById('profile-auth-fields').style.display = signedIn ? 'none' : 'grid';
-      status.textContent = signedIn ? 'تم تسجيل الدخول: ' + (profilesUser.email || '') : '';
+      const createBtn = document.getElementById('create-profile-open');
+      if (createBtn) createBtn.style.display = signedIn ? 'inline-flex' : 'none';
     }
 
     function render() {
@@ -632,7 +605,7 @@
       document.getElementById('wizard-status').textContent = '';
     }
     function openWizard(profile) {
-      if (!profilesUser) { document.getElementById('profile-auth-status').textContent = 'سجّل الدخول الأول عشان تنشئ أو تعدّل بروفايل.'; document.getElementById('profile-auth-email').focus(); return; }
+      if (!profilesUser) return; // the panel that opens this wizard is hidden while signed out
       wizardMode = profile ? 'edit' : 'create';
       editingProfileName = profile?.name || '';
       selectedAvatar = profile?.avatar || (AVATARS.find(a => a.url)?.url || DEFAULT_AVATAR);
@@ -713,161 +686,6 @@
       render();
     };
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wizard.classList.contains('open'))closeWizard();});
-    // ---- Invite code typed by hand -------------------------------------------
-    // The signup form carries an optional invite code. It goes through the same
-    // door as a ?ref= link: the code is checked before the account is created, kept
-    // in storage and on the account's own metadata, and recorded by
-    // jc_referral_claim() once there is a session. A link that brought the visitor
-    // in wins over anything typed here.
-    const REF_KEY = 'jc_ref_code';
-    const REF_ERRORS = {
-      invalid_code: 'الكود ده مش موجود. راجع الكود مع صاحبك واكتبه تاني.',
-      self_referral: 'الكود ده بتاعك انت، مينفعش تدعو نفسك.',
-      account_too_old: 'الكود بيتسجل لحساب عمره أقل من 30 يوم، وحسابك أقدم من كده.',
-      already: 'الكود متسجل على حسابك قبل كده.',
-      code_required: ''
-    };
-    function normalizeRef(value) { return String(value || '').replace(/\s+/g, '').toUpperCase(); }
-    function storedRef() { try { return normalizeRef(localStorage.getItem(REF_KEY)); } catch (error) { return ''; } }
-    function refInput() { return document.getElementById('profile-auth-ref'); }
-    function refNote(text, kind) {
-      const el = document.getElementById('profile-auth-ref-msg');
-      if (!el) return;
-      el.textContent = text || '';
-      el.className = 'profile-auth-ref-msg' + (kind ? ' ' + kind : '');
-    }
-    function syncRefField() {
-      const input = refInput();
-      const linkCode = storedRef();
-      if (!input) return;
-      if (linkCode) {
-        input.value = linkCode;
-        input.readOnly = true;
-        refNote('الكود جاي من اللينك اللي دخلت منه، وهو اللي هيتحسب.', 'good');
-      } else if (input.readOnly) {
-        input.readOnly = false;
-        input.value = '';
-        refNote('', '');
-      }
-    }
-    // Signing up with Google or Facebook leaves the page, so a typed code is kept
-    // where the claim can still find it after the redirect.
-    function rememberTypedRef() {
-      const input = refInput();
-      const typed = normalizeRef(input && input.value);
-      if (!typed) return;
-      try { if (!localStorage.getItem(REF_KEY)) localStorage.setItem(REF_KEY, typed); } catch (error) { /* the field is still on screen */ }
-    }
-    async function checkRef(code) {
-      try {
-        const response = await fetch('https://mgdsdwtqidkfpugjigrg.supabase.co/rest/v1/rpc/jc_referral_check', {
-          method: 'POST',
-          headers: { apikey: 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0', 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_code: code })
-        });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return (await response.json()) || {};
-      } catch (error) {
-        return { ok: false, error: 'network' };
-      }
-    }
-    if (refInput()) {
-      refInput().addEventListener('input', () => { refInput().value = normalizeRef(refInput().value); });
-      // Early answer while signing up, so a wrong code shows before the button is pressed.
-      refInput().addEventListener('change', async () => {
-        const typed = normalizeRef(refInput().value);
-        if (!typed || storedRef()) { refNote('', ''); return; }
-        refNote('بنتأكد من الكود...');
-        const check = await checkRef(typed);
-        if (check.ok === true && check.valid === true) refNote('الكود صح ✓', 'good');
-        else refNote(REF_ERRORS[String(check.error || 'network')]
-          || 'مش قادرين نتأكد من الكود دلوقتي. جرّب تاني.', 'bad');
-      });
-    }
-    syncRefField();
-
-    document.getElementById('profile-auth-forgot').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      const email = document.getElementById('profile-auth-email').value.trim();
-      if (!email) { status.textContent = 'اكتب بريدك في الخانة الأول، وبعدين اضغط «نسيت كلمة السر؟».'; document.getElementById('profile-auth-email').focus(); return; }
-      status.textContent = 'بنبعتلك لينك إعادة تعيين كلمة السر...';
-      const { error } = await profilesSupabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset-password.html' });
-      if (error) { status.textContent = 'مش قادرين نبعت اللينك دلوقتي: ' + error.message; return; }
-      status.textContent = 'لو البريد ده متسجل عندنا، هتلاقي رسالة فيها لينك إعادة تعيين كلمة السر. راجع الوارد والسبام.';
-    };
-    async function facebookEnabled() {
-      try {
-        const response = await fetch('https://mgdsdwtqidkfpugjigrg.supabase.co/auth/v1/settings', { headers: { apikey: 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0' } });
-        const data = await response.json();
-        return Boolean(data && data.external && data.external.facebook === true);
-      } catch (error) {
-        return false;
-      }
-    }
-
-    function facebookMessage(error) {
-      const text = String((error && error.message) || '');
-      if (/not enabled|unsupported provider|provider is not enabled/i.test(text)) {
-        return 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.';
-      }
-      if (/cancel|denied|access_denied/i.test(text)) return 'اتلغى تسجيل الدخول بفيسبوك.';
-      return 'تعذر بدء تسجيل الدخول بفيسبوك: ' + text;
-    }
-
-    document.getElementById('profile-auth-google').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      const button = document.getElementById('profile-auth-google');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      if (button.disabled) return;
-      button.disabled = true;
-      rememberTypedRef();
-      status.textContent = 'جاري تحويلك إلى Google...';
-      const { error } = await profilesSupabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: location.origin + '/profiles.html', queryParams: { access_type: 'offline', prompt: 'select_account' } }
-      });
-      if (error) { button.disabled = false; status.textContent = error.message; }
-    };
-    document.getElementById('profile-auth-facebook').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      const button = document.getElementById('profile-auth-facebook');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      if (button.disabled) return;
-      button.disabled = true;
-      status.textContent = 'بنتأكد من تسجيل الدخول بفيسبوك...';
-      if (!(await facebookEnabled())) {
-        button.disabled = false;
-        status.textContent = 'تسجيل الدخول بفيسبوك لسه مش مفعّل. جرّب Google أو الإيميل دلوقتي.';
-        return;
-      }
-      rememberTypedRef();
-      status.textContent = 'جاري تحويلك إلى Facebook...';
-      const { error } = await profilesSupabase.auth.signInWithOAuth({
-        provider: 'facebook',
-        options: { redirectTo: location.origin + '/profiles.html', scopes: 'public_profile email' }
-      });
-      if (error) {
-        button.disabled = false;
-        status.textContent = facebookMessage(error);
-      }
-    };
-    document.getElementById('profile-auth-submit').onclick = async () => {
-      const status = document.getElementById('profile-auth-status');
-      if (!profilesSupabase) { status.textContent = 'خدمة الحسابات غير متاحة حاليًا.'; return; }
-      const email = document.getElementById('profile-auth-email').value.trim();
-      const password = document.getElementById('profile-auth-password').value;
-      if (!email || password.length < 6) { status.textContent = 'اكتب بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.'; return; }
-      // Sign-in only: a new account is made with Google or Facebook above, and this
-      // form is here so an older email account is never locked out.
-      const result = await profilesSupabase.auth.signInWithPassword({email,password});
-      if (result.error) { status.textContent = result.error.message; return; }
-      profilesUser = result.data.session.user;
-      status.textContent = 'تم تسجيل الدخول بنجاح.';
-      updateProfileAccess();
-      render();
-      if (window.JCReferrals && window.JCReferrals.reload) window.JCReferrals.reload();
-    };
     // The admin link is for the owner only: it appears after the role check, never before.
     function applyProfilesOwnerVisibility(isOwner) {
       document.querySelectorAll('.owner-only').forEach((el) => {
