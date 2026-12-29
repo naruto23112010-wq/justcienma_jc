@@ -317,11 +317,9 @@
       + '.jc-theme-trigger:hover::before{border-color:var(--accent)}'
       + '.jc-theme-ico{position:relative;z-index:1;font-size:16px;line-height:1;display:block}'
       + '.jc-theme-dot{display:none}'
-      + '.jc-theme .jc-theme-label{position:relative;z-index:1;font-size:.78rem;font-weight:800}'
-      + '.jc-theme .jc-theme-trigger::before{display:none}'
-      + '@media (max-width:520px){.jc-theme{width:100%}.jc-theme .jc-theme-trigger{width:100%;min-height:36px;'
-      + 'gap:6px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);'
-      + 'font-size:.74rem;font-weight:800;justify-content:center}}'
+      // on a phone it is a compact button in the one slim header row
+      + '@media (max-width:700px){.jc-theme .jc-theme-trigger{width:44px;height:44px}'
+      + '.jc-theme .jc-theme-trigger::before{width:36px;height:36px}}'
       + '.jc-theme-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
       + '.jc-theme-panel{position:fixed;z-index:2147483100;width:min(330px,calc(100vw - 20px));'
       + 'background:var(--card,#15161c);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(255,255,255,.12));'
@@ -454,11 +452,6 @@
     if (document.getElementById('jc-theme')) return;
     var bar = document.querySelector('.top-actions') || document.querySelector('.jc-watch-topbar .row');
     if (!bar) return;
-    // On a phone the header is already full: the theme control lives in the
-    // drawer as a labelled row instead of a bare circle on a second row.
-    var drawer = document.querySelector('.drawer');
-    var phone = false;
-    try { phone = window.matchMedia('(max-width: 700px)').matches; } catch (error) { phone = false; }
 
     var wrap = document.createElement('span');
     wrap.className = 'jc-theme';
@@ -482,15 +475,18 @@
     dot.setAttribute('aria-hidden', 'true');
     trigger.appendChild(dot);
 
-    // The theme control is a header item like the rest: on a phone it sits in
-    // the two-per-row grid with its label, never as a floating round button.
-    if (phone) {
-      var rowLabel = document.createElement('span');
-      rowLabel.className = 'jc-theme-label';
-      rowLabel.textContent = 'الثيم';
-      trigger.appendChild(rowLabel);
-    }
+    // The theme control is a header item like the rest: a compact button in the
+    // one slim row on phones, never a floating round button.
     bar.appendChild(wrap);
+    // Some views re-render the header; put the control back when that happens.
+    try {
+      var keep = new MutationObserver(function () {
+        if (document.getElementById('jc-theme')) return;
+        var host = document.querySelector('.top-actions') || document.querySelector('.jc-watch-topbar .row');
+        if (host) host.appendChild(wrap);
+      });
+      keep.observe(document.body, { childList: true, subtree: true });
+    } catch (e) { /* older browsers keep the single mount */ }
 
     var panel = document.createElement('div');
     panel.className = 'jc-theme-panel';

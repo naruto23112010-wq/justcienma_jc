@@ -2,7 +2,7 @@
  *
  * Shows the signed-in account its points balance, how the balance was built,
  * and the two rewards it can spend 30 points on: one free month of VIP, or
- * 20 EGP cash back. Nothing renders for a visitor who is not signed in.
+ * 10 EGP cash back. Nothing renders for a visitor who is not signed in.
  *
  * The balance and the history come from jc_points_overview, a self-scoped view
  * that returns only the caller's own ledger. Spending goes through

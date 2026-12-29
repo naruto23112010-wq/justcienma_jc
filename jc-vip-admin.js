@@ -233,7 +233,7 @@
       + '</div>'
       + '<div class="jc-vipadm-pay">'
       + '  <h3>💸 كاش باك مستحق</h3>'
-      + '  <p class="hint">طلبات استرداد النقط مقابل ٢٠ ج.م. اضغط تسجيل بعد ما تحوّل المبلغ فعلًا — الزرار مش بيحوّل حاجة بنفسه.</p>'
+      + '  <p class="hint">طلبات استرداد النقط: ٣٠ نقطة = ١٠ ج.م. اضغط تسجيل بعد ما تحوّل المبلغ فعلًا — الزرار مش بيحوّل حاجة بنفسه.</p>'
       + '  <div class="jc-vipadm-pay-list" id="jc-vipadm-pay-list"><div class="jc-vipadm-pay-empty">بجيب الطلبات...</div></div>'
       + '  <div class="jc-vipadm-msg" id="jc-vipadm-pay-msg"></div>'
       + '</div>';
