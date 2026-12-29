@@ -1,0 +1,1079 @@
+{
+ "version": 1,
+ "about": "Drop-in frame artwork. Put a transparent square PNG (512px or larger, ring centred, clear hole in the middle for the avatar) anywhere on the site, then point a frame's \"art\" at it. Everything else - tier, price, glow, ornaments, particles - is data. An optional .webp with the same path is served first when the browser supports it. Leaving \"art\": null keeps the drawn SVG ring for that frame.",
+ "schema": {
+  "id": "stable key, also the value stored per profile",
+  "label": "name shown in the picker",
+  "tier": "free | vip | points",
+  "price": "points cost when tier is points",
+  "art": "path to the supplied PNG, or null to keep the drawn SVG ring",
+  "glow": "CSS colour for the pulsing halo behind the artwork",
+  "particles": "{ kind: star|flake|flame|heart|petal, count: n, size: [min,max] } or null",
+  "ornaments": "[{ sprite, x, y, size, anim, delay, rotate }] - x/y/size are % of the frame, anim is bob|bloom|twinkle|sway"
+ },
+ "frames": [
+  {
+   "id": "silver",
+   "label": "فضي",
+   "tier": "free",
+   "price": 0,
+   "art": null,
+   "glow": "#dbe4f0",
+   "particles": null,
+   "ornaments": []
+  },
+  {
+   "id": "king",
+   "label": "الملك",
+   "tier": "free",
+   "price": 0,
+   "art": null,
+   "glow": "#fbbf24",
+   "particles": {
+    "kind": "star",
+    "count": 4,
+    "size": [
+     5,
+     8
+    ]
+   },
+   "ornaments": [
+    {
+     "sprite": "frames/orn/crown.png",
+     "x": 50,
+     "y": 7,
+     "size": 34,
+     "anim": "bob"
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 15,
+     "y": 30,
+     "size": 9,
+     "anim": "twinkle",
+     "delay": 0.4
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 85,
+     "y": 30,
+     "size": 7,
+     "anim": "twinkle",
+     "delay": 1.1
+    }
+   ]
+  },
+  {
+   "id": "gold",
+   "label": "ذهبي VIP",
+   "tier": "vip",
+   "price": 0,
+   "art": null,
+   "glow": "#fbbf24",
+   "particles": {
+    "kind": "star",
+    "count": 4,
+    "size": [
+     5,
+     8
+    ]
+   },
+   "ornaments": []
+  },
+  {
+   "id": "princess",
+   "label": "الأميرة VIP",
+   "tier": "vip",
+   "price": 0,
+   "art": null,
+   "glow": "#f472b6",
+   "particles": {
+    "kind": "heart",
+    "count": 6,
+    "size": [
+     7,
+     12
+    ]
+   },
+   "ornaments": [
+    {
+     "sprite": "frames/orn/face.png",
+     "x": 19,
+     "y": 81,
+     "size": 22,
+     "anim": "bob"
+    }
+   ]
+  },
+  {
+   "id": "neon",
+   "label": "نيون VIP",
+   "tier": "vip",
+   "price": 0,
+   "art": null,
+   "glow": "#22d3ee",
+   "particles": null,
+   "ornaments": []
+  },
+  {
+   "id": "fire",
+   "label": "نار VIP",
+   "tier": "vip",
+   "price": 0,
+   "art": null,
+   "glow": "#f97316",
+   "particles": {
+    "kind": "flame",
+    "count": 8,
+    "size": [
+     8,
+     14
+    ]
+   },
+   "ornaments": []
+  },
+  {
+   "id": "emerald",
+   "label": "زمرد VIP",
+   "tier": "vip",
+   "price": 0,
+   "art": null,
+   "glow": "#10b981",
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/gem.png",
+     "x": 50,
+     "y": 6,
+     "size": 15,
+     "anim": "twinkle"
+    },
+    {
+     "sprite": "frames/orn/gem.png",
+     "x": 94,
+     "y": 50,
+     "size": 15,
+     "anim": "twinkle",
+     "delay": 0.5
+    },
+    {
+     "sprite": "frames/orn/gem.png",
+     "x": 50,
+     "y": 94,
+     "size": 15,
+     "anim": "twinkle",
+     "delay": 1.0
+    },
+    {
+     "sprite": "frames/orn/gem.png",
+     "x": 6,
+     "y": 50,
+     "size": 15,
+     "anim": "twinkle",
+     "delay": 1.5
+    }
+   ]
+  },
+  {
+   "id": "snow",
+   "label": "تلج",
+   "tier": "points",
+   "price": 20,
+   "art": null,
+   "glow": "#7dd3fc",
+   "particles": {
+    "kind": "flake",
+    "count": 10,
+    "size": [
+     7,
+     13
+    ]
+   },
+   "ornaments": [
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 50,
+     "y": 6,
+     "size": 20,
+     "anim": "twinkle"
+    },
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 88,
+     "y": 28,
+     "size": 17,
+     "anim": "twinkle",
+     "delay": 0.4
+    },
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 88,
+     "y": 72,
+     "size": 17,
+     "anim": "twinkle",
+     "delay": 0.8
+    },
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 50,
+     "y": 94,
+     "size": 20,
+     "anim": "twinkle",
+     "delay": 1.2
+    },
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 12,
+     "y": 72,
+     "size": 17,
+     "anim": "twinkle",
+     "delay": 1.6
+    },
+    {
+     "sprite": "frames/orn/snow.png",
+     "x": 12,
+     "y": 28,
+     "size": 17,
+     "anim": "twinkle",
+     "delay": 2.0
+    }
+   ]
+  },
+  {
+   "id": "flowers",
+   "label": "الزهور",
+   "tier": "points",
+   "price": 30,
+   "art": null,
+   "glow": "#fb7185",
+   "particles": {
+    "kind": "petal",
+    "count": 8,
+    "size": [
+     6,
+     11
+    ]
+   },
+   "ornaments": [
+    {
+     "sprite": "frames/orn/flower.png",
+     "x": 81,
+     "y": 19,
+     "size": 24,
+     "anim": "bloom"
+    },
+    {
+     "sprite": "frames/orn/flower.png",
+     "x": 81,
+     "y": 81,
+     "size": 24,
+     "anim": "bloom",
+     "delay": 0.6
+    },
+    {
+     "sprite": "frames/orn/flower.png",
+     "x": 19,
+     "y": 81,
+     "size": 24,
+     "anim": "bloom",
+     "delay": 1.2
+    },
+    {
+     "sprite": "frames/orn/flower.png",
+     "x": 19,
+     "y": 19,
+     "size": 24,
+     "anim": "bloom",
+     "delay": 1.8
+    }
+   ]
+  },
+  {
+   "id": "rainbow",
+   "label": "قوس قزح",
+   "tier": "points",
+   "price": 40,
+   "art": null,
+   "glow": "#a855f7",
+   "particles": null,
+   "ornaments": []
+  },
+  {
+   "id": "galaxy",
+   "label": "المجرة",
+   "tier": "points",
+   "price": 60,
+   "art": null,
+   "glow": "#8b5cf6",
+   "particles": {
+    "kind": "star",
+    "count": 9,
+    "size": [
+     6,
+     12
+    ]
+   },
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 65,
+     "y": 10,
+     "size": 12,
+     "anim": "twinkle"
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 93,
+     "y": 54,
+     "size": 10,
+     "anim": "twinkle",
+     "delay": 0.5
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 61,
+     "y": 91,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 1.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 10,
+     "y": 65,
+     "size": 10,
+     "anim": "twinkle",
+     "delay": 1.5
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 22,
+     "y": 17,
+     "size": 13,
+     "anim": "twinkle",
+     "delay": 2.0
+    }
+   ]
+  },
+  {
+   "id": "lion",
+   "label": "الأسد الذهبي",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/lion.png",
+   "glow": "#f7ecc3",
+   "photo": 50,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 22.9,
+     "y": 14.6,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 83.3,
+     "y": 72.9,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 76.0,
+     "y": 14.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 26.0,
+     "y": 65.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "phoenixred",
+   "label": "العنقاء الحمراء",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/phoenixred.png",
+   "glow": "#eee8ee",
+   "photo": 58,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 16.7,
+     "y": 11.5,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 75.0,
+     "y": 78.1,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 33.3,
+     "y": 8.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 7.3,
+     "y": 59.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "ink",
+   "label": "الحبر الأسود",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/ink.png",
+   "glow": "#ffffff",
+   "photo": 58,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 11.5,
+     "y": 47.9,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 88.5,
+     "y": 47.9,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 10.4,
+     "y": 61.5,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 86.5,
+     "y": 61.5,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "floral",
+   "label": "فضي مزخرف",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/floral.png",
+   "glow": "#eeeeee",
+   "photo": 70,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 51.0,
+     "y": 2.1,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 96.9,
+     "y": 50.0,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 37.5,
+     "y": 0.0,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 2.1,
+     "y": 35.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "bowheart",
+   "label": "الفيونكة والقلوب",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/bowheart.png",
+   "glow": "#fcfcfc",
+   "photo": 66,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 74.0,
+     "y": 15.6,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 14.6,
+     "y": 36.5,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 82.3,
+     "y": 65.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 87.5,
+     "y": 43.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "filigree",
+   "label": "الفليجري الأحمر",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/filigree.png",
+   "glow": "#fbf1a5",
+   "photo": 60,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 88.5,
+     "y": 66.7,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 76.0,
+     "y": 19.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 26.0,
+     "y": 70.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 11.5,
+     "y": 59.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "firedragon",
+   "label": "تنين النار",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/firedragon.png",
+   "glow": "#fcf152",
+   "photo": 49,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 13.5,
+     "y": 47.9,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 16.7,
+     "y": 64.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 75.0,
+     "y": 75.0,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 41.7,
+     "y": 84.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "phoenixblue",
+   "label": "العنقاء الزرقاء",
+   "tier": "vip",
+   "price": 0,
+   "art": "frames/art/phoenixblue.png",
+   "glow": "#fbfefd",
+   "photo": 50,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 36.5,
+     "y": 9.4,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 55.2,
+     "y": 14.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 19.8,
+     "y": 18.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 16.7,
+     "y": 38.5,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "ringglow",
+   "label": "حلقة متوهجة",
+   "tier": "points",
+   "price": 20,
+   "art": "frames/art/ringglow.png",
+   "glow": "#fcfcfc",
+   "photo": 70,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 83.3,
+     "y": 22.9,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 15.6,
+     "y": 75.0,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 83.3,
+     "y": 76.0,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 25.0,
+     "y": 14.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "tristar",
+   "label": "النجوم الثلاثة",
+   "tier": "points",
+   "price": 25,
+   "art": "frames/art/tristar.png",
+   "glow": "#ffffff",
+   "photo": 52,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 20.8,
+     "y": 11.5,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 42.7,
+     "y": 14.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 56.2,
+     "y": 14.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 69.8,
+     "y": 20.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "retro",
+   "label": "ويندوز ريترو",
+   "tier": "points",
+   "price": 20,
+   "art": "frames/art/retro.png",
+   "glow": "#ffffff",
+   "photo": 52,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 40.6,
+     "y": 4.2,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 54.2,
+     "y": 4.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 67.7,
+     "y": 7.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 21.9,
+     "y": 8.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "suits",
+   "label": "أوراق الكوتشينة",
+   "tier": "points",
+   "price": 30,
+   "art": "frames/art/suits.png",
+   "glow": "#ffffff",
+   "photo": 48,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 41.7,
+     "y": 2.1,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 55.2,
+     "y": 2.1,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 68.8,
+     "y": 6.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 27.1,
+     "y": 7.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "cloud",
+   "label": "السحابة",
+   "tier": "points",
+   "price": 20,
+   "art": "frames/art/cloud.png",
+   "glow": "#ffffff",
+   "photo": 58,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 45.8,
+     "y": 4.2,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 32.3,
+     "y": 7.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 59.4,
+     "y": 7.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 72.9,
+     "y": 10.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "ice",
+   "label": "الثلج البلوري",
+   "tier": "points",
+   "price": 25,
+   "art": "frames/art/ice.png",
+   "glow": "#cbeff8",
+   "photo": 52,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 16.7,
+     "y": 38.5,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 28.1,
+     "y": 59.4,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 12.5,
+     "y": 56.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 55.2,
+     "y": 18.8,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "smoke",
+   "label": "الدخان والنار",
+   "tier": "points",
+   "price": 35,
+   "art": "frames/art/smoke.png",
+   "glow": "#ee8634",
+   "photo": 54,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 8.3,
+     "y": 47.9,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 83.3,
+     "y": 39.6,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 31.2,
+     "y": 79.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 61.5,
+     "y": 79.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  },
+  {
+   "id": "glitter",
+   "label": "تلج لامع",
+   "tier": "points",
+   "price": 30,
+   "art": "frames/art/glitter.png",
+   "glow": "#fdfdfe",
+   "photo": 56,
+   "particles": null,
+   "ornaments": [
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 43.8,
+     "y": 3.1,
+     "size": 11,
+     "anim": "twinkle",
+     "delay": 0.0
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 58.3,
+     "y": 4.2,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.45
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 29.2,
+     "y": 7.3,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 0.9
+    },
+    {
+     "sprite": "frames/orn/star.png",
+     "x": 79.2,
+     "y": 13.5,
+     "size": 8,
+     "anim": "twinkle",
+     "delay": 1.35
+    }
+   ],
+   "shine": true
+  }
+ ]
+}

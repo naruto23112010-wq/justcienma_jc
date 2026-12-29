@@ -10,6 +10,8 @@
   'use strict';
 
   var KEY = 'jc_frames_v1';
+  var MANIFEST_URL = 'frames/manifest.json';
+  var GLYPHS = { star: '✦', flake: '❄', flame: '✹', heart: '♥', petal: '' };
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
   var uid = 0;
@@ -52,6 +54,43 @@
     gold: { n: 4, glyph: '✦', cls: 'star', size: [5, 8] },
     king: { n: 4, glyph: '✦', cls: 'star', size: [5, 8] }
   };
+
+  var manifestState = { started: false, promise: null };
+
+  function loadManifest() {
+    if (manifestState.started) return manifestState.promise;
+    manifestState.started = true;
+    var p = (typeof fetch === 'function')
+      ? fetch(MANIFEST_URL, { cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+      : Promise.resolve(null);
+    manifestState.promise = p.then(function (data) {
+      if (!data || !data.frames || !data.frames.length) return false;
+      data.frames.forEach(function (row) {
+        if (!row || !row.id) return;
+        var cur = byId(row.id);
+        if (cur) {
+          if (row.label) cur.label = row.label;
+          if (row.tier) cur.tier = row.tier;
+          if (typeof row.price === 'number') cur.price = row.price;
+          cur.art = row.art || null;
+          cur.glow = row.glow || null;
+          cur.particles = row.particles || null;
+          cur.ornaments = row.ornaments || null;
+        } else if (row.tier) {
+          FRAMES.push({
+            id: row.id, label: row.label || row.id, tier: row.tier,
+            price: typeof row.price === 'number' ? row.price : 0,
+            art: row.art || null, glow: row.glow || null,
+            particles: row.particles || null, ornaments: row.ornaments || null
+          });
+        }
+      });
+      return true;
+    });
+    return manifestState.promise;
+  }
 
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -310,6 +349,30 @@
       + '.jc-svg .jc-star{animation:jcTwinkle 2.6s ease-in-out infinite}'
       + '.jc-svg .jc-face{animation:jcFaceBob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}'
       + '.jc-svg .jc-shoot{animation:jcShoot 5s ease-in-out infinite}'
+      /* supplied-artwork mode */
+      + '.jc-bandwrap{position:absolute;inset:0;z-index:1;display:block;pointer-events:none}'
+      + '.jc-bandwrap>.jc-band{width:100%!important;height:100%!important;display:block!important;'
+      + 'object-fit:contain;border-radius:0!important;border:0!important;margin:0!important;'
+      + 'box-shadow:none!important;animation:none!important;transform:none!important}'
+      + '.jc-glowpulse{position:absolute;inset:-8%;z-index:0;border-radius:50%;pointer-events:none;'
+      + 'background:radial-gradient(circle at 50% 50%,transparent 54%,var(--fr-glow,transparent) 70%,transparent 88%);'
+      + 'opacity:.55;filter:blur(2px);animation:jcGlowPulse 3.8s ease-in-out infinite}'
+      + '.jc-orn-layer{position:absolute;inset:0;z-index:4;pointer-events:none}'
+      + '.jc-orn-img{position:absolute;display:block;height:auto;transform:translate(-50%,-50%);'
+      + 'filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));animation-iteration-count:infinite;'
+      + 'animation-timing-function:ease-in-out;animation-delay:var(--orn-delay,0s)}'
+      + '.jc-anim-bob{animation-name:jcOrnBob;animation-duration:3.2s}'
+      + '.jc-anim-bloom{animation-name:jcOrnBloom;animation-duration:3.6s}'
+      + '.jc-anim-twinkle{animation-name:jcOrnTwinkle;animation-duration:3s}'
+      + '.jc-anim-sway{animation-name:jcOrnSway;animation-duration:4.2s}'
+      + '@keyframes jcOrnBob{0%,100%{transform:translate(-50%,-50%) translateY(0) rotate(var(--orn-rot,0deg))}'
+      + '50%{transform:translate(-50%,-50%) translateY(-7%) rotate(calc(var(--orn-rot,0deg) + 3deg))}}'
+      + '@keyframes jcOrnBloom{0%,100%{transform:translate(-50%,-50%) scale(.9) rotate(var(--orn-rot,0deg))}'
+      + '50%{transform:translate(-50%,-50%) scale(1.1) rotate(calc(var(--orn-rot,0deg) + 10deg))}}'
+      + '@keyframes jcOrnTwinkle{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.92) rotate(var(--orn-rot,0deg))}'
+      + '50%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(var(--orn-rot,0deg))}}'
+      + '@keyframes jcOrnSway{0%,100%{transform:translate(-50%,-50%) rotate(calc(var(--orn-rot,0deg) - 6deg))}'
+      + '50%{transform:translate(-50%,-50%) rotate(calc(var(--orn-rot,0deg) + 6deg))}}'
       /* depth particles: near ones big and sharp, far ones small and blurred */
       + '.jc-fx{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;z-index:3;'
       + '-webkit-mask:radial-gradient(circle at 50% 50%,transparent 0 60%,#000 63%);'
@@ -338,7 +401,7 @@
       + '#' + PANEL_ID + ' .jc-fr-price.free{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.35)}'
       + '#' + PANEL_ID + ' .jc-fr-price.vip{background:rgba(251,191,36,.16);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}'
       + '#' + PANEL_ID + ' .jc-fr-price.paid{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}'
-      + '@media (prefers-reduced-motion: reduce){.jc-svg *,.jc-fx *{animation:none!important}}';
+      + '@media (prefers-reduced-motion: reduce){.jc-svg *,.jc-fx *,.jc-orn-img,.jc-glowpulse{animation:none!important}}';
   }
 
   function injectStyle() {
@@ -354,8 +417,11 @@
   function buildParticles(frame, wrap) {
     var old = wrap.querySelector('.jc-fx');
     if (old) old.remove();
-    var spec = PARTICLES[frame.id];
+    var spec = frame.particles || PARTICLES[frame.id];
     if (!spec) return;
+    if (spec.kind) {
+      spec = { n: spec.count || 5, cls: spec.kind, glyph: GLYPHS[spec.kind] || '', size: spec.size || [6, 12] };
+    }
     var layer = document.createElement('span');
     layer.className = 'jc-fx';
     for (var i = 0; i < spec.n; i++) {
@@ -373,13 +439,65 @@
     wrap.appendChild(layer);
   }
 
+  /* Supplied artwork mode: a transparent PNG ring behind the photo, with the
+   * animation layer (glow pulse, ornament sprites, particles) on top. Falls
+   * back to the drawn SVG ring if the artwork fails to load. */
+  function buildArt(frame, wrap) {
+    var pic = document.createElement('picture');
+    pic.className = 'jc-bandwrap';
+    var src = document.createElement('source');
+    src.srcset = frame.art.replace(/\.png$/i, '.webp');
+    src.type = 'image/webp';
+    var im = document.createElement('img');
+    im.className = 'jc-band';
+    im.alt = '';
+    im.decoding = 'async';
+    im.src = frame.art;
+    im.addEventListener('error', function () {
+      if (pic.parentNode) pic.remove();
+      if (!wrap.querySelector('.jc-svg')) wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
+    });
+    pic.appendChild(src);
+    pic.appendChild(im);
+    wrap.insertBefore(pic, wrap.firstChild);
+    if (frame.glow) {
+      var halo = document.createElement('span');
+      halo.className = 'jc-glowpulse';
+      halo.style.setProperty('--fr-glow', frame.glow);
+      wrap.insertBefore(halo, wrap.firstChild);
+    }
+  }
+
+  function buildOrnaments(frame, wrap) {
+    var list = frame.ornaments;
+    if (!list || !list.length) return;
+    var layer = document.createElement('span');
+    layer.className = 'jc-orn-layer';
+    list.forEach(function (o) {
+      if (!o || !o.sprite) return;
+      var im = document.createElement('img');
+      im.className = 'jc-orn-img jc-anim-' + (o.anim || 'bob');
+      im.src = o.sprite;
+      im.alt = '';
+      im.decoding = 'async';
+      im.style.left = (o.x == null ? 50 : o.x) + '%';
+      im.style.top = (o.y == null ? 50 : o.y) + '%';
+      im.style.width = (o.size || 26) + '%';
+      im.style.setProperty('--orn-delay', (o.delay || 0) + 's');
+      im.style.setProperty('--orn-rot', (o.rotate || 0) + 'deg');
+      layer.appendChild(im);
+    });
+    wrap.appendChild(layer);
+  }
+
   function paintFrame(frame, wrap) {
-    var oldSvg = wrap.querySelector('.jc-svg');
-    if (oldSvg) oldSvg.remove();
-    var oldFx = wrap.querySelector('.jc-fx');
-    if (oldFx) oldFx.remove();
+    ['.jc-svg', '.jc-fx', '.jc-bandwrap', '.jc-glowpulse', '.jc-orn-layer'].forEach(function (sel) {
+      Array.prototype.forEach.call(wrap.querySelectorAll(sel), function (n) { n.remove(); });
+    });
     wrap.className = 'jc-frame jc-frame-' + frame.id;
-    wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
+    if (frame.art) buildArt(frame, wrap);
+    else wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
+    buildOrnaments(frame, wrap);
     buildParticles(frame, wrap);
   }
 
@@ -496,17 +614,20 @@
 
   function run() {
     injectStyle();
-    var vipPromise = (typeof window.JC_VIP_CHECK === 'function')
+    loadManifest().then(function () {
+      var vipPromise = (typeof window.JC_VIP_CHECK === 'function')
       ? Promise.resolve(window.JC_VIP_CHECK()).catch(function () { return null; })
       : Promise.resolve(null);
-    vipPromise.then(function (vip) {
-      if (document.querySelector('.profiles-grid')) mountPanel(Boolean(vip));
-      paint(Boolean(vip));
+      vipPromise.then(function (vip) {
+        if (document.querySelector('.profiles-grid')) mountPanel(Boolean(vip));
+        paint(Boolean(vip));
+      });
     });
   }
 
   window.JC_FRAMES = {
     list: FRAMES,
+    manifest: loadManifest,
     paint: paint,
     chosen: function () { return chosenFor(ownProfileName()); },
     set: function (id) { var map = read(); map[ownProfileName()] = id; write(map); paint(false); }
