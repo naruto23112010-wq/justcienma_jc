@@ -496,9 +496,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.716,
+   "hole": 0.7,
    "holeX": 0.487,
-   "holeY": 0.528,
+   "holeY": 0.51,
    "animate": true
   },
   {
