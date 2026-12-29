@@ -464,14 +464,19 @@
     pic.appendChild(src);
     pic.appendChild(im);
     wrap.insertBefore(pic, wrap.firstChild);
-    if (frame.glow) {
+    var haloA = (typeof frame.halo === 'number') ? frame.halo : null;
+    if (frame.glow && haloA !== 0) {
       var halo = document.createElement('span');
       halo.className = 'jc-glowpulse';
       halo.style.setProperty('--fr-glow', frame.glow);
-      var m = /^#([0-9a-f]{6})$/i.exec(String(frame.glow));
-      if (m) {
-        var rr = parseInt(m[1].slice(0, 2), 16), gg = parseInt(m[1].slice(2, 4), 16), bb = parseInt(m[1].slice(4, 6), 16);
-        if (Math.min(rr, gg, bb) > 200) halo.style.opacity = '0.3';
+      if (haloA !== null) {
+        halo.style.opacity = String(haloA);
+      } else {
+        var m = /^#([0-9a-f]{6})$/i.exec(String(frame.glow));
+        if (m) {
+          var rr = parseInt(m[1].slice(0, 2), 16), gg = parseInt(m[1].slice(2, 4), 16), bb = parseInt(m[1].slice(4, 6), 16);
+          if (Math.min(rr, gg, bb) > 200) halo.style.opacity = '0.3';
+        }
       }
       wrap.insertBefore(halo, wrap.firstChild);
     }

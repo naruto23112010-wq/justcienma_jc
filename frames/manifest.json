@@ -397,7 +397,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "phoenixred",
@@ -441,7 +442,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "ink",
@@ -452,40 +454,8 @@
    "glow": "#ffffff",
    "photo": 58,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 11.5,
-     "y": 47.9,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 88.5,
-     "y": 47.9,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 10.4,
-     "y": 61.5,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 86.5,
-     "y": 61.5,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "floral",
@@ -496,40 +466,8 @@
    "glow": "#eeeeee",
    "photo": 70,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 51.0,
-     "y": 2.1,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 96.9,
-     "y": 50.0,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 37.5,
-     "y": 0.0,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 2.1,
-     "y": 35.4,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "bowheart",
@@ -540,40 +478,8 @@
    "glow": "#fcfcfc",
    "photo": 66,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 74.0,
-     "y": 15.6,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 14.6,
-     "y": 36.5,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 82.3,
-     "y": 65.6,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 87.5,
-     "y": 43.8,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "filigree",
@@ -617,7 +523,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "firedragon",
@@ -661,7 +568,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "phoenixblue",
@@ -705,7 +613,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "ringglow",
@@ -749,7 +658,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "tristar",
@@ -760,40 +670,8 @@
    "glow": "#ffffff",
    "photo": 52,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 20.8,
-     "y": 11.5,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 42.7,
-     "y": 14.6,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 56.2,
-     "y": 14.6,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 69.8,
-     "y": 20.8,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "retro",
@@ -804,40 +682,8 @@
    "glow": "#ffffff",
    "photo": 52,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 40.6,
-     "y": 4.2,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 54.2,
-     "y": 4.2,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 67.7,
-     "y": 7.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 21.9,
-     "y": 8.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "suits",
@@ -848,40 +694,8 @@
    "glow": "#ffffff",
    "photo": 48,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 41.7,
-     "y": 2.1,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 55.2,
-     "y": 2.1,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 68.8,
-     "y": 6.2,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 27.1,
-     "y": 7.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "cloud",
@@ -892,40 +706,8 @@
    "glow": "#ffffff",
    "photo": 58,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 45.8,
-     "y": 4.2,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 32.3,
-     "y": 7.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 59.4,
-     "y": 7.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 72.9,
-     "y": 10.4,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   },
   {
    "id": "ice",
@@ -969,7 +751,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "smoke",
@@ -1013,7 +796,8 @@
      "anim": "twinkle",
      "delay": 1.35
     }
-   ]
+   ],
+   "halo": 0.55
   },
   {
    "id": "glitter",
@@ -1024,40 +808,8 @@
    "glow": "#fdfdfe",
    "photo": 56,
    "particles": null,
-   "ornaments": [
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 43.8,
-     "y": 3.1,
-     "size": 11,
-     "anim": "twinkle",
-     "delay": 0.0
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 58.3,
-     "y": 4.2,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.45
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 29.2,
-     "y": 7.3,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 0.9
-    },
-    {
-     "sprite": "frames/orn/star.png",
-     "x": 79.2,
-     "y": 13.5,
-     "size": 8,
-     "anim": "twinkle",
-     "delay": 1.35
-    }
-   ]
+   "ornaments": [],
+   "halo": 0
   }
  ]
 }
