@@ -264,7 +264,7 @@
   }
   function boot() {
     addNav();
-    if (!document.getElementById('jc-store-grid')) return;
+    if (!document.getElementById('jc-store-themes-grid') && !document.getElementById('jc-store-frames-grid')) return;
     Promise.all([
       window.JC_FRAMES && window.JC_FRAMES.manifest ? window.JC_FRAMES.manifest() : Promise.resolve(),
       load()
