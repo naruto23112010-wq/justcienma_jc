@@ -70,6 +70,13 @@ begin
       when 'flowers' then 30
       when 'rainbow' then 40
       when 'galaxy' then 60
+      when 'ringglow' then 20
+      when 'retro' then 20
+      when 'suits' then 30
+      when 'cloud' then 20
+      when 'ice' then 25
+      when 'smoke' then 35
+      when 'glitter' then 30
       else 0 end;
   else
     return jsonb_build_object('ok', false, 'error', 'invalid_item');
