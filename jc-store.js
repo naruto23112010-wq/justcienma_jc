@@ -160,10 +160,12 @@
   }
 
   function renderStore() {
-    var host = document.getElementById('jc-store-grid');
+    var themeHost = document.getElementById('jc-store-themes-grid');
+    var frameHost = document.getElementById('jc-store-frames-grid');
+    var hosts = [themeHost, frameHost].filter(Boolean);
     var status = document.getElementById('jc-store-status');
     var balance = document.getElementById('jc-store-balance');
-    if (!host) return;
+    if (!hosts.length) return;
     if (balance) balance.textContent = state.signedIn ? Number(state.balance || 0).toLocaleString('ar-EG') + ' نقطة' : 'سجّل الدخول لعرض رصيدك';
     if (!state.signedIn) {
       if (status) status.textContent = 'سجّل الدخول من صفحة بروفايلاتي عشان تشتري وتحتفظ بمقتنياتك.';
@@ -172,13 +174,14 @@
     } else if (status) status.textContent = state.vip ? 'عضوية VIP بتفتح كل الثيمات وفريمات VIP تلقائيًا.' : 'اختار العنصر، جرّب معاينته، وبعدها أكّد الشراء بالنقاط.';
     var themes = window.JC_THEMES || {};
     var frames = window.JC_FRAMES && window.JC_FRAMES.list || [];
-    var cards = [];
+    var themeCards = [];
+    var frameCards = [];
     Object.keys(themes).forEach(function (id) {
       if (id === 'dark') return;
       var th = themes[id], price = THEME_PRICES[id] || 70;
       var owned = has('theme', id), included = state.vip;
       var locked = !owned && !included;
-      cards.push(productCard('theme', id, th.label, 'ثيم للموقع', price, owned, included,
+      themeCards.push(productCard('theme', id, th.label, 'ثيم للموقع', price, owned, included,
         th.swatch && th.swatch.bg || '#100b20', th.swatch && th.swatch.surface || '#17132a',
         th.swatch && th.swatch.accent || '#a78bfa', locked));
     });
@@ -188,12 +191,15 @@
       var owned = has('frame', frame.id), included = frame.tier === 'vip' && state.vip;
       var locked = frame.tier === 'vip' ? !state.vip : (!owned && frame.tier === 'points');
       var colours = frameColours(frame.id);
-      cards.push(productCard('frame', frame.id, frame.label, 'إطار صورة البروفايل', price, owned, included,
+      frameCards.push(productCard('frame', frame.id, frame.label, 'إطار صورة البروفايل', price, owned, included,
         colours[0], colours[1], colours[2], locked));
     });
-    host.innerHTML = cards.join('') || '<p class="jc-store-empty">المتجر بيجهّز عناصره...</p>';
-    host.querySelectorAll('[data-store-action]').forEach(function (button) {
-      button.addEventListener('click', function () { onStoreAction(button); });
+    if (themeHost) themeHost.innerHTML = themeCards.join('') || '<p class="jc-store-empty">مفيش ثيمات متاحة حاليًا.</p>';
+    if (frameHost) frameHost.innerHTML = frameCards.join('') || '<p class="jc-store-empty">مفيش إطارات متاحة حاليًا.</p>';
+    hosts.forEach(function (host) {
+      host.querySelectorAll('[data-store-action]').forEach(function (button) {
+        button.addEventListener('click', function () { onStoreAction(button); });
+      });
     });
   }
   function frameColours(id) {
@@ -218,7 +224,7 @@
       + '<div class="jc-store-art">'+preview+'<span class="jc-store-kind">'+(type === 'theme' ? 'THEME' : 'PROFILE')+'</span></div>'
       + '<div class="jc-store-info"><strong>'+esc(title)+'</strong><small>'+esc(subtitle)+'</small><span class="jc-store-price">'+esc(stateText === 'في مجموعتك' ? 'مملوك بالفعل' : stateText)+'</span></div>'
       + '<div class="jc-store-actions"><span>'+esc(meta)+'</span><button type="button" data-store-action="'+action+'" data-type="'+type+'" data-id="'+id+'" '+(action === 'locked' ? 'disabled' : '')+'>'+label+'</button>'
-      + (type === 'theme' ? '<button type="button" class="jc-store-preview-btn" data-store-action="preview" data-type="'+type+'" data-id="'+id+'">معاينة</button>' : '') + '</div></article>';
+      + '<button type="button" class="jc-store-preview-btn" data-store-action="preview" data-type="'+type+'" data-id="'+id+'">معاينة</button>' + '</div></article>';
   }
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -230,7 +236,7 @@
     var type = button.getAttribute('data-type');
     var id = button.getAttribute('data-id');
     if (action === 'preview') {
-      if (type === 'theme' && window.JC_THEMES_STORE) window.JC_THEMES_STORE.apply(id, false);
+      if (type === 'theme' && window.JC_THEMES_STORE) window.JC_THEMES_STORE.preview(id);
       var status = document.getElementById('jc-store-status');
       if (status) status.textContent = 'دي معاينة مؤقتة. اضغط تفعيل أو ارجع للثيم الحالي عشان تحفظ اختيارك.';
       return;
@@ -277,6 +283,7 @@
     themePrices: THEME_PRICES
   };
   window.addEventListener('jc-vip-status-updated', function () { loading = null; load(); });
+  window.addEventListener('jc-vip-auth-change', function () { loading = null; load(); });
   window.addEventListener('jc-store-ready', function () {
     if (window.JC_FRAMES && window.JC_FRAMES.paint) window.JC_FRAMES.paint(state.vip);
     if (window.JC_THEMES_STORE && window.JC_THEMES_STORE.mount) window.JC_THEMES_STORE.mount();
