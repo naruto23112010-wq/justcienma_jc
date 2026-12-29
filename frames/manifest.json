@@ -399,9 +399,9 @@
     }
    ],
    "halo": 0.38,
-   "hole": 0.466,
+   "hole": 0.451,
    "holeX": 0.499,
-   "holeY": 0.518,
+   "holeY": 0.512,
    "animate": true
   },
   {
@@ -448,9 +448,9 @@
     }
    ],
    "halo": 0.34,
-   "hole": 0.714,
-   "holeX": 0.516,
-   "holeY": 0.498,
+   "hole": 0.632,
+   "holeX": 0.519,
+   "holeY": 0.5,
    "animate": true
   },
   {
@@ -464,9 +464,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.614,
-   "holeX": 0.508,
-   "holeY": 0.462,
+   "hole": 0.536,
+   "holeX": 0.506,
+   "holeY": 0.463,
    "animate": true
   },
   {
@@ -480,9 +480,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.906,
-   "holeX": 0.48,
-   "holeY": 0.532,
+   "hole": 0.758,
+   "holeX": 0.496,
+   "holeY": 0.515,
    "animate": true
   },
   {
@@ -496,9 +496,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.77,
-   "holeX": 0.5,
-   "holeY": 0.5,
+   "hole": 0.716,
+   "holeX": 0.487,
+   "holeY": 0.528,
    "animate": true
   },
   {
@@ -545,9 +545,9 @@
     }
    ],
    "halo": 0.34,
-   "hole": 0.688,
-   "holeX": 0.5,
-   "holeY": 0.5,
+   "hole": 0.628,
+   "holeX": 0.505,
+   "holeY": 0.495,
    "animate": true
   },
   {
@@ -594,9 +594,9 @@
     }
    ],
    "halo": 0.34,
-   "hole": 0.624,
-   "holeX": 0.534,
-   "holeY": 0.494,
+   "hole": 0.533,
+   "holeX": 0.518,
+   "holeY": 0.489,
    "animate": true
   },
   {
@@ -643,9 +643,9 @@
     }
    ],
    "halo": 0.32,
-   "hole": 0.628,
-   "holeX": 0.529,
-   "holeY": 0.501,
+   "hole": 0.513,
+   "holeX": 0.525,
+   "holeY": 0.498,
    "animate": true
   },
   {
@@ -693,8 +693,8 @@
    ],
    "halo": 0.36,
    "hole": 0.766,
-   "holeX": 0.505,
-   "holeY": 0.501,
+   "holeX": 0.504,
+   "holeY": 0.5,
    "animate": true
   },
   {
@@ -708,9 +708,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.446,
-   "holeX": 0.5,
-   "holeY": 0.5,
+   "hole": 0.445,
+   "holeX": 0.499,
+   "holeY": 0.499,
    "animate": true
   },
   {
@@ -724,9 +724,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.446,
-   "holeX": 0.5,
-   "holeY": 0.5,
+   "hole": 0.445,
+   "holeX": 0.499,
+   "holeY": 0.499,
    "animate": true
   },
   {
@@ -740,9 +740,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.446,
-   "holeX": 0.5,
-   "holeY": 0.5,
+   "hole": 0.445,
+   "holeX": 0.499,
+   "holeY": 0.499,
    "animate": true
   },
   {
@@ -789,9 +789,9 @@
     }
    ],
    "halo": 0.34,
-   "hole": 0.572,
-   "holeX": 0.493,
-   "holeY": 0.508,
+   "hole": 0.454,
+   "holeX": 0.533,
+   "holeY": 0.518,
    "animate": true
   },
   {
@@ -838,9 +838,9 @@
     }
    ],
    "halo": 0.3,
-   "hole": 0.596,
-   "holeX": 0.509,
-   "holeY": 0.489,
+   "hole": 0.586,
+   "holeX": 0.506,
+   "holeY": 0.492,
    "animate": true
   },
   {
@@ -854,9 +854,9 @@
    "particles": null,
    "ornaments": [],
    "halo": 0,
-   "hole": 0.7,
-   "holeX": 0.5,
-   "holeY": 0.45,
+   "hole": 0.56,
+   "holeX": 0.499,
+   "holeY": 0.451,
    "animate": true
   }
  ]

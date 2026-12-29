@@ -350,7 +350,7 @@
       + '.gate-profile strong,.gate-profile .gate-name,.gate-profile .jc-vip-chip,.gate-profile .gate-badge,'
       + '.p-card strong,.p-card .p-name,.p-card .p-badge{position:relative;z-index:6}'
       + '.jc-frame>img,.jc-frame>.profile-monogram{position:relative;z-index:2;display:block!important;'
-      + 'width:var(--fr-photo,71.43%)!important;height:var(--fr-photo,71.43%)!important;border-radius:50%!important;border:0!important;'
+      + 'width:var(--fr-photo,71.43%)!important;height:auto!important;aspect-ratio:1;border-radius:50%!important;border:0!important;'
       + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important;'
       + 'box-shadow:0 3px 8px rgba(0,0,0,.55)}'
       + '.jc-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}'
@@ -480,6 +480,17 @@
       if (pic.parentNode) pic.remove();
       if (!wrap.querySelector('.jc-svg')) wrap.insertAdjacentHTML('afterbegin', svgFor(frame.id));
     });
+    /* the site's card rule sizes every img inside a profile card with
+     * !important; an inline !important is the only declaration that outranks
+     * it, so the artwork keeps filling its own box instead of being squashed
+     * into a corner of it */
+    im.style.setProperty('width', '100%', 'important');
+    im.style.setProperty('height', '100%', 'important');
+    im.style.setProperty('object-fit', 'contain', 'important');
+    im.style.setProperty('background', 'transparent', 'important');
+    im.style.setProperty('border', '0', 'important');
+    im.style.setProperty('border-radius', '0', 'important');
+    im.style.setProperty('box-shadow', 'none', 'important');
     pic.appendChild(src);
     pic.appendChild(im);
     wrap.insertBefore(pic, wrap.firstChild);
@@ -509,7 +520,12 @@
       im.loading = 'lazy';
       im.style.left = (o.x == null ? 50 : o.x) + '%';
       im.style.top = (o.y == null ? 50 : o.y) + '%';
-      im.style.width = (o.size || 26) + '%';
+      im.style.setProperty('width', (o.size || 26) + '%', 'important');
+      im.style.setProperty('height', 'auto', 'important');
+      im.style.setProperty('background', 'transparent', 'important');
+      im.style.setProperty('border', '0', 'important');
+      im.style.setProperty('border-radius', '0', 'important');
+      im.style.setProperty('box-shadow', 'none', 'important');
       im.style.setProperty('--orn-delay', (o.delay || 0) + 's');
       im.style.setProperty('--orn-rot', (o.rotate || 0) + 'deg');
       layer.appendChild(im);
