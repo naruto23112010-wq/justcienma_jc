@@ -74,3 +74,8 @@ create policy "Users delete own profile space"
 
 -- Covers for a list are images, so they live in the avatar bucket the site
 -- already uses, under <user id>/lists/. No new bucket is needed.
+
+-- Supabase's default privileges hand new tables TRUNCATE/REFERENCES/TRIGGER for
+-- anon and authenticated. RLS does not cover TRUNCATE, and nothing on the site
+-- needs any of the three, so they are taken away again.
+revoke truncate, references, trigger on public.jc_profile_space from anon, authenticated;
