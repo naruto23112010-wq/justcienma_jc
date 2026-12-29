@@ -1,33 +1,23 @@
-/* JustCinema — VIP flair.
+/* JustCinema — VIP badge.
  *
- * A VIP gets a gold animated ring around their avatar and a VIP badge next to
- * their name, everywhere the page shows them: the header avatar, the profile
- * picker, and the profile cards. Nobody else is touched.
+ * A VIP gets the gold VIP mark next to their own profile name, on the profile
+ * picker and on the profile card. The animated frame around the avatar is
+ * jc-frames.js; Kids never carries either.
  */
 (function () {
   'use strict';
 
   var CSS_ID = 'jc-vip-flair-style';
-  var AVATARS = ['#dock-avatar', '.p-avatar', '.profile-monogram', '.gate-profile img', '.dock-thumb img'];
-  // the header chip already prints its own VIP mark, so it is left alone
   var NAMES = ['.gate-profile strong', '.p-name'];
 
   function css() {
     return ''
-      + '@keyframes jcVipSpin{to{transform:rotate(360deg)}}'
-      + '@keyframes jcVipGlow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.45)}50%{box-shadow:0 0 14px 3px rgba(251,191,36,.55)}}'
-      + '.jc-vip-ring{position:relative;display:inline-grid;place-items:center;isolation:isolate;overflow:visible!important}'
-      + '.jc-vip-ring::before{content:"";position:absolute;inset:-4px;border-radius:50%;z-index:0;'
-      + 'background:conic-gradient(from 0deg,#fbbf24,#fde68a,#f59e0b,#fbbf24);'
-      + 'animation:jcVipSpin 3.6s linear infinite;filter:blur(.2px)}'
-      + '.jc-vip-ring::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:1;background:#0b0b12}'
-      + '.jc-vip-ring img,.jc-vip-ring .profile-monogram,.jc-vip-ring .dock-avatar{position:relative;z-index:2}'
-      + '.jc-vip-ring img,.jc-vip-ring .dock-avatar{border-radius:50%;border:0!important}'
+      + '@keyframes jcVipGlow{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4)}50%{box-shadow:0 0 12px 2px rgba(251,191,36,.5)}}'
       + '.jc-vip-badge{display:inline-flex;align-items:center;gap:3px;margin-inline-start:6px;'
       + 'padding:1px 7px;border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);'
       + 'color:#1a1205;font-size:.62rem;font-weight:900;letter-spacing:.4px;line-height:1.7;'
       + 'box-shadow:0 0 10px rgba(251,191,36,.45);vertical-align:middle;animation:jcVipGlow 3s ease-in-out infinite}'
-      + '@media (prefers-reduced-motion: reduce){.jc-vip-ring::before{animation:none}.jc-vip-badge{animation:none}}';
+      + '@media (prefers-reduced-motion: reduce){.jc-vip-badge{animation:none}}';
   }
 
   function injectStyle() {
@@ -38,21 +28,49 @@
     document.head.appendChild(st);
   }
 
-  function decorate() {
+  function norm(value) {
+    return String(value == null ? '' : value)
+      .replace(/\(.*?\)/g, ' ')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, '')
+      .toLowerCase();
+  }
+
+  function isKidsName(name) {
+    var n = norm(name);
+    return n === 'kids' || n === 'اطفال' || n === 'الاطفال' || n.indexOf('kids') === 0;
+  }
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+
+  function ownProfileName() {
+    var active = readJson('ac_active_profile_v1');
+    if (active && active.name && !isKidsName(active.name)) return String(active.name);
+    var list = readJson('jc_profiles_list_v1');
+    if (Array.isArray(list)) {
+      var grown = list.filter(function (p) { return p && p.name && !isKidsName(p.name) && !p.isKids; });
+      if (grown.length === 1) return String(grown[0].name);
+    }
+    return 'Adham';
+  }
+
+  function samePerson(a, b) {
+    var na = norm(a), nb = norm(b);
+    if (!na || !nb) return false;
+    if (na === nb || na.indexOf(nb) >= 0 || nb.indexOf(na) >= 0) return true;
+    if (na.indexOf('ادهم') >= 0 && nb.indexOf('adham') >= 0) return true;
+    return nb.indexOf('ادهم') >= 0 && na.indexOf('adham') >= 0;
+  }
+
+  function decorate(own) {
     injectStyle();
-    AVATARS.forEach(function (sel) {
-      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
-        var target = el;
-        // the dock avatar is wrapped in .dock-thumb: ring the wrapper so the ring
-        // is not clipped by the thumb's overflow
-        if (el.id === 'dock-avatar' && el.parentElement) target = el.parentElement;
-        if (target.classList.contains('jc-vip-ring')) return;
-        target.classList.add('jc-vip-ring');
-      });
-    });
     NAMES.forEach(function (sel) {
       Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
-        if (el.querySelector('.jc-vip-badge') || el.parentElement.querySelector('.jc-vip-badge')) return;
+        var text = String(el.textContent || '');
+        if (isKidsName(text) || !samePerson(text, own)) return;
+        if (el.querySelector('.jc-vip-badge')) return;
         var badge = document.createElement('span');
         badge.className = 'jc-vip-badge';
         badge.textContent = 'VIP';
@@ -62,18 +80,15 @@
   }
 
   function clear() {
-    Array.prototype.forEach.call(document.querySelectorAll('.jc-vip-ring'), function (el) {
-      el.classList.remove('jc-vip-ring');
-    });
     Array.prototype.forEach.call(document.querySelectorAll('.jc-vip-badge'), function (el) { el.remove(); });
   }
 
   function run() {
     if (typeof window.JC_VIP_CHECK !== 'function') return;
     Promise.resolve(window.JC_VIP_CHECK()).then(function (vip) {
-      if (vip) decorate();
+      if (vip) decorate(ownProfileName());
       else clear();
-    }).catch(function () { /* not a VIP, or the check failed: no flair */ });
+    }).catch(function () { /* not a VIP, or the check failed: no badge */ });
   }
 
   window.JC_VIP_FLAIR = run;

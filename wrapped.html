@@ -24,6 +24,7 @@
   .stat b{display:block;font-size:1.3rem;font-weight:900;line-height:1.2}
   .stat small{display:block;margin-top:3px;font-size:.7rem;font-weight:700;color:var(--muted)}
   .stat.wide{grid-column:1/-1}
+  .stat.list b{font-size:.95rem;line-height:1.7;font-weight:800}
   .share{margin-top:14px;width:100%;padding:13px;border-radius:13px;border:1px solid rgba(251,191,36,.7);
     background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font:900 .9rem system-ui,Tahoma,sans-serif;cursor:pointer}
   .empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.7}
@@ -50,6 +51,7 @@
   var API_KEY='6610f3cb9a6526be075db072322f7f9d';
   var IMG='https://image.tmdb.org/t/p/w200';
   var CACHE='jc_wrapped_detail_v1';
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var mode='year';
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -79,6 +81,12 @@
   }
   function top(map,n){return Object.keys(map).map(function(k){return [k,map[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,n);}
 
+  function dateLabel(ts){
+    var d=new Date(Number(ts)||0);
+    if(isNaN(d.getTime()))return '—';
+    return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  }
+
   function compute(list){
     var now=new Date();
     var period=list.filter(function(i){return inPeriod(i,now);});
@@ -89,22 +97,30 @@
         if(d.year)years[d.year]=(years[d.year]||0)+1;});
       period.forEach(function(i){var d=new Date(Number(i.updatedAt)||0);
         if(!isNaN(d.getTime())){var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months[key]=(months[key]||0)+1;}});
-      var monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
       var topMonth=top(months,1)[0];
-      var monthLabel=topMonth?monthNames[Number(topMonth[0].split('-')[1])-1]+' '+topMonth[0].split('-')[0]:'—';
+      var monthLabel=topMonth?MONTHS[Number(topMonth[0].split('-')[1])-1]+' '+topMonth[0].split('-')[0]:'—';
+      var titles=period.slice().sort(function(a,b){return (Number(b.updatedAt)||0)-(Number(a.updatedAt)||0);})
+        .map(function(i){return String(i.title||i.name||'').trim();})
+        .filter(function(t){return t;});
+      var seen={};
+      titles=titles.filter(function(t){var k=t.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
+      var firstTs=list.reduce(function(min,i){var t=Number(i.updatedAt)||0;return t&&(!min||t<min)?t:min;},0);
+      var birth=top(years,1)[0];
       return {
         count:period.length,
         watched:period.filter(function(i){return i.watched;}).length,
         genres:top(genres,3),
-        years:top(years,3),
+        titles:titles.slice(0,5),
+        birthYear:birth?birth[0]:'—',
+        firstLabel:firstTs?dateLabel(firstTs):'—',
         monthLabel:monthLabel,
         monthCount:topMonth?topMonth[1]:0,
-        period:mode==='year'?String(now.getFullYear()):monthNames[now.getMonth()]+' '+now.getFullYear()
+        period:mode==='year'?String(now.getFullYear()):MONTHS[now.getMonth()]+' '+now.getFullYear()
       };
     });
   }
 
-  function card(value,label,wide){return '<div class="stat'+(wide?' wide':'')+'"><b>'+esc(value)+'</b><small>'+esc(label)+'</small></div>';}
+  function card(value,label,wide,cls){return '<div class="stat'+(wide?' wide':'')+(cls?' '+cls:'')+'"><b>'+esc(value)+'</b><small>'+esc(label)+'</small></div>';}
 
   function render(){
     var host=document.getElementById('wrapped-grid');
@@ -113,12 +129,14 @@
     return compute(list).then(function(s){
       if(!s||!s.count){host.innerHTML='<div class="empty">مفيش حاجة في '+esc(mode==='year'?'السنة دي':'الشهر ده')+' لحد دلوقتي. جرّب الفترة التانية.</div>';return s;}
       host.innerHTML=[
+        card(s.titles.length?s.titles.join(' · '):'—','آخر اللي شفتهم',true,'list'),
         card(s.count,'عمل في '+s.period),
         card(s.watched,'علّمت إنك شاهدته'),
         card(s.genres.length?s.genres[0][0]:'—','النوع الأول',true),
         card(s.genres.length>1?s.genres.slice(1).map(function(g){return g[0];}).join(' · '):'—','أنواع تانية',true),
-        card(s.years.length?s.years.map(function(y){return y[0];}).join(' · '):'—','سنين الإنتاج',true),
-        card(s.monthLabel,'أكتر شهر اتفرجت فيه',true)
+        card(s.birthYear,'سنة ميلادك السينمائي',true),
+        card(s.firstLabel,'أول مرة بدأت تتفرج',true),
+        card(s.monthLabel,'أكتر شهر اتفرجت فيه')
       ].join('');
       return s;
     });
@@ -138,7 +156,7 @@
     ctx.fillText(summary.period,W/2,360);
     var lines=[
       ['النوع الأول',summary.genres.length?summary.genres[0][0]:'—'],
-      ['سنين الإنتاج',summary.years.length?summary.years.map(function(y){return y[0];}).join(' · '):'—'],
+      ['سنة ميلادك السينمائي',summary.birthYear],
       ['أكتر شهر',summary.monthLabel]
     ];
     lines.forEach(function(line,i){
