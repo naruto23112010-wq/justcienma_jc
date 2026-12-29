@@ -34,6 +34,7 @@
     snow: { count: 8, glyph: '❄' },
     fire: { count: 6, glyph: '✹' },
     sakura: { count: 8, petal: true },
+    princess: { count: 5, glyph: '♥', face: true },
     galaxy: { count: 6, glyph: '✦' }
   };
 
@@ -105,15 +106,22 @@
 
   function css() {
     return ''
-      + '@keyframes jcFrSpin{to{transform:rotate(360deg)}}'
       + '@keyframes jcFrPulse{0%,100%{box-shadow:0 0 7px 1px var(--fr-glow)}50%{box-shadow:0 0 16px 4px var(--fr-glow)}}'
       + '@keyframes jcFrBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}'
+      + '@keyframes jcFaceBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}'
+      + '.jc-face{position:absolute;bottom:-4px;left:-4px;width:19px;height:19px;border-radius:50%;'
+      + 'background:radial-gradient(circle at 34% 30%,#fde68a,#f59e0b);box-shadow:0 0 7px rgba(251,191,36,.7);'
+      + 'z-index:6;animation:jcFaceBob 2.2s ease-in-out infinite;pointer-events:none}'
+      + '.jc-face::before{content:"";position:absolute;top:5px;left:5px;width:2.5px;height:2.5px;border-radius:50%;'
+      + 'background:#3b2a06;box-shadow:6px 0 0 #3b2a06}'
+      + '.jc-face::after{content:"";position:absolute;top:9px;left:5px;width:9px;height:5px;'
+      + 'border-bottom:1.6px solid #3b2a06;border-radius:0 0 9px 9px}'
       + '@keyframes jcHue{to{filter:hue-rotate(360deg)}}'
       + '@keyframes jcFall{0%{top:-14%;opacity:0;transform:translateX(0) rotate(0)}12%{opacity:1}80%{opacity:1}100%{top:100%;opacity:0;transform:translateX(4px) rotate(240deg)}}'
       + '@keyframes jcRise{0%{bottom:-14%;opacity:0;transform:scale(.5)}25%{opacity:.95}100%{bottom:96%;opacity:0;transform:scale(1.25)}}'
       + '.jc-frame{display:inline-grid;place-items:center;border-radius:50%;padding:4px;position:relative;'
       + 'max-width:100%;vertical-align:middle;isolation:isolate}'
-      + '.jc-frame>*{display:block!important;border-radius:50%!important;border:0!important;object-fit:cover;margin:0!important}'
+      + '.jc-frame>*{display:block!important;border-radius:50%!important;border:0!important;object-fit:cover;margin:0!important;animation:none!important;transform:none!important}'
       + '.jc-frame::after{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:14px;'
       + 'line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);'
       + 'animation:jcFrBob 2.6s ease-in-out infinite;pointer-events:none;z-index:5}'
@@ -128,20 +136,21 @@
       + '.jc-fx i.flake{color:#eaf6ff;text-shadow:0 0 5px rgba(125,211,252,.9)}'
       + '.jc-fx i.flame{color:#fb923c;text-shadow:0 0 6px rgba(249,115,22,.95)}'
       + '.jc-fx i.star{color:#e9d5ff;text-shadow:0 0 5px rgba(167,139,250,.9)}'
-      + '.jc-fx i.petal{width:6px;height:5px;border-radius:62% 0 62% 0;'
+      + '.jc-fx i.heart{color:#fb7185;text-shadow:0 0 6px rgba(244,114,182,.95)}'
+      + '.jc-fx i.petal{width:8px;height:6px;border-radius:62% 0 62% 0;'
       + 'background:linear-gradient(140deg,#fce7f3,#f472b6);box-shadow:0 0 5px rgba(244,114,182,.65)}'
       /* palettes */
-      + '.jc-frame-silver{--fr-glow:rgba(226,232,240,.45);background:conic-gradient(from 0deg,#f8fafc,#94a3b8,#e2e8f0,#64748b,#f8fafc);animation:jcFrSpin 6s linear infinite}'
-      + '.jc-frame-crown{--fr-glow:rgba(253,224,71,.55);background:conic-gradient(from 0deg,#fde68a,#d97706,#fef9c3,#b45309,#fde68a);animation:jcFrSpin 5s linear infinite,jcFrPulse 2.6s ease-in-out infinite}'
-      + '.jc-frame-gold{--fr-glow:rgba(251,191,36,.5);background:conic-gradient(from 0deg,#fbbf24,#fef3c7,#d97706,#fbbf24);animation:jcFrSpin 3.6s linear infinite}'
-      + '.jc-frame-princess{--fr-glow:rgba(244,114,182,.55);background:conic-gradient(from 0deg,#fbcfe8,#f472b6,#fff1f2,#ec4899,#fbcfe8);animation:jcFrSpin 4.6s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
-      + '.jc-frame-neon{--fr-glow:rgba(34,211,238,.6);background:conic-gradient(from 0deg,#22d3ee,#7c3aed,#f0abfc,#0891b2,#22d3ee);animation:jcFrSpin 2.6s linear infinite,jcFrPulse 1.8s ease-in-out infinite}'
-      + '.jc-frame-fire{--fr-glow:rgba(249,115,22,.65);background:conic-gradient(from 0deg,#ea580c,#f59e0b,#dc2626,#fb923c,#ea580c);animation:jcFrSpin 2.2s linear infinite,jcFrPulse 1.4s ease-in-out infinite}'
-      + '.jc-frame-emerald{--fr-glow:rgba(16,185,129,.55);background:conic-gradient(from 0deg,#10b981,#6ee7b7,#047857,#34d399,#10b981);animation:jcFrSpin 3.4s linear infinite,jcFrPulse 2.2s ease-in-out infinite}'
-      + '.jc-frame-snow{--fr-glow:rgba(125,211,252,.55);background:conic-gradient(from 0deg,#e0f2fe,#7dd3fc,#38bdf8,#bae6fd,#e0f2fe);animation:jcFrSpin 8s linear infinite,jcFrPulse 3.2s ease-in-out infinite}'
-      + '.jc-frame-galaxy{--fr-glow:rgba(139,92,246,.6);background:conic-gradient(from 0deg,#6d28d9,#22d3ee,#db2777,#312e81,#6d28d9);animation:jcFrSpin 6.5s linear infinite,jcFrPulse 2.8s ease-in-out infinite}'
-      + '.jc-frame-rainbow{--fr-glow:rgba(168,85,247,.55);background:conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444);animation:jcFrSpin 6s linear infinite,jcHue 4s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
-      + '.jc-frame-sakura{--fr-glow:rgba(251,207,232,.55);background:conic-gradient(from 0deg,#fff1f2,#fbcfe8,#f472b6,#fce7f3,#fff1f2);animation:jcFrSpin 7s linear infinite,jcFrPulse 3s ease-in-out infinite}'
+      + '.jc-frame-silver{--fr-glow:rgba(226,232,240,.45);background:conic-gradient(from 0deg,#f8fafc,#94a3b8,#e2e8f0,#64748b,#f8fafc);animation:jcFrPulse 3.4s ease-in-out infinite}'
+      + '.jc-frame-crown{--fr-glow:rgba(253,224,71,.55);background:conic-gradient(from 0deg,#fde68a,#d97706,#fef9c3,#b45309,#fde68a);animation:jcFrPulse 2.6s ease-in-out infinite}'
+      + '.jc-frame-gold{--fr-glow:rgba(251,191,36,.5);background:conic-gradient(from 0deg,#fbbf24,#fef3c7,#d97706,#fbbf24);animation:jcFrPulse 2.8s ease-in-out infinite}'
+      + '.jc-frame-princess{--fr-glow:rgba(244,114,182,.55);background:conic-gradient(from 0deg,#fbcfe8,#f472b6,#fff1f2,#ec4899,#fbcfe8);animation:jcFrPulse 2.4s ease-in-out infinite}'
+      + '.jc-frame-neon{--fr-glow:rgba(34,211,238,.6);background:conic-gradient(from 0deg,#22d3ee,#7c3aed,#f0abfc,#0891b2,#22d3ee);animation:jcFrPulse 1.8s ease-in-out infinite}'
+      + '.jc-frame-fire{--fr-glow:rgba(249,115,22,.65);background:conic-gradient(from 0deg,#ea580c,#f59e0b,#dc2626,#fb923c,#ea580c);animation:jcFrPulse 1.4s ease-in-out infinite}'
+      + '.jc-frame-emerald{--fr-glow:rgba(16,185,129,.55);background:conic-gradient(from 0deg,#10b981,#6ee7b7,#047857,#34d399,#10b981);animation:jcFrPulse 2.2s ease-in-out infinite}'
+      + '.jc-frame-snow{--fr-glow:rgba(125,211,252,.55);background:conic-gradient(from 0deg,#e0f2fe,#7dd3fc,#38bdf8,#bae6fd,#e0f2fe);animation:jcFrPulse 3.2s ease-in-out infinite}'
+      + '.jc-frame-galaxy{--fr-glow:rgba(139,92,246,.6);background:conic-gradient(from 0deg,#6d28d9,#22d3ee,#db2777,#312e81,#6d28d9);animation:jcFrPulse 2.8s ease-in-out infinite}'
+      + '.jc-frame-rainbow{--fr-glow:rgba(168,85,247,.55);background:conic-gradient(from 0deg,#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444);animation:jcHue 4s linear infinite,jcFrPulse 2.4s ease-in-out infinite}'
+      + '.jc-frame-sakura{--fr-glow:rgba(251,207,232,.55);background:conic-gradient(from 0deg,#fff1f2,#fbcfe8,#f472b6,#fce7f3,#fff1f2);animation:jcFrPulse 3s ease-in-out infinite}'
       + '.dock-thumb.jc-frame{padding:2px;overflow:hidden!important}'
       + '.dock-thumb.jc-frame img{width:100%!important;height:100%!important;border-radius:50%!important;border:0!important;object-fit:cover}'
       + '@media (prefers-reduced-motion: reduce){.jc-frame,.jc-frame::after,.jc-fx i{animation:none!important}}'
@@ -172,16 +181,24 @@
     var spec = FX[frame.id];
     var old = wrap.querySelector('.jc-fx');
     if (old) old.remove();
+    var oldFace = wrap.querySelector('.jc-face');
+    if (oldFace) oldFace.remove();
     if (!spec) return;
+    if (spec.face) {
+      var face = document.createElement('span');
+      face.className = 'jc-face';
+      wrap.appendChild(face);
+    }
     var layer = document.createElement('span');
     layer.className = 'jc-fx';
     for (var i = 0; i < spec.count; i++) {
       var dot = document.createElement('i');
       if (spec.petal) dot.className = 'petal fall';
+      else if (frame.id === 'princess') dot.className = 'heart rise';
       else dot.className = (frame.id === 'fire' ? 'flame rise' : (frame.id === 'galaxy' ? 'star fall' : 'flake fall'));
       if (!spec.petal) dot.textContent = spec.glyph;
       dot.style.left = (8 + Math.random() * 80).toFixed(1) + '%';
-      dot.style.fontSize = (7 + Math.random() * 4).toFixed(1) + 'px';
+      dot.style.fontSize = (10 + Math.random() * 5).toFixed(1) + 'px';
       dot.style.animationDuration = ((frame.id === 'fire' ? 1.6 : 3.2) + Math.random() * 2.4).toFixed(2) + 's';
       dot.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
       layer.appendChild(dot);
