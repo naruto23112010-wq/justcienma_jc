@@ -197,12 +197,28 @@
         .then(function (d) { return (d && d.results) || []; })
         .catch(function () { return []; });
     }
-    var a = 1 + Math.floor(Math.random() * 12);
-    var b = 1 + Math.floor(Math.random() * 12);
-    return Promise.all([page('movie', a), page('tv', b)]).then(function (lists) {
-      var pool = lists[0].map(function (i) { i.media_type = 'movie'; return i; })
-        .concat(lists[1].map(function (i) { i.media_type = 'tv'; return i; }))
-        .filter(function (i) { return i && i.id && (i.title || i.name); });
+    function round() {
+      var a = 1 + Math.floor(Math.random() * 12);
+      var b = 1 + Math.floor(Math.random() * 12);
+      return Promise.all([page('movie', a), page('tv', b)]).then(function (lists) {
+        return lists[0].map(function (i) { i.media_type = 'movie'; return i; })
+          .concat(lists[1].map(function (i) { i.media_type = 'tv'; return i; }));
+      });
+    }
+    /* Arabic or Latin titles only: a Japanese or Thai title shows up as empty
+       boxes on a phone with no font for it, and reads as broken. */
+    function readable(title) {
+      return /^[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z0-9\s\-:'\u2019.,!?()&+%\/\u00b7]+$/.test(String(title || '').trim());
+    }
+    return round().then(function (first) {
+      var pool = first.filter(function (i) { return i && i.id && (i.title || i.name); });
+      var usable = pool.filter(function (i) { return readable(i.title || i.name); });
+      if (usable.length >= 8) return usable;
+      return round().then(function (second) {
+        var more = second.filter(function (i) { return i && i.id && (i.title || i.name) && readable(i.title || i.name); });
+        return usable.concat(more);
+      });
+    }).then(function (pool) {
       for (var k = pool.length - 1; k > 0; k -= 1) {
         var r = Math.floor(Math.random() * (k + 1));
         var t = pool[k]; pool[k] = pool[r]; pool[r] = t;
