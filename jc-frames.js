@@ -10,7 +10,7 @@
   'use strict';
 
   var KEY = 'jc_frames_v1';
-  var MANIFEST_URL = 'frames/manifest.json?v=9';
+  var MANIFEST_URL = 'frames/manifest.json?v=10';
   var GLYPHS = { star: '✦', flake: '❄', flame: '✹', heart: '♥', petal: '' };
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
@@ -570,14 +570,7 @@
     }
     wrap.style.left = (-dx) + 'px';
     wrap.style.top = (-dy) + 'px';
-    if (avatar && avatar.style) {
-      /* the site's own card rules size avatars with !important, so the photo
-       * size is set inline with !important to match the artwork's opening */
-      avatar.style.setProperty('width', photo + 'px', 'important');
-      avatar.style.setProperty('height', photo + 'px', 'important');
-      avatar.style.setProperty('left', dx + 'px', 'important');
-      avatar.style.setProperty('top', dy + 'px', 'important');
-    }
+    if (avatar && avatar.style) { avatar.style.left = dx + 'px'; avatar.style.top = dy + 'px'; }
     wrap.setAttribute('data-fr', String(avatarPx));
   }
 
