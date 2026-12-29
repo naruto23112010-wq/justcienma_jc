@@ -510,14 +510,31 @@ html { scroll-padding-bottom: 128px; }
 @media (max-width: 700px) {
   body { padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important; }
 }
-/* The points pill sits in the header row; on a phone the telegram icon makes
-   way for it (the drawer already carries that link). */
+/* The header controls sit two per row on a phone: VIP, points, EN, مشاهدة
+   جماعية, شرح الموقع, تسجيل الدخول and the theme control. */
 #jc-top-points[hidden]{display:none!important}
 .jc-top-points{color:#ffd166;border-color:rgba(255,209,102,.45);white-space:nowrap;font-weight:800}
 .jc-top-points b{font-weight:900}
-@media (max-width:700px){
+@media (max-width:520px){
   #top-tg{display:none!important}
-  .jc-top-points{padding:6px 8px!important;font-size:.72rem!important;min-height:38px!important}
+  .topbar .top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;margin-top:6px}
+  .topbar .top-actions > *{display:flex!important;width:100%!important;max-width:none!important;min-width:0;
+    min-height:36px!important;justify-content:center!important;align-items:center;gap:5px;padding:6px 8px!important;
+    font-size:.74rem!important;font-weight:800;white-space:nowrap;overflow:visible;border-radius:10px;
+    justify-self:stretch;align-self:stretch}
+  .topbar .top-actions > .btn-sm{padding:6px 8px!important}
+  .topbar .top-actions > #jc-theme{grid-column:1 / -1}
+  .topbar .top-actions > #jc-top-points{overflow:visible;text-overflow:clip}
+  /* the narrow-screen rules pin these to fixed widths; in the grid they stretch */
+  .topbar .top-actions > #account-btn,
+  .topbar .top-actions > #jc-guide-launcher,
+  .topbar .top-actions > #lang-btn,
+  .topbar .top-actions > #top-tg,
+  .topbar .top-actions > #subscribe-link,
+  .topbar .top-actions > #jc-top-points,
+  .topbar .top-actions > #jc-theme{
+    flex:1 1 auto!important;flex-basis:auto!important;width:100%!important;min-width:0!important;
+    max-width:none!important;height:auto!important;min-height:36px!important;font-size:.76rem!important}
 }
 /* --- 4) the drawer carries the controls on phones, styled as drawer rows --- */
 .drawer-mobile-actions { display: grid; gap: 8px; margin: 4px 0 12px; }

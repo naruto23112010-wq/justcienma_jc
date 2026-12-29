@@ -317,12 +317,11 @@
       + '.jc-theme-trigger:hover::before{border-color:var(--accent)}'
       + '.jc-theme-ico{position:relative;z-index:1;font-size:16px;line-height:1;display:block}'
       + '.jc-theme-dot{display:none}'
-      + '.jc-theme-drawer{display:block;width:100%;margin:0}'
-      + '.jc-theme-drawer .jc-theme-trigger{width:100%;height:auto;min-height:46px;justify-content:flex-start;gap:9px;'
-      + 'padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);'
-      + 'color:var(--text);font-size:.92rem;font-weight:800}'
-      + '.jc-theme-drawer .jc-theme-trigger::before{display:none}'
-      + '.jc-theme-drawer .jc-theme-label{position:relative;z-index:1}'
+      + '.jc-theme .jc-theme-label{position:relative;z-index:1;font-size:.78rem;font-weight:800}'
+      + '.jc-theme .jc-theme-trigger::before{display:none}'
+      + '@media (max-width:520px){.jc-theme{width:100%}.jc-theme .jc-theme-trigger{width:100%;min-height:36px;'
+      + 'gap:6px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);'
+      + 'font-size:.74rem;font-weight:800;justify-content:center}}'
       + '.jc-theme-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
       + '.jc-theme-panel{position:fixed;z-index:2147483100;width:min(330px,calc(100vw - 20px));'
       + 'background:var(--card,#15161c);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(255,255,255,.12));'
@@ -483,17 +482,15 @@
     dot.setAttribute('aria-hidden', 'true');
     trigger.appendChild(dot);
 
-    if (phone && drawer) {
-      wrap.classList.add('jc-theme-drawer');
+    // The theme control is a header item like the rest: on a phone it sits in
+    // the two-per-row grid with its label, never as a floating round button.
+    if (phone) {
       var rowLabel = document.createElement('span');
       rowLabel.className = 'jc-theme-label';
-      rowLabel.textContent = 'ثيم الموقع';
+      rowLabel.textContent = 'الثيم';
       trigger.appendChild(rowLabel);
-      var tgLink = drawer.querySelector('#drawer-tg');
-      drawer.insertBefore(wrap, tgLink || null);
-    } else {
-      bar.appendChild(wrap);
     }
+    bar.appendChild(wrap);
 
     var panel = document.createElement('div');
     panel.className = 'jc-theme-panel';
