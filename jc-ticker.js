@@ -15,18 +15,31 @@
 
   function css() {
     return ''
+      /* The strip is a block box holding one row that is deliberately wider
+         than the screen. The row must never wrap: a second line of names is
+         what made the strip look frozen, so width/nowrap are pinned here with
+         !important, whatever a cached copy of an older stylesheet says. */
       + '.jc-vip{position:relative;overflow:hidden;display:none;'
       + 'background:linear-gradient(90deg,var(--card),var(--surface));'
       + 'border-bottom:1px solid var(--border);height:34px;align-items:center}'
-      + '.jc-vip.jc-vip-on{display:flex}'
-      + '.jc-vip-track{display:inline-flex;align-items:center;gap:46px;white-space:nowrap;'
+      + '.jc-vip.jc-vip-on{display:block}'
+      + '.jc-vip-track{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:46px;'
+      + 'white-space:nowrap!important;width:max-content;min-width:max-content;flex:0 0 auto;'
       + 'will-change:transform;padding-inline-start:0;direction:ltr}'
       + '.jc-vip-name{color:var(--gold);font-weight:800;font-size:.82rem;letter-spacing:.2px;direction:rtl;unicode-bidi:isolate;'
       + 'display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border-radius:999px;'
       + 'background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.38);'
       + 'white-space:nowrap;line-height:1.5;flex:0 0 auto;max-width:70vw;overflow:hidden;text-overflow:ellipsis}'
       + '.jc-vip-sep{color:var(--cyan);font-size:.7rem;opacity:.75;margin:0 4px;flex:0 0 auto}'
-            + '@media (prefers-reduced-motion: reduce){.jc-vip-track{transform:none!important;padding-inline-start:12px}}'
+      + '@keyframes jc-vip-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}'
+      /* Reading a name should not need chasing it: the strip holds still while
+         the pointer is on it, then carries on from the same spot. */
+      + '@media (hover:hover) and (pointer:fine){.jc-vip:hover .jc-vip-track{animation-play-state:paused}}'
+      /* Reduced motion is a real setting, so the names stop moving - but the
+         strip stays usable: it scrolls sideways by hand instead of clipping. */
+      + '@media (prefers-reduced-motion: reduce){'
+      + '.jc-vip{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}'
+      + '.jc-vip-track{animation:none!important;transform:none!important;padding-inline-start:12px}}'
       + '@media (max-width:640px){.jc-vip{height:34px}.jc-vip-track{gap:34px}.jc-vip-name{font-size:.76rem;padding:2px 10px}}';
   }
 
@@ -112,28 +125,44 @@
   /* The strip moves itself: the list is rendered twice and travels exactly the
      distance from the first copy to the second one, so the loop lands on an
      identical picture - no pause, no blink, no jump, for any number of names. */
-  var scrollStyle = 0;
-
+  /* One copy of the list is followed by an identical copy, and the row travels
+     exactly half its own width: the frame it lands on is the frame it started
+     on, so the loop has no jump. The duration comes from the measured width, so
+     the speed stays the same for two names or twenty, on a phone or on a wide
+     desktop. Nothing here depends on the viewport being a phone. */
   function startScroll(track) {
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { reduce = false; }
-    if (reduce) { track.style.transform = 'none'; return; }
+    if (reduce) { track.style.animation = 'none'; track.style.transform = 'none'; return; }
+    var half = 0;
+    try {
+      var items = track.querySelectorAll('.jc-vip-name');
+      var count = Math.floor(items.length / 2);
+      if (count >= 1) half = items[count].offsetLeft - items[0].offsetLeft;
+    } catch (error) { half = 0; }
+    if (!half || half < 10) half = (track.scrollWidth || 0) / 2;
+    if (!half || half < 10) half = (track.getBoundingClientRect().width || 0) / 2;
+    var seconds = Math.max(10, Math.round((half || 600) / SPEED_PX_PER_SEC));
+    track.style.animation = 'jc-vip-marquee ' + seconds + 's linear infinite';
+    track.style.transform = 'translate3d(0,0,0)';
+    // a late webfont or a rotate can change the width; re-time once it settles
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { retime(track); }).catch(function () { /* keep */ });
+    }
+    window.addEventListener('resize', function () { retime(track); }, { passive: true });
+  }
+
+  function retime(track) {
+    if (!track || !track.isConnected) return;
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (error) { reduce = false; }
+    if (reduce) return;
     var items = track.querySelectorAll('.jc-vip-name');
     var count = Math.floor(items.length / 2);
     if (count < 1) return;
-    var period = items[count].offsetLeft - items[0].offsetLeft;
-    if (!period || period < 10) period = (track.scrollWidth || 0) / 2;
-    if (!period) return;
-    var startX = window.innerWidth;
-    var name = 'jc-vip-scroll-' + Date.now();
-    var seconds = Math.max(8, Math.round(period / SPEED_PX_PER_SEC));
-    if (scrollStyle && scrollStyle.parentNode) scrollStyle.parentNode.removeChild(scrollStyle);
-    scrollStyle = document.createElement('style');
-    scrollStyle.textContent = '@keyframes ' + name + '{from{transform:translateX(' + startX + 'px)}'
-      + 'to{transform:translateX(' + (startX - period) + 'px)}}';
-    (document.head || document.documentElement).appendChild(scrollStyle);
-    track.style.animation = name + ' ' + seconds + 's linear infinite';
-    track.style.transform = 'translateX(' + startX + 'px)';
+    var half = items[count].offsetLeft - items[0].offsetLeft;
+    if (!half || half < 10) return;
+    track.style.animationDuration = Math.max(10, Math.round(half / SPEED_PX_PER_SEC)) + 's';
   }
 
   function render(names) {
