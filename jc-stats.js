@@ -36,9 +36,29 @@
     }
   }
 
-  function poster(item, cls) {
-    if (item.poster) return '<img class="' + (cls || '') + '" src="' + esc(IMG + item.poster) + '" alt="" loading="lazy" />';
-    return '<span class="' + (cls || 'ph') + '"></span>';
+  function initials(title) {
+    var parts = String(title || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
+    if (!parts.length) return '\ud83c\udfac';
+    return parts.map(function (w) { return w.charAt(0); }).join('');
+  }
+
+  /* A poster that will not load is not an error state the user should see:
+     swap it for a tile with the title's initials, in the same box. */
+  window.JCPosterFail = function (img) {
+    if (!img || !img.parentNode) return;
+    var span = document.createElement('span');
+    span.className = 'ph p-fb' + (img.className ? ' ' + img.className.replace(/\bph\b/g, '').trim() : '');
+    span.textContent = img.getAttribute('data-fb') || '\ud83c\udfac';
+    img.parentNode.replaceChild(span, img);
+  };
+
+  function poster(item) {
+    var label = initials(item.title);
+    if (item.poster) {
+      return '<img class="ph" src="' + esc(IMG + item.poster) + '" alt="" loading="lazy" data-fb="' + esc(label) +
+        '" onerror="window.JCPosterFail&&window.JCPosterFail(this)" />';
+    }
+    return '<span class="ph p-fb">' + esc(label) + '</span>';
   }
 
   function watchHref(item) {
