@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجر JustCinema</title>
+<meta name="description" content="متجر JustCinema للثيمات وإطارات البروفايل الحصرية.">
+<meta name="theme-color" content="#100b20">
+<link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg">
+<link rel="stylesheet" href="jc-branding.css">
+<link rel="stylesheet" href="cinematic-system.css?v=20261225">
+<style>
+:root{color-scheme:dark;--bg:#080817;--panel:#121329;--line:rgba(167,139,250,.22);--purple:#8b5cf6;--cyan:#67e8f9;--gold:#fbbf24;--muted:#a5a4bd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,rgba(124,58,237,.3),transparent 48%),var(--bg);color:#f7f6ff;font-family:system-ui,-apple-system,Tahoma,sans-serif;padding:18px 12px 90px}
+.wrap{max-width:1050px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.top a{color:#c4b5fd;text-decoration:none;font-weight:800;font-size:.86rem}
+.hero{margin:18px 0;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(125deg,rgba(124,58,237,.22),rgba(8,145,178,.12)),#111126}
+.eyebrow{font-size:.7rem;letter-spacing:.16em;color:#c4b5fd;font-weight:900}.hero h1{font-size:clamp(1.6rem,5vw,2.5rem);margin:8px 0}.hero p{color:#c5c4d8;line-height:1.7;margin:0;max-width:700px}
+.wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}.wallet strong{font-size:1.2rem;color:var(--gold)}
+.status{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#111126;color:#c8c6df;font-size:.82rem;line-height:1.65;min-height:46px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.jc-store-card{min-width:0;border:1px solid var(--line);border-radius:18px;background:linear-gradient(155deg,#17162d,#0e1020);overflow:hidden;display:flex;flex-direction:column}
+.jc-store-art{height:126px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at center,rgba(139,92,246,.17),transparent 70%)}
+.jc-store-kind{position:absolute;top:10px;left:11px;font-size:.6rem;letter-spacing:.12em;color:#aaa7c8;font-weight:900}
+.jc-store-theme-preview{width:150px;height:78px;border-radius:14px;border:1px solid #ffffff30;background:var(--p-bg);box-shadow:0 8px 22px #0008;position:relative;overflow:hidden}
+.jc-store-theme-preview:before{content:"";position:absolute;inset:12px 10px 12px 42%;border-radius:9px;background:var(--p-surface);border:1px solid #ffffff20}
+.jc-store-theme-preview:after{content:"";position:absolute;right:18px;bottom:20px;width:30px;height:8px;border-radius:99px;background:var(--p-accent)}
+.jc-store-frame-preview{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--p-accent),var(--p-mid),#fff,var(--p-bg),var(--p-accent));box-shadow:0 0 24px color-mix(in srgb,var(--p-accent) 35%,transparent)}
+.jc-store-frame-preview i{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9ca3af,#263047 65%,#111827);border:3px solid #11121f}
+.jc-store-info{padding:12px 14px 4px;display:grid;gap:4px}.jc-store-info strong{font-size:.98rem}.jc-store-info small{font-size:.73rem;color:var(--muted)}.jc-store-price{font-size:.72rem;color:var(--gold);font-weight:800}
+.jc-store-actions{display:grid;grid-template-columns:1fr auto;gap:7px;padding:12px 14px 14px;margin-top:auto}.jc-store-actions>span{align-self:center;font-size:.7rem;color:var(--muted)}
+.jc-store-actions button{border:0;border-radius:10px;padding:9px 11px;background:linear-gradient(135deg,#8b5cf6,#38bdf8);color:#080817;font:900 .76rem system-ui;cursor:pointer}
+.jc-store-actions button:disabled{opacity:.45;cursor:not-allowed}.jc-store-actions .jc-store-preview-btn{grid-column:1/-1;background:rgba(255,255,255,.06);color:#dedaf7;border:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:24px 0 12px}.section-head h2{font-size:1.05rem;margin:0}.section-head p{font-size:.72rem;color:var(--muted);margin:3px 0 0}
+@media(max-width:480px){body{padding:10px 9px 80px}.hero{padding:17px;border-radius:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.jc-store-art{height:104px}.jc-store-info{padding:10px 10px 3px}.jc-store-actions{padding:9px 10px 11px;grid-template-columns:1fr}.jc-store-actions>span{display:none}.jc-store-actions .jc-store-preview-btn{grid-column:auto}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jc-vip.js"></script>
+<script src="jc-space.js?v=2"></script>
+<script src="jc-themes.js?v=3"></script>
+<script src="jc-frames.js?v=11"></script>
+<script src="jc-points.js?v=9" defer></script>
+<script src="jc-store.js?v=1" defer></script>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><a href="index.html">← الرئيسية</a><a href="my-profiles.html">بروفايلاتي</a></header>
+<section class="hero">
+  <span class="eyebrow">JUSTCINEMA EXCLUSIVE</span>
+  <h1>🛍️ متجر JustCinema</h1>
+  <p>اختار شكل يعبّر عنك. جرّب الثيمات وإطارات البروفايل قبل التفعيل، واحتفظ بالمقتنيات اللي فتحتها بالنقاط على حسابك.</p>
+  <div class="wallet"><span>رصيدك الحالي</span><strong id="jc-store-balance">بنجمع رصيدك...</strong></div>
+</section>
+<div class="status" id="jc-store-status" role="status" aria-live="polite">بنجمع عناصر المتجر...</div>
+<div id="jc-points" data-jc-points hidden></div>
+<section>
+  <div class="section-head"><div><h2>🎨 ثيمات الموقع</h2><p>معاينة مجانية — التفعيل حسب عضويتك أو العناصر المملوكة.</p></div></div>
+  <div class="grid" id="jc-store-grid"><p>بنجمع المتجر...</p></div>
+</section>
+</main>
+</body>
+</html>
