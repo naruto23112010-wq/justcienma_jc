@@ -41,6 +41,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-year" aria-selected="true">السنة</button>
     <button type="button" role="tab" id="tab-month" aria-selected="false">الشهر</button>
+    <button type="button" role="tab" id="tab-all" aria-selected="false">كل الوقت</button>
   </div>
   <div class="grid" id="wrapped-grid"><div class="empty">بنجمع أرقامك...</div></div>
   <button class="share" id="wrapped-share" type="button">📸 نزّل كارت الملخص</button>
@@ -76,6 +77,7 @@
   function inPeriod(item,now){
     var t=Number(item.updatedAt)||0;if(!t)return false;
     var d=new Date(t);
+    if(mode==='all')return true;
     if(mode==='year')return d.getFullYear()===now.getFullYear();
     return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
   }
@@ -104,7 +106,7 @@
         .filter(function(t){return t;});
       var seen={};
       titles=titles.filter(function(t){var k=t.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
-      var firstTs=list.reduce(function(min,i){var t=Number(i.updatedAt)||0;return t&&(!min||t<min)?t:min;},0);
+      var firstTs=period.reduce(function(min,i){var t=Number(i.updatedAt)||0;return t&&(!min||t<min)?t:min;},0);
       var birth=top(years,1)[0];
       return {
         count:period.length,
@@ -115,7 +117,7 @@
         firstLabel:firstTs?dateLabel(firstTs):'—',
         monthLabel:monthLabel,
         monthCount:topMonth?topMonth[1]:0,
-        period:mode==='year'?String(now.getFullYear()):MONTHS[now.getMonth()]+' '+now.getFullYear()
+        period:mode==='all'?'كل الوقت':(mode==='year'?String(now.getFullYear()):MONTHS[now.getMonth()]+' '+now.getFullYear())
       };
     });
   }
@@ -127,7 +129,7 @@
     var list=items();
     if(!list.length){host.innerHTML='<div class="empty">لسه مفيش سجل مشاهدة على البروفايل ده. شوف كام فيلم وارجع.</div>';return Promise.resolve(null);}
     return compute(list).then(function(s){
-      if(!s||!s.count){host.innerHTML='<div class="empty">مفيش حاجة في '+esc(mode==='year'?'السنة دي':'الشهر ده')+' لحد دلوقتي. جرّب الفترة التانية.</div>';return s;}
+      if(!s||!s.count){host.innerHTML='<div class="empty">مفيش بيانات في الفترة المختارة لحد دلوقتي. جرّب فترة تانية.</div>';return s;}
       host.innerHTML=[
         card(s.titles.length?s.titles.join(' · '):'—','آخر اللي شفتهم',true,'list'),
         card(s.count,'عمل في '+s.period),
@@ -178,8 +180,14 @@
   }
   function dl(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
 
-  document.getElementById('tab-year').onclick=function(){mode='year';this.setAttribute('aria-selected','true');document.getElementById('tab-month').setAttribute('aria-selected','false');render();};
-  document.getElementById('tab-month').onclick=function(){mode='month';this.setAttribute('aria-selected','true');document.getElementById('tab-year').setAttribute('aria-selected','false');render();};
+  function selectMode(next){
+    mode=next;
+    ['year','month','all'].forEach(function(name){var tab=document.getElementById('tab-'+name);if(tab)tab.setAttribute('aria-selected',String(name===mode));});
+    render();
+  }
+  document.getElementById('tab-year').onclick=function(){selectMode('year');};
+  document.getElementById('tab-month').onclick=function(){selectMode('month');};
+  document.getElementById('tab-all').onclick=function(){selectMode('all');};
   document.getElementById('wrapped-share').onclick=function(){var btn=this;var label=btn.textContent;btn.textContent='بنجهز الكارت...';
     render().then(function(s){if(!s||!s.count){btn.textContent='مفيش بيانات تنزّل';setTimeout(function(){btn.textContent=label;},1500);return;}share(s);btn.textContent=label;}).catch(function(){btn.textContent=label;});};
   render();
