@@ -298,12 +298,32 @@
      script still has to answer the same question, so the account RPC is the
      fallback. Reading a missing check as "not VIP" turned a VIP away. */
   function isVip() {
+    if (!cachedVip()) return freshVip();
+    /* the cached row only counts while somebody is signed in on this device */
+    var supabase = client();
+    return sessionUser(supabase).then(function (user) {
+      return user ? true : freshVip();
+    });
+  }
+
+  function freshVip() {
     if (typeof window.JC_VIP_CHECK === 'function') {
       return Promise.resolve(window.JC_VIP_CHECK())
         .then(function (row) { return Boolean(row); })
         .catch(function () { return accountIsVip(); });
     }
     return accountIsVip();
+  }
+
+  /* A VIP who has been here before is answered from the row the shared check
+     cached last time, so the page does not sit on a spinner while the account
+     call travels. The fresh answer still lands and is what the store uses. */
+  function cachedVip() {
+    try {
+      if (typeof window.JC_VIP_CACHED !== 'function') return false;
+      if (!window.JC_VIP_CACHED()) return false;
+      return Boolean(client());
+    } catch (e) { return false; }
   }
 
   function accountIsVip() {
