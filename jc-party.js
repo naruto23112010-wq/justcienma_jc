@@ -291,13 +291,18 @@
     /* ---- منشن الكل: how a room mention is decided, sent and shown ----
      * A room has no stored member table; who is in it is exactly who Supabase
      * Realtime presence says is connected, and only those tabs can be flagged.
-     * A mention therefore carries the presence keys of the members present at
-     * send time, and a tab lights up only when its own key is in that list. A
-     * guest who is watching without an account stays visible in the room but is
-     * not mentioned: nothing could be flagged for them later, and a mention is
-     * an account-to-account thing. Only a signed-in account can start one.
+     * A mention carries the presence keys of the members present at send time,
+     * and a tab lights up only when its own key is in that list, so nobody
+     * outside the room can be pulled in.
+     *
+     * Who may start one: a member with an identity in the room, meaning a
+     * signed-in account or a viewing profile (the site only creates profiles for
+     * accounts). A bare visitor watching with no profile and no account can
+     * still talk in the room, but cannot fire a room-wide mention.
      */
     var MENTION_RE = /^(?:منشن\s*الكل|@all)(?:$|[\s،,:.!?؟\-–—])/i;
+    var MENTION_COOLDOWN_MS = 20000;
+    var lastMentionAt = 0;
 
     function isMentionAll(text) {
       return MENTION_RE.test(String(text == null ? '' : text).trim());
@@ -325,7 +330,22 @@
     }
 
     function trackMeta() {
-      return { name: state.me.name, uid: state.me.uid || '', signedIn: Boolean(state.me.signedIn) };
+      return {
+        name: state.me.name,
+        uid: state.me.uid || '',
+        signedIn: Boolean(state.me.signedIn),
+        identified: canMention()
+      };
+    }
+
+    /* The anonymous name party.html falls back to when no profile is chosen. */
+    function identityName() {
+      var name = String(state.me.name || '').trim();
+      return name && name !== 'ضيف' ? name : '';
+    }
+
+    function canMention() {
+      return Boolean(state.me.signedIn || identityName());
     }
 
     function applyIdentity(uid) {
@@ -337,23 +357,24 @@
       renderHint();
     }
 
-    /* Members present right now who are signed in, one entry per account so a
-       second tab of the same account is one name with two keys. */
+    /* Members present right now who have an identity, one entry per person so a
+       second tab of the same member is one name with two keys. */
     function mentionTargets() {
       var present = (state.channel && state.channel.presenceState) ? state.channel.presenceState() : {};
-      var byUid = {};
+      var byKey = {};
       var list = [];
       Object.keys(present || {}).forEach(function (key) {
         var metas = present[key] || [];
         for (var i = 0; i < metas.length; i += 1) {
           var meta = metas[i] || {};
-          if (meta.signedIn !== true || !meta.uid) continue;
-          var uid = String(meta.uid);
-          if (!byUid[uid]) {
-            byUid[uid] = { uid: uid, name: String(meta.name || 'عضو').slice(0, 24), keys: [] };
-            list.push(byUid[uid]);
+          if (meta.identified !== true) continue;
+          var uid = String(meta.uid || '');
+          var id = uid ? 'u:' + uid : 'k:' + key;
+          if (!byKey[id]) {
+            byKey[id] = { uid: uid, name: String(meta.name || 'عضو').slice(0, 24), keys: [] };
+            list.push(byKey[id]);
           }
-          if (byUid[uid].keys.indexOf(key) < 0) byUid[uid].keys.push(key);
+          if (byKey[id].keys.indexOf(key) < 0) byKey[id].keys.push(key);
         }
       });
       return list;
@@ -365,9 +386,9 @@
 
     function renderHint() {
       if (!hintEl) return;
-      hintEl.textContent = state.me.signedIn
-        ? 'اكتب «منشن الكل» أو @all في أول الرسالة عشان تنبّه كل الأعضاء المسجلين اللي في الغرفة.'
-        : 'المنشن للكل للأعضاء المسجلين في الموقع. سجّل دخولك عشان تقدر تنبّه الغرفة كلها.';
+      hintEl.textContent = canMention()
+        ? 'اكتب «منشن الكل» أو @all في أول الرسالة عشان تنبّه كل اللي في الغرفة.'
+        : 'المنشن للكل محتاج بروفايل أو حساب. اختار بروفايلك أو سجّل دخولك عشان تقدر تنبّه الغرفة كلها.';
     }
 
     var unreadCount = 0;
@@ -464,8 +485,8 @@
     function renderChat(payload, mine) {
       var text = String(payload.text || '').slice(0, 400);
       if (!text) return;
-      // A mention only counts when it carries members and a signed-in sender.
-      var mention = (payload.mention && Array.isArray(payload.mention.keys) && payload.mention.keys.length && payload.from)
+      // A mention only counts when it carries members and says who sent it.
+      var mention = (payload.mention && Array.isArray(payload.mention.keys) && payload.mention.keys.length && payload.mention.by)
         ? payload.mention : null;
       var stick = mine || atBottom();
       var row = document.createElement('div');
@@ -494,7 +515,8 @@
         tags.className = 'jcparty-tags';
         (mention.people || []).forEach(function (person) {
           var tag = document.createElement('span');
-          tag.className = 'jcparty-tag' + (state.me.uid && String(person.uid) === state.me.uid ? ' me' : '');
+          var isMe = Array.isArray(person.keys) && person.keys.indexOf(state.me.key) >= 0;
+          tag.className = 'jcparty-tag' + (isMe ? ' me' : '');
           tag.textContent = '@' + String(person.name || 'عضو');
           tags.appendChild(tag);
         });
@@ -775,8 +797,10 @@
     function sendChat(text) {
       var payload = { name: state.me.name, text: String(text).slice(0, 400), at: Date.now(), from: state.me.uid || '' };
       if (isMentionAll(payload.text)) {
-        if (!state.me.signedIn) {
-          addMessage('sys', '', 'المنشن للكل للأعضاء المسجلين بس، والرسالة اتبعتت عادي من غير منشن.');
+        if (!canMention()) {
+          addMessage('sys', '', 'المنشن للكل محتاج بروفايل أو حساب، والرسالة اتبعتت عادي من غير منشن.');
+        } else if (Date.now() - lastMentionAt < MENTION_COOLDOWN_MS) {
+          addMessage('sys', '', 'استنى شوية قبل منشن تاني للكل، والرسالة اتبعتت عادي من غير منشن.');
         } else {
           var targets = mentionTargets();
           var keys = [];
@@ -784,12 +808,16 @@
             person.keys.forEach(function (key) { if (keys.indexOf(key) < 0) keys.push(key); });
           });
           if (keys.length) {
+            lastMentionAt = Date.now();
             payload.mention = {
               keys: keys,
-              people: targets.map(function (person) { return { uid: person.uid, name: person.name }; })
+              people: targets.map(function (person) {
+                return { uid: person.uid, name: person.name, keys: person.keys };
+              }),
+              by: { uid: state.me.uid || '', name: state.me.name }
             };
           } else {
-            addMessage('sys', '', 'مفيش أعضاء مسجلين في الغرفة دلوقتي، فالرسالة اتبعتت من غير منشن.');
+            addMessage('sys', '', 'مفيش أعضاء في الغرفة دلوقتي، فالرسالة اتبعتت من غير منشن.');
           }
         }
       }
