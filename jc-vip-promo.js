@@ -10,7 +10,6 @@
    ========================================================================== */
 
 const JC_VIP_PROMO_CONFIG = {
-  VODAFONE_URL: "https://vf.eg/vfcash?pid=mt&qrId=Qaesyf", // تحويل فودافون كاش
   SUBSCRIBE_URL: "subscribe.html", // صفحة الخطط
   STORAGE_KEY: "jc_vip_promo_v1", // { visits, shownAtVisit }
   EVERY_N_VISITS: 3, // يظهر كل ٣ زيارات
@@ -67,8 +66,6 @@ const JC_VIP_PROMO_CONFIG = {
 
   const ICON_CROWN =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 8.2l4.1 3.1L12 5l4.9 6.3L21 8.2 19 19H5L3 8.2z"/></svg>';
-  const ICON_CASH =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 6.5h20v11H2v-11zm10 2.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM4.5 9h1.8v1.8H4.5V9zm13.2 4.2h1.8V15h-1.8v-1.8z"/></svg>';
 
   const CSS = `
     #${ROOT_ID} {
@@ -253,17 +250,10 @@ const JC_VIP_PROMO_CONFIG = {
 
     const price = document.createElement("p");
     price.className = "jc-vp-price";
-    price.textContent = "يبدأ من ٢٠ ج.م للشهر — وتحوّل بفودافون كاش في ثانية.";
+    price.textContent = "يبدأ من ٢٠ ج.م للشهر، والدفع بفودافون كاش من صفحة الاشتراك.";
 
     const actions = document.createElement("div");
     actions.className = "jc-vp-actions";
-
-    const cash = document.createElement("a");
-    cash.className = "jc-vp-btn jc-vp-cash";
-    cash.href = CONFIG.VODAFONE_URL;
-    cash.target = "_blank";
-    cash.rel = "noopener";
-    cash.innerHTML = ICON_CASH + "<span>تحويل فودافون كاش</span>";
 
     const plans = document.createElement("a");
     plans.className = "jc-vp-btn jc-vp-plans";
@@ -275,7 +265,7 @@ const JC_VIP_PROMO_CONFIG = {
     later.className = "jc-vp-later";
     later.textContent = "مش دلوقتي";
 
-    actions.append(cash, plans);
+    actions.append(plans);
     root.append(close, kicker, title, list, price, actions, later);
     document.body.appendChild(root);
     return { root, close, later };
