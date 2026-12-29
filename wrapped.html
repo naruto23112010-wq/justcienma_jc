@@ -32,7 +32,11 @@
   .share{margin-top:14px;width:100%;padding:13px;border-radius:13px;border:1px solid rgba(251,191,36,.7);
     background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font:900 .9rem system-ui,Tahoma,sans-serif;cursor:pointer}
   .empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.7}
+  .vip-gate{margin:12px 0;padding:14px;border:1px solid rgba(251,191,36,.35);border-radius:14px;background:rgba(251,191,36,.08);color:#eee7d2;font-size:.82rem;line-height:1.8;text-align:center}
+  .vip-gate[hidden]{display:none!important}.vip-gate a{display:inline-flex;margin-top:6px;padding:8px 13px;border-radius:10px;background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font-weight:900;text-decoration:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jc-vip.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -47,6 +51,7 @@
     <button type="button" role="tab" id="tab-month" aria-selected="false">الشهر</button>
     <button type="button" role="tab" id="tab-all" aria-selected="false">كل الوقت</button>
   </div>
+  <div class="vip-gate" id="wrapped-vip-gate" hidden>ملخص كل الوقت ميزة VIP. اشترك عشان تشوف إحصائياتك من أول يوم استخدمت فيه JustCinema.<br><a href="subscribe.html">اعرف خطط VIP</a></div>
   <div class="grid" id="wrapped-grid"><div class="empty">بنجمع أرقامك...</div></div>
   <button class="share" id="wrapped-share" type="button">📸 نزّل كارت الملخص</button>
 </div>
@@ -58,6 +63,7 @@
   var CACHE='jc_wrapped_detail_v1';
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var mode='year';
+  var vipAccess=null;
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function activeName(){try{var a=JSON.parse(localStorage.getItem('ac_active_profile_v1')||'null');if(a&&a.name)return String(a.name);}catch(e){}return 'Adham';}
@@ -185,6 +191,12 @@
   function dl(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
 
   function selectMode(next){
+    if(next==='all'&&vipAccess!==true){
+      var gate=document.getElementById('wrapped-vip-gate');
+      if(gate){gate.hidden=false;if(vipAccess===null)gate.firstChild.textContent='بنتأكد من عضوية VIP... ';}
+      return;
+    }
+    var gate=document.getElementById('wrapped-vip-gate');if(gate)gate.hidden=true;
     mode=next;
     ['year','month','all'].forEach(function(name){var tab=document.getElementById('tab-'+name);if(tab)tab.setAttribute('aria-selected',String(name===mode));});
     render();
@@ -192,6 +204,10 @@
   document.getElementById('tab-year').onclick=function(){selectMode('year');};
   document.getElementById('tab-month').onclick=function(){selectMode('month');};
   document.getElementById('tab-all').onclick=function(){selectMode('all');};
+  if(window.JCVip&&typeof window.JCVip.status==='function'){
+    window.JCVip.status().then(function(status){vipAccess=Boolean(status&&status.vip);var tab=document.getElementById('tab-all');if(tab&&!vipAccess)tab.textContent='👑 كل الوقت';})
+      .catch(function(){vipAccess=false;});
+  }else{vipAccess=false;}
   document.getElementById('wrapped-share').onclick=function(){var btn=this;var label=btn.textContent;btn.textContent='بنجهز الكارت...';
     render().then(function(s){if(!s||!s.count){btn.textContent='مفيش بيانات تنزّل';setTimeout(function(){btn.textContent=label;},1500);return;}share(s);btn.textContent=label;}).catch(function(){btn.textContent=label;});};
   render();
