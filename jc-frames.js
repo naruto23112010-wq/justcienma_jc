@@ -115,7 +115,8 @@
   function allowed(frame, isVip) {
     if (!frame) return false;
     if (frame.tier === 'free') return true;
-    return frame.tier === 'vip' && isVip;
+    if (frame.tier === 'vip') return Boolean(isVip);
+    return frame.tier === 'points' && Boolean(window.JCStore && window.JCStore.isOwned('frame', frame.id));
   }
   function norm(v) {
     return String(v == null ? '' : v).replace(/\(.*?\)/g, ' ').replace(/[\u064B-\u065F\u0670]/g, '')
@@ -657,7 +658,7 @@
     var panel = document.createElement('section');
     panel.id = PANEL_ID;
     panel.innerHTML = '<h3>🖼 فريمات البروفايل</h3>'
-      + '<p>فريم متحرك حوالين صورتك، بيظهر في شاشة «مين بيتفرج؟» وعلى كارت البروفايل. فريمين مجانيين للكل، وفريمات VIP، والباقي بيتفتح في المتجر بالنقط.</p>'
+      + '<p>فريم متحرك حوالين صورتك، بيظهر في شاشة «مين بيتفرج؟» وعلى كارت البروفايل. فريمين مجانيين للكل، وفريمات VIP، وفريمات تقدر تفتحها بالنقط من <a href="store.html" style="color:#fbbf24;font-weight:900">المتجر</a>.</p>'
       + '<div class="jc-fr-grid" id="jc-fr-grid"></div>';
     var grid = panel.querySelector('#jc-fr-grid');
     var own = ownProfileName();
@@ -691,12 +692,14 @@
       btn.appendChild(price);
       btn.addEventListener('click', function () {
         if (!usable) {
-          price.textContent = frame.tier === 'vip' ? 'محتاج VIP' : 'قريبًا في المتجر';
+          price.textContent = frame.tier === 'vip' ? 'محتاج VIP' : 'افتح المتجر';
+          window.location.href = frame.tier === 'vip' ? 'subscribe.html' : 'store.html?item=frame:' + encodeURIComponent(frame.id);
           return;
         }
         var map = read();
         map[own] = frame.id;
         write(map);
+        if (window.JCStore && typeof window.JCStore.applyFrame === 'function') window.JCStore.applyFrame(frame.id);
         Array.prototype.forEach.call(grid.children, function (c) { c.setAttribute('aria-pressed', 'false'); });
         btn.setAttribute('aria-pressed', 'true');
         paint(isVip);
@@ -732,9 +735,10 @@
     manifest: loadManifest,
     paint: paint,
     chosen: function () { return chosenFor(ownProfileName()); },
-    set: function (id) { var map = read(); map[ownProfileName()] = id; write(map); paint(false); }
+    set: function (id) { var map = read(); map[ownProfileName()] = id; write(map); paint(Boolean(window.JCStore && window.JCStore.state && window.JCStore.state().vip)); }
   };
   window.addEventListener('jc-vip-status-updated', run);
+  window.addEventListener('jc-store-ready', run);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();

@@ -402,10 +402,22 @@
     return Promise.resolve(vipCached());
   }
 
-  function applySaved() {
+  function canUseTheme(theme, isVip) {
+    if (theme === 'dark') return true;
+    if (isVip || vipCached()) return true;
+    if (window.JCStore && window.JCStore.state && window.JCStore.state().vip) return true;
+    return Boolean(window.JCStore && window.JCStore.isOwned && window.JCStore.isOwned('theme', theme));
+  }
+
+  function applySaved(isVip) {
     var t = saved();
-    if (t === 'custom') { applyCustom(savedColor()); return; }
-    document.documentElement.setAttribute('data-jc-theme', t);
+    if (t === 'custom') {
+      if (isVip || vipCached()) applyCustom(savedColor());
+      else apply('dark');
+      return;
+    }
+    if (!canUseTheme(t, isVip)) t = 'dark';
+    apply(t);
   }
 
   (function bootPalette() {
@@ -439,15 +451,18 @@
 
   function mount() {
     vipCheck().then(function (vip) {
-      if (!vip) return;                 // not a VIP: no trigger, no panel, nothing to open
-      applySaved();
-      buildUi();
+      var isVip = Boolean(vip);
+      var unlocked = Object.keys(THEMES).some(function (name) { return name !== 'dark' && canUseTheme(name, isVip); });
+      if (!isVip && !unlocked) return;
+      injectStyle();
+      applySaved(isVip);
+      buildUi(isVip);
       window.JC_APPLY_THEME = apply;
       window.JC_APPLY_COLOR = applyCustom;
     });
   }
 
-  function buildUi() {
+  function buildUi(isVip) {
     injectStyle();
     if (document.getElementById('jc-theme')) return;
     var bar = document.querySelector('.top-actions') || document.querySelector('.jc-watch-topbar .row');
@@ -527,7 +542,7 @@
       sw.style.setProperty('--sw-accent', th.swatch.accent);
       var nm = document.createElement('span');
       nm.className = 'jc-theme-name';
-      nm.textContent = th.label;
+      nm.textContent = (canUseTheme(name, isVip) ? '' : '🔒 ') + th.label;
       var check = document.createElement('span');
       check.className = 'jc-theme-check';
       check.textContent = '✓';
@@ -536,6 +551,10 @@
       card.appendChild(check);
       card.addEventListener('click', function (themeName) {
         return function () {
+          if (!canUseTheme(themeName, isVip)) {
+            window.location.href = 'store.html?item=theme:' + encodeURIComponent(themeName);
+            return;
+          }
           apply(themeName);
           save(themeName, null);
           markActive(themeName);
@@ -751,7 +770,8 @@
       placePanel();
       try { customCard.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }
-    grid.appendChild(customCard);
+    if (isVip) grid.appendChild(customCard);
+    else customCard.hidden = true;
     cards.custom = customCard;
 
     function markActive(theme) {
@@ -814,12 +834,32 @@
     markActive(saved());
   }
 
+  window.addEventListener('jc-store-ready', mount);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 
   // palettes and the contrast maths stay readable for the check in tools/;
   // the apply functions only exist once the VIP check has passed.
   window.JC_THEMES = THEMES;
+  window.JC_THEMES_STORE = {
+    list: THEMES,
+    current: saved,
+    canUse: canUseTheme,
+    apply: function (theme, persist) {
+      if (!THEMES[theme] || !canUseTheme(theme)) return false;
+      injectStyle();
+      apply(theme);
+      if (persist !== false) save(theme, null);
+      return true;
+    },
+    preview: function (theme) {
+      if (!THEMES[theme]) return false;
+      injectStyle();
+      apply(theme);
+      return true;
+    },
+    mount: mount
+  };
   window.JC_PALETTE = palette;
   window.JC_CONTRAST = contrast;
 })();

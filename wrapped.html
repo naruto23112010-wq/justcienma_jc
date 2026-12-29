@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Cinema Wrapped — JustCinema</title>
+<meta name="description" content="ملخص مشاهدة أفلامك ومسلسلاتك في JustCinema حسب الشهر أو السنة أو كل الوقت." />
+  <link rel="stylesheet" href="cinematic-system.css?v=20261225" />
+  <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
+  <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
 <style>
   :root{--bg:#07080d;--card:#12151f;--border:rgba(255,255,255,.12);--text:#f4f6fb;--muted:#93a0b5;--gold:#fbbf24;--red:#e50914}
   *{box-sizing:border-box}
@@ -28,7 +32,11 @@
   .share{margin-top:14px;width:100%;padding:13px;border-radius:13px;border:1px solid rgba(251,191,36,.7);
     background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font:900 .9rem system-ui,Tahoma,sans-serif;cursor:pointer}
   .empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.7}
+  .vip-gate{margin:12px 0;padding:14px;border:1px solid rgba(251,191,36,.35);border-radius:14px;background:rgba(251,191,36,.08);color:#eee7d2;font-size:.82rem;line-height:1.8;text-align:center}
+  .vip-gate[hidden]{display:none!important}.vip-gate a{display:inline-flex;margin-top:6px;padding:8px 13px;border-radius:10px;background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font-weight:900;text-decoration:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jc-vip.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -37,11 +45,13 @@
     <strong>JustCinema</strong>
   </div>
   <h1>🎬 Cinema Wrapped</h1>
-  <p class="sub">ملخص مشاهدة من سجل البروفايل النشط على الجهاز ده. اختار السنة أو الشهر.</p>
+  <p class="sub">ملخص مشاهدة من سجل البروفايل النشط على الجهاز ده. اختار السنة أو الشهر أو كل الوقت.</p>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-year" aria-selected="true">السنة</button>
     <button type="button" role="tab" id="tab-month" aria-selected="false">الشهر</button>
+    <button type="button" role="tab" id="tab-all" aria-selected="false">كل الوقت</button>
   </div>
+  <div class="vip-gate" id="wrapped-vip-gate" hidden>ملخص كل الوقت ميزة VIP. اشترك عشان تشوف إحصائياتك من أول يوم استخدمت فيه JustCinema.<br><a href="subscribe.html">اعرف خطط VIP</a></div>
   <div class="grid" id="wrapped-grid"><div class="empty">بنجمع أرقامك...</div></div>
   <button class="share" id="wrapped-share" type="button">📸 نزّل كارت الملخص</button>
 </div>
@@ -53,6 +63,7 @@
   var CACHE='jc_wrapped_detail_v1';
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var mode='year';
+  var vipAccess=null;
 
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function activeName(){try{var a=JSON.parse(localStorage.getItem('ac_active_profile_v1')||'null');if(a&&a.name)return String(a.name);}catch(e){}return 'Adham';}
@@ -76,6 +87,7 @@
   function inPeriod(item,now){
     var t=Number(item.updatedAt)||0;if(!t)return false;
     var d=new Date(t);
+    if(mode==='all')return true;
     if(mode==='year')return d.getFullYear()===now.getFullYear();
     return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
   }
@@ -104,7 +116,7 @@
         .filter(function(t){return t;});
       var seen={};
       titles=titles.filter(function(t){var k=t.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
-      var firstTs=list.reduce(function(min,i){var t=Number(i.updatedAt)||0;return t&&(!min||t<min)?t:min;},0);
+      var firstTs=period.reduce(function(min,i){var t=Number(i.updatedAt)||0;return t&&(!min||t<min)?t:min;},0);
       var birth=top(years,1)[0];
       return {
         count:period.length,
@@ -115,7 +127,7 @@
         firstLabel:firstTs?dateLabel(firstTs):'—',
         monthLabel:monthLabel,
         monthCount:topMonth?topMonth[1]:0,
-        period:mode==='year'?String(now.getFullYear()):MONTHS[now.getMonth()]+' '+now.getFullYear()
+        period:mode==='all'?'كل الوقت':(mode==='year'?String(now.getFullYear()):MONTHS[now.getMonth()]+' '+now.getFullYear())
       };
     });
   }
@@ -127,7 +139,7 @@
     var list=items();
     if(!list.length){host.innerHTML='<div class="empty">لسه مفيش سجل مشاهدة على البروفايل ده. شوف كام فيلم وارجع.</div>';return Promise.resolve(null);}
     return compute(list).then(function(s){
-      if(!s||!s.count){host.innerHTML='<div class="empty">مفيش حاجة في '+esc(mode==='year'?'السنة دي':'الشهر ده')+' لحد دلوقتي. جرّب الفترة التانية.</div>';return s;}
+      if(!s||!s.count){host.innerHTML='<div class="empty">مفيش بيانات في الفترة المختارة لحد دلوقتي. جرّب فترة تانية.</div>';return s;}
       host.innerHTML=[
         card(s.titles.length?s.titles.join(' · '):'—','آخر اللي شفتهم',true,'list'),
         card(s.count,'عمل في '+s.period),
@@ -178,8 +190,24 @@
   }
   function dl(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
 
-  document.getElementById('tab-year').onclick=function(){mode='year';this.setAttribute('aria-selected','true');document.getElementById('tab-month').setAttribute('aria-selected','false');render();};
-  document.getElementById('tab-month').onclick=function(){mode='month';this.setAttribute('aria-selected','true');document.getElementById('tab-year').setAttribute('aria-selected','false');render();};
+  function selectMode(next){
+    if(next==='all'&&vipAccess!==true){
+      var gate=document.getElementById('wrapped-vip-gate');
+      if(gate){gate.hidden=false;if(vipAccess===null)gate.firstChild.textContent='بنتأكد من عضوية VIP... ';}
+      return;
+    }
+    var gate=document.getElementById('wrapped-vip-gate');if(gate)gate.hidden=true;
+    mode=next;
+    ['year','month','all'].forEach(function(name){var tab=document.getElementById('tab-'+name);if(tab)tab.setAttribute('aria-selected',String(name===mode));});
+    render();
+  }
+  document.getElementById('tab-year').onclick=function(){selectMode('year');};
+  document.getElementById('tab-month').onclick=function(){selectMode('month');};
+  document.getElementById('tab-all').onclick=function(){selectMode('all');};
+  if(window.JCVip&&typeof window.JCVip.status==='function'){
+    window.JCVip.status().then(function(status){vipAccess=Boolean(status&&status.vip);var tab=document.getElementById('tab-all');if(tab&&!vipAccess)tab.textContent='👑 كل الوقت';var gate=document.getElementById('wrapped-vip-gate');if(gate&&!vipAccess&&gate.firstChild)gate.firstChild.textContent='ملخص كل الوقت ميزة VIP. اشترك عشان تشوف إحصائياتك من أول يوم استخدمت فيه JustCinema. ';})
+      .catch(function(){vipAccess=false;});
+  }else{vipAccess=false;}
   document.getElementById('wrapped-share').onclick=function(){var btn=this;var label=btn.textContent;btn.textContent='بنجهز الكارت...';
     render().then(function(s){if(!s||!s.count){btn.textContent='مفيش بيانات تنزّل';setTimeout(function(){btn.textContent=label;},1500);return;}share(s);btn.textContent=label;}).catch(function(){btn.textContent=label;});};
   render();
