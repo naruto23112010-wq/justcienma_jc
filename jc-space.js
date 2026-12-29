@@ -74,7 +74,7 @@
   }
 
   function blank() {
-    return { lists: [], card: {}, calendar: [], updatedAt: 0 };
+    return { lists: [], card: {}, calendar: [], appearance: {}, updatedAt: 0 };
   }
 
   function normalise(raw) {
@@ -102,6 +102,14 @@
       });
     }
     if (raw.card && typeof raw.card === 'object') doc.card = raw.card;
+    if (raw.appearance && typeof raw.appearance === 'object') {
+      var theme = String(raw.appearance.theme || '');
+      var frameId = String(raw.appearance.frameId || '');
+      doc.appearance = {
+        theme: /^[a-z0-9_-]{1,40}$/.test(theme) ? theme : '',
+        frameId: /^[a-z0-9_-]{1,40}$/.test(frameId) ? frameId : ''
+      };
+    }
     if (Array.isArray(raw.calendar)) {
       doc.calendar = raw.calendar.filter(function (e) { return e && e.id && e.at; }).map(function (e) {
         return {
@@ -217,7 +225,7 @@
     var payload = {
       profile_id: profileId,
       user_id: user.id,
-      data: { lists: doc.lists, card: doc.card, calendar: doc.calendar, updatedAt: doc.updatedAt },
+      data: { lists: doc.lists, card: doc.card, calendar: doc.calendar, appearance: doc.appearance || {}, updatedAt: doc.updatedAt },
       updated_at: new Date().toISOString()
     };
     return supabase.from(TABLE).upsert(payload, { onConflict: 'profile_id' }).then(function (res) {
@@ -233,7 +241,7 @@
     return cloudRead().then(function (res) {
       if (res.state !== 'ready') return { doc: local, cloud: false, signedOut: Boolean(res.signedOut) };
       var cloud = res.doc;
-      if (!cloud || (!cloud.updatedAt && !cloud.lists.length && !cloud.calendar.length && !Object.keys(cloud.card || {}).length)) {
+      if (!cloud || (!cloud.updatedAt && !cloud.lists.length && !cloud.calendar.length && !Object.keys(cloud.card || {}).length && !Object.keys(cloud.appearance || {}).length)) {
         if (local.updatedAt) cloudWrite(local, res.user, res.profileId);
         return { doc: local, cloud: true };
       }
