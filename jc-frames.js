@@ -10,7 +10,7 @@
   'use strict';
 
   var KEY = 'jc_frames_v1';
-  var MANIFEST_URL = 'frames/manifest.json';
+  var MANIFEST_URL = 'frames/manifest.json?v=6';
   var GLYPHS = { star: '✦', flake: '❄', flame: '✹', heart: '♥', petal: '' };
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
@@ -81,12 +81,20 @@
           cur.glow = row.glow || null;
           cur.particles = row.particles || null;
           cur.ornaments = row.ornaments || null;
+          cur.hole = typeof row.hole === 'number' ? row.hole : null;
+          cur.holeX = typeof row.holeX === 'number' ? row.holeX : 0.5;
+          cur.holeY = typeof row.holeY === 'number' ? row.holeY : 0.5;
+          cur.halo = typeof row.halo === 'number' ? row.halo : null;
         } else if (row.tier) {
           FRAMES.push({
             id: row.id, label: row.label || row.id, tier: row.tier,
             price: typeof row.price === 'number' ? row.price : 0,
             art: row.art || null, glow: row.glow || null,
-            particles: row.particles || null, ornaments: row.ornaments || null
+            particles: row.particles || null, ornaments: row.ornaments || null,
+            hole: typeof row.hole === 'number' ? row.hole : null,
+            holeX: typeof row.holeX === 'number' ? row.holeX : 0.5,
+            holeY: typeof row.holeY === 'number' ? row.holeY : 0.5,
+            halo: typeof row.halo === 'number' ? row.halo : null
           });
         }
       });
@@ -340,7 +348,7 @@
       + '.gate-profile strong,.gate-profile .gate-name,.gate-profile .jc-vip-chip,.gate-profile .gate-badge,'
       + '.p-card strong,.p-card .p-name,.p-card .p-badge{position:relative;z-index:6}'
       + '.jc-frame>img,.jc-frame>.profile-monogram{position:relative;z-index:2;display:block!important;'
-      + 'width:71.43%!important;height:71.43%!important;border-radius:50%!important;border:0!important;'
+      + 'width:var(--fr-photo,71.43%)!important;height:var(--fr-photo,71.43%)!important;border-radius:50%!important;border:0!important;'
       + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important;'
       + 'box-shadow:0 3px 8px rgba(0,0,0,.55)}'
       + '.jc-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}'
@@ -518,35 +526,72 @@
     buildParticles(frame, wrap);
   }
 
-  function sizeWrap(wrap, avatar) {
-    var w = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || avatar.clientWidth || 0);
-    if (!w) return;
-    if (wrap.getAttribute('data-fr') !== String(w)) {
-      wrap.setAttribute('data-fr', String(w));
-      wrap.style.setProperty('--fr-size', w + 'px');
+  /* Supplied artwork carries its own opening. Scaling the art by a shared
+   * multiple blows ornament-heavy frames up over the card, so each frame is
+   * scaled from its own measured hole: the transparent opening is sized to the
+   * avatar's diameter, and whatever the artwork draws outside that ring grows
+   * in proportion instead of exploding. */
+  function holeOf(frame) {
+    var h = frame && frame.hole;
+    return (typeof h === 'number' && h > 0.15 && h < 1) ? h : null;
+  }
+
+  function layoutFrame(wrap, avatar, frame, avatarPx) {
+    var hole = holeOf(frame);
+    var card = cardOf(avatar);
+    var box, photo;
+    if (hole) {
+      if (card) {
+        box = Math.round(avatarPx / hole);
+        photo = avatarPx;
+      } else {
+        box = Number(wrap.getAttribute('data-box')) || Math.round(avatarPx * 1.4);
+        photo = Math.round(box * hole);
+      }
+    } else {
+      box = Number(wrap.getAttribute('data-box')) || Math.round(avatarPx * 1.4);
+      photo = Math.round(box * 0.7143);
     }
+    wrap.style.setProperty('--fr-size', box + 'px');
+    wrap.style.setProperty('--fr-photo', photo + 'px');
+    var dx = hole ? Math.round(((frame.holeX || 0.5) - 0.5) * box) : 0;
+    var dy = hole ? Math.round(((frame.holeY || 0.5) - 0.5) * box) : 0;
+    if (card) {
+      /* a profile card gives the frame its own slot, so the art can never land
+       * on the name, the tier badge or the card edge */
+      wrap.style.margin = '0';
+    } else {
+      var neg = Math.round((box - avatarPx) / 2);
+      wrap.style.margin = '-' + neg + 'px';
+    }
+    wrap.style.left = (-dx) + 'px';
+    wrap.style.top = (-dy) + 'px';
+    if (avatar && avatar.style) { avatar.style.left = dx + 'px'; avatar.style.top = dy + 'px'; }
+    wrap.setAttribute('data-fr', String(avatarPx));
   }
 
   function frameAvatar(avatar, frame) {
     if (!avatar || !avatar.parentNode) return;
     var wrap = avatar.closest ? avatar.closest('.jc-frame') : null;
-    if (!wrap) {
+    var avatarPx;
+    if (wrap) {
+      avatarPx = Number(wrap.getAttribute('data-fr')) || Math.round(avatar.getBoundingClientRect().width || 0);
+    } else {
       /* measure before wrapping: once the avatar is inside the frame its width
        * follows the frame, so measuring later would feed back on itself */
-      var size = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || avatar.clientWidth || 0);
-      if (!size) {
+      avatarPx = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || avatar.clientWidth || 0);
+      if (!avatarPx) {
         var host = avatar.parentElement;
-        size = Math.round((host && (host.getBoundingClientRect().width || host.offsetWidth)) || 64);
+        avatarPx = Math.round((host && (host.getBoundingClientRect().width || host.offsetWidth)) || 64);
       }
       wrap = document.createElement('span');
       wrap.className = 'jc-frame';
-      var box = Math.round(size * 1.4);
-      var neg = Math.round(size * 0.2);
-      wrap.style.setProperty('--fr-size', box + 'px');
-      wrap.style.margin = '-' + neg + 'px';
+      wrap.setAttribute('data-fr', String(avatarPx));
+      wrap.style.setProperty('--fr-size', Math.round(avatarPx * 1.4) + 'px');
       avatar.parentNode.insertBefore(wrap, avatar);
       wrap.appendChild(avatar);
     }
+    layoutFrame(wrap, avatar, frame, avatarPx);
     paintFrame(frame, wrap);
   }
 
@@ -610,8 +655,10 @@
       img.alt = '';
       img.style.width = '60px';
       img.style.height = '60px';
-      preview.style.setProperty('--fr-size', '68px');
+      preview.setAttribute('data-box', '84');
+      preview.setAttribute('data-fr', '60');
       preview.appendChild(img);
+      layoutFrame(preview, img, frame, 60);
       paintFrame(frame, preview);
       var label = document.createElement('span');
       label.className = 'jc-fr-name';

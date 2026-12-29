@@ -398,7 +398,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.466,
+   "holeX": 0.499,
+   "holeY": 0.518
   },
   {
    "id": "phoenixred",
@@ -443,7 +446,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.714,
+   "holeX": 0.516,
+   "holeY": 0.498
   },
   {
    "id": "ink",
@@ -455,7 +461,10 @@
    "photo": 58,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.614,
+   "holeX": 0.508,
+   "holeY": 0.462
   },
   {
    "id": "floral",
@@ -467,7 +476,10 @@
    "photo": 70,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.906,
+   "holeX": 0.48,
+   "holeY": 0.532
   },
   {
    "id": "bowheart",
@@ -479,7 +491,10 @@
    "photo": 66,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.77,
+   "holeX": 0.5,
+   "holeY": 0.5
   },
   {
    "id": "filigree",
@@ -524,7 +539,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.688,
+   "holeX": 0.5,
+   "holeY": 0.5
   },
   {
    "id": "firedragon",
@@ -569,7 +587,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.624,
+   "holeX": 0.534,
+   "holeY": 0.494
   },
   {
    "id": "phoenixblue",
@@ -614,7 +635,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.628,
+   "holeX": 0.529,
+   "holeY": 0.501
   },
   {
    "id": "ringglow",
@@ -659,19 +683,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
-  },
-  {
-   "id": "tristar",
-   "label": "النجوم الثلاثة",
-   "tier": "points",
-   "price": 25,
-   "art": "frames/art/tristar.png",
-   "glow": "#ffffff",
-   "photo": 52,
-   "particles": null,
-   "ornaments": [],
-   "halo": 0
+   "halo": 0.55,
+   "hole": 0.766,
+   "holeX": 0.505,
+   "holeY": 0.501
   },
   {
    "id": "retro",
@@ -683,7 +698,10 @@
    "photo": 52,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.446,
+   "holeX": 0.5,
+   "holeY": 0.5
   },
   {
    "id": "suits",
@@ -695,7 +713,10 @@
    "photo": 48,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.446,
+   "holeX": 0.5,
+   "holeY": 0.5
   },
   {
    "id": "cloud",
@@ -707,7 +728,10 @@
    "photo": 58,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.446,
+   "holeX": 0.5,
+   "holeY": 0.5
   },
   {
    "id": "ice",
@@ -752,7 +776,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.572,
+   "holeX": 0.493,
+   "holeY": 0.508
   },
   {
    "id": "smoke",
@@ -797,7 +824,10 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55
+   "halo": 0.55,
+   "hole": 0.596,
+   "holeX": 0.509,
+   "holeY": 0.489
   },
   {
    "id": "glitter",
@@ -809,7 +839,10 @@
    "photo": 56,
    "particles": null,
    "ornaments": [],
-   "halo": 0
+   "halo": 0,
+   "hole": 0.7,
+   "holeX": 0.5,
+   "holeY": 0.45
   }
  ]
 }
