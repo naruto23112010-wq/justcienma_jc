@@ -87,6 +87,12 @@
     .pay-sheet-copy { padding: 10px; border-radius: 12px; border: 1px solid var(--border);
       background: rgba(255,255,255,.05); color: inherit; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
     .pay-sheet-msg { margin-top: 8px; font-size: .76rem; min-height: 1em; color: #5fd38d; }
+    .vf-cash { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px;
+      min-height: 44px; padding: 10px 12px; border-radius: 12px; text-decoration: none;
+      border: 1px solid rgba(255,209,102,.8); background: linear-gradient(135deg, #ffd166, #e0a92e);
+      color: #2a1b00; font-size: .86rem; font-weight: 900; }
+    .vf-cash:hover, .vf-cash:focus-visible { filter: brightness(1.08); outline: none; }
+    .vf-cash-ico svg { width: 18px; height: 18px; display: block; }
     .pay-method b { display: block; font-size: .84rem; }
     .pay-method small { display: block; font-size: .73rem; color: var(--muted); margin-top: 2px; }
     .pay-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
@@ -143,6 +149,12 @@
       <h2>٢. طرق الدفع</h2>
       <p class="hint">كل الطرق دي توصل لنفس المحفظة. اختار اللي أسهل لك، وحوّل مبلغ الخطة بالظبط.</p>
       <div class="pay-methods" id="sub-methods" role="group" aria-label="طرق الدفع"></div>
+      <a class="vf-cash" id="sub-vf-cash" href="https://vf.eg/vfcash?pid=mt&qrId=Qaesyf" target="_blank" rel="noopener">
+        <span class="vf-cash-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 6.5h20v11H2v-11zm10 2.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM4.5 9h1.8v1.8H4.5V9zm13.2 4.2h1.8V15h-1.8v-1.8z"/></svg>
+        </span>
+        <span>حوّل بفودافون كاش دلوقتي</span>
+      </a>
       <div class="pay-to">
         <div>
           <small>المحفظة اللي بيوصل عليها التحويل</small>
