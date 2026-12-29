@@ -10,12 +10,13 @@
   var IMG = 'https://image.tmdb.org/t/p/w185';
   var IMG_BIG = 'https://image.tmdb.org/t/p/w342';
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var TMDB_KEY = '6610f3cb9a6526be075db072322f7f9d';
   var WHEEL_COLORS = ['#b91c1c', '#1f2937', '#a16207', '#0f766e', '#7c2d12', '#1e3a8a'];
 
   var state = { items: [], source: '', stats: null, badges: [], type: 'all', flag: 'all', q: '' };
   var doc = null;
   var statusEl = null;
-  var wheel = { slices: [], rotation: 0, spinning: false, target: -1 };
+  var wheel = { slices: [], rotation: 0, spinning: false, target: -1, loading: false };
 
   function $(id) { return document.getElementById(id); }
 
@@ -185,8 +186,40 @@
 
   /* ---------- roulette ---------- */
 
+  /* The wheel's default is the site's own catalogue, not his shelf: a fresh
+     random set of titles from TMDB, so it can land on something he has never
+     saved. A list of his stays available, second. */
+  function fetchCatalogue() {
+    function page(kind, n) {
+      return fetch('https://api.themoviedb.org/3/' + kind + '/popular?api_key=' + TMDB_KEY +
+        '&language=ar-SA&page=' + n)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return (d && d.results) || []; })
+        .catch(function () { return []; });
+    }
+    var a = 1 + Math.floor(Math.random() * 12);
+    var b = 1 + Math.floor(Math.random() * 12);
+    return Promise.all([page('movie', a), page('tv', b)]).then(function (lists) {
+      var pool = lists[0].map(function (i) { i.media_type = 'movie'; return i; })
+        .concat(lists[1].map(function (i) { i.media_type = 'tv'; return i; }))
+        .filter(function (i) { return i && i.id && (i.title || i.name); });
+      for (var k = pool.length - 1; k > 0; k -= 1) {
+        var r = Math.floor(Math.random() * (k + 1));
+        var t = pool[k]; pool[k] = pool[r]; pool[r] = t;
+      }
+      return pool.slice(0, 10).map(function (i) {
+        return {
+          id: i.id,
+          media_type: i.media_type,
+          title: String(i.title || i.name || 'عمل'),
+          poster: i.poster_path || ''
+        };
+      });
+    });
+  }
+
   function wheelSources() {
-    var list = [{ id: 'saved', label: 'كل المحفوظات والسجل (' + state.items.length + ')' }];
+    var list = [{ id: 'catalog', label: 'عشوائي من مكتبة الموقع (مفاجئني)' }];
     if (doc && Array.isArray(doc.lists)) {
       doc.lists.forEach(function (l) {
         var n = (l.items || []).length;
@@ -201,31 +234,44 @@
     select.innerHTML = wheelSources().map(function (s) {
       return '<option value="' + esc(s.id) + '">' + esc(s.label) + '</option>';
     }).join('');
+    select.value = 'catalog';
     buildSlices();
   }
 
+  function listPool(id) {
+    if (!doc || !Array.isArray(doc.lists)) return [];
+    var list = doc.lists.filter(function (l) { return 'list:' + l.id === id; })[0];
+    if (!list) return [];
+    return (list.items || []).map(function (i) {
+      return { id: i.id, media_type: i.media_type || 'movie', title: i.title || 'عمل', poster: i.poster_path || '' };
+    });
+  }
+
   function buildSlices() {
-    var id = $('jc-wheel-source').value || 'saved';
-    var pool = [];
-    if (id === 'saved') {
-      pool = state.items.slice();
-    } else if (doc && Array.isArray(doc.lists)) {
-      var list = doc.lists.filter(function (l) { return 'list:' + l.id === id; })[0];
-      if (list) {
-        pool = (list.items || []).map(function (i) {
-          return { id: i.id, media_type: i.media_type || 'movie', title: i.title || 'عمل', poster: i.poster_path || '' };
-        });
-      }
+    var id = $('jc-wheel-source').value || 'catalog';
+    wheel.rotation = 0;
+    wheel.target = -1;
+    $('jc-wheel-result').innerHTML = '';
+    if (id === 'catalog') {
+      wheel.loading = true;
+      wheel.slices = [];
+      drawWheel();
+      return fetchCatalogue().then(function (slices) {
+        wheel.loading = false;
+        wheel.slices = slices;
+        drawWheel();
+        if (!slices.length) say('مكتبة الموقع مش راجعة دلوقتي. جرّب تاني.', 'bad');
+        return slices;
+      });
     }
+    var pool = listPool(id);
     for (var i = pool.length - 1; i > 0; i -= 1) {
       var j = Math.floor(Math.random() * (i + 1));
       var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
     }
     wheel.slices = pool.slice(0, 12);
-    wheel.rotation = 0;
-    wheel.target = -1;
-    $('jc-wheel-result').innerHTML = '';
     drawWheel();
+    return Promise.resolve(wheel.slices);
   }
 
   function drawWheel() {
@@ -245,9 +291,9 @@
       ctx.fillStyle = 'rgba(255,255,255,.06)';
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#93a0b5';
-      ctx.font = '900 34px system-ui,Tahoma,sans-serif';
+      ctx.font = '900 30px system-ui,Tahoma,sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('مفيش أعمال', 0, 0);
+      ctx.fillText(wheel.loading ? 'بنجهز اختيارات…' : 'مفيش أعمال', 0, 0);
       ctx.restore();
       return;
     }
@@ -292,7 +338,7 @@
   }
 
   function spin() {
-    if (wheel.spinning) return;
+    if (wheel.spinning || wheel.loading) return;
     if (wheel.slices.length < 2) {
       say('محتاج عملين على الأقل في المصدر ده عشان العجلة تلف.', 'bad');
       return;
@@ -326,7 +372,10 @@
       + poster(item)
       + '<span class="w-body"><strong>' + esc(item.title) + '</strong>'
       + '<small>العجلة اختارت العمل ده</small>'
-      + '<a href="' + esc(watchHref(item)) + '">مشاهدة</a></span></div>';
+      + '<a href="' + esc(watchHref(item)) + '">مشاهدة</a>'
+      + '<button class="jc-btn ghost" id="jc-wheel-again" type="button" style="margin-top:8px">🎲 جرّب تاني</button></span></div>';
+    var again = $('jc-wheel-again');
+    if (again) again.onclick = function () { buildSlices().then(function (s) { if (s.length > 1) spin(); }); };
     say('العجلة وقفت على: ' + item.title, 'good');
   }
 
@@ -592,6 +641,10 @@
         });
         $('jc-wheel-source').onchange = buildSlices;
         $('jc-spin').onclick = spin;
+        $('jc-reshuffle').onclick = function () {
+          if (wheel.spinning || wheel.loading) return;
+          buildSlices().then(function (slices) { if (slices.length > 1) spin(); });
+        };
         $('jc-open-report').onclick = function () { switchTab('report'); renderReport(); };
         $('jc-close-report').onclick = function () { switchTab('stats'); };
         $('jc-month-prev').onclick = function () {

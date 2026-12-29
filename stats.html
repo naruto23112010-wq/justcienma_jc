@@ -202,9 +202,12 @@
         <div class="wheel-pin">▼</div>
         <canvas id="jc-wheel" width="600" height="600"></canvas>
       </div>
-      <button class="jc-btn primary" id="jc-spin" type="button" style="width:100%;margin-top:10px">🎡 لف العجلة</button>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="jc-btn primary" id="jc-spin" type="button" style="flex:1 1 60%">🎡 لف العجلة</button>
+        <button class="jc-btn" id="jc-reshuffle" type="button" style="flex:1 1 40%">🎲 جرّب تاني</button>
+      </div>
       <div id="jc-wheel-result"></div>
-      <p class="note">العجلة بتاخد لغاية ١٢ عمل من المصدر اللي تختاره، وبتوقف على واحد تقدر تفتحه على طول. عايز ترشيح جديد من برّه مكتبتك؟ جرّب <a href="roulette.html" style="color:#fbbf24;font-weight:900">اختارلي فيلم</a>.</p>
+      <p class="note">العجلة بتختار عشوائي من مكتبة الموقع نفسها، مش من محفوظاتك، فممكن تطلعلك حاجة عمرك ما حفظتها. «جرّب تاني» بيجيب اختيارات جديدة ويلف من أول وجديد، واللي توقف عليه تفتحه على طول. عايز ترشيح حسب مزاجك؟ جرّب <a href="roulette.html" style="color:#fbbf24;font-weight:900">اختارلي فيلم</a>.</p>
     </section>
 
     <section id="jc-panel-report" hidden>
