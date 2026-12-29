@@ -182,6 +182,7 @@
 .jc-share-box input{flex:1 1 220px;min-width:0;font:inherit;font-size:.78rem;padding:9px 11px;border-radius:9px;border:1px solid #ffffff26;background:#070b14;color:#dbe6f5}
 .jc-share-box button{flex:0 0 auto;font:inherit;font-size:.8rem;font-weight:800;padding:9px 13px;border-radius:9px;border:0;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#04111f;cursor:pointer}
 </style>
+<style>.jc-profiles-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}</style>
 <style id="jc-profiles-only">.stats-row,.panel:not(.profile-management-panel){display:none!important}.profile-management-panel{display:block!important}.wrap{padding-top:22px}.profile-management-panel{margin-top:0}@media(max-width:560px){.profile-management-panel{padding:14px}.profiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>  <meta name="theme-color" content="#100b20" />
   <link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
   <link rel="stylesheet" href="justcinema-next.css?v=1" />
@@ -286,8 +287,12 @@
           <div class="wizard-status" id="wizard-status" role="status"></div>
         </section>
       </div>
-      <a class="jc-back-picker" href="index.html?pick=1">→ رجوع لشاشة «مين بيتفرج؟»</a>
+      <div class="jc-profiles-links">
+        <a class="jc-back-picker" href="index.html?pick=1">→ رجوع لشاشة «مين بيتفرج؟»</a>
+        <a class="jc-back-picker" href="lists.html">🗂 قوائمي وتقويم المشاهدة</a>
+      </div>
       <div class="profiles-grid" id="profiles-grid"></div>
+      <section id="jc-card-studio" hidden></section>
     </section>
   </div>
 
@@ -752,6 +757,8 @@ async function hashProfilePin(pin) {
 <script src="jc-points.js?v=8" defer></script>
 <script src="jc-referrals.js?v=2" defer></script>
 <script src="jc-nudge.js?v=3" defer></script>
+<script src="jc-space.js?v=1" defer></script>
+<script src="jc-vip-card.js?v=1" defer></script>
 <script src="jc-vip-flair.js?v=3" defer></script>
 <script src="jc-frames.js?v=10" defer></script>
 <script src="jc-gate-bg.js?v=3" defer></script>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>قوائمي وتقويم المشاهدة — JustCinema</title>
+<meta name="description" content="قوائم مشاهدة غير محدودة بأسماء وأغلفة من اختيارك، قوايم خاصة، وتقويم لمواعيد المشاهدة في JustCinema." />
+<meta name="theme-color" content="#0b0b0f" />
+<style>
+  :root{--bg:#07080d;--card:#12151f;--border:rgba(255,255,255,.12);--text:#f4f6fb;--muted:#93a0b5;--gold:#fbbf24;--red:#e50914}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(229,9,20,.16),transparent 55%),var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:40px}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 12px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .head a{color:var(--muted);text-decoration:none;font-weight:800;font-size:.82rem}
+  .head strong{font-size:.95rem}
+  h1{font-size:1.2rem;margin:6px 0 4px;display:flex;align-items:center;gap:8px}
+  .sub{color:var(--muted);font-size:.8rem;margin:0 0 14px;line-height:1.7}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);
+    color:var(--text);font:900 .82rem system-ui,Tahoma,sans-serif;cursor:pointer;min-height:44px}
+  .tabs button[aria-pressed="true"]{border-color:var(--gold);background:rgba(251,191,36,.16);color:var(--gold)}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
+  .panel-head h2{font-size:.98rem;margin:0}
+  .jc-btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);
+    font:800 .78rem system-ui,Tahoma,sans-serif;padding:10px 13px;border-radius:11px;cursor:pointer;min-height:40px}
+  .jc-btn.primary{background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;border:0;font-weight:900}
+  .jc-btn.ghost{background:transparent}
+  .jc-btn.danger{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.45);color:#fecaca}
+  .jc-empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
+  #jc-lists-status{min-height:1.1em;font-size:.74rem;color:var(--muted);margin:10px 0 0}
+  #jc-lists-status[data-tone="bad"]{color:#fca5a5}
+
+  /* VIP gate */
+  #jc-vip-gate{padding:20px 16px;border:1px solid rgba(251,191,36,.35);border-radius:18px;text-align:center;
+    background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.14),transparent 60%),linear-gradient(160deg,#191408,#0b0d14)}
+  #jc-vip-gate h2{margin:0 0 6px;font-size:1.05rem;color:var(--gold)}
+  #jc-vip-gate p{margin:0 auto 14px;max-width:340px;font-size:.82rem;line-height:1.8;color:var(--muted)}
+  #jc-vip-gate a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;
+    border-radius:12px;background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font-weight:900;text-decoration:none}
+
+  /* lists */
+  .jc-lists-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(min-width:560px){.jc-lists-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .jc-l-card{appearance:none;border:1px solid var(--border);border-radius:16px;background:var(--card);padding:0;
+    overflow:hidden;text-align:start;color:var(--text);cursor:pointer;display:grid}
+  .jc-l-cover{position:relative;display:grid;place-items:center;aspect-ratio:16/10;width:100%;
+    background:linear-gradient(140deg,#7f1d1d,#1f2937);background-size:cover;background-position:center}
+  .jc-l-cover-initial{font-size:1.6rem;font-weight:900;color:#fff;opacity:.9}
+  .jc-l-lock{position:absolute;top:7px;inset-inline-start:7px;background:rgba(0,0,0,.6);border-radius:999px;
+    font-size:.72rem;padding:3px 7px;line-height:1}
+  .jc-l-body{padding:9px 11px 11px;display:grid;gap:2px}
+  .jc-l-body strong{font-size:.84rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jc-l-body small{font-size:.7rem;color:var(--muted)}
+
+  /* list detail */
+  #jc-list-detail{margin:14px 0 0;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--card)}
+  .jc-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .jc-detail-titlewrap{min-width:0;flex:1 1 150px}
+  .jc-detail-title{margin:0 0 2px;font-size:1rem;overflow-wrap:anywhere}
+  .jc-detail-sub{margin:0;font-size:.74rem;color:var(--muted)}
+  .jc-detail-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .jc-back{appearance:none;border:0;background:none;color:var(--muted);font:800 .78rem system-ui;cursor:pointer;padding:6px 0}
+    
+  .jc-lock-inline{font-size:.68rem;color:var(--gold);font-weight:800}
+  .jc-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .jc-i-card{position:relative;border-radius:12px;overflow:hidden;background:#0c0f17;border:1px solid rgba(255,255,255,.07)}
+  .jc-i-card a{display:grid;text-decoration:none;color:var(--text)}
+  .jc-i-card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+  .jc-i-noposter{display:grid;place-items:center;aspect-ratio:2/3;font-size:1.4rem;font-weight:900;color:#cbd5e1;background:#161a24}
+  .jc-i-title{font-size:.68rem;font-weight:800;padding:6px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jc-i-remove{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;border-radius:50%;border:0;
+    background:rgba(0,0,0,.62);color:#fff;font-size:.72rem;cursor:pointer;line-height:1}
+
+  /* calendar */
+  .jc-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .jc-cal-head strong{font-size:.92rem}
+  .jc-cal-nav{display:flex;gap:6px}
+  .jc-cal-nav button{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.05);
+    color:var(--text);font-size:.9rem;cursor:pointer}
+  .jc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px}
+  .jc-cal-dow{text-align:center;font-size:.62rem;font-weight:800;color:var(--muted);padding:2px 0}
+  .jc-cal-cell{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.07);
+    background:rgba(255,255,255,.03);color:var(--text);font:800 .76rem system-ui;cursor:pointer;display:grid;place-items:center}
+  .jc-cal-cell.is-blank{border:0;background:none;pointer-events:none}
+  .jc-cal-cell.is-today{border-color:rgba(251,191,36,.55)}
+  .jc-cal-cell.is-selected{background:rgba(251,191,36,.2);border-color:var(--gold);color:#ffe9a8}
+  .jc-cal-cell.has-items{background:rgba(229,9,20,.14)}
+  .jc-cal-dot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+  .jc-day-title{margin:0 0 8px;font-size:.86rem;color:var(--gold)}
+  .jc-day-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .jc-day-item{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03)}
+  .jc-day-item img{width:34px;height:50px;border-radius:7px;object-fit:cover}
+  .jc-day-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+  .jc-day-main{flex:1;min-width:0;display:grid;gap:2px}
+  .jc-day-main strong{font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jc-day-main small{font-size:.7rem;color:var(--muted)}
+  .jc-day-del{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:.7rem}
+
+  /* sheet */
+  #jc-sheet{position:fixed;inset:0;z-index:80;background:rgba(3,4,8,.72);display:flex;align-items:flex-end;justify-content:center;
+    padding:0;backdrop-filter:blur(3px)}
+  #jc-sheet[hidden]{display:none!important}
+  .jc-sheet-in{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#101320;border:1px solid var(--border);
+    border-radius:20px 20px 0 0;padding:16px 14px 22px}
+  @media(min-width:560px){#jc-sheet{align-items:center;padding:20px}.jc-sheet-in{border-radius:20px}}
+  .jc-sheet-in h3{margin:0 0 12px;font-size:1rem}
+  .jc-field{display:grid;gap:5px;margin-bottom:11px}
+  .jc-field>span{font-size:.74rem;font-weight:800;color:#c7d2e0}
+  .jc-field input{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border);
+    background:rgba(255,255,255,.05);color:var(--text);font:700 .86rem system-ui;min-height:44px}
+  .jc-field-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .jc-cover-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .jc-cover-preview{width:74px;height:46px;border-radius:9px;border:1px solid var(--border);display:block;
+    background-size:cover;background-position:center}
+  .jc-switch{display:flex;align-items:center;gap:9px;font-size:.84rem;font-weight:800;margin:4px 0 6px}
+  .jc-switch input{width:20px;height:20px;accent-color:#fbbf24}
+  .jc-hint{margin:0 0 12px;font-size:.72rem;color:var(--muted);line-height:1.7}
+  .jc-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .jc-sheet-actions .jc-btn{flex:1;min-width:110px}
+  .jc-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:52vh;overflow:auto;margin-bottom:12px}
+  .jc-pick{appearance:none;border:1px solid var(--border);background:#0c0f17;border-radius:11px;padding:0;overflow:hidden;
+    color:var(--text);cursor:pointer;display:grid;gap:4px;text-align:center}
+  .jc-pick img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+  .jc-pick span{font-size:.66rem;font-weight:800;padding:0 4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jc-quick{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+  .jc-quick-item{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.04);border-radius:10px;
+    color:var(--text);cursor:pointer;display:grid;gap:3px;width:74px;flex:0 0 auto;padding:5px;font-size:.62rem;font-weight:800}
+  .jc-quick-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px}
+  .jc-quick-item.is-on{border-color:var(--gold);background:rgba(251,191,36,.16)}
+  @media(max-width:390px){
+    .wrap{padding:10px 10px}
+    h1{font-size:1.08rem}
+    .jc-detail-grid{gap:7px}
+    .jc-cal{gap:4px}
+    .jc-cal-cell{font-size:.72rem;border-radius:8px}
+    .jc-lists-grid{gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <a href="index.html">→ رجوع للرئيسية</a>
+    <strong>JustCinema</strong>
+  </div>
+  <h1>🗂 قوائمي وتقويم المشاهدة</h1>
+  <p class="sub">قوايم مشاهدة غير محدودة، بأسماء وأغلفة من اختيارك، وقوايم خاصة، وتقويم تشوف فيه مواعيدك على الشهر.</p>
+
+  <section id="jc-vip-gate" hidden>
+    <h2>الميزة دي لـ VIP</h2>
+    <p>القوايم غير المحدودة، الأسماء والأغلفة اللي من اختيارك، القوايم الخاصة، وتقويم المشاهدة — كلها لمشتركي VIP.</p>
+    <a href="subscribe.html">اشترك في VIP</a>
+  </section>
+
+  <div id="jc-lists-app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="lists" aria-pressed="true">قوائمي</button>
+      <button type="button" data-tab="calendar" aria-pressed="false">التقويم</button>
+    </div>
+
+    <section id="jc-panel-lists">
+      <div class="panel-head">
+        <h2>قوائم المشاهدة</h2>
+        <button class="jc-btn primary" id="jc-new-list" type="button">＋ قايمة جديدة</button>
+      </div>
+      <div class="jc-lists-grid" id="jc-lists-grid"></div>
+      <div id="jc-list-detail" hidden></div>
+    </section>
+
+    <section id="jc-panel-calendar" hidden>
+      <div class="panel-head">
+        <h2>مواعيد المشاهدة</h2>
+        <button class="jc-btn primary" id="jc-new-entry" type="button">＋ ميعاد</button>
+      </div>
+      <div class="jc-cal-head">
+        <strong id="jc-cal-title">—</strong>
+        <div class="jc-cal-nav">
+          <button type="button" id="jc-cal-today" title="النهاردة">•</button>
+          <button type="button" id="jc-cal-next" aria-label="الشهر اللي بعده">‹</button>
+          <button type="button" id="jc-cal-prev" aria-label="الشهر اللي فات">›</button>
+        </div>
+      </div>
+      <div class="jc-cal" id="jc-cal-grid"></div>
+      <div id="jc-cal-day"></div>
+    </section>
+
+    <p id="jc-lists-status" role="status"></p>
+  </div>
+</div>
+
+<div id="jc-sheet" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="jc-vip.js"></script>
+<script src="jc-space.js"></script>
+<script src="jc-lists.js"></script>
+</body>
+</html>
