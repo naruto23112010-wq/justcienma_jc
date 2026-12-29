@@ -73,9 +73,32 @@
       + '.jcparty-pick span{font-weight:800;font-size:.86rem}'
       + '.jcparty-pick small{font-size:.74rem;opacity:.75;line-height:1.6}'
       + '.jcparty-note{margin:0;font-size:.72rem;color:#9aabc3;line-height:1.6}'
-      + '.jcparty-chat{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0;'
-      + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55)}'
-      + '.jcparty-chat h3{margin:0;font-size:.82rem;color:#c7d5ea;font-weight:900}'
+      + '.jcparty-chat{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:8px;min-width:0;'
+      + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55);transition:border-color .2s}'
+      + '.jcparty-chat h3{margin:0;font-size:.82rem;color:#c7d5ea;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+      + '.jcparty-chat.alert{border-color:rgba(251,191,36,.65);box-shadow:0 0 0 2px rgba(251,191,36,.18)}'
+      + '.jcparty-unread{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;'
+      + 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;font-size:.62rem;font-weight:900}'
+      + '.jcparty-msg.mention{background:linear-gradient(180deg,rgba(251,191,36,.18),rgba(251,191,36,.05));'
+      + 'border:1px solid rgba(251,191,36,.55);box-shadow:inset 0 0 0 1px rgba(251,191,36,.12)}'
+      + '.jcparty-msg.mention b{color:#fde68a}'
+      + '.jcparty-announce{display:inline-flex;align-items:center;gap:5px;margin-bottom:5px;padding:2px 8px;'
+      + 'border-radius:999px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;font-size:.65rem;font-weight:900}'
+      + '.jcparty-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}'
+      + '.jcparty-tag{padding:1px 8px;border-radius:999px;background:rgba(147,197,253,.16);'
+      + 'border:1px solid rgba(147,197,253,.42);color:#c7e2fd;font-size:.7rem;font-weight:800}'
+      + '.jcparty-tag.me{background:linear-gradient(135deg,#38bdf8,#0ea5e9);border-color:transparent;color:#04111f;'
+      + 'box-shadow:0 0 0 2px rgba(56,189,248,.3)}'
+      + '.jcparty-flag{margin:0;padding:8px 10px;border-radius:10px;border:1px dashed rgba(251,191,36,.7);'
+      + 'background:rgba(251,191,36,.12);color:#fde68a;font-size:.74rem;line-height:1.6;display:flex;gap:8px;align-items:flex-start}'
+      + '.jcparty-flag button{margin-inline-start:auto;border:0;background:transparent;color:#fde68a;font:inherit;font-size:.95rem;cursor:pointer}'
+      + '.jcparty-hint{margin:0;font-size:.68rem;color:#8fa3bd;line-height:1.55}'
+      + '.jcparty-notify{font:inherit;font-size:.68rem;font-weight:800;padding:4px 8px;border-radius:8px;'
+      + 'border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.12);color:#fde68a;cursor:pointer}'
+      + '.jcparty-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483000;'
+      + 'max-width:min(92vw,420px);padding:10px 14px;border-radius:12px;border:1px solid rgba(251,191,36,.6);'
+      + 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;font:inherit;font-size:.82rem;font-weight:900;'
+      + 'box-shadow:0 14px 40px rgba(0,0,0,.45);cursor:pointer;text-align:start}'
       + '.jcparty-messages{display:flex;flex-direction:column;gap:7px;overflow-y:auto;min-height:180px;max-height:46vh;'
       + 'padding-inline-end:2px}'
       + '.jcparty-msg{padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.06);font-size:.82rem;'
@@ -172,7 +195,7 @@
     var state = {
       code: parsed.code || makeCode(),
       host: Boolean(opts.host),
-      me: { name: String((opts.me && opts.me.name) || 'ضيف').slice(0, 24) },
+      me: { name: String((opts.me && opts.me.name) || 'ضيف').slice(0, 24), key: '', uid: '', signedIn: false },
       title: opts.title && opts.title.id ? opts.title : null,
       server: opts.server || 'vidnest',
       startAt: parsed.startAt,
@@ -185,6 +208,9 @@
 
     var servers = (opts.vip === false ? FREE_SERVERS : VIP_SERVERS).slice();
     if (servers.indexOf(state.server) < 0) state.server = servers[0];
+    // One presence key per open tab, kept here so a room mention can name this
+    // tab and no other.
+    state.me.key = state.me.name + '-' + Math.random().toString(36).slice(2, 7);
 
     container.innerHTML = ''
       + '<div class="jcparty">'
@@ -207,10 +233,12 @@
       + '      </div>'
       + '      <p class="jcparty-note">الغرفة ليها ساعة واحدة: الفيلم بيمشي مرة واحدة والكل بيتفرج على نفس النقطة. المشغل من طرف تالت، فمش بنقدر نقدّم أو نوقف الفيديو عند حد، ولو دخلت متأخر هنقولك الغرفة عند إيه وتحرّك الشريط جوه المشغل للنقطة دي.</p>'
       + '    </div>'
-      + '    <div class="jcparty-chat">'
-      + '      <h3>💬 شات الغرفة</h3>'
+      + '    <div class="jcparty-chat" data-chat>'
+      + '      <h3>💬 شات الغرفة <span class="jcparty-unread" data-unread hidden></span><button class="jcparty-notify" type="button" data-notify hidden>🔔 فعّل تنبيهات الغرفة</button></h3>'
+      + '      <div class="jcparty-flag" data-flag hidden></div>'
       + '      <div class="jcparty-messages" data-messages aria-live="polite"></div>'
       + '      <form class="jcparty-form" data-form><input data-input maxlength="400" placeholder="اكتب رسالة..." autocomplete="off" aria-label="رسالة"><button class="jcparty-btn gold" type="submit">إرسال</button></form>'
+      + '      <p class="jcparty-hint" data-hint></p>'
       + '    </div>'
       + '  </div>'
       + '</div>';
@@ -229,6 +257,11 @@
     var messagesEl = root.querySelector('[data-messages]');
     var form = root.querySelector('[data-form]');
     var input = root.querySelector('[data-input]');
+    var chatEl = root.querySelector('[data-chat]');
+    var unreadEl = root.querySelector('[data-unread]');
+    var flagEl = root.querySelector('[data-flag]');
+    var hintEl = root.querySelector('[data-hint]');
+    var notifyBtn = root.querySelector('[data-notify]');
 
     codeEl.textContent = state.code;
 
@@ -253,6 +286,263 @@
       messagesEl.appendChild(row);
       while (messagesEl.children.length > 120) messagesEl.removeChild(messagesEl.firstChild);
       messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    /* ---- منشن الكل: how a room mention is decided, sent and shown ----
+     * A room has no stored member table; who is in it is exactly who Supabase
+     * Realtime presence says is connected, and only those tabs can be flagged.
+     * A mention therefore carries the presence keys of the members present at
+     * send time, and a tab lights up only when its own key is in that list. A
+     * guest who is watching without an account stays visible in the room but is
+     * not mentioned: nothing could be flagged for them later, and a mention is
+     * an account-to-account thing. Only a signed-in account can start one.
+     */
+    var MENTION_RE = /^(?:منشن\s*الكل|@all)(?:$|[\s،,:.!?؟\-–—])/i;
+
+    function isMentionAll(text) {
+      return MENTION_RE.test(String(text == null ? '' : text).trim());
+    }
+
+    function sessionUserId() {
+      return new Promise(function (resolve) {
+        var auth = supabase && supabase.auth;
+        if (!auth || typeof auth.getSession !== 'function') { resolve(''); return; }
+        var settled = false;
+        function done(value) { if (!settled) { settled = true; resolve(value); } }
+        // A hanging auth call must never block sending a message.
+        setTimeout(function () { done(''); }, 4000);
+        try {
+          auth.getSession().then(function (result) {
+            var session = result && result.data && result.data.session;
+            var user = session && session.user;
+            var expiresAt = Number((session && session.expires_at) || 0) * 1000;
+            if (!user || !user.id) { done(''); return; }
+            if (expiresAt && expiresAt - Date.now() < 60000) { done(''); return; }
+            done(String(user.id));
+          }).catch(function () { done(''); });
+        } catch (error) { done(''); }
+      });
+    }
+
+    function trackMeta() {
+      return { name: state.me.name, uid: state.me.uid || '', signedIn: Boolean(state.me.signedIn) };
+    }
+
+    function applyIdentity(uid) {
+      var next = String(uid || '');
+      if (next === state.me.uid) return;
+      state.me.uid = next;
+      state.me.signedIn = Boolean(next);
+      if (state.channel) { try { state.channel.track(trackMeta()); } catch (error) { /* channel gone */ } }
+      renderHint();
+    }
+
+    /* Members present right now who are signed in, one entry per account so a
+       second tab of the same account is one name with two keys. */
+    function mentionTargets() {
+      var present = (state.channel && state.channel.presenceState) ? state.channel.presenceState() : {};
+      var byUid = {};
+      var list = [];
+      Object.keys(present || {}).forEach(function (key) {
+        var metas = present[key] || [];
+        for (var i = 0; i < metas.length; i += 1) {
+          var meta = metas[i] || {};
+          if (meta.signedIn !== true || !meta.uid) continue;
+          var uid = String(meta.uid);
+          if (!byUid[uid]) {
+            byUid[uid] = { uid: uid, name: String(meta.name || 'عضو').slice(0, 24), keys: [] };
+            list.push(byUid[uid]);
+          }
+          if (byUid[uid].keys.indexOf(key) < 0) byUid[uid].keys.push(key);
+        }
+      });
+      return list;
+    }
+
+    function atBottom() {
+      return messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 60;
+    }
+
+    function renderHint() {
+      if (!hintEl) return;
+      hintEl.textContent = state.me.signedIn
+        ? 'اكتب «منشن الكل» أو @all في أول الرسالة عشان تنبّه كل الأعضاء المسجلين اللي في الغرفة.'
+        : 'المنشن للكل للأعضاء المسجلين في الموقع. سجّل دخولك عشان تقدر تنبّه الغرفة كلها.';
+    }
+
+    var unreadCount = 0;
+    function bumpUnread() {
+      unreadCount += 1;
+      if (unreadEl) { unreadEl.hidden = false; unreadEl.textContent = '📣 ' + unreadCount + ' منشن'; }
+      if (chatEl) chatEl.classList.add('alert');
+    }
+
+    function clearUnread() {
+      unreadCount = 0;
+      if (unreadEl) unreadEl.hidden = true;
+      if (chatEl) chatEl.classList.remove('alert');
+    }
+
+    var baseTitle = document.title;
+    function flashTitle(on) {
+      document.title = on && document.hidden ? '📣 منشن جديد • ' + baseTitle : baseTitle;
+    }
+
+    function desktopNotify(payload) {
+      try {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
+        new Notification('منشن الكل في غرفة ' + state.code, {
+          body: String(payload.name || 'عضو') + ': ' + String(payload.text || '').slice(0, 120),
+          tag: 'jcparty-' + state.code
+        });
+      } catch (error) { /* notifications unavailable */ }
+    }
+
+    var toastTimer = null;
+    function toast(text, onClick) {
+      var el = root.querySelector('[data-toast]');
+      if (!el) {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'jcparty-toast';
+        el.setAttribute('data-toast', '');
+        root.appendChild(el);
+      }
+      el.textContent = text;
+      el.hidden = false;
+      el.onclick = function () { el.hidden = true; if (onClick) onClick(); };
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.hidden = true; }, 9000);
+    }
+
+    /* A mention that lands while the tab is in the background is kept for this
+       room on this device, so it is still flagged the next time the room opens.
+       The chat itself stores nothing, so this is the only "flagged on next open". */
+    var FLAG_KEY = 'jc_party_mention_v1:' + state.code;
+
+    function saveFlag(payload) {
+      try {
+        localStorage.setItem(FLAG_KEY, JSON.stringify({
+          at: Date.now(),
+          from: String(payload.name || 'عضو').slice(0, 24),
+          text: String(payload.text || '').slice(0, 140)
+        }));
+      } catch (error) { /* storage blocked */ }
+    }
+
+    function readFlag() {
+      try {
+        var raw = localStorage.getItem(FLAG_KEY);
+        var parsed = raw ? JSON.parse(raw) : null;
+        return parsed && parsed.at ? parsed : null;
+      } catch (error) { return null; }
+    }
+
+    function clearFlag() {
+      try { localStorage.removeItem(FLAG_KEY); } catch (error) { /* storage blocked */ }
+    }
+
+    function showFlag() {
+      var entry = readFlag();
+      if (!entry || !flagEl) return;
+      flagEl.innerHTML = '';
+      var text = document.createElement('span');
+      var when = '';
+      try { when = new Date(entry.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (error) { when = ''; }
+      text.textContent = '📣 كان في منشن ليك في الغرفة' + (when ? ' الساعة ' + when : '') +
+        ' من ' + entry.from + ': ' + String(entry.text || '').slice(0, 120);
+      var dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.textContent = '✕';
+      dismiss.setAttribute('aria-label', 'إغلاق');
+      dismiss.addEventListener('click', function () { clearFlag(); flagEl.hidden = true; });
+      flagEl.appendChild(text);
+      flagEl.appendChild(dismiss);
+      flagEl.hidden = false;
+    }
+
+    function renderChat(payload, mine) {
+      var text = String(payload.text || '').slice(0, 400);
+      if (!text) return;
+      // A mention only counts when it carries members and a signed-in sender.
+      var mention = (payload.mention && Array.isArray(payload.mention.keys) && payload.mention.keys.length && payload.from)
+        ? payload.mention : null;
+      var stick = mine || atBottom();
+      var row = document.createElement('div');
+      row.className = 'jcparty-msg' + (mention ? ' mention' : '');
+      if (mention) {
+        var chip = document.createElement('span');
+        chip.className = 'jcparty-announce';
+        chip.textContent = '📣 منشن الكل';
+        row.appendChild(chip);
+        row.appendChild(document.createElement('br'));
+      }
+      var sender = String(payload.name || 'ضيف').slice(0, 24);
+      var nameEl = document.createElement('b');
+      nameEl.textContent = sender + (mine ? ' (أنت)' : '') + ': ';
+      row.appendChild(nameEl);
+      if (state.vipNames[sender.trim().toLowerCase()]) {
+        var badge = document.createElement('span');
+        badge.className = 'jcparty-vip';
+        badge.textContent = 'VIP';
+        row.appendChild(badge);
+        row.appendChild(document.createTextNode(' '));
+      }
+      row.appendChild(document.createTextNode(text));
+      if (mention) {
+        var tags = document.createElement('div');
+        tags.className = 'jcparty-tags';
+        (mention.people || []).forEach(function (person) {
+          var tag = document.createElement('span');
+          tag.className = 'jcparty-tag' + (state.me.uid && String(person.uid) === state.me.uid ? ' me' : '');
+          tag.textContent = '@' + String(person.name || 'عضو');
+          tags.appendChild(tag);
+        });
+        row.appendChild(tags);
+      }
+      messagesEl.appendChild(row);
+      while (messagesEl.children.length > 120) messagesEl.removeChild(messagesEl.firstChild);
+      if (stick) messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      if (!mention || mine) return;
+      if (mention.keys.indexOf(state.me.key) < 0) return;
+      // From here the current member is one of the people mentioned.
+      desktopNotify(payload);
+      if (document.hidden) {
+        saveFlag(payload);
+        flashTitle(true);
+        bumpUnread();
+        return;
+      }
+      if (!stick) bumpUnread();
+      toast('📣 ' + sender + ' عمل منشن للكل في الشات', function () {
+        try { row.scrollIntoView({ block: 'center' }); } catch (error) { messagesEl.scrollTop = messagesEl.scrollHeight; }
+        clearUnread();
+      });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      flashTitle(false);
+      if (readFlag() && flagEl && flagEl.hidden) showFlag();
+      if (atBottom()) clearUnread();
+    });
+
+    messagesEl.addEventListener('scroll', function () {
+      if (atBottom()) clearUnread();
+    });
+
+    if (notifyBtn) {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'default') {
+        notifyBtn.hidden = true;
+      } else {
+        notifyBtn.hidden = false;
+        notifyBtn.addEventListener('click', function () {
+          try {
+            Notification.requestPermission().then(function () { notifyBtn.hidden = true; }).catch(function () { notifyBtn.hidden = true; });
+          } catch (error) { notifyBtn.hidden = true; }
+        });
+      }
     }
 
     function loadServer(server) {
@@ -363,7 +653,7 @@
     }, 250);
 
     var channel = supabase.channel('jc-party-' + state.code, {
-      config: { broadcast: { self: false }, presence: { key: state.me.name + '-' + Math.random().toString(36).slice(2, 7) } }
+      config: { broadcast: { self: false }, presence: { key: state.me.key } }
     });
     state.channel = channel;
 
@@ -432,7 +722,7 @@
     channel.on('broadcast', { event: 'chat' }, function (message) {
       var payload = (message && message.payload) || {};
       if (!payload.text) return;
-      addMessage('chat', String(payload.name || 'ضيف').slice(0, 24), String(payload.text).slice(0, 400));
+      renderChat(payload, false);
     });
 
     channel.on('presence', { event: 'sync' }, function () {
@@ -443,7 +733,7 @@
 
     channel.subscribe(function (status) {
       if (status !== 'SUBSCRIBED') return;
-      channel.track({ name: state.me.name });
+      channel.track(trackMeta());
       announce();
       if (state.host) {
         controlsEl.hidden = false;
@@ -472,10 +762,40 @@
       event.preventDefault();
       var text = input.value.trim();
       if (!text) return;
-      channel.send({ type: 'broadcast', event: 'chat', payload: { name: state.me.name, text: text } });
-      addMessage('chat', state.me.name + ' (أنت)', text);
       input.value = '';
+      if (!isMentionAll(text)) { sendChat(text); return; }
+      // Who is a member can change at any moment, so the mention is built from
+      // presence at send time, after re-reading the signed-in state.
+      sessionUserId().then(function (uid) {
+        applyIdentity(uid);
+        sendChat(text);
+      });
     });
+
+    function sendChat(text) {
+      var payload = { name: state.me.name, text: String(text).slice(0, 400), at: Date.now(), from: state.me.uid || '' };
+      if (isMentionAll(payload.text)) {
+        if (!state.me.signedIn) {
+          addMessage('sys', '', 'المنشن للكل للأعضاء المسجلين بس، والرسالة اتبعتت عادي من غير منشن.');
+        } else {
+          var targets = mentionTargets();
+          var keys = [];
+          targets.forEach(function (person) {
+            person.keys.forEach(function (key) { if (keys.indexOf(key) < 0) keys.push(key); });
+          });
+          if (keys.length) {
+            payload.mention = {
+              keys: keys,
+              people: targets.map(function (person) { return { uid: person.uid, name: person.name }; })
+            };
+          } else {
+            addMessage('sys', '', 'مفيش أعضاء مسجلين في الغرفة دلوقتي، فالرسالة اتبعتت من غير منشن.');
+          }
+        }
+      }
+      channel.send({ type: 'broadcast', event: 'chat', payload: payload });
+      renderChat(payload, true);
+    }
 
     // Always render the title block: with no film it is what shows the host the
     // way to pick one.
@@ -487,6 +807,9 @@
     }
     renderClock();
     membersEl.textContent = '1 في الغرفة';
+    renderHint();
+    showFlag();
+    sessionUserId().then(applyIdentity);
 
     if (window.JCVip && window.JCVip.publicRows) {
       window.JCVip.publicRows().then(function (rows) {
