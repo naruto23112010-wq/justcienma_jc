@@ -336,7 +336,8 @@
       + '@keyframes jcRise{0%{bottom:-12%;opacity:0}24%{opacity:.95}100%{bottom:100%;opacity:0}}'
       /* frame box */
       + '.jc-frame{position:relative;display:inline-grid;place-items:center;aspect-ratio:1;isolation:isolate;'
-      + 'vertical-align:middle;max-width:100%;width:var(--fr-size,100%)}'
+      + 'vertical-align:middle;max-width:100%;width:var(--fr-size,100%);height:var(--fr-size,auto);'
+      + 'overflow:hidden;border-radius:50%}'
       + '.jc-frame>img,.jc-frame>.profile-monogram{position:relative;z-index:2;display:block!important;'
       + 'width:73%!important;height:73%!important;border-radius:50%!important;border:0!important;'
       + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important;'
@@ -516,11 +517,26 @@
     buildParticles(frame, wrap);
   }
 
+  function sizeWrap(wrap, avatar) {
+    var w = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || avatar.clientWidth || 0);
+    if (!w) return;
+    if (wrap.getAttribute('data-fr') !== String(w)) {
+      wrap.setAttribute('data-fr', String(w));
+      wrap.style.setProperty('--fr-size', w + 'px');
+    }
+  }
+
   function frameAvatar(avatar, frame) {
     if (!avatar || !avatar.parentNode) return;
     var wrap = avatar.closest ? avatar.closest('.jc-frame') : null;
     if (!wrap) {
-      var size = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || 64);
+      /* measure before wrapping: once the avatar is inside the frame its width
+       * follows the frame, so measuring later would feed back on itself */
+      var size = Math.round(avatar.getBoundingClientRect().width || avatar.offsetWidth || avatar.clientWidth || 0);
+      if (!size) {
+        var host = avatar.parentElement;
+        size = Math.round((host && (host.getBoundingClientRect().width || host.offsetWidth)) || 64);
+      }
       wrap = document.createElement('span');
       wrap.className = 'jc-frame';
       wrap.style.setProperty('--fr-size', size + 'px');

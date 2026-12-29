@@ -3,7 +3,7 @@
   "src": "image-08f41384.jpg",
   "hole": 0.74,
   "photo": 70,
-  "glow": "#ededed",
+  "glow": "#eeeeee",
   "sparkles": [
    [
     51.0,
@@ -22,7 +22,7 @@
     35.4
    ]
   ],
-  "kb": 92
+  "kb": 88
  },
  "ringglow": {
   "src": "image-804f712b.jpg",
@@ -72,13 +72,13 @@
     20.8
    ]
   ],
-  "kb": 68
+  "kb": 66
  },
  "bowheart": {
   "src": "image-2c05d68d.jpg",
   "hole": 0.695,
   "photo": 66,
-  "glow": "#fcfcfc",
+  "glow": "#fdfdfd",
   "sparkles": [
    [
     74.0,
@@ -97,7 +97,7 @@
     43.8
    ]
   ],
-  "kb": 101
+  "kb": 99
  },
  "retro": {
   "src": "image-9e57c23e.jpg",
@@ -122,7 +122,7 @@
     8.3
    ]
   ],
-  "kb": 93
+  "kb": 90
  },
  "lion": {
   "src": "image-6d03d32c.jpg",
@@ -164,7 +164,7 @@
     2.1
    ],
    [
-    69.8,
+    68.8,
     6.2
    ],
    [
@@ -172,7 +172,7 @@
     7.3
    ]
   ],
-  "kb": 92
+  "kb": 89
  },
  "filigree": {
   "src": "image-1c66cf16.jpg",
@@ -222,7 +222,7 @@
     10.4
    ]
   ],
-  "kb": 67
+  "kb": 66
  },
  "ice": {
   "src": "image-6604121c.jpg",
@@ -328,26 +328,26 @@
   "src": "image-77e15f74.jpg",
   "hole": 0.461,
   "photo": 56,
-  "glow": "#fcfdfd",
+  "glow": "#fdfdfe",
   "sparkles": [
    [
-    52.1,
+    43.8,
     3.1
    ],
    [
-    34.4,
-    5.2
+    58.3,
+    4.2
    ],
    [
-    20.8,
-    12.5
+    29.2,
+    7.3
    ],
    [
     79.2,
     13.5
    ]
   ],
-  "kb": 74
+  "kb": 73
  },
  "ink": {
   "src": "image-2e6586fe.jpg",
@@ -356,23 +356,23 @@
   "glow": "#ffffff",
   "sparkles": [
    [
+    11.5,
+    47.9
+   ],
+   [
     88.5,
     47.9
    ],
    [
-    12.5,
-    59.4
+    10.4,
+    61.5
    ],
    [
     86.5,
     61.5
-   ],
-   [
-    15.6,
-    72.9
    ]
   ],
-  "kb": 137
+  "kb": 129
  },
  "phoenixred": {
   "src": "image-6d92bc7f.jpg",
