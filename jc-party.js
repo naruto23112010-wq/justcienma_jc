@@ -76,6 +76,8 @@
       + '.jcparty-chat{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:8px;min-width:0;'
       + 'border:1px solid var(--p-line);border-radius:12px;padding:10px;background:rgba(4,7,14,.55);transition:border-color .2s}'
       + '.jcparty-chat h3{margin:0;font-size:.82rem;color:#c7d5ea;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}'
+      + '.jcparty-chat h3{grid-row:1}.jcparty-flag{grid-row:2}.jcparty-messages{grid-row:3}'
+      + '.jcparty-form{grid-row:4}.jcparty-hint{grid-row:5}'
       + '.jcparty-chat.alert{border-color:rgba(251,191,36,.65);box-shadow:0 0 0 2px rgba(251,191,36,.18)}'
       + '.jcparty-unread{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;'
       + 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;font-size:.62rem;font-weight:900}'
