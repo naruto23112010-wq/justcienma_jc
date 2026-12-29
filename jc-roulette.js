@@ -83,6 +83,26 @@
       if (button) { button.disabled = false; button.textContent = '🎲 اختارلي فيلم'; }
     }
   }
-  function boot() { if ($('roulette-spin')) $('roulette-spin').addEventListener('click', pick); }
+  async function boot() {
+    var button = $('roulette-spin');
+    var select = $('roulette-mood');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      var status = window.JCVip && window.JCVip.status ? await window.JCVip.status() : null;
+      if (!status || !status.vip) {
+        if (select) select.disabled = true;
+        var gate = $('roulette-gate'); if (gate) gate.style.display = 'block';
+        setStatus('الميزة دي متاحة لأعضاء VIP بس.');
+        return;
+      }
+      button.disabled = false;
+      button.addEventListener('click', pick);
+      setStatus('اختار مزاجك واضغط الزر عشان نبدأ.');
+    } catch (error) {
+      var locked = $('roulette-gate'); if (locked) locked.style.display = 'block';
+      setStatus('مش قادر أتحقق من عضوية VIP دلوقتي. جرّب بعد شوية.');
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
