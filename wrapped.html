@@ -205,7 +205,7 @@
   document.getElementById('tab-month').onclick=function(){selectMode('month');};
   document.getElementById('tab-all').onclick=function(){selectMode('all');};
   if(window.JCVip&&typeof window.JCVip.status==='function'){
-    window.JCVip.status().then(function(status){vipAccess=Boolean(status&&status.vip);var tab=document.getElementById('tab-all');if(tab&&!vipAccess)tab.textContent='👑 كل الوقت';})
+    window.JCVip.status().then(function(status){vipAccess=Boolean(status&&status.vip);var tab=document.getElementById('tab-all');if(tab&&!vipAccess)tab.textContent='👑 كل الوقت';var gate=document.getElementById('wrapped-vip-gate');if(gate&&!vipAccess&&gate.firstChild)gate.firstChild.textContent='ملخص كل الوقت ميزة VIP. اشترك عشان تشوف إحصائياتك من أول يوم استخدمت فيه JustCinema. ';})
       .catch(function(){vipAccess=false;});
   }else{vipAccess=false;}
   document.getElementById('wrapped-share').onclick=function(){var btn=this;var label=btn.textContent;btn.textContent='بنجهز الكارت...';
