@@ -283,6 +283,12 @@ img,video,iframe{max-width:100%}
 .jc-server-group-head .jc-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
 .jc-server-group-note{margin:3px 15px 9px 0;font-size:.66rem;font-weight:600;color:var(--muted);line-height:1.45}
 .jc-server-group-note.jc-vip-note{color:var(--gold);font-weight:800;margin-bottom:0}
+.jc-server-group .btn.jc-vip-locked{opacity:.62;border-color:rgba(255,209,102,.5);color:#ffd166;cursor:pointer}
+.jc-server-group .btn.jc-vip-locked:hover,.jc-server-group .btn.jc-vip-locked:focus-visible{opacity:.85;border-color:rgba(255,209,102,.85)}
+.jc-server-group .btn.jc-vip-locked.active{opacity:.7}
+.jc-vip-tag{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:4px;
+  padding:1px 5px;border-radius:6px;background:linear-gradient(135deg,#ffd166,#e0a92e);color:#2a1b00;
+  font-size:.55rem;font-weight:900;line-height:1.6;letter-spacing:.02em}
 .jc-server-group-ads{border-color:rgba(250,204,21,.3);background:linear-gradient(180deg,rgba(250,204,21,.07),rgba(10,21,40,.5))}
 .jc-server-group-ads .jc-server-group-head{color:var(--gold)}
 .jc-server-group-ads .jc-server-group-head .jc-dot{background:var(--gold);box-shadow:0 0 0 3px rgba(250,204,21,.16)}
@@ -378,7 +384,7 @@ img,video,iframe{max-width:100%}
       <div class="jc-server-group">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات بدون نوافذ أو تحويل</span></div>
         <div class="jc-server-group-note">بنمنع فتح تاب إعلان أو تحويل الصفحة. الإعلانات اللي جوّه المشغّل من مزوّده ومش بنتحكم فيها.</div>
-        <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>فيه سيرفرات إضافية في المجموعة دي لأعضاء VIP.</div>
+        <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>المجاني بيفتح سيرفرين إعلانات بس. السيرفرات اللي عليها شارة VIP بتحتاج اشتراك — دوس عليها تشوف الخطط.</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
@@ -580,17 +586,18 @@ function nextServerAfter(server, skip) {
 const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 
 /* ---- سيرفرات VIP ----
-   السيرفرات النظيفة مش كلها للكل: الزائر العادي بيشوف أول اتنين، والـ VIP بيشوف
-   الستة. القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
+   المجاني بيفتح أول سيرفرين إعلانات بس، والـ VIP بيفتح كل السيرفرات (النظيفة
+   والإعلانات). القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
    والاختيار نفسه بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
 const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
-// The two clean servers a visitor without VIP keeps, in the order he named them.
-const FREE_CLEAN_SERVERS = ["vidnest", "vidnext"];
+// A visitor without VIP keeps the first two ad servers and nothing else; every
+// other server, clean or ad, is VIP-only and shows a VIP badge.
+const FREE_SERVERS = ["vidzee", "vidapi"];
 const ALL_SERVERS = CLEAN_SERVERS.concat(AD_SERVERS);
 
 let vipStatus = "pending";
-let allowedServers = FREE_CLEAN_SERVERS.concat(AD_SERVERS);
+let allowedServers = FREE_SERVERS.slice();
 
 function serverAllowed(server) {
   return allowedServers.includes(server);
@@ -611,13 +618,19 @@ function firstAllowedKidsServer() {
 // is signed out, offline, or refused by the RPC keeps the free server list.
 async function resolveServerAccess() {
   vipStatus = "free";
-  allowedServers = FREE_CLEAN_SERVERS.concat(AD_SERVERS);
+  allowedServers = FREE_SERVERS.slice();
   // The free list is already in place, so a slow or failed check can never hold
   // the page up or leave a visitor with no servers.
   try {
     await Promise.race([detectVip(), new Promise(resolve => setTimeout(resolve, 4000))]);
   } catch (error) {
     console.warn("VIP check failed:", error && error.message ? error.message : error);
+  }
+  // A kids profile must never land on an ad server: if the plan leaves no clean
+  // server allowed, the clean list is what it gets.
+  if (isKidsProfile()) {
+    const clean = KIDS_SERVERS.filter(id => allowedServers.includes(id));
+    if (!clean.length) allowedServers = KIDS_SERVERS.slice();
   }
 }
 
@@ -1273,12 +1286,29 @@ function configureServerUI() {
 
   serverButtons.forEach(button => {
     const locked = !serverAllowed(button.dataset.server);
-    const hideButton = locked || (kids && !KIDS_SERVERS.includes(button.dataset.server));
+    // A locked server stays on screen with its VIP badge; a kids profile only
+    // ever sees the clean servers, so there the locked ones are hidden.
+    const hideButton = kids && !KIDS_SERVERS.includes(button.dataset.server);
     button.hidden = hideButton;
     button.style.setProperty("display", hideButton ? "none" : "", "important");
     button.setAttribute("aria-hidden", hideButton ? "true" : "false");
     button.tabIndex = hideButton ? -1 : 0;
-    button.classList.toggle("jc-vip-locked", locked);
+    button.classList.toggle("jc-vip-locked", locked && !kids);
+    let tag = button.querySelector(".jc-vip-tag");
+    if (locked && !kids) {
+      if (!tag) {
+        tag = document.createElement("span");
+        tag.className = "jc-vip-tag";
+        tag.textContent = "VIP";
+        button.appendChild(tag);
+      }
+      button.setAttribute("data-vip-locked", "1");
+      button.title = "سيرفر VIP — افتحه بالاشتراك";
+      button.setAttribute("aria-label", (button.textContent || "").replace("VIP", "").trim() + " — سيرفر VIP يحتاج اشتراك");
+    } else {
+      if (tag) tag.remove();
+      button.removeAttribute("data-vip-locked");
+    }
   });
 
   const vipNote = document.getElementById("jc-vip-note");
@@ -1370,6 +1400,12 @@ document.getElementById("retry-player").addEventListener("click", () => {
 
 document.querySelectorAll("[data-server]").forEach(button => {
   button.addEventListener("click", () => {
+    // a VIP-only server is a door to the plans page, never a player
+    if (!serverAllowed(button.dataset.server)) {
+      showToast("السيرفر ده لأعضاء VIP — بنوديك على الاشتراك");
+      window.location.href = "subscribe.html";
+      return;
+    }
     rememberServer(button.dataset.server);
     selectServer(button.dataset.server);
   });
