@@ -384,7 +384,7 @@ img,video,iframe{max-width:100%}
       <div class="jc-server-group">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات بدون نوافذ أو تحويل</span></div>
         <div class="jc-server-group-note">بنمنع فتح تاب إعلان أو تحويل الصفحة. الإعلانات اللي جوّه المشغّل من مزوّده ومش بنتحكم فيها.</div>
-        <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>المجاني بيفتح سيرفرين إعلانات بس. السيرفرات اللي عليها شارة VIP بتحتاج اشتراك — دوس عليها تشوف الخطط.</div>
+        <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>المجاني بيفتح ٤ سيرفرات (اتنين من غير نوافذ واتنين ممكن يفتحوا نوافذ). الباقي عليه شارة VIP — دوس عليه تشوف الخطط.</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrift" title="سيرفر خارجي"><span>VidRift</span></button>
@@ -586,14 +586,15 @@ function nextServerAfter(server, skip) {
 const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 
 /* ---- سيرفرات VIP ----
-   المجاني بيفتح أول سيرفرين إعلانات بس، والـ VIP بيفتح كل السيرفرات (النظيفة
-   والإعلانات). القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
+   المجاني بيفتح أربع سيرفرات (اتنين نظيفين واتنين إعلانات)، والـ VIP بيفتح كل
+   السيرفرات. القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
    والاختيار نفسه بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
 const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
-// A visitor without VIP keeps the first two ad servers and nothing else; every
-// other server, clean or ad, is VIP-only and shows a VIP badge.
-const FREE_SERVERS = ["vidzee", "vidapi"];
+// A visitor without VIP keeps four servers: two clean ones and two that may open
+// popups. They are the four with the documented weaknesses (slowest first frame,
+// ad risk inside the player, undocumented ad policy); everything else is VIP-only.
+const FREE_SERVERS = ["vidora", "vidnext", "vidapi", "vidy"];
 const ALL_SERVERS = CLEAN_SERVERS.concat(AD_SERVERS);
 
 let vipStatus = "pending";
