@@ -161,10 +161,40 @@
     }).catch(function () { return null; });
   }
 
+  /* A cold load can ask for the session before the client has restored it from
+     storage. Answering "no session" then would show an empty page to a VIP who
+     does have lists, so wait briefly for the sign-in to land. */
+  function settledUser(supabase) {
+    return sessionUser(supabase).then(function (user) {
+      if (user) return user;
+      return new Promise(function (resolve) {
+        var finished = false;
+        var timer = null;
+        var subscription = null;
+        function finish(found) {
+          if (finished) return;
+          finished = true;
+          if (timer) clearTimeout(timer);
+          try {
+            if (subscription && typeof subscription.unsubscribe === 'function') subscription.unsubscribe();
+          } catch (e) { /* ignore */ }
+          resolve(found);
+        }
+        timer = setTimeout(function () { finish(null); }, 1500);
+        try {
+          var listening = supabase.auth.onAuthStateChange(function (event, session) {
+            if (session && session.user) finish(session.user);
+          });
+          subscription = listening && listening.data ? listening.data.subscription : null;
+        } catch (e) { finish(null); }
+      });
+    });
+  }
+
   function cloudRead() {
     var supabase = client();
     if (!supabase) return Promise.resolve({ state: 'off', doc: null, user: null });
-    return sessionUser(supabase).then(function (user) {
+    return settledUser(supabase).then(function (user) {
       if (!user) return { state: 'off', doc: null, user: null, signedOut: true };
       return resolveProfileId(supabase).then(function (profileId) {
         if (!profileId) return { state: 'off', doc: null, user: user };
