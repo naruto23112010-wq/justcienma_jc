@@ -398,11 +398,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.38,
    "hole": 0.466,
    "holeX": 0.499,
    "holeY": 0.518,
-   "animate": false
+   "animate": true
   },
   {
    "id": "phoenixred",
@@ -447,11 +447,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.34,
    "hole": 0.714,
    "holeX": 0.516,
    "holeY": 0.498,
-   "animate": false
+   "animate": true
   },
   {
    "id": "ink",
@@ -467,7 +467,7 @@
    "hole": 0.614,
    "holeX": 0.508,
    "holeY": 0.462,
-   "animate": false
+   "animate": true
   },
   {
    "id": "floral",
@@ -483,7 +483,7 @@
    "hole": 0.906,
    "holeX": 0.48,
    "holeY": 0.532,
-   "animate": false
+   "animate": true
   },
   {
    "id": "bowheart",
@@ -499,7 +499,7 @@
    "hole": 0.77,
    "holeX": 0.5,
    "holeY": 0.5,
-   "animate": false
+   "animate": true
   },
   {
    "id": "filigree",
@@ -544,11 +544,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.34,
    "hole": 0.688,
    "holeX": 0.5,
    "holeY": 0.5,
-   "animate": false
+   "animate": true
   },
   {
    "id": "firedragon",
@@ -593,11 +593,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.34,
    "hole": 0.624,
    "holeX": 0.534,
    "holeY": 0.494,
-   "animate": false
+   "animate": true
   },
   {
    "id": "phoenixblue",
@@ -642,11 +642,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.32,
    "hole": 0.628,
    "holeX": 0.529,
    "holeY": 0.501,
-   "animate": false
+   "animate": true
   },
   {
    "id": "ringglow",
@@ -691,11 +691,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.36,
    "hole": 0.766,
    "holeX": 0.505,
    "holeY": 0.501,
-   "animate": false
+   "animate": true
   },
   {
    "id": "retro",
@@ -711,7 +711,7 @@
    "hole": 0.446,
    "holeX": 0.5,
    "holeY": 0.5,
-   "animate": false
+   "animate": true
   },
   {
    "id": "suits",
@@ -727,7 +727,7 @@
    "hole": 0.446,
    "holeX": 0.5,
    "holeY": 0.5,
-   "animate": false
+   "animate": true
   },
   {
    "id": "cloud",
@@ -743,7 +743,7 @@
    "hole": 0.446,
    "holeX": 0.5,
    "holeY": 0.5,
-   "animate": false
+   "animate": true
   },
   {
    "id": "ice",
@@ -788,11 +788,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.34,
    "hole": 0.572,
    "holeX": 0.493,
    "holeY": 0.508,
-   "animate": false
+   "animate": true
   },
   {
    "id": "smoke",
@@ -837,11 +837,11 @@
      "delay": 1.35
     }
    ],
-   "halo": 0.55,
+   "halo": 0.3,
    "hole": 0.596,
    "holeX": 0.509,
    "holeY": 0.489,
-   "animate": false
+   "animate": true
   },
   {
    "id": "glitter",
@@ -857,7 +857,7 @@
    "hole": 0.7,
    "holeX": 0.5,
    "holeY": 0.45,
-   "animate": false
+   "animate": true
   }
  ]
 }

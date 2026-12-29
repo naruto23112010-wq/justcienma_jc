@@ -10,7 +10,7 @@
   'use strict';
 
   var KEY = 'jc_frames_v1';
-  var MANIFEST_URL = 'frames/manifest.json?v=7';
+  var MANIFEST_URL = 'frames/manifest.json?v=8';
   var GLYPHS = { star: '✦', flake: '❄', flame: '✹', heart: '♥', petal: '' };
   var STYLE_ID = 'jc-frames-style';
   var PANEL_ID = 'jc-frames-panel';
@@ -457,6 +457,13 @@
   /* Supplied artwork mode: a transparent PNG ring behind the photo, with the
    * animation layer (glow pulse, ornament sprites, particles) on top. Falls
    * back to the drawn SVG ring if the artwork fails to load. */
+  function rgbaOf(hex, a) {
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return 'rgba(255,255,255,' + a + ')';
+    var n = parseInt(m[1], 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(2) + ')';
+  }
+
   function buildArt(frame, wrap) {
     var pic = document.createElement('picture');
     pic.className = 'jc-bandwrap';
@@ -476,22 +483,14 @@
     pic.appendChild(src);
     pic.appendChild(im);
     wrap.insertBefore(pic, wrap.firstChild);
-    var haloA = (typeof frame.halo === 'number') ? frame.halo : null;
+    /* the halo follows the artwork's own silhouette: a tight drop shadow on the
+     * artwork itself, not a soft bloom behind it, and nothing at all on the
+     * white line-art frames where any glow reads as a white wash */
+    var haloA = (typeof frame.halo === 'number') ? frame.halo : 0.3;
     if (frame.animate === false) haloA = 0;
-    if (frame.glow && haloA !== 0) {
-      var halo = document.createElement('span');
-      halo.className = 'jc-glowpulse';
-      halo.style.setProperty('--fr-glow', frame.glow);
-      if (haloA !== null) {
-        halo.style.opacity = String(haloA);
-      } else {
-        var m = /^#([0-9a-f]{6})$/i.exec(String(frame.glow));
-        if (m) {
-          var rr = parseInt(m[1].slice(0, 2), 16), gg = parseInt(m[1].slice(2, 4), 16), bb = parseInt(m[1].slice(4, 6), 16);
-          if (Math.min(rr, gg, bb) > 200) halo.style.opacity = '0.3';
-        }
-      }
-      wrap.insertBefore(halo, wrap.firstChild);
+    if (frame.glow && haloA > 0) {
+      im.style.filter = 'drop-shadow(0 0 2px ' + rgbaOf(frame.glow, haloA)
+        + ') drop-shadow(0 0 6px ' + rgbaOf(frame.glow, haloA * 0.55) + ')';
     }
   }
 
