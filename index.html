@@ -1129,6 +1129,8 @@ html { overflow-x: clip !important; }
     }
 
     document.getElementById('account-btn').onclick = () => { authOverlay.classList.add('open'); showAuthMessage(''); };
+    // A link from another page (my-profiles.html#login) opens the same window.
+    if (location.hash === '#login') { authOverlay.classList.add('open'); showAuthMessage(''); }
     document.getElementById('auth-close').onclick = () => authOverlay.classList.remove('open');
     authOverlay.onclick = (e) => { if (e.target === authOverlay) authOverlay.classList.remove('open'); };
     document.getElementById('auth-facebook').onclick = async () => {
