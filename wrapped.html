@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cinema Wrapped — JustCinema</title>
+<style>
+  :root{--bg:#07080d;--card:#12151f;--border:rgba(255,255,255,.12);--text:#f4f6fb;--muted:#93a0b5;--gold:#fbbf24;--red:#e50914}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 20% 0%,rgba(229,9,20,.18),transparent 55%),var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:90px}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 12px}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+  .head a{color:var(--muted);text-decoration:none;font-weight:800;font-size:.82rem}
+  .head strong{font-size:1rem}
+  h1{font-size:1.25rem;margin:6px 0 4px}
+  .sub{color:var(--muted);font-size:.8rem;margin:0 0 14px;line-height:1.6}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);
+    color:var(--text);font:900 .82rem system-ui,Tahoma,sans-serif;cursor:pointer}
+  .tabs button[aria-selected="true"]{border-color:var(--gold);background:rgba(251,191,36,.16);color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:12px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.03)}
+  .stat b{display:block;font-size:1.3rem;font-weight:900;line-height:1.2}
+  .stat small{display:block;margin-top:3px;font-size:.7rem;font-weight:700;color:var(--muted)}
+  .stat.wide{grid-column:1/-1}
+  .share{margin-top:14px;width:100%;padding:13px;border-radius:13px;border:1px solid rgba(251,191,36,.7);
+    background:linear-gradient(135deg,#fbbf24,#e0a92e);color:#1a1205;font:900 .9rem system-ui,Tahoma,sans-serif;cursor:pointer}
+  .empty{padding:16px;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:.84rem;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <a href="profiles.html#history">→ رجوع للسجل</a>
+    <strong>JustCinema</strong>
+  </div>
+  <h1>🎬 Cinema Wrapped</h1>
+  <p class="sub">ملخص مشاهدة من سجل البروفايل النشط على الجهاز ده. اختار السنة أو الشهر.</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-year" aria-selected="true">السنة</button>
+    <button type="button" role="tab" id="tab-month" aria-selected="false">الشهر</button>
+  </div>
+  <div class="grid" id="wrapped-grid"><div class="empty">بنجمع أرقامك...</div></div>
+  <button class="share" id="wrapped-share" type="button">📸 نزّل كارت الملخص</button>
+</div>
+<script>
+(function(){
+  'use strict';
+  var API_KEY='6610f3cb9a6526be075db072322f7f9d';
+  var IMG='https://image.tmdb.org/t/p/w200';
+  var CACHE='jc_wrapped_detail_v1';
+  var mode='year';
+
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function activeName(){try{var a=JSON.parse(localStorage.getItem('ac_active_profile_v1')||'null');if(a&&a.name)return String(a.name);}catch(e){}return 'Adham';}
+  function items(){
+    var key='adham_saved_'+activeName();
+    try{var list=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(list)?list:[];}catch(e){return [];}
+  }
+  function cache(){try{return JSON.parse(localStorage.getItem(CACHE)||'{}')||{};}catch(e){return {};}}
+  function saveCache(c){try{localStorage.setItem(CACHE,JSON.stringify(c));}catch(e){}}
+  function detail(item){
+    var c=cache(),k=String(item.media_type||'movie')+':'+String(item.id);
+    if(c[k]&&c[k].at>Date.now()-7*864e5)return Promise.resolve(c[k]);
+    var type=['movie','tv'].indexOf(item.media_type)>=0?item.media_type:'movie';
+    return fetch('https://api.themoviedb.org/3/'+type+'/'+encodeURIComponent(item.id)+'?api_key='+API_KEY+'&language=ar-SA')
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){if(!d)return null;var out={at:Date.now(),year:String(d.release_date||d.first_air_date||'').slice(0,4),
+        genres:(d.genres||[]).map(function(g){return g.name;}).slice(0,2),poster:d.poster_path||item.poster_path||''};
+        c[k]=out;saveCache(c);return out;})
+      .catch(function(){return null;});
+  }
+  function inPeriod(item,now){
+    var t=Number(item.updatedAt)||0;if(!t)return false;
+    var d=new Date(t);
+    if(mode==='year')return d.getFullYear()===now.getFullYear();
+    return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  }
+  function top(map,n){return Object.keys(map).map(function(k){return [k,map[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,n);}
+
+  function compute(list){
+    var now=new Date();
+    var period=list.filter(function(i){return inPeriod(i,now);});
+    return Promise.all(period.slice(0,40).map(detail)).then(function(details){
+      var genres={},years={},months={};
+      details.forEach(function(d){if(!d)return;
+        (d.genres||[]).forEach(function(g){genres[g]=(genres[g]||0)+1;});
+        if(d.year)years[d.year]=(years[d.year]||0)+1;});
+      period.forEach(function(i){var d=new Date(Number(i.updatedAt)||0);
+        if(!isNaN(d.getTime())){var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months[key]=(months[key]||0)+1;}});
+      var monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      var topMonth=top(months,1)[0];
+      var monthLabel=topMonth?monthNames[Number(topMonth[0].split('-')[1])-1]+' '+topMonth[0].split('-')[0]:'—';
+      return {
+        count:period.length,
+        watched:period.filter(function(i){return i.watched;}).length,
+        genres:top(genres,3),
+        years:top(years,3),
+        monthLabel:monthLabel,
+        monthCount:topMonth?topMonth[1]:0,
+        period:mode==='year'?String(now.getFullYear()):monthNames[now.getMonth()]+' '+now.getFullYear()
+      };
+    });
+  }
+
+  function card(value,label,wide){return '<div class="stat'+(wide?' wide':'')+'"><b>'+esc(value)+'</b><small>'+esc(label)+'</small></div>';}
+
+  function render(){
+    var host=document.getElementById('wrapped-grid');
+    var list=items();
+    if(!list.length){host.innerHTML='<div class="empty">لسه مفيش سجل مشاهدة على البروفايل ده. شوف كام فيلم وارجع.</div>';return Promise.resolve(null);}
+    return compute(list).then(function(s){
+      if(!s||!s.count){host.innerHTML='<div class="empty">مفيش حاجة في '+esc(mode==='year'?'السنة دي':'الشهر ده')+' لحد دلوقتي. جرّب الفترة التانية.</div>';return s;}
+      host.innerHTML=[
+        card(s.count,'عمل في '+s.period),
+        card(s.watched,'علّمت إنك شاهدته'),
+        card(s.genres.length?s.genres[0][0]:'—','النوع الأول',true),
+        card(s.genres.length>1?s.genres.slice(1).map(function(g){return g[0];}).join(' · '):'—','أنواع تانية',true),
+        card(s.years.length?s.years.map(function(y){return y[0];}).join(' · '):'—','سنين الإنتاج',true),
+        card(s.monthLabel,'أكتر شهر اتفرجت فيه',true)
+      ].join('');
+      return s;
+    });
+  }
+
+  function share(summary){
+    var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+    var ctx=c.getContext('2d');
+    var bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#150a0c');bg.addColorStop(.5,'#1c1020');bg.addColorStop(1,'#07080d');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';ctx.direction='rtl';
+    ctx.fillStyle='#fbbf24';ctx.font='900 54px system-ui,Tahoma,sans-serif';
+    ctx.fillText('Cinema Wrapped',W/2,150);
+    ctx.fillStyle='#fff';ctx.font='900 92px system-ui,Tahoma,sans-serif';
+    ctx.fillText(summary.count+' عمل',W/2,300);
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='700 40px system-ui,Tahoma,sans-serif';
+    ctx.fillText(summary.period,W/2,360);
+    var lines=[
+      ['النوع الأول',summary.genres.length?summary.genres[0][0]:'—'],
+      ['سنين الإنتاج',summary.years.length?summary.years.map(function(y){return y[0];}).join(' · '):'—'],
+      ['أكتر شهر',summary.monthLabel]
+    ];
+    lines.forEach(function(line,i){
+      var y=520+i*170;
+      ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(90,y,W-180,130);
+      ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;ctx.strokeRect(90,y,W-180,130);
+      ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='700 32px system-ui,Tahoma,sans-serif';ctx.fillText(line[0],W/2,y+48);
+      ctx.fillStyle='#fff';ctx.font='900 46px system-ui,Tahoma,sans-serif';ctx.fillText(String(line[1]),W/2,y+104);
+    });
+    ctx.fillStyle='#fff';ctx.font='900 44px system-ui,Tahoma,sans-serif';ctx.fillText('JustCinema',W/2,H-120);
+    ctx.fillStyle='rgba(148,163,184,.95)';ctx.font='700 32px system-ui,Tahoma,sans-serif';ctx.fillText('justcienmajc.vercel.app',W/2,H-72);
+    c.toBlob(function(blob){
+      if(!blob)return;
+      var name='justcinema-wrapped.png';
+      var file=null;try{file=new File([blob],name,{type:'image/png'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Cinema Wrapped'}).catch(function(){dl(blob,name);});}
+      else dl(blob,name);
+    },'image/png',0.95);
+  }
+  function dl(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
+
+  document.getElementById('tab-year').onclick=function(){mode='year';this.setAttribute('aria-selected','true');document.getElementById('tab-month').setAttribute('aria-selected','false');render();};
+  document.getElementById('tab-month').onclick=function(){mode='month';this.setAttribute('aria-selected','true');document.getElementById('tab-year').setAttribute('aria-selected','false');render();};
+  document.getElementById('wrapped-share').onclick=function(){var btn=this;var label=btn.textContent;btn.textContent='بنجهز الكارت...';
+    render().then(function(s){if(!s||!s.count){btn.textContent='مفيش بيانات تنزّل';setTimeout(function(){btn.textContent=label;},1500);return;}share(s);btn.textContent=label;}).catch(function(){btn.textContent=label;});};
+  render();
+})();
+</script>
+</body>
+</html>

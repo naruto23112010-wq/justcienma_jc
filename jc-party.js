@@ -18,9 +18,9 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
 
-  /* Keep in step with watch.html: the two clean servers a visitor without VIP
-     keeps, and the ad servers everyone has. */
-  var FREE_SERVERS = ['vidnest', 'vidnext', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
+  /* Keep in step with watch.html: the free tier keeps exactly these four
+     servers (two clean, two that may open popups) and a VIP gets all twelve. */
+  var FREE_SERVERS = ['vidora', 'vidnext', 'vidapi', 'vidy'];
   var VIP_SERVERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
   var SERVER_LABELS = {
     cinezo: 'Cinezo', vidrift: 'VidRift', anyembed: 'AnyEmbed', vidnest: 'VidNest',
