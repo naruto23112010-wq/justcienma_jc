@@ -9,6 +9,9 @@
   'use strict';
 
   var IMG = 'https://image.tmdb.org/t/p/w185';
+  var TMDB = 'https://api.themoviedb.org/3';
+  var TMDB_KEY = '6610f3cb9a6526be075db072322f7f9d';
+  var POSTER_CACHE = 'jc_poster_v1';
   var MAX_CARDS = 6;
   var SERVER_LABELS = {
     cinezo: 'Cinezo', vidrift: 'VidRift', anyembed: 'AnyEmbed', vidnest: 'VidNest',
@@ -67,10 +70,53 @@
     return url;
   }
 
+  /* A stored title can arrive with no poster path, with a bare path, or with a
+     whole URL already in it - each of those used to end up as a blank box. The
+     rail now always renders something: a real poster when the path is usable,
+     and a titled tile when it is not. */
+  function posterUrl(item) {
+    var raw = String((item && (item.poster_path || item.poster || item.img || item.image)) || '').trim();
+    if (!raw) {
+      try {
+        var cached = JSON.parse(localStorage.getItem(POSTER_CACHE) || '{}') || {};
+        raw = String(cached[mediaKey(item)] || '').trim();
+      } catch (error) { raw = ''; }
+    }
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return IMG + (raw.charAt(0) === '/' ? raw : '/' + raw);
+  }
+
+  function initials(title) {
+    var words = String(title || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '؟';
+    if (words.length === 1) return words[0].slice(0, 2);
+    return (words[0].charAt(0) + words[1].charAt(0));
+  }
+
+  function tile(title) {
+    return '<div class="jc-resume-poster jc-resume-fb" aria-hidden="true"><span>' + esc(initials(title)) + '</span></div>';
+  }
+
+  /* A poster that cannot load leaves the same blank box as a missing path, so
+     a broken image becomes the titled tile too. It is exposed on window because
+     the markup carries it as an inline onerror: a cached failure fires before
+     any listener attached after the render could hear it. */
+  window.JC_RESUME_FB = function (image) {
+    if (!image || !image.parentNode) return;
+    var holder = document.createElement('div');
+    holder.className = 'jc-resume-poster jc-resume-fb';
+    holder.setAttribute('aria-hidden', 'true');
+    holder.innerHTML = '<span>' + esc(initials(image.getAttribute('data-fb') || image.getAttribute('alt') || '')) + '</span>';
+    image.parentNode.replaceChild(holder, image);
+  };
+
   function card(item, server, position, progress) {
-    var poster = item.poster_path
-      ? '<img src="' + IMG + esc(item.poster_path) + '" alt="" loading="lazy">'
-      : '<div class="jc-resume-poster" aria-hidden="true"></div>';
+    var url = posterUrl(item);
+    var poster = url
+      ? '<img src="' + esc(url) + '" alt="" data-fb="' + esc(item.title || item.name || '') + '"'
+        + ' onerror="if(window.JC_RESUME_FB)window.JC_RESUME_FB(this)">'
+      : tile(item.title || item.name || '');
     var bits = [];
     if (server && SERVER_LABELS[server]) bits.push('آخر سيرفر: ' + SERVER_LABELS[server]);
     if (position > 5) bits.push('وقفت عند ' + clock(position));
@@ -93,7 +139,11 @@
     element.textContent = ''
       + '.jc-resume-bar{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin:0 0 10px;overflow:hidden}'
       + '.jc-resume-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#8b5cf6,#67e8f9)}'
-      + '.jc-resume-card.is-last{border-color:rgba(103,232,249,.4);background:rgba(103,232,249,.07)}';
+      + '.jc-resume-card.is-last{border-color:rgba(103,232,249,.4);background:rgba(103,232,249,.07)}'
+      + '.jc-resume-fb{display:grid!important;place-items:center;text-align:center;padding:4px;'
+      + 'background:linear-gradient(150deg,#312e5f,#17172d)!important;color:#c7d2fe;font-weight:950;'
+      + 'font-size:.82rem;line-height:1.1;letter-spacing:.5px}'
+      + '.jc-resume-fb span{display:block;max-width:100%;overflow:hidden}';
     (document.head || document.documentElement).appendChild(element);
   }
 
@@ -152,6 +202,82 @@
       return entry.isLast ? html.replace('jc-resume-card', 'jc-resume-card is-last') : html;
     }).join('');
     section.hidden = false;
+
+    var cards = rail.querySelectorAll('.jc-resume-card');
+    items.forEach(function (entry, index) {
+      var element = cards[index];
+      if (!element) return;
+      var image = element.querySelector('img');
+      if (image) {
+        image.addEventListener('error', function () { window.JC_RESUME_FB(image); });
+        if (image.complete && image.naturalWidth === 0) window.JC_RESUME_FB(image);
+        return;
+      }
+      heal(entry.item, element);
+    });
+
+    // One more look a moment later: a poster served from cache can report its
+    // failure before this code ran, and that must not leave a blank box.
+    window.setTimeout(function () {
+      rail.querySelectorAll('img').forEach(function (image) {
+        if (image.complete && image.naturalWidth === 0) window.JC_RESUME_FB(image);
+      });
+    }, 1200);
+  }
+
+  /* Nothing in the stored history carries a poster for older titles, so the
+     first time the rail shows one it asks TMDB for the poster and keeps it -
+     in the card, in the saved list and in a small cache - so the blank box
+     never comes back. */
+  function remember(item, path) {
+    try {
+      var cache = JSON.parse(localStorage.getItem(POSTER_CACHE) || '{}') || {};
+      cache[mediaKey(item)] = path;
+      localStorage.setItem(POSTER_CACHE, JSON.stringify(cache));
+    } catch (error) { /* private mode */ }
+    try {
+      var key = 'adham_saved_' + profileName();
+      var list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(list)) {
+        var touched = false;
+        list.forEach(function (row) {
+          if (row && String(row.id) === String(item.id) && String(row.media_type || 'movie') === String(item.media_type || 'movie')) {
+            if (!row.poster_path) { row.poster_path = path; touched = true; }
+          }
+        });
+        if (touched) localStorage.setItem(key, JSON.stringify(list));
+      }
+    } catch (error) { /* private mode */ }
+    try {
+      var lastKey = 'jc_last_watch_v1_' + profileName();
+      var last = JSON.parse(localStorage.getItem(lastKey) || 'null');
+      if (last && String(last.id) === String(item.id) && !last.poster) {
+        last.poster = path;
+        localStorage.setItem(lastKey, JSON.stringify(last));
+      }
+    } catch (error) { /* private mode */ }
+  }
+
+  function heal(item, element) {
+    if (!item || item.id == null || item.media_type === 'custom') return;
+    if (!window.fetch) return;
+    var kind = item.media_type === 'tv' ? 'tv' : 'movie';
+    fetch(TMDB + '/' + kind + '/' + encodeURIComponent(item.id) + '?api_key=' + TMDB_KEY)
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        var path = data && data.poster_path;
+        if (!path || !element.isConnected) return;
+        remember(item, path);
+        var slot = element.querySelector('.jc-resume-fb');
+        if (!slot) return;
+        var image = document.createElement('img');
+        image.src = IMG + path;
+        image.alt = '';
+        image.setAttribute('data-fb', item.title || item.name || '');
+        image.addEventListener('error', function () { window.JC_RESUME_FB(image); });
+        slot.replaceWith(image);
+      })
+      .catch(function () { /* offline: the tile stays */ });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
