@@ -1,4 +1,4 @@
--- New plan prices: 3 months 50 -> 55, 6 months 90 -> 110, 10 months 140 -> 160.
+-- New plan prices: 3 months 50 -> 55, 6 months 90 -> 110, 10 months 140 -> 175.
 -- Monthly stays 20. Points awards are untouched (10 / 25 / 45 / 50).
 --
 -- The ladder lived in three places and two of them disagreed with the page: the
@@ -14,7 +14,7 @@ alter table public.jc_subscription_grants add constraint jc_subscription_grants_
      (plan_code = 'monthly'    and list_price_egp = 20           and points_awarded = 10)
   or (plan_code = 'q3'         and list_price_egp in (50, 55)    and points_awarded = 25)
   or (plan_code = 'h6'         and list_price_egp in (90, 110)   and points_awarded = 45)
-  or (plan_code = 'm10'        and list_price_egp in (140, 160)  and points_awarded = any (array[50, 70]))
+  or (plan_code = 'm10'        and list_price_egp in (140, 175)  and points_awarded = any (array[50, 70]))
   or (plan_code = 'annual'     and list_price_egp = 240          and points_awarded = 50)
   or (plan_code = 'free_month' and list_price_egp = 0            and points_awarded = 0)
 );
@@ -32,7 +32,7 @@ alter table public.subscription_requests add constraint subscription_requests_am
      (plan = 'monthly' and amount_egp = 20)
   or (plan = 'q3'      and amount_egp = 55)
   or (plan = 'h6'      and amount_egp = 110)
-  or (plan = 'm10'     and amount_egp = 160)
+  or (plan = 'm10'     and amount_egp = 175)
   or (plan = 'annual'  and amount_egp = 240)
 );
 
@@ -79,7 +79,7 @@ begin
   elsif v_plan = 'h6' then
     v_price := 110; v_points := 45;  v_duration := interval '180 days';
   elsif v_plan = 'm10' then
-    v_price := 160; v_points := 50;  v_duration := interval '300 days';
+    v_price := 175; v_points := 50;  v_duration := interval '300 days';
   else
     -- The annual plan is retired: existing rows keep running, new grants cannot use it.
     return jsonb_build_object('ok', false, 'error', 'invalid_plan');
@@ -278,7 +278,7 @@ begin
   elsif v_plan = 'h6' then
     v_expected_amount := 110;
   elsif v_plan = 'm10' then
-    v_expected_amount := 160;
+    v_expected_amount := 175;
   elsif v_plan = 'annual' then
     v_expected_amount := 240;
   else
