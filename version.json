@@ -1,1 +1,4 @@
-{"v": "20261230-2355", "note": "build stamp; a tab that sees a newer value reloads itself"}
+{
+  "v": "20261231-0005",
+  "note": "build stamp; a tab that sees a newer value reloads itself"
+}
