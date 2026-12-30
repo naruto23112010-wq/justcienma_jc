@@ -1,20 +1,24 @@
 /* jc-overlays.js - keeps every fixed overlay panel over the viewport.
+
    Two things put a panel at the bottom of the page instead of over it:
 
    1. An ancestor that creates a containing block (transform, filter,
       backdrop-filter, perspective, contain, content-visibility or a
       will-change on one of those) becomes the box a position:fixed child is
       measured against, so the panel is placed inside that ancestor instead of
-      against the screen. This walks each panel's ancestors and, when one of
-      them is guilty, re-parents the panel to <body>, which removes the
+      against the screen. Each panel's ancestors are walked and, when one of
+      them is guilty, the panel is re-parented to <body>: that removes the
       containing block without touching the wrapper itself.
 
    2. A position:fixed element with no top/right/bottom/left at all falls back
-      to its static position, which is the end of the document. Any panel in
-      that state is given an explicit placement over the viewport.
+      to its static position, which is the end of the document - the panel
+      shows up at the bottom of the page. A fixed box belongs on the screen, so
+      any visible fixed panel sitting below the viewport is pinned back over
+      it: full-bleed panels cover the viewport, ordinary panels sit centred
+      under the top bar.
 
-   Runs on load, on anything added to the page, and shortly after a click
-   (panels are usually opened by one). */
+   Runs on load, on anything added to the page, on style/hidden/class changes
+   (that is how a panel is opened) and shortly after a click. */
 (function () {
   if (window.__jcOverlayGuard) return;
   window.__jcOverlayGuard = true;
@@ -23,7 +27,7 @@
     '#jc-ai-panel', '#jc-ai-launch', '#jc-theme-panel', '#jc-bell-panel',
     '#jc-add-to-list', '#jc-profile-gate', '#jc-music-control', '.jc-ai-launch-fallback',
     '.drawer-overlay', '.auth-overlay', '.jc-floating-nav', '.jc-back-top',
-    '.jc-nudge', '.jcparty-toast', '.jc-tr-veil', '.jc-bell-panel', '.jc-theme-panel',
+    '.jc-nudge', '.jcparty-toast', '.jc-tr-veil', '.jc-theme-panel', '.jc-bell-panel',
     '[role="dialog"]', '[aria-modal="true"]',
     '[class*="overlay"]', '[class*="modal"]', '[class*="popup"]', '[class*="drawer"]',
     '[class*="sheet"]', '[class*="panel"]', '[class*="toast"]', '[id^="jc-"]'
@@ -58,30 +62,40 @@
     var s;
     try { s = getComputedStyle(el); } catch (e) { return; }
     if (s.position !== 'fixed') return;
+    if (s.display === 'none' || s.visibility === 'hidden') return;
 
+    // 1. a panel inside a containing-block ancestor is measured against it, not the screen
     if (el.parentElement && el.parentElement !== document.body) {
       var why = guiltyAncestor(el);
       if (why) {
         document.body.appendChild(el);
         el.setAttribute('data-jc-escaped', why);
-        s = getComputedStyle(el);
       }
     }
 
-    // no offsets at all: a fixed box with top/left/right/bottom auto sits at
-    // its static position, which is the end of the document
-    if (s.top === 'auto' && s.bottom === 'auto') {
-      el.style.setProperty('top', '76px', 'important');
-      el.style.setProperty('bottom', 'auto', 'important');
+    // 2. a fixed box belongs on the screen; one below the viewport fell back to
+    //    its static position, which is the end of the document
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (r.top < window.innerHeight + 20) return;
+
+    var fullBleed = r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9;
+    var st = el.style;
+    st.setProperty('position', 'fixed', 'important');
+    if (fullBleed) {
+      st.setProperty('top', '0', 'important');
+      st.setProperty('left', '0', 'important');
+      st.setProperty('right', '0', 'important');
+      st.setProperty('bottom', '0', 'important');
+      st.setProperty('transform', 'none', 'important');
+    } else {
+      st.setProperty('top', '76px', 'important');
+      st.setProperty('bottom', 'auto', 'important');
+      st.setProperty('left', '50%', 'important');
+      st.setProperty('right', 'auto', 'important');
+      st.setProperty('transform', 'translateX(-50%)', 'important');
     }
-    if (s.left === 'auto' && s.right === 'auto') {
-      el.style.setProperty('left', '50%', 'important');
-      el.style.setProperty('right', 'auto', 'important');
-      var tf = el.style.transform || '';
-      if (tf.indexOf('translateX') === -1) {
-        el.style.setProperty('transform', (tf ? tf + ' ' : '') + 'translateX(-50%)', 'important');
-      }
-    }
+    el.setAttribute('data-jc-repaired', 'static-position');
   }
 
   var busy = false;
@@ -104,13 +118,19 @@
     scan(document);
     try {
       new MutationObserver(function (records) {
+        if (busy) return;
         for (var i = 0; i < records.length; i++) {
-          var added = records[i].addedNodes;
+          var rec = records[i];
+          if (rec.type === 'attributes') { scan(rec.target); continue; }
+          var added = rec.addedNodes;
           for (var j = 0; j < added.length; j++) {
             if (added[j].nodeType === 1) scan(added[j]);
           }
         }
-      }).observe(document.body, { childList: true, subtree: true });
+      }).observe(document.body, {
+        childList: true, subtree: true, attributes: true,
+        attributeFilter: ['style', 'hidden', 'class']
+      });
     } catch (e) {}
 
     var t = null;
@@ -119,7 +139,6 @@
       t = setTimeout(function () { scan(document); }, 60);
     }, true);
     window.addEventListener('resize', function () { scan(document); });
-    window.addEventListener('jc:overlay', function () { scan(document); });
   }
 
   if (document.readyState === 'loading') {
