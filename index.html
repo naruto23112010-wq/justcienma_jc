@@ -541,6 +541,11 @@ body.jc-modal-open .jc-ai-launch-fallback, body.jc-ai-open .jc-ai-launch-fallbac
 .drawer #drawer-close { width: auto !important; flex: 0 0 auto; min-height: 38px; padding: 6px 14px !important; }
 /* the account modal has to sit above the drawer */
 .auth-overlay { z-index: 1200 !important; }
+/* A downward drag must not turn into the browser's pull-to-refresh while a
+   dialog covers the page. It stays available everywhere else: the class is
+   only on <html> while the profile gate or the sign-in dialog is open. */
+html.jc-no-pull, html.jc-no-pull body { overscroll-behavior-y: contain; }
+#jc-profile-gate, .auth-overlay { overscroll-behavior: contain; }
 /* --- 4b) nothing may push the page sideways --- */
 html, body { max-width: 100%; overflow-x: hidden; overflow-x: clip; }
 body { position: relative; }
@@ -2349,5 +2354,27 @@ html { overflow-x: clip !important; }
 <script src="jc-corner.js?v=3" defer></script>
 <script src="jc-freshness.js?v=1" defer></script>
 <script src="jc-page-transition.js?v=1" defer></script>
+<script>
+/* Keep the pull-to-refresh gesture off the page while a dialog is open, and
+   hand it back the moment the dialog closes. */
+(function () {
+  var html = document.documentElement;
+  var overlays = [document.getElementById('jc-profile-gate'), document.getElementById('auth-overlay')];
+  function open(el) {
+    return !!(el && (el.classList.contains('is-open') || el.classList.contains('open')));
+  }
+  function sync() {
+    html.classList.toggle('jc-no-pull', overlays.some(open));
+  }
+  overlays.forEach(function (el) {
+    if (!el) return;
+    try {
+      new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  });
+  sync();
+  window.JC_PULL_LOCK = sync;
+})();
+</script>
 </body>
 </html>
