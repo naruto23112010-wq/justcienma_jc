@@ -118,7 +118,7 @@
     document.addEventListener('click', function () { later(260); }, true);
     try {
       new MutationObserver(function () { later(220); })
-        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        .observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
     } catch (e) {}
   }
 
