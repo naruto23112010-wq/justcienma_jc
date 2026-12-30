@@ -346,7 +346,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .topbar{gap:8px;min-height:62px}.top-actions{gap:6px}
 .dock{max-width:calc(100vw - 20px);width:max-content;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;padding:6px 9px;bottom:max(10px,env(safe-area-inset-bottom))}
 .dock::-webkit-scrollbar{display:none}.dock-btn{flex:0 0 38px;width:38px;height:38px}.dock-avatar{flex:0 0 36px;width:36px;height:36px}
-.drawer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.drawer-overlay{z-index:2147482600}
+.drawer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.drawer-overlay{z-index:2147482600}.drawer-build{margin-top:10px;text-align:center;font:700 11px system-ui,Tahoma,sans-serif;letter-spacing:.06em;color:rgba(148,163,184,.8);direction:ltr;user-select:text}
 #jc-profile-gate{padding:clamp(16px,4vw,34px)}#jc-profile-gate .gate-shell{width:min(980px,100%);margin:auto}
 #jc-profile-gate .gate-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#jc-profile-gate .gate-add{margin-top:18px}
 @media(max-width:640px){
@@ -934,6 +934,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       <a class="owner-only" data-drawer-key="admin" href="admin.html" hidden>⚙️ الأدمن</a>
       <a class="owner-only" data-drawer-key="reports" href="reports.html" hidden>⚑ البلاغات</a>
       <a class="owner-only" data-drawer-key="analytics" href="analytics.html" hidden>📈 تحليلات الموقع</a>
+      <div class="drawer-build" aria-hidden="true">v20261231-0125</div>
     </aside>
   </div>
 
@@ -2349,5 +2350,38 @@ html { overflow-x: clip !important; }
 <script src="jc-corner.js?v=3" defer></script>
 <script src="jc-freshness.js?v=1" defer></script>
 <script src="jc-page-transition.js?v=1" defer></script>
+<script>
+/* Build freshness: an open tab picks up a new deploy by itself.
+   The page knows which build it is; when version.json says something newer,
+   the tab reloads once. The reload is remembered per version, so it can never
+   loop. This lives inline so it does not depend on any other file loading. */
+(function () {
+  var BUILD = '20261231-0125';
+  var KEY = 'jc_build_reloaded_for';
+  var busy = false;
+  function check() {
+    if (busy || document.visibilityState === 'hidden') return;
+    busy = true;
+    fetch('version.json?cb=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        busy = false;
+        var v = j && j.v ? String(j.v) : '';
+        if (!v || v === BUILD) return;
+        try {
+          if (sessionStorage.getItem(KEY) === v) return;
+          sessionStorage.setItem(KEY, v);
+        } catch (e) { /* private mode: one reload is still fine */ }
+        location.reload();
+      })
+      .catch(function () { busy = false; });
+  }
+  setTimeout(check, 4000);
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) setTimeout(check, 1500);
+  });
+})();
+</script>
 </body>
 </html>
