@@ -1828,7 +1828,20 @@ html { overflow-x: clip !important; }
     // The dock and the floating buttons must never sit on top of the drawer.
     // A body class does that on every browser, including the ones without :has().
     if (drawerOverlay) {
-      const syncDrawerClass = () => document.body.classList.toggle('jc-modal-open', drawerOverlay.classList.contains('open'));
+      const syncDrawerClass = () => {
+        const open = drawerOverlay.classList.contains('open');
+        document.body.classList.toggle('jc-modal-open', open);
+        // Geometry written straight onto the element, so no stylesheet, cached
+        // or overridden, can leave the drawer at the end of the document.
+        if (open) {
+          drawerOverlay.style.position = 'fixed';
+          drawerOverlay.style.top = '0';
+          drawerOverlay.style.right = '0';
+          drawerOverlay.style.bottom = '0';
+          drawerOverlay.style.left = '0';
+          drawerOverlay.style.zIndex = '2147482600';
+        }
+      };
       new MutationObserver(syncDrawerClass).observe(drawerOverlay, { attributes: true, attributeFilter: ['class'] });
       syncDrawerClass();
     }
@@ -2207,7 +2220,7 @@ html { overflow-x: clip !important; }
     showProfileGate();
   </script>
 <script src="cinema-experience.js" defer></script>
-<script src="assistant.js?v=20261230-mobile4" defer></script>
+<script src="assistant.js?v=20261230-mobile5" defer></script>
   <script src="jc-social-prompt.js?v=20261227d" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
   <script src="jc-ads.js?v=1" defer></script>
@@ -2320,7 +2333,7 @@ html { overflow-x: clip !important; }
   .topbar .top-actions>#jc-theme .jc-theme-trigger{position:relative}
 }
 </style>
-<script src="jc-cosmetics.js?v=1" defer></script>
+<script src="jc-cosmetics.js?v=2" defer></script>
 <script src="jc-freshness.js?v=1" defer></script>
 <script src="jc-page-transition.js?v=1" defer></script>
 </body>

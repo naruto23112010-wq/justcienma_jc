@@ -174,6 +174,12 @@
           return '<div class="jc-bell-item"><strong>' + esc(a.title) + '</strong><small>نوع من الأنواع اللي اخترتها • ' + esc(when) + '</small></div>';
         }).join('')
       : '<p class="jc-bell-empty">مفيش تنبيهات لسه. اختار أنواعك المفضلة من المتجر وهيوصلك أي عمل جديد فيها.</p>');
+    // Inline geometry: the panel is fixed to the viewport whatever a stylesheet says.
+    panel.style.position = 'fixed';
+    panel.style.top = '64px';
+    panel.style.right = '12px';
+    panel.style.left = 'auto';
+    panel.style.zIndex = '9000';
     document.body.appendChild(panel);
     if (alerts.some(function (a) { return !a.read_at; })) {
       var c = client();
