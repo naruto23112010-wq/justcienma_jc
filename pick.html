@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>مين بيتفرج؟ — JustCinema</title>
+<link rel="icon" href="assets/jc-logo.svg" />
+<meta name="theme-color" content="#04050f" />
+<style>
+/* The profile picker as its own page. The rules below are the ones it already
+   used as an overlay, so it looks exactly the same standing alone. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:#04050f;color:#fff;
+  font-family:system-ui,-apple-system,Tahoma,sans-serif;
+  /* a downward drag here must not reload the page */
+  overscroll-behavior-y:contain}
+body{overflow-x:hidden}
+#jc-profile-gate{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:100%;z-index:2147483000;isolation:isolate;display:none;align-items:center;justify-content:center;padding:28px 18px;overflow:auto;background:radial-gradient(ellipse at 50% 15%,rgba(76,29,149,.34),transparent 48%),linear-gradient(145deg,rgba(4,5,18,.98),rgba(7,12,29,.99));backdrop-filter:blur(22px)}
+#jc-profile-gate.is-open{display:flex;animation:jcGateIn .55s cubic-bezier(.2,.8,.2,1) both}
+#jc-profile-gate .gate-shell{width:min(1050px,100%);text-align:center}
+#jc-profile-gate .gate-brand{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(167,139,250,.28);border-radius:999px;background:rgba(139,92,246,.1);color:#c4b5fd;font-weight:900;letter-spacing:.12em;font-size:.78rem}
+#jc-profile-gate h1{margin:22px 0 8px;color:#fff;font-size:clamp(2rem,5vw,3.5rem);font-weight:950;letter-spacing:-.045em}
+#jc-profile-gate .gate-sub{margin:0 0 30px;color:#aaa7c0;font-size:1rem}
+#jc-profile-gate .gate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;max-width:850px;margin:0 auto}
+#jc-profile-gate .gate-profile{appearance:none;border:1px solid rgba(167,139,250,.18);background:linear-gradient(155deg,rgba(24,22,48,.96),rgba(11,13,29,.96));border-radius:22px;padding:16px 12px;color:#fff;cursor:pointer;display:grid;justify-items:center;gap:11px;transition:transform .28s,border-color .28s,box-shadow .28s;animation:jcCardIn .55s both}
+#jc-profile-gate .gate-profile:hover{transform:translateY(-8px) scale(1.025);border-color:#a78bfa;box-shadow:0 20px 45px rgba(109,40,217,.2),0 0 0 1px rgba(167,139,250,.12)}
+#jc-profile-gate .gate-profile img{width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid rgba(167,139,250,.65);background:#17152e;box-shadow:0 0 28px rgba(139,92,246,.2)}
+#jc-profile-gate .gate-profile strong{font-size:1rem}
+#jc-profile-gate .gate-profile small{color:#aaa7c0;font-size:.72rem}
+#jc-profile-gate .gate-add{margin-top:26px;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border:1px solid rgba(103,232,249,.35);border-radius:14px;color:#e0f2fe;text-decoration:none;background:linear-gradient(120deg,rgba(124,58,237,.35),rgba(8,145,178,.24));font-weight:900;transition:transform .2s,filter .2s}
+#jc-profile-gate .gate-add:hover{transform:translateY(-3px);filter:brightness(1.18)}
+
+
+#jc-profile-gate .gate-actions{display:grid;gap:9px;justify-items:center;margin-top:18px}
+#jc-profile-gate .gate-manage{color:#c4b5fd;text-decoration:none;font-size:.84rem;font-weight:800;padding:8px 14px;border:1px solid rgba(167,139,250,.25);border-radius:12px;background:rgba(139,92,246,.08)}
+#jc-profile-gate .gate-note{margin-top:18px;color:#77758f;font-size:.78rem}
+@keyframes jcGateIn{from{opacity:0}to{opacity:1}}
+@keyframes jcCardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){#jc-profile-gate{align-items:flex-start;padding-top:48px}#jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#jc-profile-gate .gate-profile{padding:13px 8px}#jc-profile-gate .gate-profile img{width:76px;height:76px}}
+@media(prefers-reduced-motion:reduce){#jc-profile-gate.is-open,#jc-profile-gate .gate-profile{animation:none;transition:none}}
+/* it is the whole page now: it fills the screen and scrolls like a page */
+#jc-profile-gate{display:flex!important;position:relative;inset:auto;width:100%;height:auto;min-height:100dvh;
+  overflow:visible;z-index:1}
+#jc-profile-gate .gate-shell{max-height:none;overflow:visible}
+/* the tour card lives inside the picker; the floating copy belongs to the site header */
+#jc-guide-launcher{display:none!important}
+#jc-profile-gate{padding:clamp(16px,4vw,34px)}#jc-profile-gate .gate-shell{width:min(980px,100%);margin:auto}
+#jc-profile-gate .gate-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#jc-profile-gate .gate-add{margin-top:18px}
+@media(max-width:640px){
+ #jc-profile-gate{align-items:center;padding:18px 14px}#jc-profile-gate .gate-shell{max-height:calc(100dvh - 36px);overflow:auto;padding:8px 2px 18px}
+ #jc-profile-gate h1{font-size:clamp(1.65rem,8vw,2.25rem);margin:14px 0 6px}#jc-profile-gate .gate-sub{font-size:.82rem;margin-bottom:18px}
+ #jc-profile-gate .gate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#jc-profile-gate .gate-profile{padding:12px 7px;border-radius:17px;gap:7px}
+ #jc-profile-gate .gate-profile img{width:68px;height:68px}#jc-profile-gate .gate-profile strong{font-size:.88rem}#jc-profile-gate .gate-profile small{font-size:.66rem}
+ #jc-profile-gate .gate-add{width:100%;justify-content:center;margin-top:0}#jc-profile-gate .gate-actions{width:100%}
+}
+</style>
+</head>
+<body>
+  <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
+    <div class="gate-shell">
+      <div class="gate-brand">✦ JUST CINEMA</div>
+      <h2 id="jc-gate-title" class="jc-gate-heading">مين بيتفرج؟</h2>
+      <p class="gate-sub">اختار بروفايلك عشان نجهزلك عالمك السينمائي</p>
+      <div class="gate-grid" id="jc-gate-grid"></div>
+<div class="gate-actions"><a class="gate-add" href="my-profiles.html#create-profile-open"><span aria-hidden="true">＋</span> إنشاء بروفايل جديد</a><a class="gate-manage" href="my-profiles.html">إدارة وتبديل البروفايلات</a></div>
+      <div class="gate-note">اختيار البروفايل بيتجدد مع كل زيارة جديدة للموقع</div>
+    </div>
+  </section>
+<script>
+(function () {
+  'use strict';
+  var SESSION_KEY = 'jc_profile_selected_session';
+  var forcePick = /(?:^|[?&])pick=1(?:&|$)/.test(location.search);
+  // never bounce back here for someone who already picked a profile
+  if (!forcePick && sessionStorage.getItem(SESSION_KEY) === '1') { location.replace('index.html'); return; }
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function getGateProfiles() {
+    var kidsAvatar = 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinema-Kids-Playful&backgroundColor=b6e3f4,c0aede,d1d4f9';
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('jc_profiles_list_v1') || '[]'); } catch (e) {}
+    list = Array.isArray(list) ? list.filter(function (profile) {
+      return String(profile.name || '').trim().toLowerCase() !== 'adham';
+    }) : [];
+    var kids = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].isKids || String(list[i].name || '').trim().toLowerCase() === 'kids') { kids = list[i]; break; }
+    }
+    if (!kids) { kids = { name: 'Kids', avatar: kidsAvatar, pin: '', isKids: true }; list.unshift(kids); }
+    else { kids.name = 'Kids'; kids.avatar = kids.avatar || kidsAvatar; kids.pin = ''; kids.isKids = true; }
+    localStorage.setItem('jc_profiles_list_v1', JSON.stringify(list));
+    return list;
+  }
+
+  async function verifyJcProfilePin(pin, stored) {
+    try {
+      var parts = String(stored || '').split('$');
+      if (parts.length !== 4 || parts[0] !== 'pbkdf2') return false;
+      var salt = new Uint8Array(parts[2].match(/.{2}/g).map(function (byte) { return parseInt(byte, 16); }));
+      var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+      var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: Number(parts[1]), hash: 'SHA-256' }, key, 256);
+      var actual = Array.from(new Uint8Array(bits)).map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+      return actual === parts[3];
+    } catch (e) { return false; }
+  }
+
+  var grid = document.getElementById('jc-gate-grid');
+  var profiles = getGateProfiles();
+  grid.innerHTML = profiles.map(function (profile, index) {
+    return '<button class="gate-profile" type="button" data-gate-profile="' + index + '" style="animation-delay:' + (index * 55) + 'ms">' +
+      '<img src="' + esc(profile.avatar || 'https://api.dicebear.com/9.x/fun-emoji/svg?seed=JustCinemaKids') + '" alt="" />' +
+      '<strong>' + esc(profile.name || 'Profile') + '</strong>' +
+      '<small>' + (profile.isKids ? 'عالم الأطفال' : 'دخول البروفايل') + '</small>' +
+      '</button>';
+  }).join('');
+
+  grid.querySelectorAll('[data-gate-profile]').forEach(function (button) {
+    button.onclick = async function () {
+      var profile = profiles[Number(button.dataset.gateProfile)];
+      if (!profile) return;
+      if (profile.pinHash) {
+        var entered = prompt('أدخل رمز PIN لبروفايل ' + profile.name + ':') || '';
+        if (!(await verifyJcProfilePin(entered, profile.pinHash))) { alert('رمز PIN غير صحيح.'); return; }
+      } else if (profile.pin) {
+        var plain = prompt('أدخل رمز PIN لبروفايل ' + profile.name + ':');
+        if (plain !== profile.pin) { alert('رمز PIN غير صحيح.'); return; }
+      }
+      try {
+        localStorage.setItem('ac_active_profile_v1', JSON.stringify(profile));
+        localStorage.setItem('jc_custom_avatar_v1', profile.avatar || '');
+      } catch (e) {}
+      var remembered = true;
+      try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) { remembered = false; }
+      // if the session cannot be written, carry the decision in the URL instead
+      // of bouncing back and forth between the two pages
+      location.replace(remembered ? 'index.html' : 'index.html?skipgate=1');
+    };
+  });
+})();
+</script>
+<script src="jc-guide-widget.js?v=20261225" defer></script>
+</body>
+</html>
