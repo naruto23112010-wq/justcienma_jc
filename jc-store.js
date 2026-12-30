@@ -151,7 +151,12 @@
 
   function addNav() {
     var drawer = document.querySelector('.drawer');
-    if (drawer && !drawer.querySelector('[data-jc-store-link]')) {
+    if (drawer && window.JCDrawer) {
+      // One registry owns the drawer: adding an entry that is already there is
+      // a no-op, so running this twice cannot duplicate anything.
+      window.JCDrawer.add({ key: 'store', href: 'store.html', label: '🛍️ متجر JustCinema' });
+      window.JCDrawer.add({ key: 'roulette', href: 'roulette.html', label: '🎲 اختارلي فيلم' });
+    } else if (drawer && !drawer.querySelector('[data-jc-store-link]')) {
       var link = document.createElement('a');
       link.href = 'store.html'; link.setAttribute('data-jc-store-link', '1');
       link.textContent = '🛍️ متجر JustCinema';

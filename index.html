@@ -887,23 +887,23 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
         <button class="btn-sm" id="drawer-close" type="button">✕</button>
       </div>
       <div class="drawer-mobile-actions" id="drawer-mobile-actions" hidden></div>
-      <button type="button" data-go="home" class="active">🏠 الرئيسية</button>
-      <button type="button" data-go="movies">🎬 الأفلام</button>
-      <button type="button" data-go="series">🎞️ المسلسلات</button>
-      <button type="button" data-go="arabic">🇪🇬 أفلام عربية</button>
-      <button type="button" data-go="cartoons">🧸 الكرتون</button>
-      <button type="button" data-go="anime">⚡ الأنمي</button>
-      <button type="button" data-go="tv">📺 القنوات</button>
-      <a id="drawer-tg" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener">✈️ قناة التليجرام</a>
-      <a href="profiles.html">🕒 سجل المشاهدة</a>
-      <a href="my-profiles.html">👤 بروفايلاتي</a>
-      <a href="lists.html">🗂 قوائمي والتقويم</a>
-      <a href="store.html">🛍️ متجر JustCinema</a>
-      <a href="roulette.html">🎲 اختارلي فيلم</a>
-      <a href="stats.html">📊 إحصائياتي وشاراتي</a>
-      <a class="owner-only" href="admin.html" hidden>⚙️ الأدمن</a>
-      <a class="owner-only" href="reports.html" hidden>⚑ البلاغات</a>
-      <a class="owner-only" href="analytics.html" hidden>📊 الإحصائيات</a>
+      <button type="button" data-drawer-key="home" data-go="home" class="active">🏠 الرئيسية</button>
+      <button type="button" data-drawer-key="movies" data-go="movies">🎬 الأفلام</button>
+      <button type="button" data-drawer-key="series" data-go="series">🎞️ المسلسلات</button>
+      <button type="button" data-drawer-key="arabic" data-go="arabic">🇪🇬 أفلام عربية</button>
+      <button type="button" data-drawer-key="cartoons" data-go="cartoons">🧸 الكرتون</button>
+      <button type="button" data-drawer-key="anime" data-go="anime">⚡ الأنمي</button>
+      <button type="button" data-drawer-key="tv" data-go="tv">📺 القنوات</button>
+      <a id="drawer-tg" data-drawer-key="telegram" href="https://t.me/avengersdoomsday_byadham" target="_blank" rel="noopener">✈️ قناة التليجرام</a>
+      <a data-drawer-key="history" href="profiles.html">🕒 سجل المشاهدة</a>
+      <a data-drawer-key="profiles" href="my-profiles.html">👤 بروفايلاتي</a>
+      <a data-drawer-key="lists" href="lists.html">🗂 قوائمي والتقويم</a>
+      <a data-drawer-key="store" href="store.html">🛍️ متجر JustCinema</a>
+      <a data-drawer-key="roulette" href="roulette.html">🎲 اختارلي فيلم</a>
+      <a data-drawer-key="stats" href="stats.html">📊 إحصائياتي وشاراتي</a>
+      <a class="owner-only" data-drawer-key="admin" href="admin.html" hidden>⚙️ الأدمن</a>
+      <a class="owner-only" data-drawer-key="reports" href="reports.html" hidden>⚑ البلاغات</a>
+      <a class="owner-only" data-drawer-key="analytics" href="analytics.html" hidden>📈 تحليلات الموقع</a>
     </aside>
   </div>
 
@@ -2188,7 +2188,8 @@ html { overflow-x: clip !important; }
 <script src="jc-vip-card.js?v=1" defer></script>
 <script src="jc-vip-flair.js?v=3" defer></script>
 <script src="jc-frames.js?v=11" defer></script>
-<script src="jc-store.js?v=1" defer></script>
+<script src="jc-drawer.js?v=1" defer></script>
+<script src="jc-store.js?v=2" defer></script>
 <script src="jc-gate-bg.js?v=3" defer></script>
 <script src="jc-vip-promo.js?v=1" defer></script>
 <script src="jc-nudge.js?v=3" defer></script>
