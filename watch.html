@@ -378,13 +378,13 @@ img,video,iframe{max-width:100%}
       <p class="jc-overview" id="jc-overview"></p>
     </section>
     <div class="server-heading">🎬 اختر سيرفر المشاهدة</div>
-    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: كل السيرفرات بتشتغل جوّه صندوق مقفول — مفيش تاب جديد ومفيش تحويل للصفحة. اللي مش بنقدر نمنعه هو إعلان بيظهر جوّه المشغّل نفسه من مزوّده. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة. المجموعة الأولى بتقفل النوافذ والتحويل بس؛ الإعلانات اللي بتظهر جوّه المشغّل نفسه مش بنقدر نمنعها.</p>
+    <p class="jc-ad-disclaimer" id="jc-ad-disclaimer"><span class="jc-ad-tag">AD</span> تنبيه: مشغلات الطرف الثالث قد تعرض إعلانات أو نوافذ أو تحويلات خارجية. هذه الإعلانات من مزوّد المشغّل وليست من JustCinema، ولا نتحكم فيها أو نضمن منعها. لو ظهرت صفحة خارجية، اقفلها وارجع لصفحة المشاهدة. المجموعة الأولى بتقفل النوافذ والتحويل بس؛ الإعلانات اللي بتظهر جوّه المشغّل نفسه مش بنقدر نمنعها.</p>
 
     <div class="jc-server-toolbar">
     <div class="jc-server-groups" id="server-list">
       <div class="jc-server-group">
-        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات مقفولة — مفيش نوافذ ولا تحويل</span></div>
-        <div class="jc-server-group-note">بنمنع إن يفتح تاب جديد أو يحوّلك لصفحة تانية. ده اللي بنضمنه. مفيش سيرفر خارجي بنضمن إنه من غير إعلانات جوّه المشغّل — الإعلان اللي بيظهر جوه البلاير من مزوّده.</div>
+        <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات بدون نوافذ أو تحويل</span></div>
+        <div class="jc-server-group-note">بنمنع فتح تاب إعلان أو تحويل الصفحة. الإعلانات اللي جوّه المشغّل من مزوّده ومش بنتحكم فيها.</div>
         <div class="jc-server-group-note jc-vip-note" id="jc-vip-note" hidden>المجاني بيفتح ٤ سيرفرات (اتنين من غير نوافذ واتنين ممكن يفتحوا نوافذ). الباقي عليه شارة VIP — دوس عليه تشوف الخطط.</div>
         <div class="row server-buttons">
           <button class="btn active jc-external-server" type="button" data-server="cinezo" title="السيرفر الافتراضي للمشاهدة"><span>Cinezo</span></button>
@@ -392,11 +392,12 @@ img,video,iframe{max-width:100%}
           <button class="btn jc-external-server" type="button" data-server="anyembed" title="سيرفر خارجي"><span>AnyEmbed</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnest" title="سيرفر خارجي"><span>VidNest</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidnext" title="سيرفر خارجي؛ بياخد من 30 لـ 50 ثانية قبل أول فريم"><span>VidNext</span></button>
+          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>Vidora</span></button>
         </div>
       </div>
       <div class="jc-server-group jc-server-group-ads">
         <div class="jc-server-group-head"><span class="jc-dot"></span><span class="jc-server-group-title">سيرفرات ممكن تفتح نوافذ</span></div>
-        <div class="jc-server-group-note">النوافذ والتحويل مقفولة هنا كمان. الخطر الباقي في السيرفرات دي هو إعلان بيظهر جوّه المشغّل نفسه، وده مش بنقدر نمنعه.</div>
+        <div class="jc-server-group-note">المشغّل مش مقفول، فممكن يفتح تاب إعلان أو يحوّلك لصفحة تانية.</div>
         <div class="row server-buttons">
           <button class="btn jc-external-server" type="button" data-server="vidzee" title="سيرفر خارجي؛ بيشغّل السيريز اللي السيرفرات التانية مش لاقياها"><span>VidZee</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidapi" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidAPI</span><span class="jc-ad-tag">AD</span></button>
@@ -404,7 +405,6 @@ img,video,iframe{max-width:100%}
           <button class="btn jc-external-server" type="button" data-server="autoembed" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>AutoEmbed</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidy" title="مشغل خارجي؛ سياسة الإعلانات غير موضحة في التوثيق"><span>Vidy</span><span class="jc-ad-tag">AD</span></button>
           <button class="btn jc-external-server" type="button" data-server="vidrock" title="سيرفر خارجي قد يعرض إعلانات من مزود الخدمة"><span>VidRock</span><span class="jc-ad-tag">AD</span></button>
-          <button class="btn jc-external-server" type="button" data-server="vidora" title="سيرفر خارجي ظهر فيه إعلان إباحي جوّه المشغّل — تحت المراجعة"><span>Vidora</span><span class="jc-ad-tag">AD</span></button>
         </div>
       </div>
     </div>
@@ -507,7 +507,7 @@ img,video,iframe{max-width:100%}
 <div class="status-toast" id="status-toast"></div>
 
 
-<script src="analytics.js?v=4"></script>
+<script src="analytics.js?v=3"></script>
 <script>
 "use strict";
 
@@ -584,18 +584,18 @@ function nextServerAfter(server, skip) {
   }
   return list.length > 1 ? list[(start + 1) % list.length] : "";
 }
-const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext"];
+const KIDS_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
 
 /* ---- سيرفرات VIP ----
    المجاني بيفتح أربع سيرفرات (اتنين نظيفين واتنين إعلانات)، والـ VIP بيفتح كل
    السيرفرات. القرار بيتاخد من جلسة الحساب المسجل في Supabase — مش من حاجة في الصفحة —
    والاختيار نفسه بيتقفل على السيرفرات المسموحة، فمش كفاية إن حد يفتح زرار مخفي من الـ devtools. */
-const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext"];
-const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock", "vidora"];
+const CLEAN_SERVERS = ["cinezo", "vidrift", "anyembed", "vidnest", "vidnext", "vidora"];
+const AD_SERVERS = ["vidzee", "vidapi", "vidfast", "autoembed", "vidy", "vidrock"];
 // A visitor without VIP keeps four servers: two clean ones and two that may open
 // popups. They are the four with the documented weaknesses (slowest first frame,
 // ad risk inside the player, undocumented ad policy); everything else is VIP-only.
-const FREE_SERVERS = ["vidfast", "vidnext", "vidapi", "vidy"];
+const FREE_SERVERS = ["vidora", "vidnext", "vidapi", "vidy"];
 const ALL_SERVERS = CLEAN_SERVERS.concat(AD_SERVERS);
 
 let vipStatus = "pending";
@@ -1344,10 +1344,15 @@ function selectServer(server, showMessage = true, options = {}) {
 
   currentServer = server;
 
-  // Every server runs sandboxed: scripts and presentation so it can play, no
-  // popups and no top navigation so it can never open a tab or redirect this
-  // page. The attribute goes on before the src, on every pick.
-  playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
+  // Cinezo and VidRift run sandboxed: scripts and presentation so it can play,
+  // no popups and no top navigation so it cannot open a tab or redirect this
+  // page. The other providers play without the sandbox, so it is cleared here.
+  // loadPlayer() sets the same attributes on the frame before it loads a src.
+  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
+  } else {
+    playerFrame.removeAttribute("sandbox");
+  }
 
   document.querySelectorAll("[data-server]").forEach(button => {
     button.classList.toggle(
@@ -1385,20 +1390,6 @@ function selectServer(server, showMessage = true, options = {}) {
 }
 
 const playerFrame = document.getElementById("justcinema-player");
-
-/* The sandbox is the only thing standing between a provider's popup and a new
-   tab, so it is also watched: if anything removes it or swaps in a looser one,
-   it goes straight back on. allow-popups, allow-top-navigation and
-   allow-popups-to-escape-sandbox never appear in it. */
-const PLAYER_SANDBOX_ATTR = "allow-scripts allow-same-origin allow-presentation allow-forms";
-if (playerFrame) {
-  playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
-  new MutationObserver(function () {
-    if (playerFrame.getAttribute("sandbox") !== PLAYER_SANDBOX_ATTR) {
-      playerFrame.setAttribute("sandbox", PLAYER_SANDBOX_ATTR);
-    }
-  }).observe(playerFrame, { attributes: true, attributeFilter: ["sandbox"] });
-}
 
 function configureServerUI() {
   const kids = isKidsProfile();
