@@ -236,7 +236,7 @@
       var minutes = Math.floor((total % 3600) / 60);
       var seconds = total % 60;
       var pad = function (n) { return arDigits((n < 10 ? '0' : '') + n); };
-      el.textContent = pad(hours) + ':' + pad(minutes) + ':' + pad(seconds);
+      el.textContent = arDigits(hours) + ':' + pad(minutes) + ':' + pad(seconds);
       if (left <= 0) {
         clearInterval(state.tick);
         state.tick = null;
