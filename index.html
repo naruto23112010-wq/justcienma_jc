@@ -536,10 +536,7 @@ body.jc-modal-open .jc-back-top, body.jc-ai-open .jc-back-top,
 body.jc-modal-open #jc-music-control, body.jc-ai-open #jc-music-control,
 body.jc-modal-open #jc-ai-launch, body.jc-ai-open #jc-ai-launch,
 body.jc-modal-open .jc-ai-launch-fallback, body.jc-ai-open .jc-ai-launch-fallback { display: none !important; }
-body:has(.drawer-overlay.open) #jc-music-control,
-body:has(.drawer-overlay.open) .jc-back-top,
-body:has(.drawer-overlay.open) .jc-ai-launch-fallback,
-body:has(.drawer-overlay.open) #jc-ai-launch { display: none !important; }
+/* the drawer already sets jc-modal-open, which hides these */
 /* the close button is a drawer button too, so it must not stretch full width */
 .drawer #drawer-close { width: auto !important; flex: 0 0 auto; min-height: 38px; padding: 6px 14px !important; }
 /* the account modal has to sit above the drawer */
@@ -2335,6 +2332,7 @@ html { overflow-x: clip !important; }
 </style>
 <script src="jc-cosmetics.js?v=2" defer></script>
 <script src="jc-overlays.js?v=1" defer></script>
+<script src="jc-corner.js?v=1" defer></script>
 <script src="jc-freshness.js?v=1" defer></script>
 <script src="jc-page-transition.js?v=1" defer></script>
 </body>
