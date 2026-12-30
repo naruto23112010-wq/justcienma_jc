@@ -364,14 +364,16 @@
       b.className = 'sub-plan';
       b.setAttribute('data-plan', code);
       b.setAttribute('aria-pressed', code === plan ? 'true' : 'false');
-      var perMonth = p.price / (p.days / 30);
+      // one decimal, so a 175 / 300-day plan reads 17.5 a month instead of
+      // rounding up to the same 18 as the shorter plans
+      var perMonth = Math.round((p.price / (p.days / 30)) * 10) / 10;
       var monthlyRate = PLANS.monthly.price;
       var saving = Math.round((1 - perMonth / monthlyRate) * 100);
       b.innerHTML = (code === CHEAPEST_PER_MONTH ? '<span class="sub-plan-badge">أرخص شهريًا</span>' : '')
         + '<strong>' + p.label + '</strong>'
         + '<span class="price">' + ar(p.price) + ' ج.م</span>'
         + '<small>' + p.note + ' • ' + ar(p.points) + ' نقطة</small>'
-        + '<small class="sub-plan-rate">' + ar(Math.round(perMonth)) + ' ج.م/شهر'
+        + '<small class="sub-plan-rate">' + ar(perMonth) + ' ج.م/شهر'
         + (saving > 0 ? ' • توفير ' + ar(saving) + '٪' : '') + '</small>';
       b.addEventListener('click', function () {
         plan = code;
