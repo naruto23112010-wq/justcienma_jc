@@ -38,26 +38,71 @@
     return r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
   }
 
-  function loadAssistant() {
+  var STYLE_ID = 'jc-corner-style';
+
+  // The button carries its own look, so a stale or missing assistant.js cannot
+  // take it off the screen.
+  function injectStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = '#jc-ai-launch{position:fixed!important;z-index:2147482005!important;'
+      + 'top:auto!important;right:14px!important;left:auto!important;'
+      + 'bottom:calc(132px + env(safe-area-inset-bottom))!important;'
+      + 'display:flex!important;align-items:center;justify-content:center;gap:8px;'
+      + 'min-width:44px;min-height:42px;padding:0 12px!important;'
+      + 'border:1px solid #a78bfa!important;border-radius:999px!important;'
+      + 'background:linear-gradient(135deg,#7c3aed,#0891b2)!important;color:#fff!important;'
+      + 'font:800 13px system-ui,-apple-system,Tahoma,sans-serif!important;cursor:pointer!important;'
+      + 'box-shadow:0 10px 30px rgba(124,58,237,.45)!important}'
+      + '#jc-ai-launch:hover{filter:brightness(1.1)}';
+    document.head.appendChild(st);
+  }
+
+  function openPanel() {
+    var panel = document.getElementById('jc-ai-panel');
+    if (!panel) return false;
+    panel.classList.add('open');
+    document.body.classList.add('jc-ai-open');
+    return true;
+  }
+
+  function loadAssistant(then) {
     if (window.__jcAssistantLoading) return;
     window.__jcAssistantLoading = true;
     var s = document.createElement('script');
     s.src = 'assistant.js?v=20261231-ai1';
     s.defer = true;
+    s.onload = function () {
+      window.__jcAssistantLoading = false;
+      if (typeof then === 'function') setTimeout(then, 80);
+    };
+    s.onerror = function () { window.__jcAssistantLoading = false; };
     document.head.appendChild(s);
   }
 
   function ensureAi() {
+    injectStyle();
     var el = document.getElementById(AI);
-    if (el) return el;
-    el = document.createElement('button');
-    el.id = AI;
-    el.type = 'button';
-    el.className = 'jc-ai-launch-fallback';
-    el.setAttribute('aria-label', 'فتح مساعد JustCinema');
-    el.textContent = '✦';
-    el.addEventListener('click', loadAssistant);
-    document.body.appendChild(el);
+    if (!el) {
+      el = document.createElement('button');
+      el.id = AI;
+      el.type = 'button';
+      el.className = 'jc-ai-launch-fallback';
+      el.setAttribute('aria-label', 'فتح مساعد JustCinema');
+      el.setAttribute('title', 'مساعد JustCinema');
+      el.innerHTML = '<span aria-hidden="true">✦</span>';
+      document.body.appendChild(el);
+    }
+    if (!el.getAttribute('data-jc-bound')) {
+      el.setAttribute('data-jc-bound', '1');
+      el.addEventListener('click', function () {
+        // once assistant.js is on the page it binds its own toggle; until then
+        // this loads it and opens the panel for him
+        if (document.getElementById('jc-ai-panel')) return;
+        loadAssistant(function () { openPanel(); });
+      });
+    }
     return el;
   }
 
