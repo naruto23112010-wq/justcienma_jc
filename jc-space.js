@@ -105,9 +105,15 @@
     if (raw.appearance && typeof raw.appearance === 'object') {
       var theme = String(raw.appearance.theme || '');
       var frameId = String(raw.appearance.frameId || '');
+      // The store can also set a bought title and a home background; they ride
+      // in the same appearance document, so they must survive a save/load.
+      var title = String(raw.appearance.title || '');
+      var homeBg = String(raw.appearance.homeBg || '');
       doc.appearance = {
         theme: /^[a-z0-9_-]{1,40}$/.test(theme) ? theme : '',
-        frameId: /^[a-z0-9_-]{1,40}$/.test(frameId) ? frameId : ''
+        frameId: /^[a-z0-9_-]{1,40}$/.test(frameId) ? frameId : '',
+        title: /^[a-z0-9_-]{1,40}$/.test(title) ? title : '',
+        homeBg: /^[a-z0-9_-]{1,40}$/.test(homeBg) ? homeBg : ''
       };
     }
     if (Array.isArray(raw.calendar)) {
