@@ -166,7 +166,7 @@
   var PLANS = [
     { code: 'monthly', label: 'شهري', price: 20, points: 10, days: 30, note: '٢٠ ج.م — ١٠ نقط' },
     { code: 'q3', label: '٣ شهور', price: 55, points: 25, days: 90, note: '٥٥ ج.م — ٢٥ نقطة' },
-    { code: 'h6', label: '٦ شهور', price: 100, points: 45, days: 180, note: '١٠٠ ج.م — ٤٥ نقطة' },
+    { code: 'h6', label: '٦ شهور', price: 110, points: 45, days: 180, note: '١١٠ ج.م — ٤٥ نقطة' },
     { code: 'm10', label: '١٠ شهور', price: 160, points: 50, days: 300, note: '١٦٠ ج.م — ٥٠ نقطة' },
     { code: 'free', label: 'مجاني', price: 0, points: 0, days: 30, note: 'بدون دفع وبدون نقط' }
   ];
