@@ -19,9 +19,9 @@
   // tampered page can only pick a plan, never a cheaper one.
   var PLANS = {
     monthly: { label: 'شهري', price: 20, points: 10, days: 30, note: '٣٠ يوم' },
-    q3: { label: '٣ شهور', price: 50, points: 25, days: 90, note: '٩٠ يوم' },
-    h6: { label: '٦ شهور', price: 90, points: 45, days: 180, note: '١٨٠ يوم' },
-    m10: { label: '١٠ شهور', price: 140, points: 50, days: 300, note: '٣٠٠ يوم' }
+    q3: { label: '٣ شهور', price: 55, points: 25, days: 90, note: '٩٠ يوم' },
+    h6: { label: '٦ شهور', price: 100, points: 45, days: 180, note: '١٨٠ يوم' },
+    m10: { label: '١٠ شهور', price: 160, points: 50, days: 300, note: '٣٠٠ يوم' }
   };
   var CHEAPEST_PER_MONTH = 'm10';
 
