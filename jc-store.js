@@ -83,12 +83,18 @@
           var vip = await window.JCVip.status();
           state.vip = Boolean(vip && vip.vip);
         }
+      } catch (error) { /* a VIP check must not hide the balance */ }
+      // The balance is the account's, not the store's: read it on its own so a
+      // store that cannot load ownership still shows the real points.
+      try {
+        var points = await c.from('jc_points_overview').select('balance').limit(1);
+        if (!points.error && Array.isArray(points.data) && points.data[0]) state.balance = Number(points.data[0].balance || 0);
+      } catch (error) { /* keep 0 */ }
+      try {
         var owned = await c.from('jc_store_owned_items').select('item_type,item_id,created_at').eq('user_id', state.userId);
         if (owned.error) throw owned.error;
         state.owned = Array.isArray(owned.data) ? owned.data : [];
         state.available = true;
-        var points = await c.from('jc_points_overview').select('balance').limit(1);
-        if (!points.error && Array.isArray(points.data) && points.data[0]) state.balance = Number(points.data[0].balance || 0);
         writeCache();
         await restoreAppearance();
       } catch (error) {
