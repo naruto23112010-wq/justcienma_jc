@@ -274,18 +274,18 @@
     return `${VIDROCK_BASE_URL}${path}`;
   }
 
-  // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
-  // forms stay allowed so the player can play; popups and top-window navigation
-  // are left out on purpose, so a provider cannot open a tab or redirect the
-  // page. The frames are cross-origin, so they cannot drop the attribute.
-  // VidAPI, AutoEmbed, Vidy, VidFast and VidZee run without it, because the
-  // sandbox stopped them from playing at all. That is the owner's call: he asked
-  // for the servers to behave exactly as they did before.
+  // Every player runs in the same sandbox. Scripts, same-origin, presentation and
+  // forms stay allowed so the player can play; allow-popups, allow-top-navigation
+  // and allow-popups-to-escape-sandbox are left out on purpose, so a provider can
+  // never open a tab or redirect this page. The frames are cross-origin, so they
+  // cannot drop the attribute themselves. This is the whole twelve-server list:
+  // one provider running without it is enough for a popup ad to get through.
   const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora',
+    'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
 
   function sandboxFor(provider) {
-    return SANDBOXED_PROVIDERS.includes(provider) ? PLAYER_SANDBOX : '';
+    return PLAYER_SANDBOX;
   }
 
   const PLAYER_ALLOW = {

@@ -20,7 +20,7 @@
 
   /* Keep in step with watch.html: the free tier keeps exactly these four
      servers (two clean, two that may open popups) and a VIP gets all twelve. */
-  var FREE_SERVERS = ['vidora', 'vidnext', 'vidapi', 'vidy'];
+  var FREE_SERVERS = ['vidfast', 'vidnext', 'vidapi', 'vidy'];
   var VIP_SERVERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora', 'vidzee', 'vidapi', 'vidfast', 'autoembed', 'vidy', 'vidrock'];
   var SERVER_LABELS = {
     cinezo: 'Cinezo', vidrift: 'VidRift', anyembed: 'AnyEmbed', vidnest: 'VidNest',
@@ -583,6 +583,7 @@
         frame.title = 'مشغل الغرفة';
         frame.setAttribute('allowfullscreen', 'true');
         frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-forms');
         frameWrap.appendChild(frame);
       }
       var params = state.title.type === 'tv'
