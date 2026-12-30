@@ -37,7 +37,8 @@
     var ms = new Date(endsAt).getTime() - Date.now();
     if (!isFinite(ms)) return '';
     if (ms <= 0) return 'انتهى';
-    var days = Math.floor(ms / 86400000);
+    // rounded up: a seven-day window reads "فاضل ٧ أيام" until the last day
+    var days = Math.ceil(ms / 86400000);
     if (days >= 1) return 'فاضل ' + days + (days === 1 ? ' يوم' : ' أيام');
     var hours = Math.floor(ms / 3600000);
     if (hours >= 1) return 'فاضل ' + hours + ' ساعة';
