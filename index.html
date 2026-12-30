@@ -928,6 +928,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       <a data-drawer-key="lists" href="lists.html">🗂 قوائمي والتقويم</a>
       <a data-drawer-key="store" href="store.html">🛍️ متجر JustCinema</a>
       <a data-drawer-key="quiz" href="quiz.html">🏆 مسابقة الأفلام</a>
+      <button type="button" data-drawer-key="assistant" id="drawer-assistant">✦ مساعد JustCinema</button>
       <a data-drawer-key="roulette" href="roulette.html">🎲 اختارلي فيلم</a>
       <a data-drawer-key="stats" href="stats.html">📊 إحصائياتي وشاراتي</a>
       <a class="owner-only" data-drawer-key="admin" href="admin.html" hidden>⚙️ الأدمن</a>
@@ -1025,6 +1026,19 @@ html { overflow-x: clip !important; }
     const TELEGRAM_URL = 'https://t.me/avengersdoomsday_byadham';
     localStorage.setItem('jc_telegram_url', TELEGRAM_URL);
     document.getElementById('drawer-tg').href = TELEGRAM_URL;
+
+  // the assistant gets a plain entry in the drawer he already uses
+  (function () {
+    var entry = document.getElementById('drawer-assistant');
+    if (!entry) return;
+    entry.addEventListener('click', function () {
+      var overlay = document.querySelector('.drawer-overlay');
+      if (overlay) overlay.classList.remove('open');
+      document.body.classList.remove('jc-modal-open');
+      var launch = document.getElementById('jc-ai-launch');
+      if (launch) launch.click();
+    });
+  })();
     document.getElementById('top-tg').href = TELEGRAM_URL;
 
     const SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';

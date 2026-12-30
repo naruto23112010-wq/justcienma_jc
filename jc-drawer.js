@@ -11,7 +11,7 @@
 
   var ORDER = [
     'home', 'movies', 'series', 'arabic', 'cartoons', 'anime', 'tv', 'telegram',
-    'history', 'profiles', 'lists', 'store', 'roulette', 'stats',
+    'history', 'profiles', 'lists', 'store', 'quiz', 'assistant', 'roulette', 'stats',
     'admin', 'reports', 'analytics'
   ];
 
