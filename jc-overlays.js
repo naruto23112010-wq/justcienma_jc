@@ -121,7 +121,10 @@
         if (busy) return;
         for (var i = 0; i < records.length; i++) {
           var rec = records[i];
-          if (rec.type === 'attributes') { scan(rec.target); continue; }
+          if (rec.type === 'attributes') {
+            if (rec.target.matches && rec.target.matches(SEL)) fix(rec.target);
+            continue;
+          }
           var added = rec.addedNodes;
           for (var j = 0; j < added.length; j++) {
             if (added[j].nodeType === 1) scan(added[j]);
