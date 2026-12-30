@@ -50,7 +50,9 @@
     border:1px solid var(--line);background:rgba(255,255,255,.045);color:inherit;font:800 .92rem system-ui,Tahoma,sans-serif;
     cursor:pointer;transition:border-color .15s ease,background .15s ease}
   .opt:hover:not(:disabled){border-color:#8b5cf6}
-  .opt:disabled{cursor:default}
+  .opt:disabled{cursor:default;opacity:1;color:var(--text)}
+  .opt.correct:disabled{color:#e8fff1}
+  .opt.wrong:disabled{color:#ffecec}
   .opt .mark{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
     font-size:.76rem;font-weight:900;background:rgba(255,255,255,.08);border:1px solid var(--line)}
   .opt .txt{min-width:0;line-height:1.6}
@@ -66,7 +68,8 @@
   .q-msg a{color:var(--gold);font-weight:900;text-decoration:none;border-bottom:1px solid rgba(255,209,102,.5)}
   .count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;
     font-size:.76rem;color:var(--muted);font-weight:700;flex-wrap:wrap}
-  .count b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.92rem}
+  .count b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.92rem;direction:ltr;unicode-bidi:isolate;
+    padding-inline-start:2px}
   .board{display:grid;gap:6px}
   .brow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
     background:rgba(255,255,255,.035);border:1px solid transparent;font-size:.85rem}
