@@ -74,9 +74,33 @@
     if (document.getElementById('jc-theme-exact-style')) return;
     var st = document.createElement('style');
     st.id = 'jc-theme-exact-style';
+    /* The picked colour has to reach the surfaces a person actually looks at.
+       These cards, buttons and the profile-picker backdrop ship with fixed
+       purple gradients, so a custom colour used to leave the page looking
+       purple with a thin accent on top. With a custom colour they follow the
+       derived palette instead, which is built from the picked hue and stays
+       dark enough for the text. */
     st.textContent = ''
       + 'html[data-jc-theme="custom"] .jc-theme-apply{color:var(--accent-ink,#fff)}'
-      + 'html[data-jc-theme="custom"] .jc-notice,html[data-jc-theme="custom"] .jc-notice-link{color:var(--accent-ink,#fff)}';
+      + 'html[data-jc-theme="custom"] .jc-notice,html[data-jc-theme="custom"] .jc-notice-link{color:var(--accent-ink,#fff)}'
+      + 'html[data-jc-theme="custom"] a.card,html[data-jc-theme="custom"] .banner-card,'
+      + 'html[data-jc-theme="custom"] .tv-card,html[data-jc-theme="custom"] .jc-resume-card,'
+      + 'html[data-jc-theme="custom"] .s-card,html[data-jc-theme="custom"] .cartoon-entry{'
+      + 'background-image:linear-gradient(155deg,var(--card),var(--surface))!important;'
+      + 'border-color:var(--border)!important}'
+      + 'html[data-jc-theme="custom"] a.cta,html[data-jc-theme="custom"] .btn,'
+      + 'html[data-jc-theme="custom"] .btn-sm,html[data-jc-theme="custom"] .btn.sky{'
+      + 'background-image:linear-gradient(120deg,var(--accent2),var(--accent))!important;'
+      + 'color:var(--accent-ink,#fff)!important;border-color:var(--border)!important}'
+      + 'html[data-jc-theme="custom"] .gate-profile{'
+      + 'background-image:linear-gradient(155deg,var(--card),var(--surface))!important;'
+      + 'border-color:var(--border)!important}'
+      + 'html[data-jc-theme="custom"] #jc-profile-gate.jc-gate-bg{'
+      + 'background-image:radial-gradient(circle at 20% 15%,var(--raised),transparent 55%),'
+      + 'radial-gradient(circle at 80% 85%,var(--card),transparent 55%),'
+      + 'linear-gradient(150deg,var(--bg),var(--surface))!important}'
+      + 'html[data-jc-theme="custom"] .dock{background:var(--surface)!important}'
+      + 'html[data-jc-theme="custom"] .topbar{background:color-mix(in srgb,var(--bg) 93%,transparent)!important}';
     document.head.appendChild(st);
   }
 
