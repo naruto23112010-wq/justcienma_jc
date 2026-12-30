@@ -64,6 +64,8 @@
     if (!clean) return;
     var root = document.documentElement;
     if (root.getAttribute('data-jc-theme') !== 'custom') return;
+    // idempotent: writing the same value again would only re-trigger the watcher
+    if (String(root.style.getPropertyValue('--accent')).trim().toLowerCase() === clean) return;
     root.style.setProperty('--accent', clean);
     root.style.setProperty('--accent-ink', contrast(hexToRgb(clean), { r: 255, g: 255, b: 255 }) >= 4.5 ? '#ffffff' : '#0b0b0f');
   }
@@ -105,16 +107,27 @@
     exact(hex);
   }
 
+  /* The theme engine writes the whole derived palette onto <html> whenever it
+     mounts, which on a cold load happens after its VIP check answers. Watching
+     the root catches that write whenever it lands, instead of guessing a delay. */
+  function watchRoot() {
+    if (!window.MutationObserver) return;
+    try {
+      new MutationObserver(function () { reapply(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'data-jc-theme'] });
+    } catch (e) { /* the interval below still covers older browsers */ }
+  }
+
   function boot() {
     css();
     watchStorage();
-    // the theme engine mounts after its VIP check resolves, so keep checking
-    // until it has painted the saved custom palette
+    watchRoot();
+    // belt and braces for engines that paint without touching the root style
     var tries = 0;
     var timer = setInterval(function () {
       reapply();
-      if (++tries > 25) clearInterval(timer);
-    }, 240);
+      if (++tries > 40) clearInterval(timer);
+    }, 400);
     reapply();
     window.addEventListener('jc-store-ready', reapply);
     window.addEventListener('jc-vip-status-updated', reapply);
