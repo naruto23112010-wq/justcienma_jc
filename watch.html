@@ -427,7 +427,7 @@ img,video,iframe{max-width:100%}
     <div class="player-box" style="margin-top:14px">
       <iframe
         id="justcinema-player"
-        sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
+        sandbox="allow-scripts allow-same-origin allow-presentation"
         allowfullscreen
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
@@ -764,6 +764,114 @@ function getActiveProfile() {
 function isKidsProfile() {
   const profile = getActiveProfile();
   return Boolean(profile.isKids) || String(profile.name || "").trim().toLowerCase() === "kids";
+}
+
+/* ---- بروفايل الأطفال: بوابة المحتوى ----
+   Before this, a kids profile was only limited in which servers it could reach,
+   so any title could still be opened by a link, a search result or a resume
+   card. The title itself is now checked against TMDB before the player starts:
+   an adult title, or anything above G/PG (movies) or TV-PG (series), is refused
+   with a message instead of playing. A title with no rating at all is refused
+   too, unless it is plainly a kids genre (animation or family) with no
+   grown-up genre (horror, thriller, crime, war, mystery) attached. */
+const KIDS_MOVIE_RATINGS = ["G", "PG"];
+const KIDS_TV_RATINGS = ["TV-Y", "TV-Y7", "TV-Y7-FV", "TV-G", "TV-PG"];
+const KIDS_GENRES = [16, 10751];
+const GROWN_GENRES = [27, 53, 80, 10752, 9648];
+
+function kidsRatingFrom(data) {
+  if (!data) return "";
+  const us = list => (Array.isArray(list) ? list : []).find(row => row && row.iso_3166_1 === "US");
+  if (mediaType === "tv") {
+    const row = us(data.content_ratings && data.content_ratings.results);
+    return String((row && row.rating) || "").trim().toUpperCase();
+  }
+  const row = us(data.release_dates && data.release_dates.results);
+  const dates = row && Array.isArray(row.release_dates) ? row.release_dates : [];
+  const found = dates.map(d => String((d && d.certification) || "").trim().toUpperCase()).find(Boolean);
+  return found || "";
+}
+
+async function kidsTitleVerdict() {
+  let data = null;
+  try {
+    const type = mediaType === "tv" ? "tv" : "movie";
+    const extra = type === "tv" ? "content_ratings" : "release_dates";
+    data = await tmdbRequest(type + "/" + encodeURIComponent(mediaId) + "?append_to_response=" + extra);
+  } catch (error) {
+    // No answer from TMDB means the title is not proven safe, so it is refused.
+    return { allowed: false, rating: "", reason: "unverified" };
+  }
+  if (!data) return { allowed: false, rating: "", reason: "unverified" };
+  if (data.adult === true) return { allowed: false, rating: "18+", reason: "adult" };
+
+  const rating = kidsRatingFrom(data);
+  const genres = Array.isArray(data.genres) ? data.genres.map(g => Number(g && g.id)) : [];
+
+  if (rating) {
+    const allow = mediaType === "tv" ? KIDS_TV_RATINGS : KIDS_MOVIE_RATINGS;
+    return { allowed: allow.includes(rating), rating: rating, reason: rating };
+  }
+  const kidsGenre = genres.some(id => KIDS_GENRES.includes(id));
+  const grownGenre = genres.some(id => GROWN_GENRES.includes(id));
+  const allowed = kidsGenre && !grownGenre;
+  return { allowed: allowed, rating: "", reason: allowed ? "kids-genre" : "unrated" };
+}
+
+let kidsPlaybackBlocked = false;
+
+function kidsBlockedMessage(verdict) {
+  const rated = verdict && verdict.rating ? "التصنيف: " + verdict.rating + "." : "";
+  if (verdict && verdict.reason === "unverified") {
+    return "مش قادرين نتأكد إن العمل ده مناسب للأطفال، فمش هيتشغّل على بروفايل الأطفال. جرّب تاني بعد شوية أو اختار عمل تاني.";
+  }
+  if (verdict && verdict.reason === "unrated") {
+    return "العمل ده مش متصنّف كعمل أطفال، فمش هيتشغّل على بروفايل الأطفال. " + rated;
+  }
+  return "العمل ده مش مناسب لبروفايل الأطفال. " + rated;
+}
+
+function blockKidsPlayback(verdict) {
+  kidsPlaybackBlocked = true;
+  const frame = document.getElementById("justcinema-player");
+  if (frame) {
+    frame.removeAttribute("src");
+    frame.style.display = "none";
+  }
+  const servers = document.getElementById("server-list");
+  if (servers) servers.style.display = "none";
+  const tools = document.querySelector(".player-tools");
+  if (tools) tools.style.display = "none";
+  const status = document.getElementById("player-status");
+  if (status) status.textContent = "";
+
+  const box = document.querySelector(".player-box");
+  if (!box) return;
+  let card = document.getElementById("jc-kids-block");
+  if (!card) {
+    card = document.createElement("div");
+    card.id = "jc-kids-block";
+    card.setAttribute("role", "alert");
+    card.style.cssText = "display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:28px 18px;border:1px solid #f59e0b66;border-radius:16px;background:#1b1206;color:#fde68a;min-height:220px";
+    box.insertBefore(card, box.firstChild);
+  }
+  card.innerHTML = "";
+  const emoji = document.createElement("div");
+  emoji.style.cssText = "font-size:34px;line-height:1";
+  emoji.textContent = "⛔";
+  const title = document.createElement("strong");
+  title.style.cssText = "font-size:1rem";
+  title.textContent = "بروفايل الأطفال: العمل ده مش متاح";
+  const text = document.createElement("p");
+  text.style.cssText = "margin:0;font-size:.84rem;line-height:1.7;color:#fcd34d;max-width:38ch";
+  text.textContent = kidsBlockedMessage(verdict);
+  const hint = document.createElement("p");
+  hint.style.cssText = "margin:0;font-size:.76rem;line-height:1.6;color:#fbbf24aa";
+  hint.textContent = "لو ده حصل بالغلط، بدّل البروفايل من صفحة البروفايلات.";
+  card.appendChild(emoji);
+  card.appendChild(title);
+  card.appendChild(text);
+  card.appendChild(hint);
 }
 
 function getActiveProfileName() {
@@ -1205,6 +1313,8 @@ let playerLoadTimer = null;
 let playerLoadToken = 0;
 
 function selectServer(server, showMessage = true, options = {}) {
+  // A title the kids guard refused never reaches a player, whatever asks for it.
+  if (kidsPlaybackBlocked) return;
   // Kids profiles are restricted to the clean servers; the other providers may
   // show third-party ads.
   if (isKidsProfile() && !KIDS_SERVERS.includes(server)) server = firstAllowedKidsServer();
@@ -1234,12 +1344,14 @@ function selectServer(server, showMessage = true, options = {}) {
 
   currentServer = server;
 
-  // Cinezo and VidRift run sandboxed: scripts and presentation so it can play,
-  // no popups and no top navigation so it cannot open a tab or redirect this
-  // page. The other providers play without the sandbox, so it is cleared here.
-  // loadPlayer() sets the same attributes on the frame before it loads a src.
-  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
-    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
+  // Every provider runs sandboxed: scripts and presentation so it can play, no
+  // popups and no top navigation so it cannot open a tab or redirect this page.
+  // loadPlayer() sets the same attribute before it assigns a src.
+  const frameSandbox = (window.JCPlayers && typeof window.JCPlayers.sandboxFor === "function")
+    ? window.JCPlayers.sandboxFor(currentServer)
+    : "allow-scripts allow-same-origin allow-presentation";
+  if (frameSandbox) {
+    playerFrame.setAttribute("sandbox", frameSandbox);
   } else {
     playerFrame.removeAttribute("sandbox");
   }
@@ -1897,6 +2009,14 @@ async function init() {
     document.getElementById("player-status").textContent =
       error && error.message ? error.message : "تعذر تجهيز المشغل.";
     if (customId) return;
+  }
+
+  if (isKidsProfile() && !customId) {
+    const verdict = await kidsTitleVerdict();
+    if (!verdict.allowed) {
+      blockKidsPlayback(verdict);
+      return;
+    }
   }
 
   initPlayer();

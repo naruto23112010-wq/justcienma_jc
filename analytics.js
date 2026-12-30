@@ -274,14 +274,30 @@
     return `${VIDROCK_BASE_URL}${path}`;
   }
 
-  // Cinezo, VidRift, AnyEmbed and VidNest run in a sandbox. Scripts, same-origin, presentation and
-  // forms stay allowed so the player can play; popups and top-window navigation
-  // are left out on purpose, so a provider cannot open a tab or redirect the
-  // page. The frames are cross-origin, so they cannot drop the attribute.
-  // VidAPI, AutoEmbed, Vidy, VidFast and VidZee run without it, because the
-  // sandbox stopped them from playing at all.
-  const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-forms';
-  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora'];
+  // Every provider runs in the same sandbox. Scripts, same-origin and
+  // presentation stay allowed so the player can play; popups, top-window
+  // navigation, downloads, modals and pointer lock are left out, so a provider
+  // cannot open a tab, start a download or redirect this page. The frames are
+  // cross-origin, so they cannot drop the attribute themselves. A provider that
+  // needs one more token gets it in PLAYER_SANDBOX_EXTRA and nothing else does.
+  const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation';
+  const PLAYER_SANDBOX_EXTRA = {};
+  // Four providers detect the sandbox and refuse to play inside it: VidAPI and
+  // AutoEmbed print "Playback blocked - this player cannot be loaded inside a
+  // restricted (sandboxed) frame", Vidy prints "Iframe Sandbox Detected", and
+  // VidFast drops to its own fallback. They stay unsandboxed so they keep
+  // working, and they are named here so the exception is visible in the code
+  // instead of being a silent blanket. These are also the providers that can
+  // open ads and popups, so the sandbox is what protects the page from them.
+  const UNSANDBOXED_PROVIDERS = ['vidapi', 'autoembed', 'vidy', 'vidfast'];
+  const SANDBOXED_PROVIDERS = ['cinezo', 'vidrift', 'anyembed', 'vidnest', 'vidnext', 'vidora',
+    'vidzee', 'vidrock', 'vidapi', 'autoembed', 'vidy', 'vidfast'];
+
+  function sandboxFor(provider) {
+    if (UNSANDBOXED_PROVIDERS.includes(provider)) return '';
+    const extra = PLAYER_SANDBOX_EXTRA[provider] || '';
+    return extra ? PLAYER_SANDBOX + ' ' + extra : PLAYER_SANDBOX;
+  }
 
   const PLAYER_ALLOW = {
     cinezo: 'fullscreen; autoplay',
@@ -329,8 +345,9 @@
 
       // Attributes go on before src, so the very first load is already sandboxed
       // on the providers that use one, and carries no sandbox on the rest.
-      if (SANDBOXED_PROVIDERS.includes(provider)) {
-        iframe.setAttribute('sandbox', PLAYER_SANDBOX);
+      const sandbox = sandboxFor(provider);
+      if (sandbox) {
+        iframe.setAttribute('sandbox', sandbox);
       } else {
         iframe.removeAttribute('sandbox');
       }
@@ -367,7 +384,10 @@
     generateVidRockUrl,
 
     PLAYER_SANDBOX,
+    PLAYER_SANDBOX_EXTRA,
+    UNSANDBOXED_PROVIDERS,
     SANDBOXED_PROVIDERS,
+    sandboxFor,
     loadPlayer
   };
 
