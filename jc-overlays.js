@@ -33,6 +33,11 @@
     '[class*="sheet"]', '[class*="panel"]', '[class*="toast"]', '[id^="jc-"]'
   ].join(',');
 
+  // panels that are always overlays: if one of these is not fixed at all, its
+  // stylesheet never applied, and it is sitting in the page instead of over it
+  var ALWAYS = '#jc-theme-panel,#jc-ai-panel,#jc-bell-panel,.drawer-overlay,.jc-tr-veil,'
+    + '.jcparty-toast,.jc-nudge,#jc-add-to-list,.auth-overlay,#jc-profile-gate';
+
   function creating(el) {
     var s = getComputedStyle(el);
     if (s.transform && s.transform !== 'none') return 'transform';
@@ -61,8 +66,15 @@
     if (!el || el.nodeType !== 1 || !el.isConnected) return;
     var s;
     try { s = getComputedStyle(el); } catch (e) { return; }
-    if (s.position !== 'fixed') return;
     if (s.display === 'none' || s.visibility === 'hidden') return;
+    if (s.position !== 'fixed') {
+      if (!el.matches || !el.matches(ALWAYS)) return;
+      var pre = el.getBoundingClientRect();
+      if (!pre.width || !pre.height) return;
+      el.style.setProperty('position', 'fixed', 'important');
+      el.setAttribute('data-jc-repaired', 'not-fixed');
+      s = getComputedStyle(el);
+    }
 
     // 1. a panel inside a containing-block ancestor is measured against it, not the screen
     if (el.parentElement && el.parentElement !== document.body) {

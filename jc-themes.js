@@ -789,8 +789,16 @@
     }
 
     function placePanel() {
-      var rect = trigger.getBoundingClientRect();
+      // The panel belongs on the screen, not in the page: say so on the element
+      // itself, so a stylesheet that is stale, blocked or slow to apply cannot
+      // leave it in the flow at the end of the document.
+      panel.style.position = 'fixed';
+      panel.style.zIndex = '2147483100';
       panel.hidden = false;
+      if (!panel.offsetWidth || panel.offsetWidth > window.innerWidth - 20) {
+        panel.style.width = Math.max(240, Math.min(330, window.innerWidth - 20)) + 'px';
+      }
+      var rect = trigger.getBoundingClientRect();
       var width = panel.offsetWidth;
       var height = panel.offsetHeight;
       var gap = 8;
