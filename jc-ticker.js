@@ -126,45 +126,8 @@
       body.insertBefore(bar, body.firstChild);
       placed = true;
     }
-    if (placed) pin(bar);
     return placed;
   }
-
-  /* The strip used to ride along in the document, so it slid out of view on the
-     first scroll and looked like it had disappeared. It is pinned under the top
-     bar instead, and a spacer of the same height keeps the page exactly where it
-     was, so nothing below it moves. */
-  function topbarBottom() {
-    var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
-    if (!topbar) return 0;
-    var rect = topbar.getBoundingClientRect();
-    // bottom, not height: the bar can sit a few pixels below the top edge, and
-    // the strip has to clear all of it, not just its own height.
-    return Math.round(rect.bottom);
-  }
-
-  function pin(bar) {
-    var top = topbarBottom();
-    var spacer = document.getElementById('jc-vip-spacer');
-    if (!spacer && bar.parentNode) {
-      spacer = document.createElement('div');
-      spacer.id = 'jc-vip-spacer';
-      spacer.setAttribute('aria-hidden', 'true');
-      spacer.style.height = (bar.offsetHeight || 34) + 'px';
-      bar.parentNode.insertBefore(spacer, bar);
-    }
-    bar.style.position = 'fixed';
-    bar.style.top = top + 'px';
-    bar.style.left = '0';
-    bar.style.right = '0';
-    bar.style.zIndex = '1090';
-    function settle() { bar.style.top = topbarBottom() + 'px'; }
-    window.addEventListener('resize', settle, { passive: true });
-    window.addEventListener('orientationchange', settle, { passive: true });
-    window.setTimeout(settle, 350);
-    window.addEventListener('load', settle);
-  }
-
 
   /* The strip moves itself: the list is rendered twice and travels exactly the
      distance from the first copy to the second one, so the loop lands on an
