@@ -111,14 +111,44 @@
 
   function place(bar) {
     var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
+    var placed = false;
     if (topbar && topbar.parentNode) {
       topbar.parentNode.insertBefore(bar, topbar.nextSibling);
-      return true;
+      placed = true;
+    } else {
+      var body = document.body;
+      if (!body) return false;
+      body.insertBefore(bar, body.firstChild);
+      placed = true;
     }
-    var body = document.body;
-    if (!body) return false;
-    body.insertBefore(bar, body.firstChild);
-    return true;
+    if (placed) pin(bar);
+    return placed;
+  }
+
+  /* The strip used to ride along in the document, so it slid out of view on the
+     first scroll and looked like it had disappeared. It is pinned under the top
+     bar instead, and a spacer of the same height keeps the page exactly where it
+     was, so nothing below it moves. */
+  function pin(bar) {
+    var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
+    var top = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
+    var spacer = document.getElementById('jc-vip-spacer');
+    if (!spacer && bar.parentNode) {
+      spacer = document.createElement('div');
+      spacer.id = 'jc-vip-spacer';
+      spacer.setAttribute('aria-hidden', 'true');
+      spacer.style.height = (bar.offsetHeight || 34) + 'px';
+      bar.parentNode.insertBefore(spacer, bar);
+    }
+    bar.style.position = 'fixed';
+    bar.style.top = top + 'px';
+    bar.style.left = '0';
+    bar.style.right = '0';
+    bar.style.zIndex = '1090';
+    window.addEventListener('resize', function () {
+      var tb = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
+      if (tb) bar.style.top = Math.round(tb.getBoundingClientRect().height) + 'px';
+    }, { passive: true });
   }
 
 

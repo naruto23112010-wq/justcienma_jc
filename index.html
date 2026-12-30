@@ -275,7 +275,7 @@
     .dock-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 1.05rem; cursor: pointer; transition: all .2s; display: grid; place-items: center; }
     .dock-btn.active { background: rgba(14, 165, 233, .22); color: var(--cyan); border: 1px solid var(--cyan); }
 
-    .drawer-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); display: none; justify-content: flex-start; }
+    .drawer-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147482600; background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); display: none; justify-content: flex-start; align-items: stretch; overflow-y: auto; }
     .drawer-overlay.open { display: flex; }
     .drawer {
       width: min(330px, 90vw); height: 100%; background: var(--surface);
@@ -346,7 +346,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .topbar{gap:8px;min-height:62px}.top-actions{gap:6px}
 .dock{max-width:calc(100vw - 20px);width:max-content;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap;padding:6px 9px;bottom:max(10px,env(safe-area-inset-bottom))}
 .dock::-webkit-scrollbar{display:none}.dock-btn{flex:0 0 38px;width:38px;height:38px}.dock-avatar{flex:0 0 36px;width:36px;height:36px}
-.drawer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.drawer-overlay{z-index:1000}
+.drawer{padding-bottom:max(24px,env(safe-area-inset-bottom))}.drawer-overlay{z-index:2147482600}
 #jc-profile-gate{padding:clamp(16px,4vw,34px)}#jc-profile-gate .gate-shell{width:min(980px,100%);margin:auto}
 #jc-profile-gate .gate-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#jc-profile-gate .gate-add{margin-top:18px}
 @media(max-width:640px){
@@ -530,6 +530,12 @@ html { scroll-padding-bottom: 128px; }
 }
 .drawer-mobile-actions > *:hover { border-color: var(--cyan); background: rgba(56,189,248,.12); }
 /* floating buttons step aside while the drawer is open */
+/* Every browser, not only the ones that understand :has(). */
+body.jc-modal-open .dock, body.jc-ai-open .dock,
+body.jc-modal-open .jc-back-top, body.jc-ai-open .jc-back-top,
+body.jc-modal-open #jc-music-control, body.jc-ai-open #jc-music-control,
+body.jc-modal-open #jc-ai-launch, body.jc-ai-open #jc-ai-launch,
+body.jc-modal-open .jc-ai-launch-fallback, body.jc-ai-open .jc-ai-launch-fallback { display: none !important; }
 body:has(.drawer-overlay.open) #jc-music-control,
 body:has(.drawer-overlay.open) .jc-back-top,
 body:has(.drawer-overlay.open) .jc-ai-launch-fallback,
@@ -1819,6 +1825,13 @@ html { overflow-x: clip !important; }
     }
 
     const drawerOverlay = document.getElementById('drawer-overlay');
+    // The dock and the floating buttons must never sit on top of the drawer.
+    // A body class does that on every browser, including the ones without :has().
+    if (drawerOverlay) {
+      const syncDrawerClass = () => document.body.classList.toggle('jc-modal-open', drawerOverlay.classList.contains('open'));
+      new MutationObserver(syncDrawerClass).observe(drawerOverlay, { attributes: true, attributeFilter: ['class'] });
+      syncDrawerClass();
+    }
     const drawerHost = document.getElementById('drawer-mobile-actions');
     const topActions = document.querySelector('.top-actions');
     // The four controls stay in the phone header as compact icon buttons; the
@@ -2194,11 +2207,11 @@ html { overflow-x: clip !important; }
     showProfileGate();
   </script>
 <script src="cinema-experience.js" defer></script>
-<script src="assistant.js?v=20261223-mobilekids3" defer></script>
+<script src="assistant.js?v=20261230-mobile4" defer></script>
   <script src="jc-social-prompt.js?v=20261227d" defer></script>
   <script src="jc-guide-widget.js?v=20261225" defer></script>
   <script src="jc-ads.js?v=1" defer></script>
-  <script src="jc-ticker.js?v=5" defer></script>
+  <script src="jc-ticker.js?v=6" defer></script>
   <script src="jc-extras.js?v=1" defer></script>
   <script src="jc-background-music.js?v=1" defer></script>
 <script src="jc-vip-chip.js?v=3" defer></script>
