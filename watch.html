@@ -427,7 +427,7 @@ img,video,iframe{max-width:100%}
     <div class="player-box" style="margin-top:14px">
       <iframe
         id="justcinema-player"
-        sandbox="allow-scripts allow-same-origin allow-presentation"
+        sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
         allowfullscreen
         allow="autoplay; fullscreen; picture-in-picture"
         referrerpolicy="no-referrer"
@@ -507,7 +507,7 @@ img,video,iframe{max-width:100%}
 <div class="status-toast" id="status-toast"></div>
 
 
-<script src="analytics.js?v=2"></script>
+<script src="analytics.js?v=3"></script>
 <script>
 "use strict";
 
@@ -1344,14 +1344,12 @@ function selectServer(server, showMessage = true, options = {}) {
 
   currentServer = server;
 
-  // Every provider runs sandboxed: scripts and presentation so it can play, no
-  // popups and no top navigation so it cannot open a tab or redirect this page.
-  // loadPlayer() sets the same attribute before it assigns a src.
-  const frameSandbox = (window.JCPlayers && typeof window.JCPlayers.sandboxFor === "function")
-    ? window.JCPlayers.sandboxFor(currentServer)
-    : "allow-scripts allow-same-origin allow-presentation";
-  if (frameSandbox) {
-    playerFrame.setAttribute("sandbox", frameSandbox);
+  // Cinezo and VidRift run sandboxed: scripts and presentation so it can play,
+  // no popups and no top navigation so it cannot open a tab or redirect this
+  // page. The other providers play without the sandbox, so it is cleared here.
+  // loadPlayer() sets the same attributes on the frame before it loads a src.
+  if (["cinezo", "vidrift", "anyembed", "vidnest"].includes(currentServer)) {
+    playerFrame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation allow-forms");
   } else {
     playerFrame.removeAttribute("sandbox");
   }
