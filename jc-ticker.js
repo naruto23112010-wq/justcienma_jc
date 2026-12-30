@@ -129,9 +129,17 @@
      first scroll and looked like it had disappeared. It is pinned under the top
      bar instead, and a spacer of the same height keeps the page exactly where it
      was, so nothing below it moves. */
-  function pin(bar) {
+  function topbarBottom() {
     var topbar = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
-    var top = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
+    if (!topbar) return 0;
+    var rect = topbar.getBoundingClientRect();
+    // bottom, not height: the bar can sit a few pixels below the top edge, and
+    // the strip has to clear all of it, not just its own height.
+    return Math.round(rect.bottom);
+  }
+
+  function pin(bar) {
+    var top = topbarBottom();
     var spacer = document.getElementById('jc-vip-spacer');
     if (!spacer && bar.parentNode) {
       spacer = document.createElement('div');
@@ -145,10 +153,11 @@
     bar.style.left = '0';
     bar.style.right = '0';
     bar.style.zIndex = '1090';
-    window.addEventListener('resize', function () {
-      var tb = document.querySelector('header.topbar') || document.querySelector('.jc-watch-topbar');
-      if (tb) bar.style.top = Math.round(tb.getBoundingClientRect().height) + 'px';
-    }, { passive: true });
+    function settle() { bar.style.top = topbarBottom() + 'px'; }
+    window.addEventListener('resize', settle, { passive: true });
+    window.addEventListener('orientationchange', settle, { passive: true });
+    window.setTimeout(settle, 350);
+    window.addEventListener('load', settle);
   }
 
 
