@@ -59,15 +59,53 @@
 
   /* The picked colour becomes --accent untouched; --accent-ink is only about
      the text printed on top of it. */
+  function mix(a, b, weightB) {
+    return {
+      r: Math.round(a.r * (1 - weightB) + b.r * weightB),
+      g: Math.round(a.g * (1 - weightB) + b.g * weightB),
+      b: Math.round(a.b * (1 - weightB) + b.b * weightB)
+    };
+  }
+  function toHex(rgb) {
+    return '#' + [rgb.r, rgb.g, rgb.b].map(function (n) {
+      return ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2);
+    }).join('');
+  }
+  function themeBg() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    return hexToRgb(v) || { r: 8, g: 6, b: 13 };
+  }
+
+  /* The picked colour is always --accent, untouched. A very light pick used as a
+     large button or bar fill turns the page into a white block, so the fills get
+     the same hue dimmed towards the page background until text on them reads. */
   function exact(hex) {
     var clean = normalise(hex);
     if (!clean) return;
     var root = document.documentElement;
     if (root.getAttribute('data-jc-theme') !== 'custom') return;
-    // idempotent: writing the same value again would only re-trigger the watcher
-    if (String(root.style.getPropertyValue('--accent')).trim().toLowerCase() === clean) return;
+    var rgb = hexToRgb(clean);
+    var fill = rgb;
+    var guard = 0;
+    while (contrast(fill, { r: 255, g: 255, b: 255 }) < 4.5 && contrast(fill, { r: 11, g: 11, b: 15 }) < 4.5 && guard < 12) {
+      fill = mix(fill, themeBg(), 0.18);
+      guard++;
+    }
+    var fillHex = toHex(fill);
+    var ink = contrast(fill, { r: 255, g: 255, b: 255 }) >= 4.5 ? '#ffffff' : '#0b0b0f';
+    // a very dark pick disappears as a hairline, so borders and small marks use
+    // the same hue lifted until it reads against the page
+    var mark = rgb, mGuard = 0;
+    while (contrast(mark, themeBg()) < 3 && mGuard < 26) { mark = mix(mark, { r: 255, g: 255, b: 255 }, 0.13); mGuard++; }
+    var markHex = toHex(mark);
+    // idempotent: writing the same values again would only re-trigger the watcher
+    if (String(root.style.getPropertyValue('--accent')).trim().toLowerCase() === clean
+      && String(root.style.getPropertyValue('--accent-fill')).trim().toLowerCase() === fillHex) return;
     root.style.setProperty('--accent', clean);
-    root.style.setProperty('--accent-ink', contrast(hexToRgb(clean), { r: 255, g: 255, b: 255 }) >= 4.5 ? '#ffffff' : '#0b0b0f');
+    root.style.setProperty('--accent-fill', fillHex);
+    root.style.setProperty('--accent-ink', ink);
+    root.style.setProperty('--accent-mark', markHex);
+    root.style.setProperty('--border', 'rgba(' + mark.r + ', ' + mark.g + ', ' + mark.b + ', .32)');
   }
 
   function css() {
@@ -81,8 +119,12 @@
        derived palette instead, which is built from the picked hue and stays
        dark enough for the text. */
     st.textContent = ''
-      + 'html[data-jc-theme="custom"] .jc-theme-apply{color:var(--accent-ink,#fff)}'
-      + 'html[data-jc-theme="custom"] .jc-notice,html[data-jc-theme="custom"] .jc-notice-link{color:var(--accent-ink,#fff)}'
+      + 'html[data-jc-theme="custom"] .jc-theme-card[aria-pressed="true"]{border-color:var(--accent-mark)!important}'
+      + 'html[data-jc-theme="custom"] .jc-theme-check{color:var(--accent-mark)!important}'
+      + 'html[data-jc-theme="custom"] :focus-visible{outline-color:var(--accent-mark)!important}'
+      + 'html[data-jc-theme="custom"] .jc-theme-apply{background:var(--accent-fill,var(--accent))!important;color:var(--accent-ink,#fff)}'
+      + 'html[data-jc-theme="custom"] .jc-notice{background:linear-gradient(90deg,var(--accent2),var(--accent-fill,var(--accent)))!important;color:var(--accent-ink,#fff)}'
+      + 'html[data-jc-theme="custom"] .jc-notice-link{color:var(--accent-ink,#fff)}'
       + 'html[data-jc-theme="custom"] a.card,html[data-jc-theme="custom"] .banner-card,'
       + 'html[data-jc-theme="custom"] .tv-card,html[data-jc-theme="custom"] .jc-resume-card,'
       + 'html[data-jc-theme="custom"] .s-card,html[data-jc-theme="custom"] .cartoon-entry{'
@@ -90,7 +132,7 @@
       + 'border-color:var(--border)!important}'
       + 'html[data-jc-theme="custom"] a.cta,html[data-jc-theme="custom"] .btn,'
       + 'html[data-jc-theme="custom"] .btn-sm,html[data-jc-theme="custom"] .btn.sky{'
-      + 'background-image:linear-gradient(120deg,var(--accent2),var(--accent))!important;'
+      + 'background-image:linear-gradient(120deg,var(--accent2),var(--accent-fill,var(--accent)))!important;'
       + 'color:var(--accent-ink,#fff)!important;border-color:var(--border)!important}'
       + 'html[data-jc-theme="custom"] .gate-profile{'
       + 'background-image:linear-gradient(155deg,var(--card),var(--surface))!important;'
@@ -161,5 +203,30 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.JC_THEME_EXACT = { apply: exact, saved: savedColor };
+  /* Exposed so the whole colour matrix can be checked in one pass. */
+  window.JC_THEME_EXACT = {
+    apply: exact,
+    saved: savedColor,
+    surface: function (hex, bgHex) {
+      var clean = normalise(hex);
+      if (!clean) return null;
+      var rgb = hexToRgb(clean);
+      var base = hexToRgb(bgHex) || themeBg();
+      var fill = rgb, guard = 0;
+      while (contrast(fill, { r: 255, g: 255, b: 255 }) < 4.5 && contrast(fill, { r: 11, g: 11, b: 15 }) < 4.5 && guard < 12) {
+        fill = mix(fill, base, 0.18);
+        guard++;
+      }
+      var mark = rgb, mGuard = 0;
+      while (contrast(mark, base) < 3 && mGuard < 26) { mark = mix(mark, { r: 255, g: 255, b: 255 }, 0.13); mGuard++; }
+      return {
+        accent: clean,
+        mark: toHex(mark),
+        fill: toHex(fill),
+        ink: contrast(fill, { r: 255, g: 255, b: 255 }) >= 4.5 ? '#ffffff' : '#0b0b0f',
+        contrast: contrast
+      };
+    },
+    contrast: contrast
+  };
 })();
