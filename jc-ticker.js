@@ -19,7 +19,12 @@
          than the screen. The row must never wrap: a second line of names is
          what made the strip look frozen, so width/nowrap are pinned here with
          !important, whatever a cached copy of an older stylesheet says. */
-      + '.jc-vip{position:relative;overflow:hidden;display:none;'
+      /* direction:ltr on the strip itself, not only on the row: in an RTL box a
+         max-content row is placed against the right edge and overflows to the
+         left, so the marquee travelled off into empty space and the strip sat
+         blank for most of every loop. Left edge, overflow to the right, and the
+         names stay in view for the whole travel. */
+      + '.jc-vip{position:relative;overflow:hidden;display:none;direction:ltr;text-align:left;'
       + 'background:linear-gradient(90deg,var(--card),var(--surface));'
       + 'border-bottom:1px solid var(--border);height:34px;align-items:center}'
       + '.jc-vip.jc-vip-on{display:block}'
