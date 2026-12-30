@@ -92,7 +92,7 @@
     return '<article class="jc-x-card" data-x-card="' + type + ':' + esc(item.item_id) + '">'
       + art + flag
       + '<div class="jc-x-name">' + esc(item.label) + '</div>'
-      + '<div class="jc-x-meta"><span>' + esc(state) + '</span><span class="jc-x-left">' + esc(left) + '</span></div>'
+      + '<div class="jc-x-meta"><span>' + state + '</span><span class="jc-x-left">' + esc(left) + '</span></div>'
       + '<div class="jc-x-actions">' + action + '</div>'
       + '</article>';
   }
