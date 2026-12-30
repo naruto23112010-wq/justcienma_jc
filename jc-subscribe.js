@@ -373,7 +373,7 @@
         + '<strong>' + p.label + '</strong>'
         + '<span class="price">' + ar(p.price) + ' ج.م</span>'
         + '<small>' + p.note + ' • ' + ar(p.points) + ' نقطة</small>'
-        + '<small class="sub-plan-rate">' + ar(perMonth) + ' ج.م/شهر'
+        + '<small class="sub-plan-rate">' + ar(perMonth) + '/شهر'
         + (saving > 0 ? ' • توفير ' + ar(saving) + '٪' : '') + '</small>';
       b.addEventListener('click', function () {
         plan = code;
