@@ -11,7 +11,7 @@ def get(path):
 pages = []
 for kind, path in [("movie","/movie/popular"),("movie","/movie/top_rated"),
                    ("tv","/tv/popular"),("tv","/tv/top_rated")]:
-    for p in range(1, 9):
+    for p in range(1, 16):
         try:
             pages.append((kind, get(f"{path}?page={p}")))
         except Exception as e:
@@ -32,7 +32,7 @@ for kind, data in pages:
         votes = m.get("vote_count") or 0
         if not title or not poster or not year.isdigit():
             continue
-        if votes < 300:
+        if votes < 150:
             continue
         if not re.search(r"[\u0600-\u06FF]", title):
             continue
@@ -44,11 +44,11 @@ for kind, data in pages:
             "poster": poster, "year": int(year), "votes": votes,
         }
 
-entries = sorted(pool.values(), key=lambda e: -e["votes"])[:220]
+entries = sorted(pool.values(), key=lambda e: -e["votes"])[:360]
 print("pool size", len(entries), file=sys.stderr)
 
 start = datetime.date(2026, 12, 30)
-days = 150
+days = 336
 rng = random.Random(20261230)
 rng.shuffle(entries)
 targets = entries[:days]

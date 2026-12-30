@@ -109,6 +109,21 @@
   <link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
   <link rel="stylesheet" href="cinematic-search.css?v=20261225" />
   <link rel="stylesheet" href="jc-background-music.css?v=1">
+  <style>
+    /* Quiz panel: its own field layout, because the shared .form-grid squeezed the
+       labels against the panel edge on a phone. */
+    .quiz-fields{display:grid;gap:14px;margin-top:16px}
+    @media(min-width:640px){.quiz-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .quiz-field{display:block;min-width:0}
+    .quiz-field>span{display:block;margin-bottom:7px;padding-inline-start:4px;padding-inline-end:2px;
+      font-size:.9rem;font-weight:800;line-height:1.8;overflow-wrap:anywhere;white-space:normal}
+    .quiz-field input{display:block;width:100%;box-sizing:border-box;min-height:48px;padding:11px 14px;
+      font-size:1.05rem;font-weight:800;border-radius:12px;border:1px solid var(--border);background:#071326;color:inherit}
+    .quiz-save{min-height:50px;font-size:.95rem;font-weight:900;border-radius:12px}
+    @media(max-width:639px){.quiz-save{width:100%}}
+    /* The floating music button sits over the form fields on this page. */
+    #jc-music-control{display:none!important}
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -198,20 +213,20 @@
           <div><h2 style="margin:0;">🏆 مسابقة الأفلام</h2><p class="muted" style="margin:4px 0 0;">سؤال كل يوم وترتيب أسبوعي بين الأعضاء. الأرقام اللي تحت هي اللي بتتحسب فعلًا، وأي تغيير بيتسجل في سجل الأونر.</p></div>
           <button class="btn" id="quiz-refresh" type="button">تحديث</button>
         </div>
-        <div class="form-grid" style="margin-top:14px;">
-          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">نقط الإجابة الصح
-            <input id="quiz-points-correct" type="number" min="0" max="100" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+        <div class="quiz-fields">
+          <label class="quiz-field"><span>نقط الإجابة الصح</span>
+            <input id="quiz-points-correct" type="number" min="0" max="100" step="1" inputmode="numeric" />
           </label>
-          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة الأول
-            <input id="quiz-award-1" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          <label class="quiz-field"><span>جايزة الأول</span>
+            <input id="quiz-award-1" type="number" min="0" max="1000" step="1" inputmode="numeric" />
           </label>
-          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة التاني
-            <input id="quiz-award-2" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          <label class="quiz-field"><span>جايزة التاني</span>
+            <input id="quiz-award-2" type="number" min="0" max="1000" step="1" inputmode="numeric" />
           </label>
-          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة التالت
-            <input id="quiz-award-3" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          <label class="quiz-field"><span>جايزة التالت</span>
+            <input id="quiz-award-3" type="number" min="0" max="1000" step="1" inputmode="numeric" />
           </label>
-          <button class="btn red" id="quiz-save" type="button" style="align-self:end;min-height:46px;">حفظ الأرقام</button>
+          <button class="btn red quiz-save" id="quiz-save" type="button">حفظ الأرقام</button>
         </div>
         <div class="muted" id="quiz-status" role="status" style="margin-top:10px;">جاري تحميل إعدادات المسابقة...</div>
         <div class="muted" id="quiz-coverage" style="margin-top:6px;line-height:1.8;"></div>
