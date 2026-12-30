@@ -42,8 +42,11 @@
     st.id = 'jc-cosmetics-style';
     st.textContent = ''
       /* the cover sits behind the profile card, not over it */
-      + '.jc-card-cover{position:absolute;inset:0 0 auto 0;height:46%;border-radius:22px 22px 0 0;opacity:.85;pointer-events:none;z-index:0;'
-      + 'mask:linear-gradient(#000 40%,#0000)}'
+      /* the profile card sets position:relative on all its children, so the cover
+         has to win that rule to stay behind them */
+      + '.gate-profile>.jc-card-cover,.p-card>.jc-card-cover{position:absolute!important;inset:0 0 auto 0!important;'
+      + 'height:48%!important;width:100%!important;display:block!important;border-radius:22px 22px 0 0;opacity:.9;pointer-events:none;'
+      + 'z-index:0!important;mask:linear-gradient(#000 45%,#0000)}'
       + '.gate-profile{position:relative;overflow:hidden}'
       + '.gate-profile>*{position:relative;z-index:1}'
       + '.jc-pinned-row{margin:16px 0 4px;padding:14px 16px;border-radius:18px;border:1px solid #ffffff1f;'
