@@ -1,0 +1,128 @@
+/* JustCinema — the colour a person picks is the colour the site paints.
+ *
+ * jc-themes.js derives a whole palette from the picked hex, and on the way it
+ * re-lights the accent: pickAccent() walks lightness 0.26..0.68 and keeps the
+ * candidate closest to L 0.48 that clears two contrast checks, and the
+ * saturation is clamped to 0.55..0.95. So a dark crimson (#8c1540) came out as
+ * a bright pink (#d52061), and a muted colour came out saturated. The rest of
+ * the palette (backgrounds, text, muted) is meant to be derived, but the accent
+ * is the colour the person chose, so this file puts it back exactly and picks
+ * a readable ink for the few places that print white on top of it.
+ *
+ * jc-themes.js is not edited: the picked colour is read at the moment the theme
+ * stores it, which is the same value the picker shows and the reload restores.
+ */
+(function () {
+  'use strict';
+
+  var COLOR_KEY = 'jc_theme_color_v1';
+
+  function hexToRgb(hex) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    var v = m[1];
+    if (v.length === 3) v = v[0] + v[0] + v[1] + v[1] + v[2] + v[2];
+    return { r: parseInt(v.slice(0, 2), 16), g: parseInt(v.slice(2, 4), 16), b: parseInt(v.slice(4, 6), 16) };
+  }
+  function channel(c) {
+    c = c / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function luminance(rgb) {
+    return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
+  }
+  function contrast(a, b) {
+    var l1 = luminance(a), l2 = luminance(b);
+    var hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  function profileKey() {
+    try {
+      var raw = localStorage.getItem('ac_active_profile_v1');
+      var p = raw ? JSON.parse(raw) : null;
+      var name = p && (p.name || p.id);
+      return name ? String(name) : 'guest';
+    } catch (e) { return 'guest'; }
+  }
+  function savedColor() {
+    var c = null;
+    try { c = localStorage.getItem(COLOR_KEY + ':' + profileKey()) || localStorage.getItem(COLOR_KEY); } catch (e) { c = null; }
+    return hexToRgb(c) ? c : null;
+  }
+  function normalise(hex) {
+    var rgb = hexToRgb(hex);
+    if (!rgb) return null;
+    return '#' + [rgb.r, rgb.g, rgb.b].map(function (n) {
+      return ('0' + n.toString(16)).slice(-2);
+    }).join('');
+  }
+
+  /* The picked colour becomes --accent untouched; --accent-ink is only about
+     the text printed on top of it. */
+  function exact(hex) {
+    var clean = normalise(hex);
+    if (!clean) return;
+    var root = document.documentElement;
+    if (root.getAttribute('data-jc-theme') !== 'custom') return;
+    root.style.setProperty('--accent', clean);
+    root.style.setProperty('--accent-ink', contrast(hexToRgb(clean), { r: 255, g: 255, b: 255 }) >= 4.5 ? '#ffffff' : '#0b0b0f');
+  }
+
+  function css() {
+    if (document.getElementById('jc-theme-exact-style')) return;
+    var st = document.createElement('style');
+    st.id = 'jc-theme-exact-style';
+    st.textContent = ''
+      + 'html[data-jc-theme="custom"] .jc-theme-apply{color:var(--accent-ink,#fff)}'
+      + 'html[data-jc-theme="custom"] .jc-notice,html[data-jc-theme="custom"] .jc-notice-link{color:var(--accent-ink,#fff)}';
+    document.head.appendChild(st);
+  }
+
+  /* The picker writes the chosen hex to storage as it applies it, and the theme
+     restores from that same key on load, so this is the one place that holds
+     the exact colour on both paths. */
+  function watchStorage() {
+    if (!window.Storage || Storage.prototype.__jcThemeExact) return;
+    var setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      var result = setItem.apply(this, arguments);
+      try {
+        if (String(key).indexOf(COLOR_KEY) === 0) {
+          var hex = normalise(value);
+          if (hex) setTimeout(function () { exact(hex); }, 0);
+        }
+      } catch (e) { /* never break the page over a colour */ }
+      return result;
+    };
+    Storage.prototype.__jcThemeExact = true;
+  }
+
+  function reapply() {
+    var root = document.documentElement;
+    var hex = savedColor();
+    if (!hex) return;
+    if (root.getAttribute('data-jc-theme') !== 'custom') return;
+    exact(hex);
+  }
+
+  function boot() {
+    css();
+    watchStorage();
+    // the theme engine mounts after its VIP check resolves, so keep checking
+    // until it has painted the saved custom palette
+    var tries = 0;
+    var timer = setInterval(function () {
+      reapply();
+      if (++tries > 25) clearInterval(timer);
+    }, 240);
+    reapply();
+    window.addEventListener('jc-store-ready', reapply);
+    window.addEventListener('jc-vip-status-updated', reapply);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) reapply(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.JC_THEME_EXACT = { apply: exact, saved: savedColor };
+})();
