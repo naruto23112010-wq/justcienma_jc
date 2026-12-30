@@ -167,7 +167,7 @@
     { code: 'monthly', label: 'شهري', price: 20, points: 10, days: 30, note: '٢٠ ج.م — ١٠ نقط' },
     { code: 'q3', label: '٣ شهور', price: 50, points: 25, days: 90, note: '٥٠ ج.م — ٢٥ نقطة' },
     { code: 'h6', label: '٦ شهور', price: 90, points: 45, days: 180, note: '٩٠ ج.م — ٤٥ نقطة' },
-    { code: 'm10', label: '١٠ شهور', price: 140, points: 70, days: 300, note: '١٤٠ ج.م — ٧٠ نقطة' },
+    { code: 'm10', label: '١٠ شهور', price: 140, points: 50, days: 300, note: '١٤٠ ج.م — ٥٠ نقطة' },
     { code: 'free', label: 'مجاني', price: 0, points: 0, days: 30, note: 'بدون دفع وبدون نقط' }
   ];
   var giftAccount = null;

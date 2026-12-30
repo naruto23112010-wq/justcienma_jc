@@ -58,7 +58,7 @@ begin
   elsif v_plan = 'h6' then
     v_price := 90;  v_points := 45;  v_duration := interval '180 days';
   elsif v_plan = 'm10' then
-    v_price := 140; v_points := 70;  v_duration := interval '300 days';
+    v_price := 140; v_points := 50;  v_duration := interval '300 days';
   else
     -- The annual plan is retired: existing rows keep running, new grants cannot use it.
     return jsonb_build_object('ok', false, 'error', 'invalid_plan');
