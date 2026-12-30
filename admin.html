@@ -193,6 +193,39 @@
         <div class="list" id="points-list"></div>
       </section>
 
+      <section class="panel" id="quiz-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><h2 style="margin:0;">🏆 مسابقة الأفلام</h2><p class="muted" style="margin:4px 0 0;">سؤال كل يوم وترتيب أسبوعي بين الأعضاء. الأرقام اللي تحت هي اللي بتتحسب فعلًا، وأي تغيير بيتسجل في سجل الأونر.</p></div>
+          <button class="btn" id="quiz-refresh" type="button">تحديث</button>
+        </div>
+        <div class="form-grid" style="margin-top:14px;">
+          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">نقط الإجابة الصح
+            <input id="quiz-points-correct" type="number" min="0" max="100" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          </label>
+          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة الأول
+            <input id="quiz-award-1" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          </label>
+          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة التاني
+            <input id="quiz-award-2" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          </label>
+          <label style="display:grid;gap:6px;font-size:.88rem;font-weight:800;">جايزة التالت
+            <input id="quiz-award-3" type="number" min="0" max="1000" step="1" inputmode="numeric" style="min-height:46px;font-size:1rem;" />
+          </label>
+          <button class="btn red" id="quiz-save" type="button" style="align-self:end;min-height:46px;">حفظ الأرقام</button>
+        </div>
+        <div class="muted" id="quiz-status" role="status" style="margin-top:10px;">جاري تحميل إعدادات المسابقة...</div>
+        <div class="muted" id="quiz-coverage" style="margin-top:6px;line-height:1.8;"></div>
+        <div class="list" id="quiz-board"></div>
+        <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
+          <h3 style="margin:0 0 8px;">جوايز الأسابيع اللي خلصت</h3>
+          <div class="list" id="quiz-awards"></div>
+          <div class="media-tools" style="margin-top:10px;">
+            <button class="btn" id="quiz-settle" type="button">صرف جوايز أي أسبوع لسه مستحق</button>
+          </div>
+          <div class="hint">الجوايز بتتصرف لوحدها أول ما حد يفتح صفحة المسابقة بعد نهاية الأسبوع، والزرار ده بيصرفها فورًا لو عايز.</div>
+        </div>
+      </section>
+
       <section class="panel" id="users-panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div><h2 style="margin:0;">حسابات المستخدمين</h2><p class="muted">الإيميلات للأونر فقط. الحسابات التي تستخدم نفس البريد تظهر مجمّعة في صف واحد، والإعلانات للموافقين فقط.</p></div>
@@ -906,6 +939,135 @@
       }
     };
 
+    // ---------------------------------------------------------- quiz panel
+    function quizNum(id) { return Number(document.getElementById(id).value); }
+
+    function renderQuizBoard(rows) {
+      const box = document.getElementById('quiz-board');
+      box.replaceChildren();
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'مفيش نقط مسجلة الأسبوع ده لحد الآن.';
+        box.append(empty);
+        return;
+      }
+      for (const row of list) {
+        const line = document.createElement('div');
+        line.className = 'row';
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = (Number(row.rank) === 1 ? '🥇 ' : Number(row.rank) === 2 ? '🥈 ' : Number(row.rank) === 3 ? '🥉 ' : '#' + row.rank + ' ') + (row.name || 'عضو');
+        const meta = document.createElement('div');
+        meta.className = 'muted';
+        meta.textContent = row.points + ' نقطة · ' + row.correct + ' إجابة صح';
+        info.append(name, meta);
+        line.append(info);
+        box.append(line);
+      }
+    }
+
+    function renderQuizAwards(rows) {
+      const box = document.getElementById('quiz-awards');
+      box.replaceChildren();
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'لسه مفيش أسبوع اتصرف.';
+        box.append(empty);
+        return;
+      }
+      for (const row of list) {
+        const line = document.createElement('div');
+        line.className = 'row';
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = (row.week_start || '') + ' · المركز ' + row.rank + ' · ' + (row.name || 'عضو');
+        const meta = document.createElement('div');
+        meta.className = 'muted';
+        meta.textContent = '+' + row.points + ' نقطة';
+        info.append(name, meta);
+        line.append(info);
+        box.append(line);
+      }
+    }
+
+    async function loadQuiz() {
+      const status = document.getElementById('quiz-status');
+      status.textContent = 'بجيب إعدادات المسابقة...';
+      try {
+        const { data, error } = await supabaseClient.rpc('jc_quiz_admin_overview');
+        if (error) throw new Error(error.message || 'تعذر تحميل المسابقة.');
+        if (!data || data.ok !== true) throw new Error(data && data.error === 'not_authorized' ? 'الحساب ده مش أونر.' : 'تعذر تحميل المسابقة.');
+        const settings = data.settings || {};
+        document.getElementById('quiz-points-correct').value = settings.points_correct;
+        document.getElementById('quiz-award-1').value = settings.award_1;
+        document.getElementById('quiz-award-2').value = settings.award_2;
+        document.getElementById('quiz-award-3').value = settings.award_3;
+        renderQuizBoard(data.leaderboard);
+        renderQuizAwards(data.recent_awards);
+        const coverage = document.getElementById('quiz-coverage');
+        coverage.textContent = 'الأسبوع الحالي: ' + data.week_start + ' → ' + data.week_end
+          + ' · مشاركين: ' + (data.players_this_week || 0)
+          + ' · إجابات: ' + (data.answers_this_week || 0)
+          + ' · أسئلة جاهزة من النهاردة: ' + (data.questions_ahead || 0)
+          + (data.question_last_date ? ' (آخر سؤال: ' + data.question_last_date + ')' : '');
+        status.textContent = 'الأرقام الحالية محمّلة. عدّل اللي تحبه واضغط حفظ.';
+      } catch (error) {
+        status.textContent = error.message || 'تعذر تحميل المسابقة.';
+      }
+    }
+
+    document.getElementById('quiz-refresh').onclick = loadQuiz;
+
+    document.getElementById('quiz-save').onclick = async () => {
+      const status = document.getElementById('quiz-status');
+      const payload = {
+        p_points_correct: quizNum('quiz-points-correct'),
+        p_award_1: quizNum('quiz-award-1'),
+        p_award_2: quizNum('quiz-award-2'),
+        p_award_3: quizNum('quiz-award-3')
+      };
+      for (const [key, value] of Object.entries(payload)) {
+        if (!Number.isInteger(value) || value < 0) { status.textContent = 'كل الأرقام لازم تكون أعداد صحيحة صفر أو أكبر.'; return; }
+      }
+      const button = document.getElementById('quiz-save');
+      button.disabled = true;
+      status.textContent = 'بحفظ...';
+      try {
+        const { data, error } = await supabaseClient.rpc('jc_quiz_admin_update', payload);
+        if (error) throw new Error(error.message || 'تعذر الحفظ.');
+        if (!data || data.ok !== true) throw new Error(data && data.error === 'invalid_value' ? 'رقم خارج الحدود المسموحة.' : 'تعذر الحفظ.');
+        status.textContent = 'اتحفظ: ' + data.settings.points_correct + ' نقطة للإجابة الصح، وجوايز ' + data.settings.award_1 + ' / ' + data.settings.award_2 + ' / ' + data.settings.award_3 + '.';
+        loadQuiz();
+      } catch (error) {
+        status.textContent = error.message || 'تعذر الحفظ.';
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    document.getElementById('quiz-settle').onclick = async () => {
+      const status = document.getElementById('quiz-status');
+      const button = document.getElementById('quiz-settle');
+      button.disabled = true;
+      status.textContent = 'بصرف الجوايز المستحقة...';
+      try {
+        const { data, error } = await supabaseClient.rpc('jc_quiz_admin_settle');
+        if (error) throw new Error(error.message || 'تعذر الصرف.');
+        if (!data || data.ok !== true) throw new Error('تعذر الصرف.');
+        const count = Array.isArray(data.settled) ? data.settled.filter((w) => w && Array.isArray(w.awarded) && w.awarded.length).length : 0;
+        status.textContent = count ? ('اتصرف ' + count + ' أسبوع.') : 'مفيش أسابيع مستحقة دلوقتي.';
+        loadQuiz();
+      } catch (error) {
+        status.textContent = error.message || 'تعذر الصرف.';
+      } finally {
+        button.disabled = false;
+      }
+    };
+
     async function init() {
       // Never trust a client-side sessionStorage flag for owner access.
       let isOwner = false;
@@ -930,6 +1092,7 @@
         loadCustomMedia();
         document.getElementById('load-users').click();
         document.getElementById('load-email-log').click();
+        loadQuiz();
       }
     }
 

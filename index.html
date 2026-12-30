@@ -623,6 +623,19 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
 </style>
   <script src="jc-themes.js?v=2"></script>
 <script src="jc-theme-exact.js?v=5"></script>
+<style>
+  .jc-quiz-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 10px;
+    padding:14px 16px;border-radius:18px;border:1px solid rgba(255,209,102,.35);
+    background:linear-gradient(120deg,rgba(255,209,102,.14),rgba(124,58,237,.13));text-decoration:none;color:inherit}
+  .jc-quiz-entry-info{display:flex;align-items:center;gap:12px;min-width:0}
+  .jc-quiz-entry-icon{font-size:1.7rem;line-height:1;flex:0 0 auto}
+  .jc-quiz-entry h2{margin:0;font-size:1rem;line-height:1.4}
+  .jc-quiz-entry p{margin:3px 0 0;font-size:.74rem;opacity:.82;line-height:1.6}
+  .jc-quiz-entry-btn{flex:0 0 auto;font-size:.76rem;font-weight:900;color:#1a1205;
+    background:linear-gradient(135deg,#ffd166,#e0a92e);padding:9px 13px;border-radius:11px;white-space:nowrap}
+  @media(max-width:420px){.jc-quiz-entry{padding:12px 13px;border-radius:16px;margin:12px 8px}
+    .jc-quiz-entry h2{font-size:.92rem}.jc-quiz-entry p{font-size:.7rem}.jc-quiz-entry-icon{font-size:1.5rem}}
+</style>
 </head>
 <body> 
   <section id="jc-profile-gate" aria-modal="true" role="dialog" aria-labelledby="jc-gate-title">
@@ -679,6 +692,17 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       </div>
     </div>
     <span class="cartoon-entry-btn">اكتشف الآن ←</span>
+  </a>
+
+  <a href="quiz.html" class="jc-quiz-entry">
+    <div class="jc-quiz-entry-info">
+      <span class="jc-quiz-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ffd166" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3 3 0 0 0 7 9.4"/><path d="M17 5h2.5v1.5A3 3 0 0 1 17 9.4"/><path d="M12 13v4"/><path d="M9 20h6"/><path d="M10 17h4l.6 3h-5.2z"/></svg></span>
+      <div>
+        <h2>مسابقة الأفلام اليومية</h2>
+        <p>سؤال كل يوم، نقط على كل إجابة صح، وترتيب أسبوعي — أول ٣ ياخدوا جايزة</p>
+      </div>
+    </div>
+    <span class="jc-quiz-entry-btn">العب الآن ←</span>
   </a>
 
   <div class="jc-discovery-strip" aria-label="اختصارات الاكتشاف">
@@ -900,6 +924,7 @@ input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appe
       <a data-drawer-key="profiles" href="my-profiles.html">👤 بروفايلاتي</a>
       <a data-drawer-key="lists" href="lists.html">🗂 قوائمي والتقويم</a>
       <a data-drawer-key="store" href="store.html">🛍️ متجر JustCinema</a>
+      <a data-drawer-key="quiz" href="quiz.html">🏆 مسابقة الأفلام</a>
       <a data-drawer-key="roulette" href="roulette.html">🎲 اختارلي فيلم</a>
       <a data-drawer-key="stats" href="stats.html">📊 إحصائياتي وشاراتي</a>
       <a class="owner-only" data-drawer-key="admin" href="admin.html" hidden>⚙️ الأدمن</a>

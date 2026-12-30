@@ -120,14 +120,22 @@
       + '.jc-home-points .go{margin-inline-start:2px;font-size:.76rem;opacity:.8;white-space:nowrap}'
       + '@media(max-width:520px){.jc-home-points{font-size:.78rem;padding:7px 10px}.jc-home-points .go{font-size:.72rem}}'
       + '.jc-pts-msg.bad{color:#ff9a9a}'
-      + '.jc-pts-msg.good{color:#5fd38d}';
+      + '.jc-pts-msg.good{color:#5fd38d}'
+      + '.jc-pts-quiz{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;'
+      + 'border:1px solid rgba(255,209,102,.4);background:rgba(255,209,102,.08);color:inherit;'
+      + 'text-decoration:none;font-size:.8rem;font-weight:800;line-height:1.5}'
+      + '.jc-pts-quiz .go{margin-inline-start:auto;font-size:.74rem;opacity:.85;white-space:nowrap}';
   }
 
   var LABELS = {
     subscription_award: 'نقط اشتراك',
     redemption: 'استرداد',
     reversal: 'تصحيح',
-    adjustment: 'تعديل'
+    adjustment: 'تعديل',
+    gift_sent: 'نقاط هدية اتبعتت',
+    gift_received: 'نقاط هدية وصلتك',
+    quiz_award: 'إجابة صح في مسابقة الأفلام',
+    quiz_week_award: 'جايزة مسابقة الأفلام الأسبوعية'
   };
 
   function entryLabel(entry) {
@@ -213,6 +221,7 @@
       + '  </div>'
       + '</div>'
       + (canRedeem ? '' : '<div class="jc-pts-empty">محتاج ' + arNumber(REWARD_COST) + ' نقطة عشان تستبدل. كل اشتراك بيضيف نقط.</div>')
+      + '<a class="jc-pts-quiz" href="quiz.html"><span aria-hidden="true">🏆</span><span>مسابقة الأفلام — سؤال كل يوم ونقط على كل إجابة صح</span><span class="go">العب ←</span></a>'
       + (history.length
         ? '<div class="jc-pts-hist">' + history.map(function (entry) {
             var delta = Number(entry.points_delta || 0);

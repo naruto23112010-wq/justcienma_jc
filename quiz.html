@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مسابقة الأفلام — JustCinema</title>
+<meta name="description" content="مسابقة سينما يومية على JustCinema: سؤال جديد كل يوم، نقط على كل إجابة صح، وترتيب أسبوعي وأول ٣ ياخدوا نقط." />
+<meta name="theme-color" content="#0b0a14" />
+<link rel="icon" type="image/svg+xml" href="assets/jc-logo.svg" />
+<link rel="stylesheet" href="cinematic-system.css?v=20261225" />
+<link rel="stylesheet" href="cinematic-experience.css?v=20261225" />
+<style>
+  :root{color-scheme:dark;--bg:#08070f;--panel:#12111f;--panel2:#171528;--line:rgba(167,139,250,.22);--gold:#ffd166;--gold2:#f5b942;--green:#5fd38d;--red:#ff7b7b;--muted:#a5a4bd;--text:#f7f6ff}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:16px 12px 90px;color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    background:radial-gradient(ellipse at 50% -14%,rgba(124,58,237,.28),transparent 52%),
+      radial-gradient(ellipse at 90% 8%,rgba(251,191,36,.12),transparent 40%),var(--bg)}
+  .wrap{max-width:760px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .top a{color:#c4b5fd;text-decoration:none;font-weight:800;font-size:.84rem;padding:8px 12px;border-radius:11px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .qhero{padding:20px 18px;border:1px solid var(--line);border-radius:22px;
+    background:linear-gradient(125deg,rgba(124,58,237,.2),rgba(251,191,36,.08)),#111021;margin-bottom:14px}
+  .eyebrow{font-size:.66rem;letter-spacing:.18em;color:#c4b5fd;font-weight:900}
+  .qhero h1{font-size:clamp(1.5rem,6vw,2.1rem);margin:8px 0 6px}
+  .qhero p{margin:0;color:#c9c7dd;font-size:.85rem;line-height:1.8}
+  .qhero b{color:var(--gold)}
+  .prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+  .prize{padding:10px 8px;border-radius:14px;border:1px solid rgba(255,209,102,.3);
+    background:rgba(255,209,102,.07);text-align:center;line-height:1.5}
+  .prize .medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:.78rem;
+    font-weight:900;color:#1a1205;background:linear-gradient(135deg,#ffd166,#e0a92e);margin-bottom:4px}
+  .prize .medal.m2{background:linear-gradient(135deg,#e2e8f0,#b9c2cf)}
+  .prize .medal.m3{background:linear-gradient(135deg,#f0b27a,#cf8a4e)}
+  .prize b{display:block;font-size:1rem;color:var(--gold);font-weight:900}
+  .prize small{display:block;font-size:.66rem;color:var(--muted);font-weight:700}
+  .qcard{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--panel);margin-bottom:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .card-head h2{font-size:1rem;margin:0}
+  .chip{font-size:.68rem;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+    color:#cfcbe8;background:rgba(255,255,255,.05);white-space:nowrap}
+  .chip.gold{border-color:rgba(255,209,102,.45);color:var(--gold);background:rgba(255,209,102,.08)}
+  .q-prompt{font-size:1rem;font-weight:800;line-height:1.9;margin:0 0 12px;white-space:pre-line}
+  .q-poster{display:block;width:100%;max-width:230px;margin:0 auto 14px;border-radius:16px;
+    border:1px solid var(--line);background:#0b0a14;aspect-ratio:2/3;object-fit:cover}
+  .q-poster[hidden]{display:none!important}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:13px 14px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(255,255,255,.045);color:inherit;font:800 .92rem system-ui,Tahoma,sans-serif;
+    cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .opt:hover:not(:disabled){border-color:#8b5cf6}
+  .opt:disabled{cursor:default}
+  .opt .mark{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-size:.76rem;font-weight:900;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .opt .txt{min-width:0;line-height:1.6}
+  .opt.correct{border-color:rgba(95,211,141,.65);background:rgba(95,211,141,.14)}
+  .opt.correct .mark{background:rgba(95,211,141,.25);border-color:rgba(95,211,141,.6)}
+  .opt.wrong{border-color:rgba(255,123,123,.6);background:rgba(255,123,123,.12)}
+  .opt.wrong .mark{background:rgba(255,123,123,.22);border-color:rgba(255,123,123,.55)}
+  .q-msg{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:.85rem;line-height:1.8;font-weight:800}
+  .q-msg.ok{border:1px solid rgba(95,211,141,.45);background:rgba(95,211,141,.1);color:#c8f5d9}
+  .q-msg.bad{border:1px solid rgba(255,123,123,.4);background:rgba(255,123,123,.09);color:#ffd9d9}
+  .q-msg.info{border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfcbe8;font-weight:700}
+  .q-msg[hidden]{display:none!important}
+  .q-msg a{color:var(--gold);font-weight:900;text-decoration:none;border-bottom:1px solid rgba(255,209,102,.5)}
+  .count{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;
+    font-size:.76rem;color:var(--muted);font-weight:700;flex-wrap:wrap}
+  .count b{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.92rem}
+  .board{display:grid;gap:6px}
+  .brow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+    background:rgba(255,255,255,.035);border:1px solid transparent;font-size:.85rem}
+  .brow.me{border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.09)}
+  .brow .pos{flex:0 0 30px;text-align:center;font-weight:900;color:#cfcbe8}
+  .brow .pos.medal{display:inline-grid;place-items:center;width:26px;height:26px;margin:0 auto;border-radius:50%;
+    font-size:.76rem;font-weight:900;color:#1a1205;background:linear-gradient(135deg,#ffd166,#e0a92e)}
+  .brow .pos.medal.m2{background:linear-gradient(135deg,#e2e8f0,#b9c2cf)}
+  .brow .pos.medal.m3{background:linear-gradient(135deg,#f0b27a,#cf8a4e)}
+  .brow .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+  .brow .pts{flex:0 0 auto;font-weight:900;color:var(--gold)}
+  .brow.top1{border-color:rgba(255,209,102,.55);background:linear-gradient(90deg,rgba(255,209,102,.14),rgba(255,209,102,.03))}
+  .brow.top2{border-color:rgba(203,213,225,.35);background:rgba(203,213,225,.07)}
+  .brow.top3{border-color:rgba(217,119,6,.35);background:rgba(217,119,6,.08)}
+  .empty{padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.82rem;line-height:1.8;text-align:center}
+  .foot{color:var(--muted);font-size:.74rem;line-height:1.8;text-align:center;margin:0 4px}
+  .me-line{margin-top:10px;font-size:.78rem;color:#cfcbe8;font-weight:700;line-height:1.8}
+  .skeleton{height:14px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.13),rgba(255,255,255,.06));
+    background-size:200% 100%;animation:sh 1.4s linear infinite;margin:8px 0}
+  @keyframes sh{0%{background-position:0 0}100%{background-position:-200% 0}}
+  @media(max-width:420px){body{padding:12px 10px 84px}.qhero{padding:16px 14px;border-radius:18px}.qcard{padding:14px;border-radius:16px}.opt{padding:12px;font-size:.88rem}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <a href="index.html">← الرئيسية</a>
+    <a href="my-profiles.html">بروفايلاتي</a>
+    <a href="store.html">المتجر</a>
+  </header>
+
+  <section class="qhero">
+    <span class="eyebrow">JUSTCINEMA WEEKLY QUIZ</span>
+    <h1><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3 3 0 0 0 7 9.4"/><path d="M17 5h2.5v1.5A3 3 0 0 1 17 9.4"/><path d="M12 13v4"/><path d="M9 20h6"/><path d="M10 17h4l.6 3h-5.2z"/></svg>مسابقة الأفلام</h1>
+    <p>سؤال سينما جديد كل يوم. الإجابة الصح = <b id="q-points">…</b>، وآخر كل أسبوع أول ٣ في الترتيب ياخدوا نقط.</p>
+    <div class="prizes" id="q-prizes"></div>
+  </section>
+
+  <section class="qcard" id="q-card" aria-live="polite">
+    <div class="card-head">
+      <h2>سؤال النهاردة</h2>
+      <span class="chip" id="q-date">…</span>
+    </div>
+    <div id="q-body"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:95%"></div><div class="skeleton" style="width:88%"></div></div>
+  </section>
+
+  <section class="qcard">
+    <div class="card-head">
+      <h2>ترتيب الأسبوع</h2>
+      <span class="chip gold" id="board-week">…</span>
+    </div>
+    <div class="board" id="board"><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:64%"></div></div>
+    <div class="me-line" id="board-me" hidden></div>
+  </section>
+
+  <section class="qcard" id="last-card" hidden>
+    <div class="card-head">
+      <h2>أبطال الأسبوع اللي فات</h2>
+      <span class="chip" id="last-week">…</span>
+    </div>
+    <div class="board" id="last-board"></div>
+  </section>
+
+  <p class="foot">النقط بتتضاف على حسابك في المتجر، وجوايز الأسبوع بتتحوّل تلقائيًا أول ما الأسبوع يخلص. السؤال بيتغيّر كل يوم الساعة ١٢ بالليل بتوقيت القاهرة.</p>
+</main>
+<script src="jc-quiz.js?v=1" defer></script>
+</body>
+</html>
