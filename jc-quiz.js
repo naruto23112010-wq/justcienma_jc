@@ -14,7 +14,7 @@
   var SUPABASE_URL = 'https://mgdsdwtqidkfpugjigrg.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_sP2q331LHd8CnrcFUetGLw_UTJ6imK0';
   var AUTH_KEY = 'sb-mgdsdwtqidkfpugjigrg-auth-token';
-  var POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
+  var POSTER_BASE = 'https://image.tmdb.org/t/p/w780';
 
   var state = { signedIn: false, busy: false, data: null, tick: null, answerTimer: null, secondsLeft: 0 };
 
@@ -172,7 +172,7 @@
 
     var html = '';
     if (question.poster) {
-      html += '<img class="q-poster" src="' + esc(POSTER_BASE + question.poster) + '" alt="بوستر العمل" loading="lazy" />';
+      html += '<img class="q-still" src="' + esc(POSTER_BASE + question.poster) + '" alt="لقطة من العمل" loading="lazy" />';
     }
     html += '<p class="q-prompt">' + esc(question.prompt) + '</p>';
     html += '<div class="opts" id="q-opts">';
