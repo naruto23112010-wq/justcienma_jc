@@ -89,6 +89,11 @@
     var action = ownedItem
       ? '<button class="jc-x-btn" data-x-action="apply" data-x-type="' + type + '" data-x-id="' + esc(item.item_id) + '">' + (active ? 'مُفعَّل' : 'تفعيل') + '</button>'
       : '<button class="jc-x-btn" data-x-action="buy" data-x-type="' + type + '" data-x-id="' + esc(item.item_id) + '"' + (dead ? ' disabled' : '') + '>' + (dead ? 'انتهى' : 'شراء بالنقاط') + '</button>';
+    // A bought title can be pinned to its own row at the top of the home page.
+    if (type === 'title' && ownedItem) {
+      var pinned = appearance.pinnedTitle === item.item_id;
+      action += '<button class="jc-x-btn jc-x-ghost" data-x-action="pin" data-x-type="title" data-x-id="' + esc(item.item_id) + '">' + (pinned ? '📌 مثبت' : '📌 تثبيت') + '</button>';
+    }
     return '<article class="jc-x-card" data-x-card="' + type + ':' + esc(item.item_id) + '">'
       + art + flag
       + '<div class="jc-x-name">' + esc(item.label) + '</div>'
@@ -123,6 +128,7 @@
     var type = button.getAttribute('data-x-type');
     var id = button.getAttribute('data-x-id');
     if (action === 'apply') return apply(type, id);
+    if (action === 'pin') return pin(id);
     if (action === 'buy') return buy(button, type, id);
   }
 
@@ -139,6 +145,23 @@
         render();
       });
     }).catch(function () { note('مش قادر أحفظ الاختيار دلوقتي.', true); });
+  }
+
+  /* Pinning is per account: the title rides in the appearance document, so it
+     shows on this account's home page and nowhere else. */
+  function pin(id) {
+    if (!window.JCVipSpace) { note('مش قادر أحفظ التثبيت دلوقتي.', true); return; }
+    return window.JCVipSpace.load().then(function (result) {
+      var doc = result && result.doc ? result.doc : window.JCVipSpace.blank();
+      doc.appearance = Object.assign({}, doc.appearance || {});
+      doc.appearance.pinnedTitle = doc.appearance.pinnedTitle === id ? '' : id;
+      appearance = doc.appearance;
+      return window.JCVipSpace.save(doc).then(function () {
+        note(doc.appearance.pinnedTitle ? 'اللقب اتثبت في أول الرئيسية لحسابك.' : 'التثبيت اتلغى.');
+        render();
+        try { window.dispatchEvent(new CustomEvent('jc-cosmetics-updated')); } catch (e) {}
+      });
+    }).catch(function () { note('مش قادر أحفظ التثبيت دلوقتي.', true); });
   }
 
   function buy(button, type, id) {

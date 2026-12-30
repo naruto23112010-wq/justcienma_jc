@@ -40,8 +40,15 @@
   function writeCache() {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ userId: state.userId, items: state.owned })); } catch (e) {}
   }
+  /* An animated frame is sold as its own item but carries the artwork it
+     animates, so owning the animated version means owning that frame. */
+  var ANIM_BASE = { anim_lion: 'lion', anim_phoenix: 'phoenixred', anim_ring: 'ringglow' };
   function has(type, id) {
-    return state.owned.some(function (row) { return row.item_type === type && row.item_id === id; });
+    if (state.owned.some(function (row) { return row.item_type === type && row.item_id === id; })) return true;
+    if (type !== 'frame') return false;
+    return Object.keys(ANIM_BASE).some(function (key) {
+      return ANIM_BASE[key] === id && state.owned.some(function (row) { return row.item_type === 'frame' && row.item_id === key; });
+    });
   }
   function emit() {
     try { window.dispatchEvent(new CustomEvent('jc-store-ready', { detail: state })); } catch (e) {}

@@ -109,11 +109,19 @@
       // in the same appearance document, so they must survive a save/load.
       var title = String(raw.appearance.title || '');
       var homeBg = String(raw.appearance.homeBg || '');
+      // A cover behind the profile card, the title pinned to the home page and
+      // the animation on a bought animated frame ride in the same document.
+      var banner = String(raw.appearance.banner || '');
+      var pinnedTitle = String(raw.appearance.pinnedTitle || '');
+      var frameAnim = String(raw.appearance.frameAnim || '');
       doc.appearance = {
         theme: /^[a-z0-9_-]{1,40}$/.test(theme) ? theme : '',
         frameId: /^[a-z0-9_-]{1,40}$/.test(frameId) ? frameId : '',
         title: /^[a-z0-9_-]{1,40}$/.test(title) ? title : '',
-        homeBg: /^[a-z0-9_-]{1,40}$/.test(homeBg) ? homeBg : ''
+        homeBg: /^[a-z0-9_-]{1,40}$/.test(homeBg) ? homeBg : '',
+        banner: /^[a-z0-9_-]{1,40}$/.test(banner) ? banner : '',
+        pinnedTitle: /^[a-z0-9_-]{1,40}$/.test(pinnedTitle) ? pinnedTitle : '',
+        frameAnim: /^[a-z0-9_-]{1,40}$/.test(frameAnim) ? frameAnim : ''
       };
     }
     if (Array.isArray(raw.calendar)) {
