@@ -3,6 +3,21 @@
   'use strict';
   var CACHE_KEY = 'jc_store_owned_cache_v1';
   var THEME_PRICES = { ocean: 50, crimson: 50, violet: 70, emerald: 70, amber: 70 };
+  /* The eleven frames with no PNG artwork are drawn rings; these are the same
+     palettes the profile renderer uses, so the card shows the real colours. */
+  var FRAME_PALETTE = {
+    silver: ['#4b5563', '#cbd5e1', '#ffffff', '#94a3b8', '#e2e8f0'],
+    king: ['#7c2d12', '#f59e0b', '#fff7cc', '#fde68a', '#fde047'],
+    gold: ['#7c2d12', '#f59e0b', '#fff7cc', '#fcd34d', '#fbbf24'],
+    princess: ['#9d174d', '#f9a8d4', '#fff1f2', '#fbcfe8', '#f472b6'],
+    neon: ['#0e7490', '#22d3ee', '#f0abfc', '#a855f7', '#22d3ee'],
+    fire: ['#7f1d1d', '#ea580c', '#fde68a', '#fbbf24', '#f97316'],
+    emerald: ['#065f46', '#10b981', '#d1fae5', '#6ee7b7', '#10b981'],
+    snow: ['#0369a1', '#7dd3fc', '#f0f9ff', '#e0f2fe', '#7dd3fc'],
+    flowers: ['#9f1239', '#fb7185', '#fff1f2', '#fecdd3', '#fb7185'],
+    rainbow: ['#7c3aed', '#f97316', '#facc15', '#22c55e', '#a855f7'],
+    galaxy: ['#1e1b4b', '#6d28d9', '#22d3ee', '#c4b5fd', '#8b5cf6']
+  };
   var state = { ready: false, available: false, signedIn: false, userId: '', vip: false, owned: [], balance: 0, error: '' };
   var loading = null;
   var clientRef = null;
@@ -217,7 +232,31 @@
         button.addEventListener('click', function () { onStoreAction(button); });
       });
     });
+    reportMissingArt();
   }
+  /* A frame whose artwork 404s is a content problem, not a styling one: name it
+     in the section instead of letting it look like every other ring. */
+  function reportMissingArt() {
+    var host = document.getElementById('jc-store-frames-grid');
+    if (!host) return;
+    var broken = host.querySelectorAll('.jc-sp-frame-broken');
+    var old = document.getElementById('jc-store-art-warning');
+    if (!broken.length) { if (old) old.remove(); return; }
+    var names = [];
+    broken.forEach(function (el) {
+      var card = el.closest('.jc-store-card');
+      var strong = card && card.querySelector('strong');
+      if (strong) names.push(strong.textContent.trim());
+    });
+    if (!old) {
+      old = document.createElement('p');
+      old.id = 'jc-store-art-warning';
+      old.style.cssText = 'margin:8px 0 0;font:800 .74rem system-ui;color:#fca5a5';
+      host.parentNode.insertBefore(old, host);
+    }
+    old.textContent = 'صورة الإطار ناقصة على السيرفر: ' + names.join('، ');
+  }
+
   function frameColours(id) {
     var map = {
       gold: ['#7c2d12','#f59e0b','#fff7cc'], princess: ['#9d174d','#f9a8d4','#fff1f2'],
@@ -231,11 +270,33 @@
     };
     return map[id] || ['#25233f','#8b5cf6','#c4b5fd'];
   }
+  /* A frame card shows the frame a buyer actually gets: the supplied artwork
+     when the manifest has it, and the frame's own drawn ring when it does not.
+     An artwork file that fails to load says so instead of quietly turning into
+     the same generic ring as everything else. */
+  function framePreview(frame, bg, surface, accent) {
+    var avatar = '<span class="jc-sp-frame-avatar"><svg viewBox="0 0 24 24" aria-hidden="true" width="34" height="34">'
+      + '<circle cx="12" cy="8.5" r="4" fill="#cbd5e1"/><path d="M3.5 21c0-4.4 3.8-7.2 8.5-7.2s8.5 2.8 8.5 7.2z" fill="#cbd5e1"/></svg></span>';
+    if (frame && frame.art) {
+      var art = String(frame.art);
+      var webp = art.replace(/\.png$/i, '.webp');
+      return '<span class="jc-sp-frame" data-frame-art="' + esc(art) + '">' + avatar
+        + '<picture><source srcset="' + esc(webp) + '" type="image/webp">'
+        + '<img class="jc-sp-frame-art" src="' + esc(art) + '" alt="" loading="lazy" '
+        + 'onerror="this.style.display=\'none\';this.closest(\'.jc-sp-frame\').classList.add(\'jc-sp-frame-broken\')">'
+        + '</picture></span>';
+    }
+    var palette = FRAME_PALETTE[(frame && frame.id) || ''] || [bg, surface, accent];
+    var ring = 'conic-gradient(' + palette.concat([palette[0]]).join(',') + ')';
+    return '<span class="jc-sp-frame jc-sp-frame-drawn" style="--ring:' + ring + '">' + avatar + '</span>';
+  }
+
   function productCard(type, id, title, subtitle, price, owned, included, bg, surface, accent, locked) {
     var stateText = included ? 'متاح مع VIP' : (owned ? 'في مجموعتك' : (type === 'frame' && locked && !price ? 'VIP فقط' : (locked ? price + ' نقطة' : 'متاح')));
+    var frameObj = type === 'frame' ? ((window.JC_FRAMES && window.JC_FRAMES.list || []).find(function (x) { return x.id === id; }) || { id: id }) : null;
     var preview = type === 'theme'
       ? '<span class="jc-store-theme-preview" style="--p-bg:'+bg+';--p-surface:'+surface+';--p-accent:'+accent+'"></span>'
-      : '<span class="jc-store-frame-preview" style="--p-bg:'+bg+';--p-mid:'+surface+';--p-accent:'+accent+'"><i></i></span>';
+      : framePreview(frameObj, bg, surface, accent);
     var action = included || owned ? 'apply' : (locked && price > 0 ? 'buy' : 'locked');
     if (action === 'buy' && !state.signedIn) action = 'signin';
     else if (action === 'buy' && !state.available) action = 'locked';
