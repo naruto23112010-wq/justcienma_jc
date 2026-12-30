@@ -23,15 +23,21 @@
   if (window.__jcOverlayGuard) return;
   window.__jcOverlayGuard = true;
 
+  // Only real panels: a big surface that covers part of the screen. Small
+  // floating controls (music/mute, back-to-top, the floating nav, the progress
+  // bar, the assistant launcher) keep their own corner and are never touched.
   var SEL = [
-    '#jc-ai-panel', '#jc-ai-launch', '#jc-theme-panel', '#jc-bell-panel',
-    '#jc-add-to-list', '#jc-profile-gate', '#jc-music-control', '.jc-ai-launch-fallback',
-    '.drawer-overlay', '.auth-overlay', '.jc-floating-nav', '.jc-back-top',
-    '.jc-nudge', '.jcparty-toast', '.jc-tr-veil', '.jc-theme-panel', '.jc-bell-panel',
-    '[role="dialog"]', '[aria-modal="true"]',
-    '[class*="overlay"]', '[class*="modal"]', '[class*="popup"]', '[class*="drawer"]',
-    '[class*="sheet"]', '[class*="panel"]', '[class*="toast"]', '[id^="jc-"]'
+    '#jc-ai-panel', '#jc-theme-panel', '#jc-bell-panel', '#jc-add-to-list',
+    '#jc-profile-gate', '.drawer-overlay', '.auth-overlay',
+    '.jc-nudge', '.jcparty-toast', '.jc-tr-veil',
+    '[role="dialog"][aria-modal="true"]'
   ].join(',');
+
+  // a panel is never a 40px button: this keeps a half-styled control from
+  // being mistaken for one
+  function looksLikePanel(r) {
+    return r.width >= 180 && r.height >= 60;
+  }
 
   // panels that are always overlays: if one of these is not fixed at all, its
   // stylesheet never applied, and it is sitting in the page instead of over it
@@ -70,7 +76,7 @@
     if (s.position !== 'fixed') {
       if (!el.matches || !el.matches(ALWAYS)) return;
       var pre = el.getBoundingClientRect();
-      if (!pre.width || !pre.height) return;
+      if (!pre.width || !pre.height || !looksLikePanel(pre)) return;
       el.style.setProperty('position', 'fixed', 'important');
       el.setAttribute('data-jc-repaired', 'not-fixed');
       s = getComputedStyle(el);
@@ -88,7 +94,7 @@
     // 2. a fixed box belongs on the screen; one below the viewport fell back to
     //    its static position, which is the end of the document
     var r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return;
+    if (!r.width || !r.height || !looksLikePanel(r)) return;
     if (r.top < window.innerHeight + 20) return;
 
     var fullBleed = r.width >= window.innerWidth * 0.9 && r.height >= window.innerHeight * 0.9;
