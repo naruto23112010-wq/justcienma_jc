@@ -167,7 +167,9 @@
     var frame = frames.find(function (x) { return x.id === id; });
     if (!canUseFrame(frame)) return false;
     if (window.JC_FRAMES) window.JC_FRAMES.set(id);
-    await persistAppearance({ frameId: id });
+    // picking an ordinary frame drops the animation, or the animated frame the
+    // account owns would keep re-asserting itself on every load
+    await persistAppearance({ frameId: id, frameAnim: '' });
     return true;
   }
 
