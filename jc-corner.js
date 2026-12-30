@@ -99,7 +99,8 @@
       el.addEventListener('click', function () {
         // once assistant.js is on the page it binds its own toggle; until then
         // this loads it and opens the panel for him
-        if (document.getElementById('jc-ai-panel')) return;
+        if (el.getAttribute('data-jc-assistant')) return;
+        if (openPanel()) return;
         loadAssistant(function () { openPanel(); });
       });
     }
