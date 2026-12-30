@@ -16,7 +16,7 @@
   var AUTH_KEY = 'sb-mgdsdwtqidkfpugjigrg-auth-token';
   var POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
 
-  var state = { signedIn: false, busy: false, data: null, tick: null };
+  var state = { signedIn: false, busy: false, data: null, tick: null, answerTimer: null, secondsLeft: 0 };
 
   function client() {
     if (window.__jcQuizClient) return window.__jcQuizClient;
@@ -72,7 +72,11 @@
   function renderPrizes(settings) {
     var box = document.getElementById('q-prizes');
     var pts = document.getElementById('q-points');
-    if (pts) pts.textContent = arNum(settings.points_correct) + (Number(settings.points_correct) === 1 ? ' نقطة' : ' نقطة');
+    if (pts) pts.textContent = arNum(settings.points_correct) + ' نقطة';
+    var secs = document.getElementById('q-seconds');
+    if (secs && settings.answer_seconds) secs.textContent = arNum(settings.answer_seconds);
+    var cap = document.getElementById('q-cap');
+    if (cap && settings.daily_cap) cap.textContent = arNum(settings.daily_cap);
     if (!box) return;
     var rows = [
       [1, settings.award_1, 'الأول'],
@@ -89,6 +93,61 @@
     return ['أ', 'ب', 'ج', 'د'][index] || String(index + 1);
   }
 
+  function stopAnswerTimer() {
+    if (state.answerTimer) { clearInterval(state.answerTimer); state.answerTimer = null; }
+    var bar = document.getElementById('q-timerbar');
+    if (bar) bar.hidden = true;
+    var chip = document.getElementById('q-timer');
+    if (chip) chip.hidden = true;
+  }
+
+  function paintTimer(seconds, total) {
+    var chip = document.getElementById('q-timer');
+    var bar = document.getElementById('q-timerbar');
+    if (chip) {
+      chip.hidden = false;
+      chip.textContent = arNum(seconds) + ' ثانية';
+    }
+    if (bar) {
+      bar.hidden = false;
+      var fill = bar.querySelector('i');
+      if (fill) {
+        var pct = total > 0 ? Math.max(0, Math.min(100, (seconds / total) * 100)) : 0;
+        fill.style.width = pct + '%';
+      }
+      bar.classList.toggle('low', seconds <= 5);
+    }
+  }
+
+  // The seconds come from the server. The page only counts down for show: the
+  // deadline itself is checked on the server when the answer arrives.
+  function startAnswerTimer(seconds, total) {
+    stopAnswerTimer();
+    var left = Number(seconds);
+    if (!(left > 0)) return;
+    state.secondsLeft = left;
+    paintTimer(left, Number(total) || left);
+    state.answerTimer = setInterval(function () {
+      state.secondsLeft -= 1;
+      if (state.secondsLeft <= 0) {
+        stopAnswerTimer();
+        paintTimer(0, Number(total) || 1);
+        Array.prototype.forEach.call(document.querySelectorAll('#q-body [data-choice]'), function (button) {
+          button.disabled = true;
+        });
+        var body = document.getElementById('q-body');
+        if (body && !body.querySelector('.q-msg.timeout')) {
+          var note = document.createElement('div');
+          note.className = 'q-msg bad timeout';
+          note.textContent = 'انتهى وقت السؤال. استنى سؤال بكرة.';
+          body.appendChild(note);
+        }
+        return;
+      }
+      paintTimer(state.secondsLeft, Number(total) || state.secondsLeft);
+    }, 1000);
+  }
+
   function renderQuestion() {
     var body = document.getElementById('q-body');
     var dateChip = document.getElementById('q-date');
@@ -103,9 +162,11 @@
 
     var question = data.question;
     var answered = !!data.answered;
-    var correctIndex = answered ? Number(data.correct_index) : -1;
+    var closed = !!data.closed && !answered;
+    var correctIndex = (answered || data.closed) && data.correct_index != null ? Number(data.correct_index) : -1;
     var myChoice = answered ? Number(data.my_choice) : -1;
     var options = Array.isArray(question.options) ? question.options : [];
+    var settings = data.settings || {};
 
     if (dateChip) dateChip.textContent = arFullDay(data.today);
 
@@ -117,11 +178,12 @@
     html += '<div class="opts" id="q-opts">';
     options.forEach(function (option, index) {
       var cls = 'opt';
-      if (answered) {
+      if (answered || closed) {
         if (index === correctIndex) cls += ' correct';
-        else if (index === myChoice) cls += ' wrong';
+        else if (answered && index === myChoice) cls += ' wrong';
       }
-      html += '<button type="button" class="' + cls + '" data-choice="' + index + '"' + (answered || state.busy ? ' disabled' : '') + '>'
+      html += '<button type="button" class="' + cls + '" data-choice="' + index + '"'
+        + (answered || closed || state.busy ? ' disabled' : '') + '>'
         + '<span class="mark">' + optionMark(index) + '</span>'
         + '<span class="txt">' + esc(option) + '</span>'
         + '</button>';
@@ -136,6 +198,9 @@
       } else {
         html += '<div class="q-msg bad">مش صح المرة دي. الإجابة الصح: «' + esc(options[correctIndex]) + '». سؤال جديد بكرة.</div>';
       }
+    } else if (closed) {
+      html += '<div class="q-msg info">السؤال اتقفل النهاردة — أول ' + arNum(settings.daily_cap) + ' جاوبوا صح. الإجابة الصح: «'
+        + esc(options[correctIndex]) + '». سؤال جديد بكرة.</div>';
     }
 
     if (data.next_question_at) {
@@ -150,7 +215,33 @@
       });
     });
 
+    if (!answered && !closed && state.signedIn) {
+      startAnswerTimer(data.seconds_left, settings.answer_seconds);
+    } else {
+      stopAnswerTimer();
+    }
+
     startCountdown(data.next_question_at);
+  }
+
+  function renderAnnouncement() {
+    var card = document.getElementById('announce-card');
+    var list = document.getElementById('announce-list');
+    var chip = document.getElementById('announce-week');
+    var note = document.getElementById('announce-note');
+    var last = state.data && state.data.last_week;
+    if (!card || !list) return;
+    if (!last || !Array.isArray(last.winners) || !last.winners.length) { card.hidden = true; return; }
+    card.hidden = false;
+    if (chip) chip.textContent = arDay(last.week_start) + ' — ' + arDay(last.week_end);
+    if (note) note.textContent = 'النتيجة بتتعلن السبت، بعد ما الأسبوع يقفل يوم الجمعة ١٢ بالليل، والنقط بتتضاف لرصيد أصحابها على طول.';
+    list.innerHTML = last.winners.map(function (row) {
+      return '<div class="brow top' + Number(row.rank) + '">'
+        + '<span class="pos medal m' + Number(row.rank) + '">' + arNum(row.rank) + '</span>'
+        + '<span class="nm">' + esc(row.name) + '</span>'
+        + '<span class="pts">+' + arNum(row.points) + '</span>'
+        + '</div>';
+    }).join('');
   }
 
   function renderBoard() {
@@ -277,24 +368,14 @@
     renderPrizes(state.data.settings || { points_correct: 0, award_1: 0, award_2: 0, award_3: 0 });
     renderQuestion();
     renderBoard();
+    renderAnnouncement();
 
-    var previous = null;
-    if (state.data.week_start) {
-      var start = asDate(state.data.week_start);
-      if (start) {
-        start.setDate(start.getDate() - 7);
-        previous = start.toISOString().slice(0, 10);
-      }
-    }
-    if (previous) {
-      var last = await supabase.rpc('jc_quiz_leaderboard', { p_week: previous, p_limit: 3 });
-      renderLastWeek(last.error ? [] : (last.data || []));
-    }
   }
 
   async function answer(choice) {
     if (state.busy || !state.signedIn) return;
     setBusy(true);
+    stopAnswerTimer();
     var supabase = client();
     var response = await supabase.rpc('jc_quiz_answer', { p_choice: choice });
     setBusy(false);
@@ -305,6 +386,23 @@
         note.className = 'q-msg bad';
         note.textContent = 'تعذر تسجيل إجابتك. جرّب تاني.';
         body.appendChild(note);
+      }
+      await load();
+      return;
+    }
+    var result = response.data || {};
+    if (result.ok === false) {
+      await load();
+      var body2 = document.getElementById('q-body');
+      if (body2) {
+        var note2 = document.createElement('div');
+        note2.className = 'q-msg bad';
+        note2.textContent = result.error === 'timed_out'
+          ? 'انتهى وقت السؤال قبل ما توصل إجابتك، فمفيش نقط النهاردة. سؤال جديد بكرة.'
+          : result.error === 'closed'
+            ? 'السؤال كان اتقفل — أول ' + arNum((state.data && state.data.settings ? state.data.settings.daily_cap : 5)) + ' جاوبوا صح قبلك.'
+            : 'تعذر تسجيل إجابتك.';
+        body2.appendChild(note2);
       }
       return;
     }

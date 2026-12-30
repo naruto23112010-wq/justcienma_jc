@@ -41,6 +41,15 @@
   .chip{font-size:.68rem;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
     color:#cfcbe8;background:rgba(255,255,255,.05);white-space:nowrap}
   .chip.gold{border-color:rgba(255,209,102,.45);color:var(--gold);background:rgba(255,209,102,.08)}
+  .head-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .timerbar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:0 0 14px}
+  .timerbar[hidden]{display:none!important}
+  .timerbar i{display:block;height:100%;width:100%;border-radius:99px;
+    background:linear-gradient(90deg,#5fd38d,#ffd166);transition:width .35s linear,background .3s ease}
+  .timerbar.low i{background:linear-gradient(90deg,#ff9a4d,#ff6b6b)}
+  .announce{border-color:rgba(255,209,102,.5);background:linear-gradient(160deg,rgba(255,209,102,.13),rgba(124,58,237,.12)),#12111f}
+  .announce[hidden]{display:none!important}
+  .announce-note{margin:10px 0 0;font-size:.74rem;color:var(--muted);line-height:1.7}
   .q-prompt{font-size:1rem;font-weight:800;line-height:1.9;margin:0 0 12px;white-space:pre-line}
   .q-poster{display:block;width:100%;max-width:230px;margin:0 auto 14px;border-radius:16px;
     border:1px solid var(--line);background:#0b0a14;aspect-ratio:2/3;object-fit:cover}
@@ -105,15 +114,25 @@
   <section class="qhero">
     <span class="eyebrow">JUSTCINEMA WEEKLY QUIZ</span>
     <h1><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4.5v1.5A3 3 0 0 0 7 9.4"/><path d="M17 5h2.5v1.5A3 3 0 0 1 17 9.4"/><path d="M12 13v4"/><path d="M9 20h6"/><path d="M10 17h4l.6 3h-5.2z"/></svg>مسابقة الأفلام</h1>
-    <p>سؤال سينما جديد كل يوم. الإجابة الصح = <b id="q-points">…</b>، وآخر كل أسبوع أول ٣ في الترتيب ياخدوا نقط.</p>
+    <p>سؤال سينما جديد كل يوم. الإجابة الصح = <b id="q-points">…</b> · <b id="q-seconds">…</b> ثانية لكل سؤال · أول <b id="q-cap">…</b> يجاوبوا صح يقفلوا اليوم.</p>
     <div class="prizes" id="q-prizes"></div>
+  </section>
+
+  <section class="qcard announce" id="announce-card" hidden>
+    <div class="card-head">
+      <h2>نتيجة الأسبوع اللي فات</h2>
+      <span class="chip gold" id="announce-week"></span>
+    </div>
+    <div class="board" id="announce-list"></div>
+    <p class="announce-note" id="announce-note"></p>
   </section>
 
   <section class="qcard" id="q-card" aria-live="polite">
     <div class="card-head">
       <h2>سؤال النهاردة</h2>
-      <span class="chip" id="q-date">…</span>
+      <span class="head-chips"><span class="chip" id="q-date">…</span><span class="chip gold" id="q-timer" hidden></span></span>
     </div>
+    <div class="timerbar" id="q-timerbar" hidden><i></i></div>
     <div id="q-body"><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:95%"></div><div class="skeleton" style="width:88%"></div></div>
   </section>
 
@@ -124,14 +143,6 @@
     </div>
     <div class="board" id="board"><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:64%"></div></div>
     <div class="me-line" id="board-me" hidden></div>
-  </section>
-
-  <section class="qcard" id="last-card" hidden>
-    <div class="card-head">
-      <h2>أبطال الأسبوع اللي فات</h2>
-      <span class="chip" id="last-week">…</span>
-    </div>
-    <div class="board" id="last-board"></div>
   </section>
 
   <p class="foot">النقط بتتضاف على حسابك في المتجر، وجوايز الأسبوع بتتحوّل تلقائيًا أول ما الأسبوع يخلص. السؤال بيتغيّر كل يوم الساعة ١٢ بالليل بتوقيت القاهرة.</p>

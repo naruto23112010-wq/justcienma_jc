@@ -226,6 +226,12 @@
           <label class="quiz-field"><span>جايزة التالت</span>
             <input id="quiz-award-3" type="number" min="0" max="1000" step="1" inputmode="numeric" />
           </label>
+          <label class="quiz-field"><span>ثواني الإجابة للسؤال</span>
+            <input id="quiz-answer-seconds" type="number" min="5" max="300" step="1" inputmode="numeric" />
+          </label>
+          <label class="quiz-field"><span>عدد اللي ياخدوا نقط في اليوم</span>
+            <input id="quiz-daily-cap" type="number" min="1" max="100" step="1" inputmode="numeric" />
+          </label>
           <button class="btn red quiz-save" id="quiz-save" type="button">حفظ الأرقام</button>
         </div>
         <div class="muted" id="quiz-status" role="status" style="margin-top:10px;">جاري تحميل إعدادات المسابقة...</div>
@@ -1021,10 +1027,13 @@
         document.getElementById('quiz-award-1').value = settings.award_1;
         document.getElementById('quiz-award-2').value = settings.award_2;
         document.getElementById('quiz-award-3').value = settings.award_3;
+        document.getElementById('quiz-answer-seconds').value = settings.answer_seconds;
+        document.getElementById('quiz-daily-cap').value = settings.daily_cap;
         renderQuizBoard(data.leaderboard);
         renderQuizAwards(data.recent_awards);
         const coverage = document.getElementById('quiz-coverage');
         coverage.textContent = 'الأسبوع الحالي: ' + data.week_start + ' → ' + data.week_end
+          + ' · جاوبوا صح النهاردة: ' + (data.today_correct || 0)
           + ' · مشاركين: ' + (data.players_this_week || 0)
           + ' · إجابات: ' + (data.answers_this_week || 0)
           + ' · أسئلة جاهزة من النهاردة: ' + (data.questions_ahead || 0)
@@ -1043,11 +1052,15 @@
         p_points_correct: quizNum('quiz-points-correct'),
         p_award_1: quizNum('quiz-award-1'),
         p_award_2: quizNum('quiz-award-2'),
-        p_award_3: quizNum('quiz-award-3')
+        p_award_3: quizNum('quiz-award-3'),
+        p_answer_seconds: quizNum('quiz-answer-seconds'),
+        p_daily_cap: quizNum('quiz-daily-cap')
       };
       for (const [key, value] of Object.entries(payload)) {
         if (!Number.isInteger(value) || value < 0) { status.textContent = 'كل الأرقام لازم تكون أعداد صحيحة صفر أو أكبر.'; return; }
       }
+      if (payload.p_answer_seconds < 5 || payload.p_answer_seconds > 300) { status.textContent = 'ثواني الإجابة لازم تكون بين ٥ و٣٠٠.'; return; }
+      if (payload.p_daily_cap < 1 || payload.p_daily_cap > 100) { status.textContent = 'عدد اللي ياخدوا نقط في اليوم لازم يكون بين ١ و١٠٠.'; return; }
       const button = document.getElementById('quiz-save');
       button.disabled = true;
       status.textContent = 'بحفظ...';
@@ -1055,7 +1068,7 @@
         const { data, error } = await supabaseClient.rpc('jc_quiz_admin_update', payload);
         if (error) throw new Error(error.message || 'تعذر الحفظ.');
         if (!data || data.ok !== true) throw new Error(data && data.error === 'invalid_value' ? 'رقم خارج الحدود المسموحة.' : 'تعذر الحفظ.');
-        status.textContent = 'اتحفظ: ' + data.settings.points_correct + ' نقطة للإجابة الصح، وجوايز ' + data.settings.award_1 + ' / ' + data.settings.award_2 + ' / ' + data.settings.award_3 + '.';
+        status.textContent = 'اتحفظ: ' + data.settings.points_correct + ' نقطة للإجابة الصح، وجوايز ' + data.settings.award_1 + ' / ' + data.settings.award_2 + ' / ' + data.settings.award_3 + '، و' + data.settings.answer_seconds + ' ثانية للسؤال، و' + data.settings.daily_cap + ' فايزين في اليوم.';
         loadQuiz();
       } catch (error) {
         status.textContent = error.message || 'تعذر الحفظ.';
