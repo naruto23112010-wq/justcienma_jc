@@ -328,6 +328,24 @@
     return out.join('\n');
   }
 
+  /* A 2026 title with four votes can read 9.7 and mean nothing. The site's own
+     top-rated row only trusts titles with a real vote count, so do the same. */
+  function withRealVotes(list) {
+    var strong = list.filter(function (i) { return (i.votes || 0) >= 300; });
+    if (strong.length >= 5) return strong;
+    var mid = list.filter(function (i) { return (i.votes || 0) >= 50; });
+    if (mid.length >= 5) return mid;
+    return list;
+  }
+
+  function blend(item) {
+    return (item.rating || 0) + Math.min(3, Math.log10((item.votes || 0) + 1));
+  }
+
+  function sortByBlend(list) {
+    return list.slice().sort(function (a, b) { return blend(b) - blend(a); });
+  }
+
   function sortByRating(list) {
     return list.slice().sort(function (a, b) {
       var diff = (b.rating || 0) - (a.rating || 0);
@@ -389,7 +407,7 @@
       var genres = all[i].genres || [];
       if (genres.indexOf(gid) > -1) out.push(all[i]);
     }
-    return sortByRating(out);
+    return sortByBlend(out);
   }
 
   function typedList(kind) {
@@ -425,7 +443,7 @@
       var overlap = 0;
       var itemGenres = item.genres || [];
       for (var k = 0; k < itemGenres.length; k += 1) overlap += taste[itemGenres[k]] || 0;
-      pool.push({ item: item, score: overlap * 10 + (item.rating || 0) + Math.min(2, Math.log10((item.votes || 0) + 1)) });
+      pool.push({ item: item, score: overlap * 6 + blend(item) + (item.onPage ? 1.5 : 0) });
     }
     pool.sort(function (x, y) { return y.score - x.score; });
     var ranked = pool.map(function (row) { return row.item; });
@@ -628,7 +646,7 @@
     var aboutFavorites = /مفضل|مفضله|قايمتي|قائمتي/.test(t);
 
     if (topWord && !genreHit && !aboutFavorites && !hasGuideMarker) {
-      var rated = sortByRating(catalogue().filter(function (i) { return (i.rating || 0) > 0; }));
+      var rated = sortByRating(withRealVotes(catalogue().filter(function (i) { return (i.rating || 0) > 0; })));
       if (rated.length) {
         var best = rated.slice(0, 5);
         remember({ intent: 'top', results: best.map(function (i) { return i.key; }), pool: rated });
