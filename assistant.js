@@ -12,21 +12,13 @@
  if(!launch.isConnected) document.body.append(launch); document.body.append(panel);
  const messages=panel.querySelector('#jc-ai-messages'),input=panel.querySelector('#jc-ai-input'),send=panel.querySelector('#jc-ai-send');
  const add=(text,who)=>{const node=document.createElement('div');node.className='jc-ai-msg '+who;node.textContent=text;messages.append(node);messages.scrollTop=messages.scrollHeight;return node};
- const rules=[
-  [/^(مرحبا|السلام عليكم|اهلا|أهلا|هاي|hi|hello)/i,'أهلاً بيك! 🎬 نورت JustCinema. اسألني عن أي ميزة في الموقع وأنا أساعدك.'],
-  [/(بحث|search|دور|ابحث)/i,'🔎 **البحث:** افتح زر البحث من الشريط السفلي، واكتب اسم الفيلم أو المسلسل أو الكرتون أو الأنمي. النتائج بتظهر أثناء الكتابة. جرّب كمان كتابة اسم العمل بالعربي أو الإنجليزي.'],
-  [/(ترجم|لغة|انجليزي|english|عربي)/i,'🌐 **اللغة والترجمة:** زر AR / EN بيبدّل لغة واجهة الموقع. ترجمة الفيلم نفسها بتعتمد على السيرفر والمشغل؛ افتح إعدادات الترجمة داخل المشغل لو كانت متاحة.'],
-  [/(بروفايل|حساب|pin|ملف شخصي)/i,'👤 **البروفايلات:** افتح «بروفايلاتي» أو «مساحتي» لإدارة الملفات الشخصية وتغيير الصورة والاسم. لو البروفايل عليه PIN لازم تدخله عشان تفتحه.'],
-  [/(مفضل|حفظ|سجل|history|favorite|watchlist)/i,'❤️ **المفضلة والحفظ:** استخدم أزرار الحفظ أو الإضافة للمفضلة من بطاقة العمل أو صفحة التفاصيل. سجل المشاهدة بيعرض الأعمال اللي بدأت تتفرج عليها، وبيكون مرتبط بالبروفايل النشط.'],
-  [/(مشغل|سيرفر|فيديو|مش شغال|لا يعمل|تحميل)/i,'▶️ **المشغل والسيرفرات:** من صفحة العمل جرّب سيرفرًا آخر لو الحالي مش شغال. بعض السيرفرات خارجية، فممكن تختلف جودتها والترجمة والتحكم المتاح فيها. جرّب تحديث الصفحة والتأكد من اتصال الإنترنت.'],
-  [/(كرتون|انمي|أنمي|قنوات|مسلسل|افلام|أفلام|قسم)/i,'🍿 **الأقسام:** تقدر تتنقل بين الأفلام والمسلسلات والكرتون والأنمي والقنوات من قائمة الأقسام أو الشريط السفلي. افتح القسم وبعدها اختار العمل اللي عايز تشوفه.'],
-  [/(تكبير|شاشة كاملة|fullscreen)/i,'⛶ **ملء الشاشة:** استخدم زر ملء الشاشة داخل المشغل. لو الزر مش ظاهر في سيرفر خارجي، جرّب زر التكبير الموجود في المشغل نفسه أو افتح الفيديو في وضع أفقي على الموبايل.'],
-  [/(مساعد|ذكاء اصطناعي|ai|فلوس|مجاني)/i,'✨ أنا النسخة المجانية المحلية من مساعد JustCinema. برد على الأسئلة الشائعة عن الموقع من غير API أو مفتاح مدفوع. مش بستخدم خدمة ذكاء اصطناعي سحابية، فإجاباتي محددة بميزات الموقع.']
- ];
- function answer(q){const s=q.trim();for(const [pattern,reply] of rules){if(pattern.test(s))return reply}
- if(/شكرا|تسلم|متشكر/i.test(s))return 'العفو! ❤️ أي وقت تحتاج مساعدة في استخدام JustCinema اسألني.';
- if(/مين انت|انت ايه|اسمك/i.test(s))return 'أنا مساعد JustCinema المجاني ✦ موجود عشان أشرحلك استخدام الموقع وميزاته.';
- return 'مش لاقي إجابة مؤكدة للسؤال ده في دليل الموقع حاليًا. أقدر أساعدك في البحث والأقسام والبروفايلات والمفضلة وسجل المشاهدة والمشغل والترجمة. اكتب سؤالك بطريقة تانية أو حدّد الميزة اللي تقصدها. 😊'}
+ // The brain lives in jc-ai-brain.js: offline, no keys, catalogue from the page.
+ function answer(q){
+  try{
+   if(window.JCAiBrain&&typeof window.JCAiBrain.answer==='function') return window.JCAiBrain.answer(q);
+  }catch(e){}
+  return 'المساعد مش قادر يقرأ بيانات الموقع دلوقتي. جرّب تحديث الصفحة وأنا أرجع أرد عليك. 😊';
+ }
  let dragState=null, dragged=false;
  try { const saved=JSON.parse(localStorage.getItem('jc_ai_float_position')||'null'); if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){launch.style.setProperty('left',saved.x+'px','important');launch.style.setProperty('top',saved.y+'px','important');launch.style.setProperty('right','auto','important');launch.style.setProperty('bottom','auto','important');} } catch {}
  launch.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=launch.getBoundingClientRect();dragState={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};dragged=false;try{launch.setPointerCapture(e.pointerId)}catch{};e.preventDefault();});
