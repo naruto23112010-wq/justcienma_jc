@@ -443,7 +443,14 @@
       var overlap = 0;
       var itemGenres = item.genres || [];
       for (var k = 0; k < itemGenres.length; k += 1) overlap += taste[itemGenres[k]] || 0;
-      pool.push({ item: item, score: overlap * 6 + blend(item) + (item.onPage ? 1.5 : 0) });
+      /* A title that shares a genre with what he watches beats one that does not,
+         but among those the well-known and well-rated ones come first: an obscure
+         third sequel should not lead the list just because it shares two genres. */
+      pool.push({ item: item, overlap: overlap, score: (overlap > 0 ? 10 : 0) + blend(item) * 1.6 + (item.onPage ? 1.5 : 0) });
+    }
+    if (hasTaste) {
+      var tasted = pool.filter(function (row) { return row.overlap > 0; });
+      if (tasted.length >= 5) pool = tasted;
     }
     pool.sort(function (x, y) { return y.score - x.score; });
     var ranked = pool.map(function (row) { return row.item; });
