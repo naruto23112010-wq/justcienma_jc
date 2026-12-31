@@ -27,5 +27,5 @@
  launch.addEventListener('pointercancel',()=>{dragState=null;launch.style.cursor='grab'});
  launch.addEventListener('click',()=>{if(dragged){dragged=false;return}panel.classList.toggle('open');document.body.classList.toggle('jc-ai-open',panel.classList.contains('open'));var on=panel.classList.contains('open');panel.style.position=on?'fixed':'';panel.style.zIndex=on?'2147482500':'';launch.setAttribute('aria-expanded',String(on));if(on)input.focus()});
 panel.querySelector('#jc-ai-close').addEventListener('click',()=>{panel.classList.remove('open');document.body.classList.remove('jc-ai-open');launch.setAttribute('aria-expanded','false')});
- panel.querySelector('#jc-ai-form').addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';send.disabled=true;const wait=add('بفكر في إجابة من دليل الموقع...','bot');window.setTimeout(()=>{wait.textContent=answer(q);send.disabled=false;input.focus()},180)});
+ panel.querySelector('#jc-ai-form').addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';send.disabled=true;const wait=add('بفكر في إجابة من دليل الموقع...','bot');window.setTimeout(()=>{wait.textContent=answer(q);messages.scrollTop=messages.scrollHeight;send.disabled=false;input.focus()},180)});
 })();
