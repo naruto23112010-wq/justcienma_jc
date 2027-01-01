@@ -356,6 +356,10 @@
   }
   function boot() {
     addNav();
+    // The account's VIP flag and owned items are what the frame and cover
+    // renderers read on every page, not only where the store's own grids are,
+    // so the state loads wherever this file is included.
+    load();
     if (!document.getElementById('jc-store-themes-grid') && !document.getElementById('jc-store-frames-grid')) return;
     Promise.all([
       window.JC_FRAMES && window.JC_FRAMES.manifest ? window.JC_FRAMES.manifest() : Promise.resolve(),

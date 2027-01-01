@@ -143,6 +143,17 @@ body{overflow-x:hidden}
   });
 })();
 </script>
+<!-- The picker draws the account's own cover and frame on every card, so it
+     needs the same renderers the rest of the site uses. Each one is optional:
+     if a file or the network fails, the cards still render and are still
+     clickable. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="jc-vip.js" defer></script>
+<script src="jc-space.js?v=2" defer></script>
+<script src="jc-gate-bg.js?v=4" defer></script>
+<script src="jc-frames.js?v=12" defer></script>
+<script src="jc-store.js?v=4" defer></script>
+<script src="jc-cosmetics.js?v=2" defer></script>
 <script src="jc-guide-widget.js?v=20261225" defer></script>
 </body>
 </html>

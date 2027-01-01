@@ -354,6 +354,12 @@
       + 'width:var(--fr-photo,71.43%)!important;height:auto!important;aspect-ratio:1;border-radius:50%!important;border:0!important;'
       + 'object-fit:cover;margin:0!important;animation:none!important;transform:none!important;'
       + 'box-shadow:0 3px 8px rgba(0,0,0,.55)}'
+      /* the home dock's avatar sits in a 39x35 thumbnail box with overflow
+         hidden, which would clip the ring away entirely: the box gives the
+         space back and the frame is sized to the dock, not to the photo */
+      + '.dock-thumb.jc-frame-host{overflow:visible!important;border:0!important;border-radius:0!important;'
+      + 'background:transparent!important;box-shadow:none!important}'
+      + '.dock-thumb.jc-frame-host .jc-frame{--fr-size:44px!important;--fr-photo:31px!important}'
       + '.jc-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}'
       + '.jc-svg .jc-glow{animation:jcGlowPulse 3.4s ease-in-out infinite}'
       + '.jc-svg .jc-sweep{animation:jcSweep 4.6s ease-in-out infinite}'
@@ -650,7 +656,13 @@
     if (dock) {
       var active = readJson('ac_active_profile_v1');
       var activeName = (active && active.name) || ownProfileName();
-      if (!isKidsName(activeName)) frameAvatar(dock, frameFor(activeName, isVip));
+      var thumb = dock.closest ? dock.closest('.dock-thumb') : null;
+      if (isKidsName(activeName)) {
+        if (thumb) thumb.classList.remove('jc-frame-host');
+      } else {
+        frameAvatar(dock, frameFor(activeName, isVip));
+        if (thumb) thumb.classList.add('jc-frame-host');
+      }
     }
   }
 
